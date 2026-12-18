@@ -2,9 +2,10 @@ import { registerBlockType } from '@wordpress/blocks';
 import Edit from './edit';
 import metadata from './block.json';
 import { isEnabledBlock, plugin_root_url } from '@Utils/helper';
+import { __ } from '@wordpress/i18n';
 if ( isEnabledBlock( metadata.name, '', 'academy_lms' ) ) {
 	registerBlockType( metadata.name, {
-		title: 'Academy Course Searchbar',
+		title: __( 'Course Searchbar', 'ablocks' ),
 		attributes: metadata.attributes,
 		icon: (
 			<img

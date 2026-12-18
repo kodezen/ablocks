@@ -25,19 +25,22 @@ export default function Edit( props ) {
 			'{{WRAPPER}}',
 			LoopLoadMoreWrapper( attributes ),
 			LoopLoadMoreWrapper( attributes, 'Tablet' ),
-			LoopLoadMoreWrapper( attributes, 'Mobile' )
+			LoopLoadMoreWrapper( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => LoopLoadMoreWrapper( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-loop-load-more__text',
 			LoopLoadMoreButton( attributes ),
 			LoopLoadMoreButton( attributes, 'Tablet' ),
-			LoopLoadMoreButton( attributes, 'Mobile' )
+			LoopLoadMoreButton( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => LoopLoadMoreButton( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-loop-load-more__text:hover',
 			LoopLoadMoreButtonHover( attributes ),
 			LoopLoadMoreButtonHover( attributes, 'Tablet' ),
-			LoopLoadMoreButtonHover( attributes, 'Mobile' )
+			LoopLoadMoreButtonHover( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => LoopLoadMoreButtonHover( attributes, device ) )
 		);
 		return cssGenerator.generateCSS();
 	}, [ attributes ] );

@@ -1,4 +1,5 @@
 import globalAttributes from '@Global/AdvancedSettings/attributes';
+import { getAttribute as linkAttributes } from '@Controls/link-control/helper';
 import { getAttribute as alignmentAttributes } from '@Controls/alignment/helper';
 import { getAttribute as iconPickerAttributes } from '@Controls/icon-upload/helper';
 import { getAttribute as typographyAttributes } from '@Controls/typography/helper';
@@ -169,6 +170,7 @@ const attributes = {
 	...typographyAttributes( 'listTypography', true ),
 	...textShadowAttributes( 'listTextShadow' ),
 	...textStrokeAttributes( 'listTextStroke', true ),
+	...linkAttributes( 'link' ),
 	...globalAttributes,
 };
 export default attributes;

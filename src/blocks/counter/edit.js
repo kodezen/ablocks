@@ -23,6 +23,7 @@ import {
 	getCounterCircleProgressCSS,
 	getCounterBarCSS,
 	getCounterCircleWrapperCSS,
+	getIconGapCSS,
 } from './styling';
 
 export default function Edit( props ) {
@@ -66,35 +67,45 @@ export default function Edit( props ) {
 		if ( cssGenerator === null ) {
 			return '';
 		}
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block-container',
 			getCounterBarCSS( attributes ),
 			getCounterBarCSS( attributes, 'Tablet' ),
-			getCounterBarCSS( attributes, 'Mobile' )
+			getCounterBarCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getCounterBarCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}.ablocks-block--counter--circle .ablocks-block-container',
 			getCounterCircleWrapperCSS( attributes ),
 			getCounterCircleWrapperCSS( attributes, 'Tablet' ),
-			getCounterCircleWrapperCSS( attributes, 'Mobile' )
+			getCounterCircleWrapperCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getCounterCircleWrapperCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
-			'{{WRAPPER}}.ablocks-block--counter--number .ablocks-block-container',
+			'{{WRAPPER}}.ablocks-block--counter--number:not(.ablocks-has-container), {{WRAPPER}}.ablocks-block--counter--number .ablocks-block-container',
 			getNumberWrapperCSS( attributes ),
 			getNumberWrapperCSS( attributes, 'Tablet' ),
-			getNumberWrapperCSS( attributes, 'Mobile' )
+			getNumberWrapperCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getNumberWrapperCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-counter__content',
 			getNumberTextCSS( attributes ),
 			getNumberTextCSS( attributes, 'Tablet' ),
-			getNumberTextCSS( attributes, 'Mobile' )
+			getNumberTextCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getNumberTextCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-counter__text',
 			getHeadingTextCSS( attributes ),
 			getHeadingTextCSS( attributes, 'Tablet' ),
-			getHeadingTextCSS( attributes, 'Mobile' )
+			getHeadingTextCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getHeadingTextCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}.ablocks-block--counter--bar  .ablocks-bar-counter__background ',
@@ -104,13 +115,15 @@ export default function Edit( props ) {
 			'{{WRAPPER}}.ablocks-block--counter--bar .ablocks-bar-counter__progress',
 			getCounterBarProgressCSS( attributes ),
 			getCounterBarProgressCSS( attributes, 'Tablet' ),
-			getCounterBarProgressCSS( attributes, 'Mobile' )
+			getCounterBarProgressCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getCounterBarProgressCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}.ablocks-block--counter--circle',
 			getCounterCircleCSS( attributes ),
 			getCounterCircleCSS( attributes, 'Tablet' ),
-			getCounterCircleCSS( attributes, 'Mobile' )
+			getCounterCircleCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getCounterCircleCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}.ablocks-block--counter--circle  .ablocks-circle-counter__background ',
@@ -121,41 +134,54 @@ export default function Edit( props ) {
 			getCounterCircleProgressCSS( attributes )
 		);
 		cssGenerator.addClassStyles(
+			'{{WRAPPER}} .ablocks-counter__icon',
+			getIconGapCSS( attributes ),
+			getIconGapCSS( attributes, 'Tablet' ),
+			getIconGapCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getIconGapCSS( attributes, device ) )
+		);
+		cssGenerator.addClassStyles(
 			'{{WRAPPER}}  .ablocks-icon-wrap',
 			getIconWrapperCSS( attributes ),
 			getIconWrapperCSS( attributes, 'Tablet' ),
-			getIconWrapperCSS( attributes, 'Mobile' )
+			getIconWrapperCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getIconWrapperCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}  .ablocks-icon-wrap:hover',
 			getIconWrapperHoverCSS( attributes ),
 			getIconWrapperHoverCSS( attributes, 'Tablet' ),
-			getIconWrapperHoverCSS( attributes, 'Mobile' )
+			getIconWrapperHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getIconWrapperHoverCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}  .ablocks-icon-wrap img.ablocks-image-icon',
 			getIconElementImageCSS( attributes ),
 			getIconElementImageCSS( attributes, 'Tablet' ),
-			getIconElementImageCSS( attributes, 'Mobile' )
+			getIconElementImageCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getIconElementImageCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}  .ablocks-icon-wrap img.ablocks-image-icon:hover',
 			getElementImageHoverCSS( attributes ),
 			getElementImageHoverCSS( attributes, 'Tablet' ),
-			getElementImageHoverCSS( attributes, 'Mobile' )
+			getElementImageHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getElementImageHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}  .ablocks-icon-wrap svg.ablocks-svg-icon',
 			getIconElementCSS( attributes ),
 			getIconElementCSS( attributes, 'Tablet' ),
-			getIconElementCSS( attributes, 'Mobile' )
+			getIconElementCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getIconElementCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}  .ablocks-icon-wrap svg.ablocks-svg-icon:hover',
 			getElementImageHoverCSS( attributes ),
 			getElementImageHoverCSS( attributes, 'Tablet' ),
-			getElementImageHoverCSS( attributes, 'Mobile' )
+			getElementImageHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getElementImageHoverCSS( attributes, device ) )
 		);
 
 		// eslint-disable-next-line

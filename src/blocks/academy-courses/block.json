@@ -3,7 +3,7 @@
     "apiVersion": 3,
     "name": "ablocks/academy-courses",
     "version": "0.1.0",
-    "title": "Academy Courses",
+    "title": "Courses",
     "category": "academy",
     "description": "Showcase Academy LMS courses attractively.",
     "keywords": [
@@ -21,10 +21,12 @@
     "textdomain": "ablocks",
     "editorStyle": [
         "ablocks-animate-style",
-        "ablocks-common-style"
+        "ablocks-common-style",
+        "file:./style.css"
     ],
     "editorScript": [
-        "ablocks-common-script"
+        "ablocks-common-script",
+        "file:./view.js"
     ],
     "attributes": {
         "block_id": {
@@ -46,6 +48,18 @@
         "show_pagination": {
             "type": "boolean",
             "default": true
+        },
+        "course_layout": {
+            "type": "string",
+            "default": "grid"
+        },
+        "show_layout_switcher": {
+            "type": "boolean",
+            "default": false
+        },
+        "result_count": {
+            "type": "string",
+            "default": "none"
         },
         "difficulty_levels": {
             "type": "array",
@@ -1138,7 +1152,7 @@
                 "xPosition": "",
                 "xPositionTablet": "0",
                 "xPositionMobile": "0",
-                "yPositionUnit": "0",
+                "yPositionUnit": "px",
                 "yPositionUnitTablet": "px",
                 "yPositionUnitMobile": "px",
                 "yPosition": "0",
@@ -1215,6 +1229,10 @@
         "_hide_on_mobile": {
             "type": "boolean",
             "default": false
+        },
+        "_hide_on_custom": {
+            "type": "object",
+            "default": []
         },
         "_custom_css": {
             "type": "string",

@@ -44,6 +44,10 @@
             "type": "number",
             "default": 1
         },
+        "centeredSlides": {
+            "type": "boolean",
+            "default": false
+        },
         "isLoop": {
             "type": "boolean",
             "default": false
@@ -576,6 +580,36 @@
                 "valueMobile": 0
             }
         },
+        "slidesPerGroup": {
+            "type": "object",
+            "default": {
+                "value": 1,
+                "valueTablet": 1,
+                "valueMobile": 1
+            }
+        },
+        "activeSlideOffset": {
+            "type": "object",
+            "default": {
+                "value": "",
+                "valueTablet": "",
+                "valueMobile": "",
+                "valueUnit": "px",
+                "valueUnitTablet": "",
+                "valueUnitMobile": ""
+            }
+        },
+        "paginationActiveWidth": {
+            "type": "object",
+            "default": {
+                "value": "",
+                "valueTablet": "",
+                "valueMobile": "",
+                "valueUnit": "px",
+                "valueUnitTablet": "",
+                "valueUnitMobile": ""
+            }
+        },
         "navigationIconPositionY": {
             "type": "object",
             "default": {
@@ -633,11 +667,23 @@
             "type": "string",
             "default": ""
         },
+        "leftIconImageRecolor": {
+            "type": "boolean",
+            "default": false
+        },
         "leftIconColor": {
             "type": "string",
             "default": "#69727d"
         },
         "leftIconBgColor": {
+            "type": "string",
+            "default": ""
+        },
+        "leftIconHoverColor": {
+            "type": "string",
+            "default": ""
+        },
+        "leftIconHoverBgColor": {
             "type": "string",
             "default": ""
         },
@@ -798,11 +844,23 @@
             "type": "string",
             "default": ""
         },
+        "rightIconImageRecolor": {
+            "type": "boolean",
+            "default": false
+        },
         "rightIconColor": {
             "type": "string",
             "default": "#69727d"
         },
         "rightIconBgColor": {
+            "type": "string",
+            "default": ""
+        },
+        "rightIconHoverColor": {
+            "type": "string",
+            "default": ""
+        },
+        "rightIconHoverBgColor": {
             "type": "string",
             "default": ""
         },
@@ -1362,7 +1420,7 @@
                 "xPosition": "",
                 "xPositionTablet": "0",
                 "xPositionMobile": "0",
-                "yPositionUnit": "0",
+                "yPositionUnit": "px",
                 "yPositionUnitTablet": "px",
                 "yPositionUnitMobile": "px",
                 "yPosition": "0",
@@ -1439,6 +1497,10 @@
         "_hide_on_mobile": {
             "type": "boolean",
             "default": false
+        },
+        "_hide_on_custom": {
+            "type": "object",
+            "default": []
         },
         "_custom_css": {
             "type": "string",

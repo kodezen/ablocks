@@ -42,11 +42,17 @@ export default function Edit( props ) {
 		if ( cssGenerator === null ) {
 			return '';
 		}
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}.ablocks-block--qr-code .ablocks-block-container',
 			getQRCodeCSS( attributes, '' ),
 			getQRCodeCSS( attributes, 'Tablet' ),
-			getQRCodeCSS( attributes, 'Mobile' )
+			getQRCodeCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getQRCodeCSS( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

@@ -9,9 +9,10 @@ import deprecatedMetadata from './deprecated/block.json';
 import deprecatedMetadata2 from './deprecated/block2.json';
 import { isEnabledBlock } from '@Utils/helper';
 import './styles.scss';
+import { __ } from '@wordpress/i18n';
 if ( isEnabledBlock( metadata.name ) ) {
 	registerBlockType( metadata.name, {
-		title: 'Container',
+		title: __( 'Container', 'ablocks' ),
 		attributes: metadata.attributes,
 		icon: (
 			<span className="ablocks-icon ablocks-icon--block-container"></span>

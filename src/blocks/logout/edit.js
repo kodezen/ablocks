@@ -49,6 +49,11 @@ export default function Edit( props ) {
 			return '';
 		}
 
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block-log-out__label',
 			getLogOutLabelColorCSS( attributes )
@@ -58,7 +63,8 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .ablocks-block-logout',
 			getLogOutCSS( attributes ),
 			getLogOutCSS( attributes, 'Tablet' ),
-			getLogOutCSS( attributes, 'Mobile' )
+			getLogOutCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getLogOutCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block-log-out__name',
@@ -69,13 +75,15 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .ablocks-block-log-out__avatar',
 			getAvatarCSS( attributes ),
 			getAvatarCSS( attributes, 'Tablet' ),
-			getAvatarCSS( attributes, 'Mobile' )
+			getAvatarCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getAvatarCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block-log-out__avatar:hover',
 			getAvatarBorderCSS( attributes ),
 			getAvatarBorderCSS( attributes, 'Tablet' ),
-			getAvatarBorderCSS( attributes, 'Mobile' )
+			getAvatarBorderCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getAvatarBorderCSS( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

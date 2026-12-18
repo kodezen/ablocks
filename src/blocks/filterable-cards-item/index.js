@@ -1,3 +1,4 @@
+import { __ } from '@wordpress/i18n';
 import { registerBlockType } from '@wordpress/blocks';
 import Edit from './edit';
 import Save from './save';
@@ -5,7 +6,7 @@ import metadata from './block.json';
 import { isEnabledBlock } from '@Utils/helper';
 if ( isEnabledBlock( metadata.name, metadata.parent[ 0 ] ) ) {
 	registerBlockType( metadata.name, {
-		title: 'Filterable Card',
+		title: __( 'Filterable Card', 'ablocks' ),
 		attributes: metadata.attributes,
 		icon: (
 			<svg

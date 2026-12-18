@@ -12,15 +12,8 @@ class ABHeadingRotateSlideDown {
 			attributes.isloop === 'true' || attributes.isloop === true;
 		this.highlightDuration = parseInt( attributes.duration ) || 2000;
 
-		this.txtWrapper = this.element.querySelector(
-			'.ablocks-animated-text-wrapper'
-		);
-		if ( this.txtWrapper ) {
-			const maxWidth = Array.from( this.texts ).reduce( ( max, text ) => {
-				return Math.max( max, text.offsetWidth );
-			}, 0 );
-			this.txtWrapper.style.minWidth = `${ maxWidth }px`;
-		}
+		// No JS width measuring: the phrases share one CSS grid cell, so the
+		// wrapper already sizes to the widest phrase at every breakpoint.
 
 		if ( this.texts.length === 0 ) {
 			return;
@@ -37,9 +30,12 @@ class ABHeadingRotateSlideDown {
 			} );
 		}, 100 );
 		this.startRotation();
+		// Keep the bound handler so destroy() can remove it; otherwise a
+		// replaced instance restarts itself whenever the tab becomes visible.
+		this.onVisibilityChange = this.handleVisibilityChange.bind( this );
 		document.addEventListener(
 			'visibilitychange',
-			this.handleVisibilityChange.bind( this )
+			this.onVisibilityChange
 		);
 	}
 
@@ -71,6 +67,17 @@ class ABHeadingRotateSlideDown {
 			this.intervalId = null;
 		}
 	}
+	destroy() {
+		this.stopRotation();
+		if ( this.onVisibilityChange ) {
+			document.removeEventListener(
+				'visibilitychange',
+				this.onVisibilityChange
+			);
+			this.onVisibilityChange = null;
+		}
+	}
+
 	handleVisibilityChange() {
 		if ( document.hidden ) {
 			this.stopRotation();

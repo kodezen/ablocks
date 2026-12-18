@@ -39,7 +39,8 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .academy-inner-container > div > div > .block-editor-block-list__block',
 			getWrapperCSS( attributes ),
 			getWrapperCSS( attributes, 'Tablet' ),
-			getWrapperCSS( attributes, 'Mobile' )
+			getWrapperCSS( attributes, 'Mobile' ),
+			css.customDeviceMap( ( device ) => getWrapperCSS( attributes, device ) )
 		);
 
 		return applyFilters(

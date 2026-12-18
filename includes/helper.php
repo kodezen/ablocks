@@ -5,13 +5,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
-use ABlocks\Classes\FileUpload;
-use ABlocks\Classes\BlockGlobal;
 use ABlocks\traits\Importer;
 
 class Helper {
 
 	use Importer;
+
+	/** Memoized responsive device list (see get_responsive_devices). */
+	private static $responsive_devices_cache = null;
 
 	public static function get_time() {
 		return time() + ( get_option( 'gmt_offset' ) * HOUR_IN_SECONDS );
@@ -25,6 +26,375 @@ class Helper {
 		}
 
 		return $default;
+	}
+
+	/**
+	 * Responsive breakpoint widths (px) for the whole plugin. User-configurable
+	 * via Settings; defaults preserve the historical 800/480 values. Every CSS
+	 * generator and the block editor reads these so breakpoints stay in sync.
+	 */
+	/**
+	 * Make one CSS property or declaration value safe to write into a stylesheet.
+	 *
+	 * Block attributes reach the compiled CSS verbatim and that CSS is echoed
+	 * inside a `<style>` element, so a value carrying `</style>` closes the
+	 * element and everything after it is parsed as HTML — a stored XSS
+	 * available to anyone who can set a block attribute, which includes a
+	 * Contributor editing their own draft. `{` and `}` are the same problem one
+	 * level down: they close the rule and let the value choose its own
+	 * selector.
+	 *
+	 * Only those four characters are removed. A declaration value never needs
+	 * them, and everything a real one does need survives: data URIs (which
+	 * carry `;`), gradients, `calc()` and `var()` (parentheses and commas),
+	 * font stacks (quotes), `content` escapes (backslashes), and shorthand
+	 * slashes such as `font: 12px/1.5`.
+	 *
+	 * `;` is deliberately kept. With the braces gone, an injected `;` can only
+	 * add declarations to the same rule — which targets the block's own
+	 * element, exactly what its style controls already allow — so removing it
+	 * would break data URIs to buy nothing.
+	 *
+	 * @param mixed $value A CSS property name or declaration value.
+	 * @return string The value with the escape characters removed.
+	 */
+	public static function esc_css_value( $value ) {
+		if ( ! is_scalar( $value ) ) {
+			return '';
+		}
+		return str_replace( [ '<', '>', '{', '}' ], '', (string) $value );
+	}
+
+	/**
+	 * Strip the characters a CSS selector must never contain when it is about
+	 * to be emitted inside an inline `<style>` tag.
+	 *
+	 * The block CSS pipeline composes selector strings like
+	 * `{{WRAPPER}} .${some_attribute}` and hands them to `add_class_styles()`;
+	 * the generator later emits that string verbatim into inline CSS. A value
+	 * that slips in `</style>`, `{`, `}` or `;` would break out of the style
+	 * block and run as HTML (CVE-2026-40804). Every block author is expected
+	 * to `sanitize_html_class()` their attribute first — this is a sink-side
+	 * safety net so that forgetting it cannot be exploited.
+	 *
+	 * The grammar left intact covers everything an aBlocks block legitimately
+	 * writes: whitespace / descendant combinator, child / sibling combinators
+	 * (`>` `+` `~`), class and id markers (`.` `#`), the `[attr=value]`
+	 * attribute selector, pseudo-class / pseudo-element colons (`:` `::`),
+	 * commas for selector lists, parentheses for `:is()` / `:not()`, dashes
+	 * and underscores inside identifiers, and the `{{WRAPPER}}` placeholder.
+	 * Angle brackets, braces, semicolons, backslashes, backticks and newlines
+	 * are stripped — none of them are needed in a selector and all of them
+	 * are the characters that let an attacker escape the surrounding `<style>`.
+	 *
+	 * @param mixed $selector The selector string, as composed by a block.
+	 * @return string The selector with escape characters removed.
+	 */
+	public static function esc_css_selector( $selector ) {
+		if ( ! is_scalar( $selector ) ) {
+			return '';
+		}
+
+		// Protect the `{{WRAPPER}}` placeholder so stripping braces doesn't
+		// destroy it — the frontend replaces that literal string with the
+		// block's own class, and losing it would blank the selector.
+		$placeholder = "\x00WRAPPER\x00";
+		$selector    = str_replace( '{{WRAPPER}}', $placeholder, (string) $selector );
+
+		$selector = str_replace(
+			[ '<', '{', '}', ';', '\\', '`', "\r", "\n" ],
+			'',
+			$selector
+		);
+
+		return str_replace( $placeholder, '{{WRAPPER}}', $selector );
+	}
+
+	public static function get_breakpoints() {
+		$tablet = (int) self::get_settings( 'breakpoint_tablet', 800 );
+		$mobile = (int) self::get_settings( 'breakpoint_mobile', 480 );
+
+		// Guard against nonsensical config (mobile must be below tablet).
+		if ( $tablet < 1 ) {
+			$tablet = 800;
+		}
+		if ( $mobile < 1 || $mobile >= $tablet ) {
+			$mobile = min( 480, $tablet - 1 );
+		}
+
+		return array(
+			'tablet' => $tablet,
+			'mobile' => $mobile,
+		);
+	}
+
+	/**
+	 * The full ordered list of responsive devices the atomic style system emits
+	 * for: the base (Desktop, width 0 = no media query), the two built-in
+	 * breakpoints, then any user-registered custom breakpoints. Each entry:
+	 *   id     - stable identifier (also the WP device name for the built-ins)
+	 *   label  - shown in the editor device switcher
+	 *   suffix - appended to responsive attribute keys (e.g. fontSize + suffix)
+	 *   width  - max-width px for the @media rule (0 = base, no media query)
+	 *
+	 * Ordering is load-bearing, not cosmetic: the base comes first and every
+	 * other device follows widest-first, so narrower breakpoints emit later and
+	 * win in `cascade` mode. Precedence therefore follows the breakpoint's own
+	 * bounds rather than the order a custom breakpoint happened to be
+	 * registered in.
+	 */
+	public static function get_responsive_devices() {
+		if ( null !== self::$responsive_devices_cache ) {
+			return self::$responsive_devices_cache;
+		}
+
+		$bp      = self::get_breakpoints();
+		// Built-ins are max-width only (min 0). `width` is the sort key
+		// (max-width, or a large value for min-only so it sorts widest).
+		$devices = array(
+			array( 'id' => 'Desktop', 'label' => 'Desktop', 'suffix' => '', 'width' => 0, 'min' => 0, 'max' => 0 ),
+			array( 'id' => 'Tablet', 'label' => 'Tablet', 'suffix' => 'Tablet', 'width' => $bp['tablet'], 'min' => 0, 'max' => $bp['tablet'] ),
+			array( 'id' => 'Mobile', 'label' => 'Mobile', 'suffix' => 'Mobile', 'width' => $bp['mobile'], 'min' => 0, 'max' => $bp['mobile'] ),
+		);
+
+		$custom = self::get_settings( 'breakpoint_custom', array() );
+		if ( is_array( $custom ) ) {
+			foreach ( $custom as $c ) {
+				$c = (array) $c;
+				// Advanced breakpoints support a min and/or max width. `width` is
+				// kept as a legacy alias for max-width.
+				$max = isset( $c['maxWidth'] ) ? (int) $c['maxWidth'] : ( isset( $c['width'] ) ? (int) $c['width'] : 0 );
+				$min = isset( $c['minWidth'] ) ? (int) $c['minWidth'] : 0;
+				if ( $max < 1 && $min < 1 ) {
+					continue; // needs at least one bound
+				}
+				// Stable, alphanumeric suffix so stored values survive label edits.
+				$key    = ! empty( $c['key'] ) ? preg_replace( '/[^a-zA-Z0-9]/', '', $c['key'] ) : (string) ( $max ? $max : $min );
+				$suffix = 'Bp' . ucfirst( $key );
+				$label  = ! empty( $c['label'] ) ? $c['label'] : self::breakpoint_auto_label( $min, $max );
+				$devices[] = array(
+					'id'     => $suffix,
+					'label'  => $label,
+					'suffix' => $suffix,
+					'width'  => $max > 0 ? $max : 999999, // sort key (min-only = widest)
+					'min'    => $min,
+					'max'    => $max,
+				);
+			}
+		}
+
+		self::$responsive_devices_cache = self::sort_responsive_devices( $devices );
+		return self::$responsive_devices_cache;
+	}
+
+	/**
+	 * Base first, then widest-first. Ties break on id so the order is stable
+	 * regardless of the PHP version's sort stability.
+	 */
+	private static function sort_responsive_devices( $devices ) {
+		$base = array();
+		$rest = array();
+		foreach ( $devices as $d ) {
+			if ( empty( $d['min'] ) && empty( $d['max'] ) ) {
+				$base[] = $d;
+			} else {
+				$rest[] = $d;
+			}
+		}
+
+		usort(
+			$rest,
+			function ( $a, $b ) {
+				$cmp = (int) $b['width'] - (int) $a['width'];
+				return 0 !== $cmp ? $cmp : strcmp( (string) $a['id'], (string) $b['id'] );
+			}
+		);
+
+		return array_merge( $base, $rest );
+	}
+
+	/** Drop the memoized device list (settings changed mid-request). */
+	public static function flush_responsive_devices_cache() {
+		self::$responsive_devices_cache = null;
+	}
+
+	/** A readable fallback label for a min/max breakpoint. */
+	public static function breakpoint_auto_label( $min, $max ) {
+		if ( $min > 0 && $max > 0 ) {
+			return $min . '–' . $max . 'px';
+		}
+		if ( $max > 0 ) {
+			return '≤ ' . $max . 'px';
+		}
+		return '≥ ' . $min . 'px';
+	}
+
+	/** Compose a CSS media condition (no `@media` keyword) from min/max px. */
+	public static function breakpoint_media_condition( $min, $max ) {
+		$parts = array();
+		if ( $min > 0 ) {
+			$parts[] = '(min-width:' . (int) $min . 'px)';
+		}
+		if ( $max > 0 ) {
+			$parts[] = '(max-width:' . (int) $max . 'px)';
+		}
+		return implode( ' and ', $parts );
+	}
+
+	/**
+	 * The viewport ranges where a device is the one in effect: its own range
+	 * minus every device that outranks it there (narrower ones, emitted later in
+	 * the cascade). Visibility is not a cascading value, so hiding a device must
+	 * stop at these edges rather than leak into a narrower device's range.
+	 *
+	 * A range can split in two when a narrower band sits inside it.
+	 *
+	 * @param string $suffix Device suffix.
+	 * @return array[] List of [ min, max ], 0 meaning unbounded.
+	 */
+	public static function breakpoint_exclusive_ranges( $suffix ) {
+		$devices = array_values( self::get_responsive_devices() );
+		$index   = array_search( $suffix, array_column( $devices, 'suffix' ), true );
+		if ( false === $index ) {
+			return [];
+		}
+
+		$to_range = function ( $device ) {
+			return [ (int) $device['min'], (int) $device['max'] > 0 ? (int) $device['max'] : PHP_INT_MAX ];
+		};
+		$ranges   = [ $to_range( $devices[ $index ] ) ];
+
+		$count = count( $devices );
+		for ( $i = $index + 1; $i < $count; $i++ ) {
+			list( $cut_min, $cut_max ) = $to_range( $devices[ $i ] );
+			$remaining                 = [];
+			foreach ( $ranges as $range ) {
+				if ( $cut_max < $range[0] || $cut_min > $range[1] ) {
+					$remaining[] = $range;
+					continue;
+				}
+				if ( $range[0] < $cut_min ) {
+					$remaining[] = [ $range[0], $cut_min - 1 ];
+				}
+				if ( $cut_max < $range[1] ) {
+					$remaining[] = [ $cut_max + 1, $range[1] ];
+				}
+			}
+			$ranges = $remaining;
+		}
+
+		return array_map(
+			function ( $range ) {
+				return [ $range[0], PHP_INT_MAX === $range[1] ? 0 : $range[1] ];
+			},
+			$ranges
+		);
+	}
+
+	/**
+	 * `display:none` rules for the custom breakpoints flagged in $hidden. Emits
+	 * nothing unless a registered custom breakpoint is flagged, so existing
+	 * content and the built-in device rules are untouched.
+	 *
+	 * @param mixed  $hidden   Map of device suffix => bool.
+	 * @param string $selector The block's own selector.
+	 * @return string CSS.
+	 */
+	public static function custom_breakpoint_hide_css( $hidden, $selector ) {
+		$hidden = (array) $hidden;
+		if ( empty( $hidden ) ) {
+			return '';
+		}
+
+		$selector = self::esc_css_selector( $selector );
+		$css      = '';
+		foreach ( self::get_responsive_devices() as $device ) {
+			if ( $device['width'] <= 0 || 'Tablet' === $device['id'] || 'Mobile' === $device['id'] || empty( $hidden[ $device['suffix'] ] ) ) {
+				continue;
+			}
+			foreach ( self::breakpoint_exclusive_ranges( $device['suffix'] ) as $range ) {
+				$condition = self::breakpoint_media_condition( $range[0], $range[1] );
+				if ( '' !== $condition ) {
+					$css .= '@media screen and ' . $condition . '{' . $selector . '{display:none !important;}}';
+				}
+			}
+		}
+		return $css;
+	}
+
+	/**
+	 * How breakpoint queries relate to each other, site-wide.
+	 *
+	 *   cascade (default) - max-width envelopes. A Tablet value still applies at
+	 *                       Mobile widths unless Mobile overrides it. This is how
+	 *                       aBlocks v1/v2 blocks behave, so a page mixing block
+	 *                       versions stays consistent.
+	 *   strict            - exclusive bands. A Tablet value applies only between
+	 *                       the Mobile bound and the Tablet bound, matching
+	 *                       WordPress core and block themes.
+	 */
+	public static function get_breakpoint_mode() {
+		return 'strict' === self::get_settings( 'breakpoint_mode', 'cascade' ) ? 'strict' : 'cascade';
+	}
+
+	/**
+	 * The single place an atomic media query is built. Returns the complete
+	 * `@media …` prelude for a device entry, or '' for the base device (which
+	 * needs no query at all).
+	 *
+	 * Both bounds are honoured, so a custom breakpoint declared with only a
+	 * `minWidth` produces a real min-width query instead of being skipped —
+	 * animations already behaved this way, style rules did not.
+	 */
+	public static function breakpoint_media_query( $device ) {
+		list( $min, $max ) = self::breakpoint_bounds( $device );
+
+		if ( $min < 1 && $max < 1 ) {
+			return '';
+		}
+
+		$condition = self::breakpoint_media_condition( $min, $max );
+		return '' === $condition ? '' : '@media screen and ' . $condition;
+	}
+
+	/**
+	 * The [ min, max ] a device's media query actually covers. Mirror of the
+	 * JS `effectiveBounds()`.
+	 *
+	 * @param array $device A device entry.
+	 * @return int[] [ min, max ], 0 meaning unbounded.
+	 */
+	public static function breakpoint_bounds( $device ) {
+		$device = (array) $device;
+		$min    = isset( $device['min'] ) ? (int) $device['min'] : 0;
+		$max    = isset( $device['max'] ) ? (int) $device['max'] : 0;
+
+		/*
+		 * Strict mode bounds a max-width breakpoint from below with the next
+		 * narrower breakpoint, turning overlapping envelopes into exclusive
+		 * bands. A breakpoint that already declares its own min is left alone —
+		 * the author has stated the band explicitly.
+		 */
+		if ( 'strict' === self::get_breakpoint_mode() && $max > 0 && $min < 1 ) {
+			$narrower = self::next_narrower_max( $max );
+			if ( $narrower > 0 ) {
+				$min = $narrower + 1;
+			}
+		}
+
+		return [ $min, $max ];
+	}
+
+	/** The largest max-width bound narrower than $max, or 0 if none. */
+	private static function next_narrower_max( $max ) {
+		$best = 0;
+		foreach ( self::get_responsive_devices() as $d ) {
+			$dmax = isset( $d['max'] ) ? (int) $d['max'] : 0;
+			if ( $dmax > 0 && $dmax < $max && $dmax > $best ) {
+				$best = $dmax;
+			}
+		}
+		return $best;
 	}
 
 	public static function get_page_permalink( $page, $fallback = null ) {
@@ -62,6 +432,76 @@ class Helper {
 		return self::is_plugin_active( $academy );
 	}
 
+	/**
+	 * Value of a Post Custom Field dynamic tag. Most keys are plain post meta;
+	 * a few are computed keys offered in the key list for certain post types.
+	 *
+	 * @param int    $post_id  Post ID.
+	 * @param string $meta_key Meta key, or a computed key.
+	 * @return mixed
+	 */
+	public static function get_post_custom_field( $post_id, $meta_key ) {
+		if ( 'numberOfBundleCourses' === $meta_key && 'alms_course_bundle' === get_post_type( $post_id ) ) {
+			return self::is_active_academy() ? (string) self::get_academy_bundle_course_count( $post_id ) : '';
+		}
+		return get_post_meta( $post_id, $meta_key, true );
+	}
+
+	/**
+	 * Number of published courses in an Academy course bundle.
+	 *
+	 * Read from the bundle's own course list, so it follows courses being
+	 * added to or removed from the bundle. Courses that are no longer
+	 * published (draft, trashed, deleted) are not counted.
+	 *
+	 * @param int $bundle_id Course bundle ID.
+	 * @return int
+	 */
+	public static function get_academy_bundle_course_count( $bundle_id ) {
+		static $counts = [];
+		$bundle_id = absint( $bundle_id );
+		if ( isset( $counts[ $bundle_id ] ) ) {
+			return $counts[ $bundle_id ];
+		}
+		$counts[ $bundle_id ] = 0;
+		if ( ! $bundle_id || 'alms_course_bundle' !== get_post_type( $bundle_id ) ) {
+			return 0;
+		}
+		// A bundle that is not public only reveals its count to those who can read it.
+		if ( 'publish' !== get_post_status( $bundle_id ) && ! current_user_can( 'read_post', $bundle_id ) ) {
+			return 0;
+		}
+		$courses = get_post_meta( $bundle_id, 'academy_course_bundle_courses_ids', true );
+		if ( empty( $courses ) || ! is_array( $courses ) ) {
+			return 0;
+		}
+		$course_ids = [];
+		foreach ( $courses as $course ) {
+			$course_id = absint( is_array( $course ) ? ( $course['value'] ?? 0 ) : $course );
+			if ( $course_id ) {
+				$course_ids[ $course_id ] = $course_id;
+			}
+		}
+		if ( empty( $course_ids ) ) {
+			return 0;
+		}
+		$query = new \WP_Query(
+			[
+				'post_type'              => 'academy_courses',
+				'post_status'            => 'publish',
+				'post__in'               => array_values( $course_ids ),
+				'posts_per_page'         => count( $course_ids ),
+				'fields'                 => 'ids',
+				'no_found_rows'          => true,
+				'ignore_sticky_posts'    => true,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+			]
+		);
+		$counts[ $bundle_id ] = count( $query->posts );
+		return $counts[ $bundle_id ];
+	}
+
 
 	public static function is_active_storeengine() {
 		$storeengine = 'storeengine/storeengine.php';
@@ -77,15 +517,28 @@ class Helper {
 		return self::is_plugin_active( $wp_map_block );
 	}
 	public static function is_active_quizpress() {
-		return class_exists('QuizPress');
+		return class_exists( 'QuizPress' );
+	}
+	public static function is_active_zencommunity() {
+		$zencommunity = 'zencommunity/zencommunity.php';
+		return self::is_plugin_active( $zencommunity );
+	}
+	public static function is_active_gemboards() {
+		$gemboards = 'gemboards/gemboards.php';
+		return self::is_plugin_active( $gemboards );
 	}
 	public static function is_active_easy_content_manager() {
-		$easy_content_manager = 'easy-content-manager/easy-content-manager.php';
-		return self::is_plugin_active( $easy_content_manager );
+		return class_exists( 'EasyContentManager' );
 	}
 
 	public static function is_enabled_assets_generation() {
-		$flag = (bool) self::get_settings( 'enabled_assets_file_generation' );
+		// Default OFF — combining/generating per-page asset files churns while a
+		// site is still being built, so it's recommended (via the Performance tab
+		// notice) once the site is complete rather than forced on. When enabled it
+		// merges every block's CSS/JS into one per-page file, inlined when small
+		// (see Assets::enqueue_frontend_assets), removing the per-block
+		// render-blocking stylesheets.
+		$flag = (bool) self::get_settings( 'enabled_assets_file_generation', false );
 		return apply_filters( 'ablocks/is_enabled_assets_generation', $flag );
 	}
 
@@ -103,42 +556,55 @@ class Helper {
 		}
 	}
 
+	/**
+	 * The aBlocks submenu.
+	 *
+	 * Each item declares the aBlocks capability that owns it rather than
+	 * manage_options, so a site can hand somebody the Theme Builder without
+	 * handing them the whole of WordPress. Administrators hold every one of
+	 * these, so nothing changes for them. See Permissions.
+	 */
 	public static function get_admin_menu_list() {
 		$menu                                     = [];
 		$menu[ ABLOCKS_PLUGIN_SLUG ]              = [
 			'parent_slug' => ABLOCKS_PLUGIN_SLUG,
 			'title'       => __( 'Dashboard', 'ablocks' ),
-			'capability'  => 'manage_options',
+			'capability'  => Permissions::ACCESS,
 		];
 		if ( self::is_enabled_block( 'form-builder' ) ) {
 			$menu[ ABLOCKS_PLUGIN_SLUG . '-submissions' ]   = [
 				'parent_slug' => ABLOCKS_PLUGIN_SLUG,
 				'title'       => __( 'Submissions', 'ablocks' ),
-				'capability'  => 'manage_options',
+				'capability'  => 'ablocks_view_submissions',
 			];
 		}
 		if ( self::get_addon_active_status( 'theme-builder' ) ) {
 			$menu[ ABLOCKS_PLUGIN_SLUG . '-theme-builder' ]   = [
 				'parent_slug' => ABLOCKS_PLUGIN_SLUG,
 				'title'       => __( 'Theme Builder', 'ablocks' ),
-				'capability'  => 'manage_options',
+				'capability'  => 'ablocks_manage_theme_builder',
 			];
 		}
 		$menu[ ABLOCKS_PLUGIN_SLUG . '-addons' ]   = [
 			'parent_slug' => ABLOCKS_PLUGIN_SLUG,
 			'title'       => __( 'Add-ons', 'ablocks' ),
-			'capability'  => 'manage_options',
+			'capability'  => 'ablocks_manage_addons',
+		];
+		$menu[ ABLOCKS_PLUGIN_SLUG . '-scanner' ]   = [
+			'parent_slug' => ABLOCKS_PLUGIN_SLUG,
+			'title'       => __( 'Site Scanner', 'ablocks' ),
+			'capability'  => 'ablocks_run_scanner',
 		];
 		$menu[ ABLOCKS_PLUGIN_SLUG . '-settings' ]   = [
 			'parent_slug' => ABLOCKS_PLUGIN_SLUG,
 			'title'       => __( 'Settings', 'ablocks' ),
-			'capability'  => 'manage_options',
+			'capability'  => Permissions::SAVE_SETTINGS,
 		];
 		if ( ! defined( 'ABLOCKS_PRO_VERSION' ) ) {
 			$menu[ ABLOCKS_PLUGIN_SLUG . '-get-pro' ] = [
 				'parent_slug' => ABLOCKS_PLUGIN_SLUG,
 				'title'       => '<span class="dashicons dashicons-awards academy-blue-color"></span> ' . __( 'Get Pro', 'ablocks' ),
-				'capability'  => 'manage_options',
+				'capability'  => Permissions::ACCESS,
 			];
 		}
 		return apply_filters( 'ablocks/admin_menu_list', $menu );
@@ -159,41 +625,133 @@ class Helper {
 		return ( isset( $array[ $key ] ) && ! empty( $array[ $key ] ) ) ? $array[ $key ] : $default;
 	}
 
-	public static function get_responsive_value( $attribute, $attribute_object_key, $device, $attribute_default_value = [] ) {
-		// Closure to "clean" a value (similar to your JS clean() helper)
-		$clean = function( $value ) {
-			return self::has_value( $value ) ? $value : null;
-		};
-
-		// Desktop value (fallback to default, or false if nothing found)
-		$desktop_value =
-			$clean( $attribute[ $attribute_object_key ] ?? null ) ??
-			$clean( $attribute_default_value[ $attribute_object_key ] ?? null ) ??
-			false;
-
-		// Tablet value (fallback to desktop if nothing found)
-		$tablet_key = $attribute_object_key . 'Tablet';
-		$tablet_value =
-			$clean( $attribute[ $tablet_key ] ?? null ) ??
-			$clean( $attribute_default_value[ $tablet_key ] ?? null ) ??
-			$desktop_value;
-
-		// Mobile value (fallback to tablet if nothing found)
-		$mobile_key = $attribute_object_key . 'Mobile';
-		$mobile_value =
-			$clean( $attribute[ $mobile_key ] ?? null ) ??
-			$clean( $attribute_default_value[ $mobile_key ] ?? null ) ??
-			$tablet_value;
-
-		// Return based on device
-		switch ( $device ) {
-			case 'Mobile':
-				return $mobile_value;
-			case 'Tablet':
-				return $tablet_value;
-			default:
-				return $desktop_value;
+	/**
+	 * Whether a stored responsive value is set — the mirror of the editor's
+	 * hasValue(). 0 and '0' are set; null, '' and blank strings are unset (they
+	 * inherit); arrays/objects are set when non-empty. Unlike has_value(), which
+	 * many unrelated callers rely on, this never treats 0 as missing.
+	 *
+	 * @param mixed $value Stored value.
+	 * @return bool
+	 */
+	public static function has_responsive_value( $value ) {
+		if ( null === $value ) {
+			return false;
 		}
+		if ( is_string( $value ) ) {
+			return '' !== trim( $value );
+		}
+		if ( is_array( $value ) ) {
+			return ! empty( $value );
+		}
+		if ( is_object( $value ) ) {
+			return ! empty( get_object_vars( $value ) );
+		}
+		return true;
+	}
+
+	/**
+	 * The devices a device inherits from, nearest first, ending with Desktop ('')
+	 * — the mirror of the editor's getDeviceAncestors().
+	 *
+	 * A wider device is an ancestor only when its range contains the device's own
+	 * width, i.e. exactly when the frontend cascade applies its rule there, so a
+	 * min-only (≥1400) or banded (900–1200) breakpoint is never inherited by
+	 * Tablet. With the built-in devices this is Tablet ← Desktop, Mobile ← Tablet.
+	 * Desktop has no ancestors; an unknown suffix (e.g. the phantom probe)
+	 * inherits Desktop only.
+	 *
+	 * @param string $device Device suffix ('' | 'Desktop' | 'Tablet' | 'Bp…').
+	 * @return string[] Ancestor suffixes, nearest first.
+	 */
+	public static function get_responsive_ancestors( $device ) {
+		$target = 'Desktop' === $device ? '' : (string) $device;
+		if ( '' === $target ) {
+			return [];
+		}
+		$devices = array_values( self::get_responsive_devices() );
+		$index   = array_search( $target, array_column( $devices, 'suffix' ), true );
+		if ( false === $index ) {
+			return [ '' ];
+		}
+		$ancestors = [];
+		for ( $i = $index - 1; $i >= 0; $i-- ) {
+			if ( empty( $devices[ $i ]['min'] ) && empty( $devices[ $i ]['max'] ) ) {
+				continue; // the base is always last
+			}
+			if ( self::breakpoint_contains( $devices[ $i ], $devices[ $index ] ) ) {
+				$ancestors[] = $devices[ $i ]['suffix'];
+			}
+		}
+		$ancestors[] = '';
+		return $ancestors;
+	}
+
+	/**
+	 * Whether breakpoint $outer's range contains breakpoint $inner, judged at
+	 * $inner's own width (its max, else its min) — i.e. whether $outer's rule
+	 * still applies where $inner starts. The base device contains everything.
+	 * Shared by inheritance (get_responsive_ancestors) and CSS dedupe.
+	 *
+	 * @param array $outer Breakpoint with `min` / `max` bounds.
+	 * @param array $inner Breakpoint with `min` / `max` bounds.
+	 * @return bool
+	 */
+	/**
+	 * Run a per-device CSS builder for a custom-breakpoint (or phantom probe)
+	 * suffix. Block builders read `$attributes[ 'x' . $device ]` directly, and
+	 * attribute defaults only declare the built-in suffixes, so a custom suffix
+	 * key is missing — which is exactly "unset" for the caller
+	 * (custom_device_map() subtracts the phantom baseline). Only those
+	 * missing-key warnings are silenced, and only while the builder runs.
+	 *
+	 * @param callable $builder `( $device ) => styles`.
+	 * @param string   $device  Device suffix.
+	 * @return array Styles.
+	 */
+	public static function call_device_builder( $builder, $device ) {
+		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler
+		set_error_handler(
+			function ( $errno, $errstr ) {
+				return (bool) preg_match( '/^Undefined (array key|index|offset)/', $errstr );
+			},
+			E_WARNING | E_NOTICE
+		);
+		try {
+			return (array) call_user_func( $builder, $device );
+		} finally {
+			restore_error_handler();
+		}
+	}
+
+	public static function breakpoint_contains( $outer, $inner ) {
+		$o_min = isset( $outer['min'] ) ? (int) $outer['min'] : 0;
+		$o_max = isset( $outer['max'] ) ? (int) $outer['max'] : 0;
+		$i_min = isset( $inner['min'] ) ? (int) $inner['min'] : 0;
+		$i_max = isset( $inner['max'] ) ? (int) $inner['max'] : 0;
+		$width = $i_max ? $i_max : $i_min;
+		return ( ! $o_min || $width >= $o_min ) && ( ! $o_max || $width <= $o_max );
+	}
+
+	/**
+	 * A device's value for a key: its own, else the nearest containing wider
+	 * device's (see get_responsive_ancestors()), else Desktop's — the mirror of
+	 * the editor's getResponsiveValue(). Stored values win over declared
+	 * defaults per device. Returns false when nothing is set anywhere.
+	 */
+	public static function get_responsive_value( $attribute, $attribute_object_key, $device, $attribute_default_value = [] ) {
+		$target   = 'Desktop' === $device ? '' : (string) $device;
+		$suffixes = array_merge( [ $target ], self::get_responsive_ancestors( $target ) );
+		foreach ( $suffixes as $suffix ) {
+			$key = $attribute_object_key . $suffix;
+			if ( isset( $attribute[ $key ] ) && self::has_responsive_value( $attribute[ $key ] ) ) {
+				return $attribute[ $key ];
+			}
+			if ( isset( $attribute_default_value[ $key ] ) && self::has_responsive_value( $attribute_default_value[ $key ] ) ) {
+				return $attribute_default_value[ $key ];
+			}
+		}
+		return false;
 	}
 
 	public static function is_gutenberg_editor() {
@@ -394,6 +952,12 @@ class Helper {
 
 	public static function get_content_by_object_id( string $id_or_fse_slug ) : ?string {
 		if ( is_numeric( $id_or_fse_slug ) ) {
+			if (
+				! current_user_can( 'edit_post', $id_or_fse_slug ) &&
+				get_post_status( $id_or_fse_slug ) !== 'publish'
+			) {
+				return null;
+			}
 			return get_post_field( 'post_content', intval( $id_or_fse_slug ) );
 		} elseif (
 			! empty( $template = get_block_template( $id_or_fse_slug, 'wp_template_part' ) ) ||
@@ -405,10 +969,18 @@ class Helper {
 	}
 
 	public static function get_block_attributes( string $post_id, string $block_id, string $block_name ) : array {
-		if ( ! is_null( $post_content = self::get_content_by_object_id( $post_id ) ) ) {
-			if ( is_array( $blocks = parse_blocks( $post_content ) ) ) {
-				return self::get_block_attributes_recursive( $block_id, $block_name, $blocks );
-			}
+		// Cache parsed blocks per object id for the request — this is called once
+		// per loop/REST lookup and would otherwise re-fetch + re-parse the whole
+		// post content every time.
+		static $parsed_cache = [];
+		if ( ! array_key_exists( $post_id, $parsed_cache ) ) {
+			$post_content = self::get_content_by_object_id( $post_id );
+			$parsed_cache[ $post_id ] = ( ! is_null( $post_content ) && is_array( $blocks = parse_blocks( $post_content ) ) )
+				? $blocks
+				: null;
+		}
+		if ( is_array( $parsed_cache[ $post_id ] ) ) {
+			return self::get_block_attributes_recursive( $block_id, $block_name, $parsed_cache[ $post_id ] );
 		}
 		return [];
 	}
@@ -420,9 +992,10 @@ class Helper {
 				( $block['attrs']['block_id'] ?? '' ) === $block_id &&
 				( $block['blockName'] ?? '' ) === $block_name
 			) {
+				$inner_blocks = self::extract_inner_blocks( $block['innerBlocks'] ?? [] );
 				return [
 					'parentAttributes' => $block['attrs'] ?? [],
-					'innerBlocks'      => self::extract_inner_blocks( $block['innerBlocks'] ?? [] ),
+					'innerBlocks'      => 'ablocks/form-builder' === $block_name ? \ABlocks\Blocks\FormBuilder\Query::flatten_containers( $inner_blocks ) : $inner_blocks,
 				];
 			}
 
@@ -761,11 +1334,4 @@ class Helper {
 			error_log( 'Autoptimize Clear Failed: ' . $e->getMessage() );
 		}
 	}
-
-	public static function collect_animation_settings( $block_id, $settings ) {
-		static $collected = [];
-		$collected[$block_id][] = $settings;
-		$GLOBALS['ablocks_collected_block_settings'] = $collected;
-	}
-
 }

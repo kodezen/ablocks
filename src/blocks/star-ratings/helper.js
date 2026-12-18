@@ -1,5 +1,7 @@
+import { __ } from '@wordpress/i18n';
+
 export const ratingScaleOptions = [
-	{ label: '0 to 1', value: 1 },
-	{ label: '0 to 5', value: 5 },
-	{ label: '0 to 10', value: 10 },
+	{ label: __( '0 to 1', 'ablocks' ), value: 1 },
+	{ label: __( '0 to 5', 'ablocks' ), value: 5 },
+	{ label: __( '0 to 10', 'ablocks' ), value: 10 },
 ];

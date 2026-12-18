@@ -1,0 +1,289 @@
+/* min-width 0 applies only when this container is itself a flex/grid ITEM; on a
+   normal block box it is already the used value, so it changes nothing outside
+   a flex/grid parent. A flex item's `min-width: auto` floors it at its own
+   min-content width, and a container's min-content depends on what is inside
+   it — which is why a Div and a Flex carrying the SAME width rendered at
+   different sizes.
+
+   No `min-height: 0` beside it, deliberately — the vertical floor stays CSS's
+   own `auto`. It used to be here as the mirror of min-width, but nothing on the
+   vertical axis needs it, and with the equal-share rule further down it made
+   content spill out of its card. Container children get `flex: 1 1 0%`, and a
+   column whose height is DEFINITE — the usual case for a card, because a grid
+   or flex row stretches its items to the tallest sibling and a stretched item's
+   height counts as definite — resolves that 0% for real, splitting the height
+   equally between children whatever their content. With the floor removed, a
+   child holding more than its equal share was squeezed below its own content,
+   and the content painted out of the card in the editor and on the front end
+   alike (measured: a 171px stack held in an 84px box, beside two 84px boxes
+   holding 40px each). `auto` floors each child at its content and hands only
+   the space left over to grow, so the children still fill the card but none is
+   cut short. It costs nothing the author set: for an item with its own Height,
+   `auto` resolves to the smaller of that height and the content, so the typed
+   value still wins; and for anything with overflow other than visible, `auto`
+   already resolves to 0, so scroll and clip containers shrink exactly as
+   before. Mirrored in atomic-flex/style.css and atomic-grid/style.css.
+
+   `flex-shrink: 0` USED to sit here too, to stop a row too narrow for its
+   children shrinking them below the width their author typed. It protected that
+   width, but it applied to every container whether or not one had been set —
+   and a container with NO width is sized by its content, so freezing it there
+   meant it could never shrink either. Two Divs side by side with a sentence in
+   each held their full single-line width, and the text ran off the page in the
+   editor and on the front end alike (measured: two 879px columns in a 1300px
+   row). The two cases need telling apart, and only the compiler knows which is
+   which, so the declaration now comes from there — emitted with the width it
+   exists to protect. See stateToPairs() in atomic-shared/styles.js and its PHP
+   mirror AtomicStyles::state_declarations(). */
+
+/* No `max-width` here, deliberately.
+
+   It used to carry `max-width: 100% !important`, so that a width the author
+   typed could not push the box past the edge of a container narrower than it —
+   a width is a target for when there is room, not a demand for room that is
+   not there. The importance was needed because the editor injects its OWN
+   width constraint onto every block at 0-2-0 (`.block-editor-block-list__
+   layout.is-root-container > :where(…)`), which a plain 0-1-0 rule here cannot
+   beat.
+
+   But !important beats a plain declaration whatever its specificity, so it did
+   not merely win that one fight — it cancelled the layout system's
+   content-width cap outright, for every atomic block, whether or not one had a
+   width. That cap is what keeps a block inside the theme's column: the same
+   `:where()` rule in the editor, and `.is-layout-constrained > :where(…)` on
+   the front end. Measured before this fix, on one page at one viewport: a root
+   atomic block rendered 1300px in the editor and 1580px published, while a
+   core paragraph beside it sat at 645px.
+
+   So the guard now rides with the width it exists to protect, emitted by the
+   compiler alongside it — where it needs no importance at all, because that
+   rule's selector (`.ablocks-block-<id>.ablocks-atomic-*`) is 0-2-0 like the
+   editor's and its <style> is injected after. Exactly the same move already
+   made for flex-shrink and flex-grow, and for the same reason: only the
+   compiler knows whether a width was set. See stateToPairs() in
+   atomic-shared/styles.js and its PHP mirror
+   AtomicStyles::state_declarations(). */
+/* overflow-wrap: break-word — the companion to `min-width: 0` above, and the
+   reason that declaration is safe. min-width:0 lets a flex item shrink past its
+   OWN min-content width; what it does not do is make the content inside fit,
+   so a word longer than the box simply painted outside it. A pasted URL, a hash,
+   or the run of repeated characters in the report, and the text ran clean across
+   the sibling column and off the page while the box itself stayed the right
+   size. break-word is the conservative half of the pair: unlike
+   `word-break: break-all` it breaks a word ONLY when that word cannot fit on a
+   line of its own, so ordinary prose still wraps at spaces and reads unchanged.
+   It also — again unlike break-all and `overflow-wrap: anywhere` — deliberately
+   does NOT feed back into min-content sizing, so it changes no layout on its
+   own; it only decides what happens to text once the box is already too narrow.
+   Inherited, so one declaration here covers every descendant that does not
+   override it, atomic and core blocks alike. */
+/* grid-auto-columns: minmax(0, auto) — a no-op unless this container is
+   switched to Display: Grid WITHOUT a Template columns value (the Atomic Grid
+   block always sets one; a plain Div/Flex turned into a grid via the Layout
+   panel does not have to). With none set, CSS creates one IMPLICIT column
+   sized by grid-auto-columns, default `auto` — and `auto` lets a child's own
+   specified width inflate that column instead of being constrained by it,
+   same defect as a bare `1fr` track (see the note on .ablocks-atomic-grid in
+   atomic-grid/style.css): a child given Width 700px inside a 500px-wide grid
+   parent rendered at the full 700px, 200px past the parent's edge.
+   `minmax(0, auto)` — not `minmax(0, 1fr)` — keeps the MAX the same `auto` it
+   already was, so a child with no width of its own still sizes to its own
+   content exactly as before (verified: an unconstrained child measured the
+   same 496px with and without this rule); only the floor changes, from
+   content-derived to zero, which is what lets the column shrink to fit
+   instead of growing to fit an explicit width that does not. An author who
+   types their OWN Template columns value is unaffected either way — that
+   value replaces the implicit column outright — which is the deliberate line
+   between the default this protects and a value the author explicitly typed. */
+.ablocks-atomic-div { box-sizing: border-box; min-width: 0; grid-auto-columns: minmax(0, auto); overflow-wrap: break-word; }
+
+/* An empty container has nothing to give it a size. The vertical half of that
+   was already handled; the horizontal half was not, and inside a flex row it is
+   the one that bites: `flex-basis: auto` resolves to a content width of zero, so
+   a container whose only styling was a background painted a 0px-wide box —
+   invisible on the front end, while the editor's own placeholder made it look
+   several times wider. Shrink behaviour cannot help here, since there is no
+   base size to protect. Deliberately a floor and not a fill: the note above
+   explains why an author's own width has to stay authoritative, so filling the
+   row remains what the layout presets and Flex grow are for. */
+.ablocks-atomic-div:has(> :where(.ablocks-atomic-link:only-child)),
+.ablocks-atomic-div:empty { min-height: 40px; min-width: 40px; }
+
+/* Container children fill the row, and share it EQUALLY. A flex item's grow
+   defaults to 0, so a hand-placed child sat at its content width and left the
+   rest of the row empty — while the layout picker's own cells, seeded with
+   grow, split it evenly. The same container built two ways behaved
+   differently, which is what made this read as a bug rather than a default.
+
+   flex-grow on its own only got half way there, though, and the other half is
+   the 50/50 report. Grow distributes what is LEFT OVER after every item's base
+   size is accounted for, and with the default `flex-basis: auto` that base size
+   is the child's own content width. Two children therefore started from
+   different sizes and stayed different in exactly that proportion: type a long
+   sentence into one column and its sibling visibly gave up room to it, and kept
+   giving up more with every character. `flex-basis: 0%` drops every child to
+   the same zero base, so the row is divided by grow ALONE — equal children,
+   whatever is inside them, which is what `flex: 1` means everywhere else.
+   The layout picker used to seed exactly these three onto every cell it made,
+   which is why a picker-built row split evenly and a hand-built one did not;
+   cell() seeds nothing now (see atomic-shared/container.js), so both routes
+   are this one rule and cannot drift apart again.
+
+   `0%` rather than `0`, and the percent sign is doing real work. A percentage
+   flex-basis resolves against the flex container's inner MAIN size, and when
+   that size is indefinite — a COLUMN whose height is auto, which is nearly every
+   column — CSS treats the percentage as `content` instead, leaving the
+   declaration inert. So a row gets equal columns (its width is definite) while a
+   stack keeps each child at its natural height rather than levelling them all to
+   the tallest. One declaration, correct on both axes; a plain `0` would have
+   flattened every vertical stack.
+
+   CONTAINER children, though — not every child. Equal-share is a statement
+   about columns, and applying it to leaf blocks made a graphic fill whatever
+   it was dropped into: an Atomic SVG with no width, whose icon is 24×24,
+   rendered 1140×1140 on the front end and 800px wide in the editor, because it
+   got `flex-grow: 1; flex-basis: 0%` from here and `width: 100%` from its own
+   stylesheet. Standing alone the same block was 24×24. A leaf with no width
+   now keeps the flexbox initial values and sizes from its content; one that
+   should fill a row still can, by setting Flex grow, which the compiler emits
+   at 0-2-0 and beats this rule.
+
+   `:where()` and not `:is()`: it contributes no specificity, so this stays
+   0-1-0 exactly as it was. `:is()` would raise it to 0-2-0 and start beating
+   the compiler's own width guards, which it must lose to.
+
+   A WRAPPING container overrides the basis below. A zero basis pins every
+   item's hypothetical main size to zero, so a wrapping row could never be
+   over-subscribed and `flex-wrap: wrap` never broke a line — five children in
+   a 400px wrapping row sat on ONE line at 67px each. The compiler emits
+   `flex-basis: auto` for the children of a container whose flex-wrap wraps,
+   as a CHILD RULE on that container's own selector.
+
+   A child rule and not an inherited custom property, which is what it was
+   first written as: a custom property inherits down the whole tree, so a
+   wrapping container silently re-sized the children of every non-wrapping
+   container nested inside it — measured, an inner container's children came
+   out `flex-basis: auto` where they should have been `0%`, and stopped
+   sharing their row evenly. See wrapChildCss() in atomic-shared/styles.js and
+   its PHP mirror AtomicStyles::wrap_child_css().
+
+   In CSS rather than seeded onto the block, deliberately: a stored attribute
+   looks author-set to the compiler, so it defeated the `flex-grow: 0` that an
+   explicit width emits, and a 300px child grew to 642px anyway. As base rules
+   these lose to the compiled declaration (0-1-0 against 0-2-0), so a width the
+   author typed still wins — but only because flex-basis is answered in kind:
+   flex-basis outranks `width` in the main axis whatever the specificity, so the
+   compiler emits `flex-basis: auto` beside an explicit width, alongside the
+   flex-grow/flex-shrink it already emitted there. See stateToPairs() in
+   atomic-shared/styles.js and its PHP mirror AtomicStyles::state_declarations().
+   Inert wherever the parent is not a flex container — neither property means
+   anything to a block or grid child.
+
+   The link overlay below is excluded by this selector for free: it is not a
+   container, so it never picks up grow, which is what an absolutely positioned
+   overlay wants anyway.
+
+   The classic aBlocks Container is a container too, so its outer wrapper
+   (`.ablocks-block--container`) is listed with them. Left out, it was sized as
+   a leaf: two Containers in a Flex row shrank to the width of their text
+   (measured 205px each in a 645px row, editor and front end alike) while two
+   Divs in the same row split it evenly. */
+.ablocks-atomic-div > :where(.ablocks-atomic-div, .ablocks-atomic-flex, .ablocks-atomic-grid, .ablocks-block--container) {
+	flex-grow: 1;
+	flex-shrink: 1;
+	flex-basis: 0%;
+}
+
+/* A linked container, and the overlay that carries the link.
+
+   A container with a Link URL used to BE the <a> element. It cannot be: an <a>
+   may not contain another <a>, and the HTML parser does not merely complain
+   about one — it closes the outer anchor at the nested one, leaves an empty
+   clone of it behind, and lifts every later child out of the container, which
+   took the layout apart on the front end while the editor (which renders the
+   plain htmlTag and no anchor at all) looked right. The container is rendered
+   back as its own tag now, with the link as a transparent overlay child; see
+   AtomicContainerBase::unnest_container_link, which does the rewrite and
+   explains it at length.
+
+   The overlay covers the box, so the whole container stays clickable exactly as
+   the anchor-as-container was. Being absolutely positioned takes it out of
+   flow, so it is not a flex item and not a grid item — it adds nothing to any
+   layout, at any breakpoint, and the compiled per-device rules land on the
+   container itself as they always did.
+
+   `position: relative` on the container is what the overlay is measured
+   against; at 0-1-0 it is only a floor, so a position the author compiles
+   (0-2-0) still wins, and any of those values is a containing block too.
+   The last two rules keep what is genuinely interactive above the overlay —
+   including the inner links whose nesting caused all this — so they are
+   clickable rather than covered. Two rules and not one, because the halves
+   need different weights. The z-index is the point, and keeps the 0-2-0 it
+   has always had (`:not()` counts its argument, so this selector was never
+   the 0-1-0 it looks like). The `position: relative` exists only so that
+   z-index applies, and has to stay a floor: at 0-2-0 it beat a child block's
+   own `position: absolute` (0-1-0), and an Info Box badge pinned to a corner
+   fell back into the flow at the top of the box — on the front end only,
+   since the editor renders no overlay. Wrapped whole in `:where()` it weighs
+   0-0-0, so any position a block sets for itself wins, and an absolutely
+   positioned element takes the z-index just as well.
+
+   `:empty` gains a second selector because a linked container that holds
+   nothing else now holds the overlay, and would otherwise lose the floor that
+   gives an empty box a size.
+
+   A linked container inside another needs no special case: its own overlay is
+   excluded from those rules as well, so it keeps the overlay z-index rather than
+   the bumped one — and, sitting later in the document at the same level, paints
+   over the outer overlay and takes the click. */
+.ablocks-has-link { position: relative; }
+
+.ablocks-atomic-link { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+
+.ablocks-has-link :where(a, button, input, select, textarea, [role="button"]):not(.ablocks-atomic-link) { z-index: 2; }
+
+:where(.ablocks-has-link :is(a, button, input, select, textarea, [role="button"]):not(.ablocks-atomic-link)) { position: relative; }
+
+/* Two adjacent top-level Atomic blocks rely on WordPress's own root block-gap
+   for the space between them. The editor canvas always simulates that
+   spacing — it wraps the block list in `.is-root-container.is-layout-flow`,
+   which carries WordPress's `:where(.is-layout-flow) > * { margin-block-start:
+   var(--wp--style--block-gap) }` rule — but a classic (non-block) theme's
+   `the_content()` often renders the same blocks with no such wrapper at all,
+   so two Atomic blocks with a clear gap in the editor sat flush against each
+   other on the front end. Verified directly: an Atomic Div followed by
+   another, both direct children of the post content, measured a 24px gap
+   (this site's `--wp--style--block-gap`) in the editor and 0px on the
+   published page.
+
+   Scoped narrowly so this never doubles up spacing WordPress already
+   provides: `:not(:is(...atomic containers...) > *)` skips a block that is
+   already spaced by its OWN parent's `gap` (a child of an Atomic Flex/Grid
+   row, or of the classic Container block), and `:not(:is(.is-layout-flow,
+   .is-layout-constrained) > *)` skips anywhere WordPress's own block-gap
+   mechanism is already active — the editor canvas itself, a block theme, or a
+   core Group on the front end — so the rule only fires in the specific gap it
+   exists to close. Duplicated verbatim (this comment included) into every
+   other atomic block's own style.css, the same way the width/min-width notes
+   above already are, so the rule is present whichever atomic block types
+   happen to be on a given page — each block's stylesheet loads independently
+   of the others.
+
+   No literal pixel fallback on the declaration below. It used to read
+   `var(--wp--style--block-gap, 20px)`, a guessed number that stood in for
+   the real block-gap value whenever the variable was undefined — but this
+   site's real value is 24px, so a fallback of 20px (or any other guess)
+   is simply wrong the moment it is ever read, and on every install where
+   `--wp--style--block-gap` IS defined (the normal case: WordPress prints
+   it via global-styles-inline-css) the fallback is dead weight that only
+   misleads whoever tunes it next. WordPress core's own `.is-layout-flow`
+   margin-block-start rule for this exact spacing ships with no fallback
+   either — so dropping it here keeps this rule and core's in step by
+   construction, both reading nothing when undefined, instead of one side
+   showing a real value and the other a plugin-invented guess. */
+:where(.ablocks-atomic-div, .ablocks-atomic-flex, .ablocks-atomic-grid, .ablocks-atomic-text, .ablocks-atomic-image, .ablocks-atomic-svg)
++ :where(.ablocks-atomic-div, .ablocks-atomic-flex, .ablocks-atomic-grid, .ablocks-atomic-text, .ablocks-atomic-image, .ablocks-atomic-svg):not(
+	:is(.ablocks-atomic-div, .ablocks-atomic-flex, .ablocks-atomic-grid, .ablocks-block--container, .is-layout-flow, .is-layout-constrained) > *
+) {
+	margin-top: var(--wp--style--block-gap);
+}

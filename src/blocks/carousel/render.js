@@ -3,8 +3,14 @@ import metadata from './block.json';
 import RenderContainer from '@Components/block-container/render2';
 import { BlockControls, useInnerBlocksProps } from '@wordpress/block-editor';
 import ABlocksToolbarAlignment from '@Toolbar/alignment';
-import { getRenderDomElement } from '@Utils/helper';
+import { getRenderDomElement, getResponsiveValue } from '@Utils/helper';
+import GetDeviceType from '@Utils/get-device-type';
 import ablocksCarousel from './carousel';
+import {
+	slidesPerView as slidesPerViewDefault,
+	gap as gapDefault,
+	slidesPerGroup as slidesPerGroupDefault,
+} from './attributes';
 import RenderIcon from '@Controls/icon-upload/render-icon';
 import { createBlock } from '@wordpress/blocks';
 import { useDispatch } from '@wordpress/data';
@@ -43,11 +49,65 @@ export default function Render( props ) {
 		paginationClickable,
 	};
 
-	useEffect( () => {
-		ablocksCarousel(
-			getRenderDomElement( `.ablocks-block-${ block_id }` )
+	// The layout for the device selected in the editor, resolved the same way
+	// as every responsive control (and as the frontend breakpoints).
+	const device = GetDeviceType();
+	const isSlideEffect = attributes.effect === 'slide';
+	const resolve = ( name, defaults, fallback ) => {
+		const value = parseFloat(
+			getResponsiveValue(
+				attributes[ name ],
+				'value',
+				device,
+				defaults[ name ].default
+			)
 		);
-	}, [ pagination, paginationClickable, navigation ] );
+		return Number.isNaN( value ) ? fallback : value;
+	};
+	const layoutSlidesPerView = isSlideEffect
+		? Math.max( 1, resolve( 'slidesPerView', slidesPerViewDefault, 1 ) )
+		: 1;
+	const layoutSpaceBetween = isSlideEffect
+		? resolve( 'gap', gapDefault, 0 )
+		: 0;
+	const layoutSlidesPerGroup = isSlideEffect
+		? Math.max(
+				1,
+				Math.round(
+					resolve( 'slidesPerGroup', slidesPerGroupDefault, 1 )
+				)
+		  )
+		: 1;
+	const layoutCentered = isSlideEffect && !! attributes.centeredSlides;
+
+	useEffect( () => {
+		const swiperInstance = ablocksCarousel(
+			getRenderDomElement( `.ablocks-block-${ block_id }` ),
+			false,
+			{
+				slidesPerView: layoutSlidesPerView,
+				spaceBetween: layoutSpaceBetween,
+				slidesPerGroup: layoutSlidesPerGroup,
+				centeredSlides: layoutCentered,
+			}
+		);
+		// Tear the previous instance down before re-initialising, otherwise every
+		// toggle stacks another Swiper (and its listeners) on the same element.
+		// Inline styles are kept: the slides are editor-managed block wrappers.
+		return () => {
+			if ( swiperInstance && ! swiperInstance.destroyed ) {
+				swiperInstance.destroy( true, false );
+			}
+		};
+	}, [
+		pagination,
+		paginationClickable,
+		navigation,
+		layoutSlidesPerView,
+		layoutSpaceBetween,
+		layoutSlidesPerGroup,
+		layoutCentered,
+	] );
 	const handleNewSlide = () => {
 		const carouselChildBlock = createBlock( 'ablocks/carousel-child' );
 		insertBlock( carouselChildBlock, carouselSlideLength, clientId );

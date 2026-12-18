@@ -49,14 +49,16 @@ export default function Edit( props ) {
 			`{{WRAPPER}} .storeengine-product-single__content-item h2`,
 			getTitleCSS( attributes ),
 			getTitleCSS( attributes, 'Tablet' ),
-			getTitleCSS( attributes, 'Mobile' )
+			getTitleCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getTitleCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-product-single__content-item p`,
 			getDescriptionCSS( attributes ),
 			getDescriptionCSS( attributes, 'Tablet' ),
-			getDescriptionCSS( attributes, 'Mobile' )
+			getDescriptionCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getDescriptionCSS( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

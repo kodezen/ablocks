@@ -16,6 +16,17 @@ import './blocks/star-ratings/index';
 import './blocks/divider/index';
 import './blocks/counter/index';
 import './blocks/paragraph/index';
+import './blocks/atomic-shared/flex-item-filter';
+import './blocks/atomic-text/index';
+import './blocks/atomic-image/index';
+import './blocks/atomic-svg/index';
+import './blocks/atomic-div/index';
+import './blocks/atomic-flex/index';
+import './blocks/atomic-grid/index';
+import './blocks/atomic-button/index';
+import './blocks/atomic-divider/index';
+import './blocks/atomic-player/index';
+import './blocks/atomic-list/index';
 import './blocks/notice/index';
 import './blocks/spacer/index';
 import './blocks/video/index';
@@ -79,6 +90,7 @@ import './blocks/qr-code/index';
 import './blocks/chart/index';
 import './blocks/featured-image/index';
 import './blocks/breadcrumb/index';
+import './blocks/interactive-circle-infographic/index';
 
 // Form Builder
 import './blocks/form-builder/index';
@@ -124,6 +136,7 @@ import './blocks/academy-enroll-content/index';
 // Settings
 import './addons/block-settings-menu';
 import './addons/editor-bottom-panel/index';
+import './addons/breakpoint-switcher/index';
 import './addons/block-attribute-compatibility/index';
 import './template-importer/index';
 // storeEngine Blocks
@@ -141,6 +154,11 @@ import './blocks/storeengine-order-info/index';
 import './blocks/storeengine-billing-info/index';
 import './blocks/storeengine-shipping-info/index';
 import './blocks/storeengine-order-details/index';
+import './blocks/storeengine-funnel-checkout/index';
+import './blocks/storeengine-funnel-offer/index';
+import './blocks/storeengine-funnel-accept/index';
+import './blocks/storeengine-funnel-decline/index';
+import './blocks/storeengine-funnel-continue/index';
 import './blocks/storeengine-mini-cart/index';
 import './blocks/storeengine-cart-notice/index';
 import './blocks/storeengine-product-gallery/index';
@@ -150,6 +168,21 @@ import './blocks/storeengine-product-review/index';
 //text-path
 import './blocks/text-path/index';
 
+// Easy Content Manager Blocks
+import './blocks/ecm-bookmark-button/index';
+import './blocks/ecm-bookmark-badge/index';
+import './blocks/ecm-bookmark-list/index';
+import './blocks/ecm-bookmark-count/index';
+import './blocks/ecm-reaction-list/index';
+import './blocks/ecm-reaction/index';
+import './blocks/ecm-upvote/index';
+import './blocks/ecm-upvote-count/index';
+import './blocks/ecm-upvote-list/index';
+import './blocks/ecm-claim-button/index';
+import './blocks/ecm-claim-badge/index';
+import './blocks/ecm-claim-list/index';
+import './blocks/ecm-claim-count/index';
+
 import './addons/block-attribute-compatibility/index';
 // Dynamic Content
 import './addons/formats/dynamic-content/';
@@ -157,3 +190,16 @@ import './addons/text-highlight';
 import './addons/dynamic-content';
 import './addons/global-settings/index';
 import './utils/stores/dynamic-content-store';
+// Paste a Google Doc and get aBlocks blocks, with its images imported as WebP.
+import './utils/google-docs-paste';
+// Paste Markdown and get Atomic blocks (after Google Docs, which claims its own
+// pastes first; before atomic-paste, which would otherwise see Markdown text).
+import './utils/markdown-paste';
+// Keep an Atomic Text block when content is pasted into it (loaded after the
+// Google Docs handler, which claims a Docs paste before this one sees it).
+import './utils/atomic-paste';
+// Copied atomic blocks bring their global-class designs with them, so a paste
+// into another site keeps its look.
+import './utils/atomic-class-clipboard';
+// Stop id syncs and version stamps marking an untouched post as edited.
+import './utils/block-housekeeping';

@@ -93,6 +93,10 @@ $attributes = [
 		'type' => 'boolean',
 		'default' => true,
 	],
+	'allowLink' => [
+		'type' => 'boolean',
+		'default' => false,
+	],
 	// badge starts
 	'badgeText' => [
 		'type' => 'string',
@@ -332,6 +336,7 @@ $attributes = array_merge(
 	] ),
 	Dimensions::get_attribute( 'iconMargin', true ),
 	Link::get_attribute( 'iconLink' ),
+	Link::get_attribute( 'link' ),
 	Alignment::get_attribute( 'iconAlignment', true ),
 	// heading starts
 	Typography::get_attribute( 'headingTypography', true, [

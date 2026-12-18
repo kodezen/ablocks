@@ -12,87 +12,88 @@ import stripes from '../../../assets/images/divider-shapes/stripes.svg';
 import tress from '../../../assets/images/divider-shapes/trees.svg';
 import tribal from '../../../assets/images/divider-shapes/tribal.svg';
 import x from '../../../assets/images/divider-shapes/x.svg';
+import { __ } from '@wordpress/i18n';
 export const dividerPatternUrlOptions = [
 	{
-		label: 'dashed',
+		label: __( 'dashed', 'ablocks' ),
 		type: 'css-style',
 		value: 'dashed',
 		optionalStyleControls: [ 'weight', 'gap' ],
 	},
 	{
-		label: 'square',
+		label: __( 'square', 'ablocks' ),
 		value: square,
 		type: 'mask-style',
 		optionalStyleControls: [ 'size', 'gap' ],
 	},
 	{
-		label: 'slashes',
+		label: __( 'slashes', 'ablocks' ),
 		value: slashes,
 		type: 'mask-style',
 		optionalStyleControls: [ 'size', 'gap' ],
 	},
 	{
-		label: 'arrows',
+		label: __( 'arrows', 'ablocks' ),
 		value: arrows,
 		type: 'mask-style',
 		optionalStyleControls: [ 'size', 'gap' ],
 	},
 	{
-		label: 'pluses',
+		label: __( 'pluses', 'ablocks' ),
 		value: pluses,
 		type: 'mask-style',
 		optionalStyleControls: [ 'size', 'gap' ],
 	},
 	{
-		label: 'dots',
+		label: __( 'dots', 'ablocks' ),
 		value: dots,
 		type: 'mask-style',
 		optionalStyleControls: [ 'size', 'gap' ],
 	},
 	{
-		label: 'solid',
+		label: __( 'solid', 'ablocks' ),
 		type: 'css-style',
 		value: 'solid',
 		optionalStyleControls: [ 'weight', 'gap' ],
 	},
 	{
-		label: 'firTree',
+		label: __( 'firTree', 'ablocks' ),
 		value: firTree,
 		type: 'mask-style',
 		optionalStyleControls: [ 'size', 'gap' ],
 	},
 	{
-		label: 'halfRound',
+		label: __( 'halfRound', 'ablocks' ),
 		value: halfRound,
 		type: 'mask-style',
 		optionalStyleControls: [ 'size', 'gap' ],
 	},
 	{
-		label: 'leaves',
+		label: __( 'leaves', 'ablocks' ),
 		value: leaves,
 		type: 'mask-style',
 		optionalStyleControls: [ 'size', 'gap' ],
 	},
 	{
-		label: 'stripes',
+		label: __( 'stripes', 'ablocks' ),
 		value: stripes,
 		type: 'mask-style',
 		optionalStyleControls: [ 'size', 'gap' ],
 	},
 	{
-		label: 'tress',
+		label: __( 'tress', 'ablocks' ),
 		value: tress,
 		type: 'mask-style',
 		optionalStyleControls: [ 'size', 'gap' ],
 	},
 	{
-		label: 'tribal',
+		label: __( 'tribal', 'ablocks' ),
 		value: tribal,
 		type: 'mask-style',
 		optionalStyleControls: [ 'size', 'gap' ],
 	},
 	{
-		label: 'x',
+		label: __( 'x', 'ablocks' ),
 		value: x,
 		type: 'mask-style',
 		optionalStyleControls: [ 'size', 'gap' ],
@@ -100,13 +101,13 @@ export const dividerPatternUrlOptions = [
 ];
 
 export const dividerElementOptions = [
-	{ label: 'None', value: 'none' },
-	{ label: 'Text', value: 'text' },
-	{ label: 'Icon', value: 'icon' },
+	{ label: __( 'None', 'ablocks' ), value: 'none' },
+	{ label: __( 'Text', 'ablocks' ), value: 'text' },
+	{ label: __( 'Icon', 'ablocks' ), value: 'icon' },
 ];
 
 export const iconTypeOption = [
-	{ value: 'default', label: 'Default' },
-	{ value: 'stacked', label: 'Stacked' },
-	{ value: 'framed', label: 'Framed' },
+	{ value: 'default', label: __( 'Default', 'ablocks' ) },
+	{ value: 'stacked', label: __( 'Stacked', 'ablocks' ) },
+	{ value: 'framed', label: __( 'Framed', 'ablocks' ) },
 ];

@@ -8,6 +8,8 @@ import DescriptionSave from './components/description/save';
 import StarRatingSave from './components/star-rating/save';
 import ButtonSave from './components/button/save';
 import metadata from './block.json';
+import { decodeEntities } from '@wordpress/html-entities';
+import { isSafeLinkHref } from '@Controls/link-control/helper';
 
 const propTypes = {};
 
@@ -21,7 +23,17 @@ export default function Save( props ) {
 		allowDes,
 		allowRating,
 		allowButton,
+		allowLink,
+		link,
+		heading,
 	} = attributes;
+
+	const hasLinkOverlay = !! allowLink && isSafeLinkHref( link?.href );
+	// The overlay link has no text of its own, so name it after the heading.
+	const linkLabel =
+		hasLinkOverlay && allowHeading && typeof heading === 'string'
+			? decodeEntities( heading.replace( /<[^>]*>/g, '' ) ).trim()
+			: '';
 
 	const getAttribute = ( id ) => {
 		switch ( id ) {
@@ -46,6 +58,8 @@ export default function Save( props ) {
 				blockId={ block_id }
 				name={ metadata.name }
 				attributes={ attributes }
+				hasLinkOverlay={ hasLinkOverlay }
+				linkLabel={ linkLabel }
 			>
 				{ attributes.allowBadge ? <BadgeSave { ...props } /> : null }
 				{ /* icon part */ }

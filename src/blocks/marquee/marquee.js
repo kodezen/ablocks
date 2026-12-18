@@ -30,12 +30,15 @@ export class MarqueeHandler {
 			const animationName = isVertical
 				? 'marquee-scroll-vertical'
 				: 'marquee-scroll';
+			// The keyframes move content towards -X / -Y, i.e. left / up, when
+			// played 'normal'. 'left'/'right' are the attribute's legacy default
+			// values, saved before the options switched to 'normal'/'reverse'.
 			const animationDirection =
-				direction === 'up'
+				direction === 'down' ||
+				direction === 'reverse' ||
+				direction === 'right'
 					? 'reverse'
-					: direction === 'down'
-					? 'normal'
-					: direction;
+					: 'normal';
 
 			marqueeElement.style.setProperty(
 				'--ablocks-block-animation-speed',
@@ -68,8 +71,7 @@ export class MarqueeHandler {
 			clonedMarqueeInner.setAttribute( 'aria-hidden', 'true' );
 
 			marqueeElement.appendChild( clonedMarqueeInner );
-			// eslint-disable-next-line
-			requestAnimationFrame(() => {
+			const updateScrollDistance = () => {
 				if ( isVertical ) {
 					const totalHeight = marqueeInner.scrollHeight;
 					marqueeElement.style.setProperty(
@@ -83,11 +85,26 @@ export class MarqueeHandler {
 						`${ totalWidth + contentGap }px`
 					);
 				}
-			} );
+			};
+			// eslint-disable-next-line
+			requestAnimationFrame( updateScrollDistance );
+			// Images and web fonts can change the content size after the first
+			// measurement; a stale distance makes the loop jump every cycle.
+			if ( typeof window.ResizeObserver === 'function' ) {
+				new window.ResizeObserver( updateScrollDistance ).observe(
+					marqueeInner
+				);
+			}
 
 			if ( loop && loopCount > 0 ) {
 				let currentLoop = 0;
-				const handleAnimationIteration = () => {
+				// Both copies share one animation, so count iterations on the
+				// original only — listening on both counted every cycle twice.
+				const handleAnimationIteration = ( event ) => {
+					// Ignore iterations bubbling up from animated inner blocks.
+					if ( event.target !== marqueeInner ) {
+						return;
+					}
 					currentLoop++;
 					if ( currentLoop >= loopCount ) {
 						marqueeInner.style.animation = 'none';
@@ -97,18 +114,10 @@ export class MarqueeHandler {
 							'animationiteration',
 							handleAnimationIteration
 						);
-						clonedMarqueeInner.removeEventListener(
-							'animationiteration',
-							handleAnimationIteration
-						);
 					}
 				};
 
 				marqueeInner.addEventListener(
-					'animationiteration',
-					handleAnimationIteration
-				);
-				clonedMarqueeInner.addEventListener(
 					'animationiteration',
 					handleAnimationIteration
 				);

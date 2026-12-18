@@ -3,7 +3,7 @@ import Settings from './settings';
 import Render from './render';
 import CSSGenerator from '@Utils/css-generator';
 import CSSGenerator2 from '@Utils/css-generator2';
-import { getInnerBlockCSS } from './styling';
+import { getInnerBlockCSS, getMarqueeHeightCSS } from './styling';
 
 export default function Edit( props ) {
 	const { isSelected, attributes, setAttributes, clientId } = props;
@@ -45,11 +45,27 @@ export default function Edit( props ) {
 			return '';
 		}
 
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block-marquee .ablocks-block-marquee__children-child',
 			getInnerBlockCSS( attributes ),
 			getInnerBlockCSS( attributes, 'Tablet' ),
-			getInnerBlockCSS( attributes, 'Mobile' )
+			getInnerBlockCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getInnerBlockCSS( attributes, device ) )
+		);
+
+		cssGenerator.addClassStyles(
+			'{{WRAPPER}}',
+			getMarqueeHeightCSS( attributes ),
+			getMarqueeHeightCSS( attributes, 'Tablet' ),
+			getMarqueeHeightCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) =>
+				getMarqueeHeightCSS( attributes, device )
+			)
 		);
 
 		return cssGenerator.generateCSS();

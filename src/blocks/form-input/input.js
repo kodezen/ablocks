@@ -1,9 +1,17 @@
 import { __ } from '@wordpress/i18n';
 
 function ablocksInput( element ) {
+
 	const input = element?.querySelector( '.ablocks-form-builder__input' );
 	const checkRequired = element?.getAttribute( 'data-required' );
 	const inputType = input?.getAttribute( 'type' );
+
+	// Use the saved Error Message attribute (rendered into the DOM), falling
+	// back to the localized default when no custom message was set.
+	const requiredErrorMsg =
+		element
+			?.querySelector( '.ablocks-block-error-msg' )
+			?.textContent?.trim() || __( 'This field is required', 'ablocks' );
 
 	// Email validation regex
 	const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -30,10 +38,7 @@ function ablocksInput( element ) {
 						'.ablocks-block-error-msg'
 					);
 					if ( errorDiv ) {
-						errorDiv.textContent = __(
-							'This field is required',
-							'ablocks'
-						);
+						errorDiv.textContent = requiredErrorMsg;
 					}
 				} else if (
 					inputType === 'email' &&
@@ -109,9 +114,7 @@ function ablocksInput( element ) {
 					);
 					if ( errorDiv ) {
 						errorDiv.textContent =
-							checkRequired === 'true'
-								? __( 'This field is required', 'ablocks' )
-								: '';
+							checkRequired === 'true' ? requiredErrorMsg : '';
 					}
 				}
 			} else if ( checkRequired === 'true' ) {
@@ -120,10 +123,7 @@ function ablocksInput( element ) {
 					'.ablocks-block-error-msg'
 				);
 				if ( errorDiv ) {
-					errorDiv.textContent = __(
-						'This field is required',
-						'ablocks'
-					);
+					errorDiv.textContent = requiredErrorMsg;
 				}
 			} else {
 				element.classList.remove( 'error-msg' );

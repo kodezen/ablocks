@@ -1,21 +1,24 @@
+import { __ } from '@wordpress/i18n';
 export const emailGenericTags = [
 	{
-		label: 'User Email',
+		label: __( 'User Email', 'ablocks' ),
 		value: 'user_email',
 	},
 	{
-		label: 'Admin Email',
+		label: __( 'Admin Email', 'ablocks' ),
 		value: 'admin_email',
 	},
 ];
 export const subjectGenericTags = [
-	{ label: 'All Data', value: 'all-data' },
+	{ label: __( 'All Data', 'ablocks' ), value: 'all-fields' },
 	{
-		label: 'Site Title',
-		value: 'site_title',
+		label: __( 'Site Name', 'ablocks' ),
+		value: 'site_name',
 	},
+];
+export const GenericTagsRemoveAllData = [
 	{
-		label: 'Site Name',
+		label: __( 'Site Name', 'ablocks' ),
 		value: 'site_name',
 	},
 ];

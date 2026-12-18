@@ -23,14 +23,16 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}}',
 			$this->get_wrapper_css( $attributes ),
 			$this->get_wrapper_css( $attributes, 'Tablet' ),
-			$this->get_wrapper_css( $attributes, 'Mobile' )
+			$this->get_wrapper_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_wrapper_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-heading-text',
 			$this->get_heading_text_css( $attributes ),
 			$this->get_heading_text_css( $attributes, 'Tablet' ),
-			$this->get_heading_text_css( $attributes, 'Mobile' )
+			$this->get_heading_text_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_heading_text_css( $attributes, $device ); } )
 		);
 
 		$desktop_heading_a_styles = $this->get_heading_a_css( $attributes );
@@ -43,21 +45,24 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}} .ablocks-animated-text path',
 			$this->get_svg_path_css( $attributes ),
 			$this->get_svg_path_css( $attributes, 'Tablet' ),
-			$this->get_svg_path_css( $attributes, 'Mobile' )
+			$this->get_svg_path_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_svg_path_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-animated-text',
 			$this->get_heading_general_css( $attributes ),
 			$this->get_heading_general_css( $attributes, 'Tablet' ),
-			$this->get_heading_general_css( $attributes, 'Mobile' )
+			$this->get_heading_general_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_heading_general_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-animated-text-wrapper',
 			$this->get_heading_animated_css( $attributes ),
 			$this->get_heading_animated_css( $attributes, 'Tablet' ),
-			$this->get_heading_animated_css( $attributes, 'Mobile' )
+			$this->get_heading_animated_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_heading_animated_css( $attributes, $device ); } )
 		);
 
 		return $css_generator->generate_css();
@@ -68,14 +73,16 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}}',
 			$this->get_wrapper_css( $attributes ),
 			$this->get_wrapper_css( $attributes, 'Tablet' ),
-			$this->get_wrapper_css( $attributes, 'Mobile' )
+			$this->get_wrapper_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_wrapper_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-heading-text',
 			$this->get_heading_text_css( $attributes ),
 			$this->get_heading_text_css( $attributes, 'Tablet' ),
-			$this->get_heading_text_css( $attributes, 'Mobile' )
+			$this->get_heading_text_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_heading_text_css( $attributes, $device ); } )
 		);
 		$desktop_heading_a_styles = $this->get_heading_a_css( $attributes );
 		$css_generator->add_class_styles(
@@ -87,21 +94,24 @@ class Block extends BlockBaseAbstract {
 				'{{WRAPPER}} .ablocks-animated-text path',
 				$this->get_svg_path_css( $attributes ),
 				$this->get_svg_path_css( $attributes, 'Tablet' ),
-				$this->get_svg_path_css( $attributes, 'Mobile' )
+				$this->get_svg_path_css( $attributes, 'Mobile' ),
+				$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_svg_path_css( $attributes, $device ); } )
 			);
 
 			$css_generator->add_class_styles(
 				'{{WRAPPER}} .ablocks-animated-text',
 				$this->get_heading_general_css( $attributes ),
 				$this->get_heading_general_css( $attributes, 'Tablet' ),
-				$this->get_heading_general_css( $attributes, 'Mobile' )
+				$this->get_heading_general_css( $attributes, 'Mobile' ),
+				$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_heading_general_css( $attributes, $device ); } )
 			);
 
 			$css_generator->add_class_styles(
 				'{{WRAPPER}} .ablocks-animated-text-wrapper',
 				$this->get_heading_animated_css( $attributes ),
 				$this->get_heading_animated_css( $attributes, 'Tablet' ),
-				$this->get_heading_animated_css( $attributes, 'Mobile' )
+				$this->get_heading_animated_css( $attributes, 'Mobile' ),
+				$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_heading_animated_css( $attributes, $device ); } )
 			);
 		}//end if
 
@@ -144,14 +154,15 @@ class Block extends BlockBaseAbstract {
 		if ( ! $title ) {
 			return '';
 		}
+		$allowed_tags = [ 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'span', 'div' ];
 		$tag_name = 'h2';
-		if ( ! empty( $attributes['headingTag'] ) ) {
-			$tag_name = $attributes['headingTag'];
+		if ( ! empty( $attributes['headingTag'] ) && in_array( strtolower( $attributes['headingTag'] ), $allowed_tags, true ) ) {
+			$tag_name = strtolower( $attributes['headingTag'] );
 		}
 		return sprintf(
 			'<%1$s>%2$s</%1$s>',
 			$tag_name,
-			$title
+			esc_html( $title )
 		);
 	}
 
@@ -195,10 +206,29 @@ class Block extends BlockBaseAbstract {
 		);
 	}
 
+	/**
+	 * Word gap around the animated part: the saved markup has no whitespace
+	 * between the starting text, the animated wrapper and the ending text.
+	 * Mirrors getAnimatedTextGapCSS() in src/blocks/heading/styling.js.
+	 */
+	public function get_animated_text_gap_css( $attributes ) {
+		$css      = [];
+		$starting = isset( $attributes['startingText'] ) && is_string( $attributes['startingText'] ) ? $attributes['startingText'] : '';
+		$ending   = isset( $attributes['endingText'] ) && is_string( $attributes['endingText'] ) ? $attributes['endingText'] : '';
+		if ( '' !== trim( $starting ) && ! preg_match( '/\s$/u', $starting ) ) {
+			$css['margin-left'] = '0.25em';
+		}
+		if ( '' !== trim( $ending ) && ! preg_match( '/^\s/u', $ending ) ) {
+			$css['margin-right'] = '0.25em';
+		}
+		return $css;
+	}
+
 	public function get_heading_animated_css( $attributes, $device = '' ) {
 		$typography_value = isset( $attributes['animatedTypography'] ) ? $attributes['animatedTypography'] : [];
 		$stroke_unit_value = isset( $attributes['animatedTextStroke'] ) ? $attributes['animatedTextStroke'] : [];
 		return array_merge(
+			'' === $device ? $this->get_animated_text_gap_css( $attributes ) : [],
 			[ 'color' => Color::get_css( isset( $attributes['animatedTextColor'] ) ? $attributes['animatedTextColor'] : '' ) ],
 			Typography::get_css( $typography_value, '', $device ),
 			TextStroke::get_css( $stroke_unit_value, '', $device ),

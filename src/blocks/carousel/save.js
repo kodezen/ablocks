@@ -28,6 +28,8 @@ export default function Save( props ) {
 		effect,
 		slidesPerView,
 		gap,
+		slidesPerGroup,
+		centeredSlides,
 		carouselSlideLength,
 	} = attributes;
 	const swiperOptions = {
@@ -42,6 +44,11 @@ export default function Save( props ) {
 		mousewheel,
 		speed,
 	};
+	// New options are written only when used, so blocks saved before they
+	// existed keep serializing to the same markup (no validation errors).
+	if ( centeredSlides && effect === 'slide' ) {
+		swiperFrontendOptions.centeredSlides = true;
+	}
 	if ( reverseDirection ) {
 		swiperFrontendOptions.initialSlide = carouselSlideLength - 1;
 	}
@@ -74,6 +81,10 @@ export default function Save( props ) {
 		valueMobile: 0,
 		valueTablet: 0,
 	} );
+	const hasSlidesPerGroup = Object.keys( slidesPerGroup || {} ).some(
+		( key ) =>
+			! [ '', null, undefined, 1, '1' ].includes( slidesPerGroup[ key ] )
+	);
 	return (
 		<React.Fragment>
 			<SaveContainer
@@ -91,6 +102,11 @@ export default function Save( props ) {
 						storingSlidesPerView
 					) }
 					data-swiper-gap={ JSON.stringify( storingGap ) }
+					data-swiper-slides-per-group={
+						hasSlidesPerGroup
+							? JSON.stringify( slidesPerGroup )
+							: undefined
+					}
 				>
 					<div className="swiper-wrapper">
 						<InnerBlocks.Content />

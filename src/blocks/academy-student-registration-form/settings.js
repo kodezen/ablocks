@@ -48,7 +48,7 @@ export default function Settings( props ) {
 						initialOpen={ true }
 					>
 						<ControlLabel
-							label="Input Field Label"
+							label={ __( 'Input Field Label', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -62,7 +62,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -94,7 +94,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Input Field"
+							label={ __( 'Input Field', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -121,7 +121,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Border"
+							label={ __( 'Border', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -145,7 +145,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Padding"
+							label={ __( 'Padding', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -158,7 +158,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Border"
+							label={ __( 'Border', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -183,7 +183,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -234,7 +234,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Padding"
+							label={ __( 'Padding', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -247,7 +247,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Border"
+							label={ __( 'Border', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>

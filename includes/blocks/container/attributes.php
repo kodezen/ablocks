@@ -28,6 +28,10 @@ $attributes = [
 		'type' => 'boolean',
 		'default' => false,
 	],
+	'ignoreAutoLayout' => [
+		'type' => 'boolean',
+		'default' => false,
+	],
 
 	'direction' => [
 		'type' => 'string',

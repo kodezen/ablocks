@@ -24,9 +24,7 @@ class ABlocksLottie {
 				return this.element.getAttribute( 'data-asset-url' );
 			case 'default':
 			default:
-				return (
-					this.element.getAttribute( 'data-asset-url' )
-				);
+				return this.element.getAttribute( 'data-asset-url' );
 		}
 	}
 

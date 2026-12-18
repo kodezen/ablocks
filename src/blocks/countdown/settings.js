@@ -75,6 +75,11 @@ export default function Settings( props ) {
 		numberAndLabelGap,
 		boxBackgroundColor,
 		padding,
+		evergreen,
+		evergreenDays,
+		evergreenHours,
+		evergreenMinutes,
+		evergreenRestart,
 	} = attributes;
 	return (
 		<React.Fragment>
@@ -173,12 +178,67 @@ export default function Settings( props ) {
 											boxColumGapDefaultAttributeValue
 										}
 									/>
-									<ABlocksDateTimerPicker
-										label={ __( 'Select Date', 'ablocks' ) }
+									<ABlocksToggleControl
+										label={ __( 'Evergreen Timer', 'ablocks' ) }
+										attributeValue={ evergreen }
 										setAttributes={ setAttributes }
-										attributeValue={ targetTime }
-										attributeName="targetTime"
+										attributeName="evergreen"
+										isResponsive={ false }
 									/>
+									{ evergreen ? (
+										<>
+											<ABlocksRangeControl
+												label={ __( 'Days', 'ablocks' ) }
+												isResponsive={ false }
+												hasUnit={ false }
+												attributeName="evergreenDays"
+												attributeValue={ evergreenDays }
+												setAttributes={ setAttributes }
+												min={ 0 }
+												max={ 365 }
+												step={ 1 }
+												isInline={ false }
+											/>
+											<ABlocksRangeControl
+												label={ __( 'Hours', 'ablocks' ) }
+												isResponsive={ false }
+												hasUnit={ false }
+												attributeName="evergreenHours"
+												attributeValue={ evergreenHours }
+												setAttributes={ setAttributes }
+												min={ 0 }
+												max={ 23 }
+												step={ 1 }
+												isInline={ false }
+											/>
+											<ABlocksRangeControl
+												label={ __( 'Minutes', 'ablocks' ) }
+												isResponsive={ false }
+												hasUnit={ false }
+												attributeName="evergreenMinutes"
+												attributeValue={ evergreenMinutes }
+												setAttributes={ setAttributes }
+												min={ 0 }
+												max={ 59 }
+												step={ 1 }
+												isInline={ false }
+											/>
+											<ABlocksToggleControl
+												label={ __( 'Restart After Expiry', 'ablocks' ) }
+												attributeValue={ evergreenRestart }
+												setAttributes={ setAttributes }
+												attributeName="evergreenRestart"
+												isResponsive={ false }
+											/>
+										</>
+									) : (
+										<ABlocksDateTimerPicker
+											label={ __( 'Select Date', 'ablocks' ) }
+											setAttributes={ setAttributes }
+											attributeValue={ targetTime }
+											attributeName="targetTime"
+										/>
+									) }
 									<Separator />
 
 									<ABlocksToggleControl
@@ -290,7 +350,7 @@ export default function Settings( props ) {
 									/>
 									<Separator margin="30" />
 									<ControlLabel
-										label="Border"
+										label={ __( 'Border', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>

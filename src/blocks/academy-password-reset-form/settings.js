@@ -98,7 +98,7 @@ export default function Settings( props ) {
 									/>
 									<ABlocksToggleControl
 										isResponsive={ false }
-										label="Show Logged in message"
+										label={ __( 'Show Logged in message', 'ablocks' ) }
 										attributeValue={
 											show_logged_in_message
 										}
@@ -147,7 +147,7 @@ export default function Settings( props ) {
 									/>
 									<Separator />
 									<ControlLabel
-										label="Padding"
+										label={ __( 'Padding', 'ablocks' ) }
 										isHeader={ true }
 										isResponsive={ false }
 									/>
@@ -160,7 +160,7 @@ export default function Settings( props ) {
 									/>
 									<Separator />
 									<ControlLabel
-										label="Border"
+										label={ __( 'Border', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -179,7 +179,7 @@ export default function Settings( props ) {
 						initialOpen={ false }
 					>
 						<ControlLabel
-							label="Form Header Title"
+							label={ __( 'Form Header Title', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -200,7 +200,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Form Footer Title"
+							label={ __( 'Form Footer Title', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -226,7 +226,7 @@ export default function Settings( props ) {
 						initialOpen={ false }
 					>
 						<ControlLabel
-							label="Label Option"
+							label={ __( 'Label Option', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -247,7 +247,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Input Field Option"
+							label={ __( 'Input Field Option', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -268,7 +268,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Padding"
+							label={ __( 'Padding', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -281,7 +281,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Border"
+							label={ __( 'Border', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -306,7 +306,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -360,7 +360,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Padding"
+							label={ __( 'Padding', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -373,7 +373,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Border"
+							label={ __( 'Border', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>

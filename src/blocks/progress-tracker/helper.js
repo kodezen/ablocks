@@ -2,17 +2,17 @@ import { __ } from '@wordpress/i18n';
 
 export const alignmentOptions = [
 	{
-		label: 'left',
+		label: __( 'left', 'ablocks' ),
 		value: 'left',
 		icon: 'left',
 	},
 	{
-		label: 'center',
+		label: __( 'center', 'ablocks' ),
 		value: 'center',
 		icon: 'center',
 	},
 	{
-		label: 'right',
+		label: __( 'right', 'ablocks' ),
 		value: 'right',
 		icon: 'right',
 	},

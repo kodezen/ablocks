@@ -96,6 +96,24 @@ import storeengineProductGalleryAttributes from '@Blocks/storeengine-product-gal
 import storeengineProductSummaryAttributes from '@Blocks/storeengine-product-summary/attributes';
 import storeengineProductDescriptionAttributes from '@Blocks/storeengine-product-description/attributes';
 import storeengineProductReviewAttributes from '@Blocks/storeengine-product-review/attributes';
+import storeengineFunnelCheckoutAttributes from '@Blocks/storeengine-funnel-checkout/attributes';
+import storeengineFunnelOfferAttributes from '@Blocks/storeengine-funnel-offer/attributes';
+import storeengineFunnelAcceptAttributes from '@Blocks/storeengine-funnel-accept/attributes';
+import storeengineFunnelDeclineAttributes from '@Blocks/storeengine-funnel-decline/attributes';
+
+import ecmBookmarkButtonAttributes from '@Blocks/ecm-bookmark-button/attributes';
+import ecmBookmarkBadgeAttributes from '@Blocks/ecm-bookmark-badge/attributes';
+import ecmBookmarkListAttributes from '@Blocks/ecm-bookmark-list/attributes';
+import ecmBookmarkCountAttributes from '@Blocks/ecm-bookmark-count/attributes';
+import ecmReactionListAttributes from '@Blocks/ecm-reaction-list/attributes';
+import ecmReactionAttributes from '@Blocks/ecm-reaction/attributes';
+import ecmUpvoteAttributes from '@Blocks/ecm-upvote/attributes';
+import ecmUpvoteCountAttributes from '@Blocks/ecm-upvote-count/attributes';
+import ecmUpvoteListAttributes from '@Blocks/ecm-upvote-list/attributes';
+import ecmClaimButtonAttributes from '@Blocks/ecm-claim-button/attributes';
+import ecmClaimBadgeAttributes from '@Blocks/ecm-claim-badge/attributes';
+import ecmClaimListAttributes from '@Blocks/ecm-claim-list/attributes';
+import ecmClaimCountAttributes from '@Blocks/ecm-claim-count/attributes';
 
 import playerAttributes from '@Blocks/player/attributes';
 
@@ -199,6 +217,25 @@ const allAttributes = {
 	'storeengine-product-summary': storeengineProductSummaryAttributes,
 	'storeengine-product-description': storeengineProductDescriptionAttributes,
 	'storeengine-product-review': storeengineProductReviewAttributes,
+	'storeengine-funnel-checkout': storeengineFunnelCheckoutAttributes,
+	'storeengine-funnel-offer': storeengineFunnelOfferAttributes,
+	'storeengine-funnel-accept': storeengineFunnelAcceptAttributes,
+	'storeengine-funnel-decline': storeengineFunnelDeclineAttributes,
+
+	// Easy Content Manager Blocks
+	'ecm-bookmark-button': ecmBookmarkButtonAttributes,
+	'ecm-bookmark-badge': ecmBookmarkBadgeAttributes,
+	'ecm-bookmark-list': ecmBookmarkListAttributes,
+	'ecm-bookmark-count': ecmBookmarkCountAttributes,
+	'ecm-reaction-list': ecmReactionListAttributes,
+	'ecm-reaction': ecmReactionAttributes,
+	'ecm-upvote': ecmUpvoteAttributes,
+	'ecm-upvote-count': ecmUpvoteCountAttributes,
+	'ecm-upvote-list': ecmUpvoteListAttributes,
+	'ecm-claim-button': ecmClaimButtonAttributes,
+	'ecm-claim-badge': ecmClaimBadgeAttributes,
+	'ecm-claim-list': ecmClaimListAttributes,
+	'ecm-claim-count': ecmClaimCountAttributes,
 };
 
 export default allAttributes;

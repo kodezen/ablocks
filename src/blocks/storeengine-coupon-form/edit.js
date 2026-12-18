@@ -53,19 +53,22 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .storeengine-apply-coupon-form-shortcode .storeengine-ajax-apply-coupon-form',
 			getCouponFormCSS( attributes ),
 			getCouponFormCSS( attributes, 'Tablet' ),
-			getCouponFormCSS( attributes, 'Mobile' )
+			getCouponFormCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getCouponFormCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .storeengine-apply-coupon-form-shortcode .storeengine-ajax-apply-coupon-form input[type=text]',
 			getCouponFormInputCSS( attributes ),
 			getCouponFormInputCSS( attributes, 'Tablet' ),
-			getCouponFormInputCSS( attributes, 'Mobile' )
+			getCouponFormInputCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getCouponFormInputCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .storeengine-apply-coupon-form-shortcode .storeengine-ajax-apply-coupon-form input[type=submit]',
 			getCouponFormButtonCSS( attributes ),
 			getCouponFormButtonCSS( attributes, 'Tablet' ),
-			getCouponFormButtonCSS( attributes, 'Mobile' )
+			getCouponFormButtonCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getCouponFormButtonCSS( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

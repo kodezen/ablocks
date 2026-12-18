@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import metadata from './block.json';
 import RenderContainer from '@Components/block-container/render2';
 import { InnerBlocks, BlockControls } from '@wordpress/block-editor';
@@ -28,6 +28,7 @@ export default function Render( props ) {
 		placePrice,
 		priceTag,
 		priceAlignment,
+		priceAlignmentCustom,
 	} = attributes;
 
 	const newDevice = GetDeviceType();
@@ -68,6 +69,7 @@ export default function Render( props ) {
 					placePrice,
 					priceTag,
 					priceAlignment,
+					priceAlignmentCustom,
 				} );
 			} );
 		}
@@ -105,22 +107,42 @@ export default function Render( props ) {
 		placePrice,
 		priceTag,
 		priceAlignment,
+		priceAlignmentCustom,
 	] );
 
+	// Alignment also sets the text alignment of title, description and price
+	// for the current device — except the price once the user has picked a
+	// Price alignment of its own.
+	const isFirstAlignmentRun = useRef( true );
 	useEffect( () => {
-		if ( alignment[ 'value' + device ] === 'flex-start' ) {
-			titleAlignment[ 'value' + device ] = 'left';
-			descriptionAlignment[ 'value' + device ] = 'left';
-			priceAlignment[ 'value' + device ] = 'left';
-		} else if ( alignment[ 'value' + device ] === 'flex-end' ) {
-			titleAlignment[ 'value' + device ] = 'right';
-			descriptionAlignment[ 'value' + device ] = 'right';
-			priceAlignment[ 'value' + device ] = 'right';
-		} else if ( alignment[ 'value' + device ] === 'center' ) {
-			titleAlignment[ 'value' + device ] = 'center';
-			descriptionAlignment[ 'value' + device ] = 'center';
-			priceAlignment[ 'value' + device ] = 'center';
+		if ( isFirstAlignmentRun.current ) {
+			isFirstAlignmentRun.current = false;
+			return;
 		}
+		const textAlignment = {
+			'flex-start': 'left',
+			center: 'center',
+			'flex-end': 'right',
+		}[ alignment[ 'value' + device ] ];
+		if ( ! textAlignment ) {
+			return;
+		}
+		const key = 'value' + device;
+		setAttributes( {
+			titleAlignment: { ...titleAlignment, [ key ]: textAlignment },
+			descriptionAlignment: {
+				...descriptionAlignment,
+				[ key ]: textAlignment,
+			},
+			...( priceAlignmentCustom
+				? {}
+				: {
+						priceAlignment: {
+							...priceAlignment,
+							[ key ]: textAlignment,
+						},
+				  } ),
+		} );
 	}, [ alignment ] );
 
 	return (

@@ -17,6 +17,7 @@ import ABlocksTextareaControl from '@Controls/textarea';
 import ABlocksToggleControl from '@Controls/toggleButton';
 import ABlocksRangeControl from '@Controls/range';
 import GetDeviceType from '@Utils/get-device-type';
+import ABlockLinkControl from '@Controls/link-control';
 
 // colors
 import ABlocksAlignmentControl from '@Controls/alignment';
@@ -34,49 +35,49 @@ import {
 
 export const markerTypeOptions = [
 	{
-		label: 'None',
+		label: __( 'None', 'ablocks' ),
 		value: 'none',
 	},
 	{
-		label: 'Icon',
+		label: __( 'Icon', 'ablocks' ),
 		value: 'Icon',
 	},
 	{
-		label: 'Shapes',
+		label: __( 'Shapes', 'ablocks' ),
 		value: 'Shapes',
 	},
 	{
-		label: 'Emoji',
+		label: __( 'Emoji', 'ablocks' ),
 		value: 'Emoji',
 	},
 ];
 export const shapeTypeOptions = [
 	{
-		label: 'None',
+		label: __( 'None', 'ablocks' ),
 		value: 'none',
 	},
 	{
-		label: 'Square',
+		label: __( 'Square', 'ablocks' ),
 		value: 'solid',
 	},
 	{
-		label: 'Circle',
+		label: __( 'Circle', 'ablocks' ),
 		value: 'dotted',
 	},
 	{
-		label: 'Double',
+		label: __( 'Double', 'ablocks' ),
 		value: 'double',
 	},
 	{
-		label: 'Ridge',
+		label: __( 'Ridge', 'ablocks' ),
 		value: 'ridge',
 	},
 	{
-		label: 'Inset',
+		label: __( 'Inset', 'ablocks' ),
 		value: 'inset',
 	},
 	{
-		label: 'Outset',
+		label: __( 'Outset', 'ablocks' ),
 		value: 'outset',
 	},
 ];
@@ -107,6 +108,7 @@ export default function Settings( props ) {
 		weight,
 		width,
 		size,
+		link,
 	} = attributes;
 	const deviceType = GetDeviceType();
 
@@ -183,12 +185,12 @@ export default function Settings( props ) {
 										isResponsive={ true }
 										options={ [
 											{
-												label: 'left',
+												label: __( 'left', 'ablocks' ),
 												value: 'row',
 												icon: 'left',
 											},
 											{
-												label: 'right',
+												label: __( 'right', 'ablocks' ),
 												value: 'row-reverse',
 												icon: 'right',
 											},
@@ -238,12 +240,12 @@ export default function Settings( props ) {
 										isResponsive={ true }
 										options={ [
 											{
-												label: 'left',
+												label: __( 'left', 'ablocks' ),
 												value: 'row',
 												icon: 'left',
 											},
 											{
-												label: 'right',
+												label: __( 'right', 'ablocks' ),
 												value: 'row-reverse',
 												icon: 'right',
 											},
@@ -302,12 +304,12 @@ export default function Settings( props ) {
 										isResponsive={ true }
 										options={ [
 											{
-												label: 'left',
+												label: __( 'left', 'ablocks' ),
 												value: 'row',
 												icon: 'left',
 											},
 											{
-												label: 'right',
+												label: __( 'right', 'ablocks' ),
 												value: 'row-reverse',
 												icon: 'right',
 											},
@@ -394,7 +396,13 @@ export default function Settings( props ) {
 										attributeName="advanceListItemText"
 										attributeValue={ advanceListItemText }
 										setAttributes={ setAttributes }
-										placeholder={ __( 'Enter your title' ) }
+										placeholder={ __( 'Enter your title', 'ablocks' ) }
+									/>
+									<ABlockLinkControl
+										label={ __( 'Link', 'ablocks' ) }
+										attributeName="link"
+										attributeValue={ link }
+										setAttributes={ setAttributes }
 									/>
 									<ABlocksSelectControl
 										label={ __( 'HTML Tag', 'ablocks' ) }
@@ -411,11 +419,11 @@ export default function Settings( props ) {
 										label={ __( 'Sizes', 'ablocks' ) }
 										isResponsive={ false }
 										options={ [
-											{ label: 'Small', value: 'sm' },
-											{ label: 'Medium', value: 'md' },
-											{ label: 'Large', value: 'lg' },
+											{ label: __( 'Small', 'ablocks' ), value: 'sm' },
+											{ label: __( 'Medium', 'ablocks' ), value: 'md' },
+											{ label: __( 'Large', 'ablocks' ), value: 'lg' },
 											{
-												label: 'Extra Large',
+												label: __( 'Extra Large', 'ablocks' ),
 												value: 'xl',
 											},
 										] }
@@ -427,7 +435,7 @@ export default function Settings( props ) {
 									/>
 									<ABlocksToggleControl
 										isResponsive={ false }
-										label="Drop caps"
+										label={ __( 'Drop caps', 'ablocks' ) }
 										attributeValue={ attributes.dropCaps }
 										setAttributes={ setAttributes }
 										attributeName="dropCaps"

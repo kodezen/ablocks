@@ -83,17 +83,17 @@ export default function Settings( props ) {
 										isInline={ false }
 										options={ [
 											{
-												label: 'left',
+												label: __( 'Left', 'ablocks' ),
 												value: 'left',
 												icon: 'left',
 											},
 											{
-												label: 'center',
+												label: __( 'Center', 'ablocks' ),
 												value: 'center',
 												icon: 'center',
 											},
 											{
-												label: 'right',
+												label: __( 'Right', 'ablocks' ),
 												value: 'right',
 												icon: 'right',
 											},
@@ -147,7 +147,7 @@ export default function Settings( props ) {
 									/>
 									<Separator />
 									<ControlLabel
-										label="Color"
+										label={ __( 'Color', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -243,7 +243,7 @@ export default function Settings( props ) {
 
 									<Separator />
 									<ControlLabel
-										label="Border"
+										label={ __( 'Border', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -266,7 +266,7 @@ export default function Settings( props ) {
 									/>
 									<Separator />
 									<ControlLabel
-										label="Box shadow"
+										label={ __( 'Box shadow', 'ablocks' ) }
 										isHeader={ true }
 										isResponsive={ false }
 									/>

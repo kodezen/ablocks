@@ -25,29 +25,86 @@ class ABImageHotspot {
 	// Initialize pins with event listeners
 	initPins() {
 		this.pins.forEach( ( pin, index ) => {
-			const xAxis = pin.dataset.xaxis;
-			const yAxis = pin.dataset.yaxis;
 			const trigger = pin.dataset.trigger;
 
-			// Set left and top position of the pin
-			pin.style.left = `${ xAxis }%`;
-			pin.style.top = `${ yAxis }%`;
+			this.updatePinPosition( pin );
 
-			// Event listener based on the trigger type
 			if ( trigger === 'onClick' ) {
 				pin.addEventListener( 'click', () =>
-					this.handleTooltip( index, xAxis, yAxis )
+					this.handleTooltip( index, pin )
 				);
 			} else {
 				pin.addEventListener( 'mouseover', () =>
-					this.handleTooltip( index, xAxis, yAxis )
+					this.handleTooltip( index, pin )
 				);
+			}
+		} );
+
+		window.addEventListener( 'resize', () => {
+			this.pins.forEach( ( pin ) => this.updatePinPosition( pin ) );
+			if ( this.activeTooltipIndex !== null ) {
+				const activePin = this.pins[ this.activeTooltipIndex ];
+				if ( activePin ) {
+					this.updateTooltipPosition( activePin );
+				}
 			}
 		} );
 	}
 
+	getResponsiveAxis( pin ) {
+		const w = window.innerWidth;
+		const xData = JSON.parse( pin.dataset.xaxis );
+		const yData = JSON.parse( pin.dataset.yaxis );
+		const xAxis = w <= 480
+			? ( xData.mobile ?? xData.tablet ?? xData.desktop )
+			: w <= 800
+			? ( xData.tablet ?? xData.desktop )
+			: xData.desktop;
+		const yAxis = w <= 480
+			? ( yData.mobile ?? yData.tablet ?? yData.desktop )
+			: w <= 800
+			? ( yData.tablet ?? yData.desktop )
+			: yData.desktop;
+		return { xAxis, yAxis };
+	}
+
+	updatePinPosition( pin ) {
+		const { xAxis, yAxis } = this.getResponsiveAxis( pin );
+		pin.style.left = `${ xAxis }%`;
+		pin.style.top = `${ yAxis }%`;
+	}
+
+	updateTooltipPosition( pin ) {
+		
+		const { xAxis, yAxis } = this.getResponsiveAxis( pin );
+		let newLeft = parseFloat( xAxis );
+		let newTop = parseFloat( yAxis );
+
+		this.tooltipContent.style.left = `${ newLeft }%`;
+		this.tooltipContent.style.top = `${ newTop }%`;
+		this.tooltipContent.style.display = 'block';
+
+		const tooltipRect = this.tooltipContent.getBoundingClientRect();
+		const screenWidth = window.innerWidth;
+		const screenHeight = window.innerHeight;
+		if ( tooltipRect.left < 0 ) {
+			newLeft = 5;
+		} else if ( tooltipRect.right > screenWidth ) {
+			newLeft = 95;
+		}
+
+		if ( tooltipRect.top < 0 ) {
+			newTop = 5;
+		} else if ( tooltipRect.bottom > screenHeight ) {
+			newTop = 95;
+		}
+         //now all will all position responsive so no need this out auto adjustment desk to tab mob value
+		// this.tooltipContent.style.left = `${ newLeft }%`;
+		// this.tooltipContent.style.top = `${ newTop }%`;
+	}
+
 	// Handle the tooltip display logic
-	handleTooltip( tooltipIndex, xAxis, yAxis ) {
+	handleTooltip( tooltipIndex, pin ) {
 		const hotspotChildElement = this.element.querySelectorAll(
 			'.ablocks-block--image-hotspot-child'
 		);
@@ -56,7 +113,6 @@ class ABImageHotspot {
 			return;
 		}
 
-		// add eventlistener to .ablocks-icon ablocks-icon--close.. onclick hide tooltip
 		const closeIcon = this.tooltipContent.querySelector(
 			'.ablocks-icon.ablocks-icon--close'
 		);
@@ -64,7 +120,6 @@ class ABImageHotspot {
 			this.tooltipContent.style.display = 'none';
 		} );
 
-		// Hide previously active tooltip if it exists
 		if ( this.activeTooltipIndex !== null ) {
 			const activeChildContainer =
 				hotspotChildElement[ this.activeTooltipIndex ]?.children[ 0 ];
@@ -76,7 +131,6 @@ class ABImageHotspot {
 			}
 		}
 
-		// Toggle the tooltip visibility
 		this.activeTooltipIndex = tooltipIndex;
 		const childContainer =
 			hotspotChildElement[ tooltipIndex ]?.children[ 0 ];
@@ -85,32 +139,7 @@ class ABImageHotspot {
 			childContainer.classList.add(
 				'ablocks-image-hotspot__tooltip--active'
 			);
-
-			// Adjust positioning to prevent overflow on small screens
-			const tooltipRect = this.tooltipContent.getBoundingClientRect();
-			const screenWidth = window.innerWidth;
-			const screenHeight = window.innerHeight;
-
-			let newLeft = parseFloat( xAxis );
-			let newTop = parseFloat( yAxis );
-
-			// Adjust horizontally if the tooltip is going out of the screen
-			if ( tooltipRect.left < 0 ) {
-				newLeft = 5; // Keep a small margin from the left
-			} else if ( tooltipRect.right > screenWidth ) {
-				newLeft = 95; // Keep a small margin from the right
-			}
-
-			// Adjust vertically if the tooltip is going out of the screen
-			if ( tooltipRect.top < 0 ) {
-				newTop = 5; // Keep a small margin from the top
-			} else if ( tooltipRect.bottom > screenHeight ) {
-				newTop = 95; // Keep a small margin from the bottom
-			}
-
-			this.tooltipContent.style.top = `${ newTop }%`;
-			this.tooltipContent.style.left = `${ newLeft }%`;
-			this.tooltipContent.style.display = 'block';
+			this.updateTooltipPosition( pin );
 		}
 	}
 }

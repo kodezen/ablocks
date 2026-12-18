@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { __ } from '@wordpress/i18n';
-import Select from 'react-select';
+import ABlocksSelectControl from '@Controls/select';
 import './styles.scss';
 import { ationTypes } from '../../helper';
 const ActionAfterSubmiton = ( { attributes, setAttributes } ) => {
@@ -32,26 +32,18 @@ const ActionAfterSubmiton = ( { attributes, setAttributes } ) => {
 		customForm
 			? true
 			: false;
-	const handleChange = ( selectedOptions ) => {
-		setAttributes( {
-			formActions: selectedOptions.map( ( opt ) => opt.value ),
-		} );
-	};
 	return (
 		<div className="ablocks-form-builder-action-after-submition">
 			{ checkFormAction && (
 				<div className="ablocks-form-builder-action-after-submition__action-types-section">
-					<label className="ablocks-form-builder-action-after-submition__action-types-label">
-						{ __( 'Action Types', 'ablocks' ) }
-					</label>
-					<Select
+					<ABlocksSelectControl
+						label={ __( 'Action Types', 'ablocks' ) }
 						className="ablocks-form-builder-action-after-submition__action-types-select"
 						isMulti
 						options={ ationTypes }
-						value={ ationTypes.filter( ( opt ) =>
-							formActions.includes( opt.value )
-						) }
-						onChange={ handleChange }
+						attributeName="formActions"
+						attributeValue={ formActions || [] }
+						setAttributes={ setAttributes }
 					/>
 				</div>
 			) }

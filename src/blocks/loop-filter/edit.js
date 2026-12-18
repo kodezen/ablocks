@@ -28,31 +28,36 @@ export default function Edit( props ) {
 			'{{WRAPPER}}',
 			filterButtonAlignment( attributes ),
 			filterButtonAlignment( attributes, 'Tablet' ),
-			filterButtonAlignment( attributes, 'Mobile' )
+			filterButtonAlignment( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => filterButtonAlignment( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-loop-term-filter',
 			getNormalButtonStyle( attributes ),
 			getNormalButtonStyle( attributes, 'Tablet' ),
-			getNormalButtonStyle( attributes, 'Mobile' )
+			getNormalButtonStyle( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getNormalButtonStyle( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-loop-term-filter:hover',
 			getNormalHoverButtonStyle( attributes ),
 			getNormalHoverButtonStyle( attributes, 'Tablet' ),
-			getNormalHoverButtonStyle( attributes, 'Mobile' )
+			getNormalHoverButtonStyle( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getNormalHoverButtonStyle( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-loop-term-filter--active',
 			getACtivebButtonStyle( attributes ),
 			getACtivebButtonStyle( attributes, 'Tablet' ),
-			getACtivebButtonStyle( attributes, 'Mobile' )
+			getACtivebButtonStyle( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getACtivebButtonStyle( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-loop-term-filter--active:hover',
 			getActiveButtonStyleHover( attributes ),
 			getActiveButtonStyleHover( attributes, 'Tablet' ),
-			getActiveButtonStyleHover( attributes, 'Mobile' )
+			getActiveButtonStyleHover( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getActiveButtonStyleHover( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

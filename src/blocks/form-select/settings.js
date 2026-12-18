@@ -259,7 +259,8 @@ export default function Settings( props ) {
 																		)
 																	}
 																	placeholder={ __(
-																		'Enter your text'
+																		'Enter your text',
+																		'ablocks'
 																	) }
 																/>
 															</div>
@@ -274,7 +275,9 @@ export default function Settings( props ) {
 						</DragDropContext>
 						<div className="ablocks-editor-select__new-option">
 							<input value={ value } onChange={ handleInput } />
-							<button onClick={ handleNewOption }>Add</button>
+							<button onClick={ handleNewOption }>
+								{ __( 'Add', 'ablocks' ) }
+							</button>
 						</div>
 					</ABlocksPanelBody>
 				</InspectorTabs>

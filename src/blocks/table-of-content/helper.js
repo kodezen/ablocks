@@ -1,3 +1,5 @@
+import { __ } from '@wordpress/i18n';
+
 export const extractHeadings = ( htmlContent, attributes ) => {
 	const { H1, H2, H3, H4, H5, H6 } = attributes;
 	// eslint-disable-next-line
@@ -37,16 +39,24 @@ export const extractHeadings = ( htmlContent, attributes ) => {
 	} ) );
 };
 
-export const renderHeadings = ( headings ) => {
+export const renderHeadings = ( headings, visibleItems = 0 ) => {
 	const items = [];
 	const stack = [];
 
-	headings.forEach( ( heading ) => {
+	headings.forEach( ( heading, headingIndex ) => {
 		const headingLevel = parseInt( heading.tag.replace( 'h', '' ), 10 );
 
 		const newItem = {
-			element: <a href={ `#${ heading.anchor }` }>{ heading.content }</a>,
+			element: (
+				<a
+					className="ablocks-toc-item-link"
+					href={ `#${ heading.anchor }` }
+				>
+					{ heading.content }
+				</a>
+			),
 			level: headingLevel,
+			isExtra: visibleItems > 0 && headingIndex >= visibleItems,
 			subItems: [],
 		};
 
@@ -71,7 +81,14 @@ export const renderHeadings = ( headings ) => {
 		return (
 			<ol className="ablocks-toc-list">
 				{ listItems.map( ( item, index ) => (
-					<li key={ index } className="ablocks-toc-item">
+					<li
+						key={ index }
+						className={
+							item.isExtra
+								? 'ablocks-toc-item ablocks-toc-item--more'
+								: 'ablocks-toc-item'
+						}
+					>
 						{ item.element }
 						{ item.subItems.length > 0 &&
 							buildNestedList( item.subItems ) }
@@ -85,11 +102,11 @@ export const renderHeadings = ( headings ) => {
 };
 
 export const markerViewOptions = [
-	{ label: 'None', value: 'none' },
-	{ label: 'Bullet', value: 'disc' },
-	{ label: 'Number', value: 'decimal' },
-	{ label: 'Roman Number', value: 'lower-roman' },
-	{ label: 'Alphabet', value: 'lower-alpha' },
-	{ label: 'Circle', value: 'circle' },
-	{ label: 'Square', value: 'square' },
+	{ label: __( 'None', 'ablocks' ), value: 'none' },
+	{ label: __( 'Bullet', 'ablocks' ), value: 'disc' },
+	{ label: __( 'Number', 'ablocks' ), value: 'decimal' },
+	{ label: __( 'Roman Number', 'ablocks' ), value: 'lower-roman' },
+	{ label: __( 'Alphabet', 'ablocks' ), value: 'lower-alpha' },
+	{ label: __( 'Circle', 'ablocks' ), value: 'circle' },
+	{ label: __( 'Square', 'ablocks' ), value: 'square' },
 ];

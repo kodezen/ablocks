@@ -1,0 +1,74 @@
+.ablocks-academy-courses__toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 20px;
+}
+
+.ablocks-academy-courses__result-count {
+	margin: 0;
+}
+
+.ablocks-academy-courses__layout-switcher {
+	display: inline-flex;
+	gap: 4px;
+	margin-left: auto;
+}
+
+.ablocks-academy-courses__layout-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	border: 1px solid transparent;
+	border-radius: 6px;
+	background: transparent;
+	color: inherit;
+	opacity: 0.6;
+	cursor: pointer;
+}
+
+.ablocks-academy-courses__layout-button:hover,
+.ablocks-academy-courses__layout-button[aria-pressed="true"] {
+	opacity: 1;
+	border-color: currentcolor;
+}
+
+.ablocks-academy-courses__layout-button:focus-visible {
+	outline: 2px solid currentcolor;
+	outline-offset: 2px;
+}
+
+/* List layout: one course per row, thumbnail beside the content. */
+.ablocks-academy-courses--list .academy-courses .academy-row > [class*="academy-col-"] {
+	flex: 0 0 100%;
+	max-width: 100%;
+}
+
+.ablocks-academy-courses--list .academy-courses .academy-course {
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+	grid-template-rows: 1fr auto;
+	align-items: start;
+}
+
+.ablocks-academy-courses--list .academy-courses .academy-course__header {
+	grid-column: 1;
+	grid-row: 1 / span 2;
+}
+
+.ablocks-academy-courses--list .academy-courses .academy-course__body,
+.ablocks-academy-courses--list .academy-courses .academy-course__footer {
+	grid-column: 2;
+}
+
+@media (max-width: 767px) {
+
+	.ablocks-academy-courses--list .academy-courses .academy-course {
+		display: block;
+	}
+}

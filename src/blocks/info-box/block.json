@@ -110,6 +110,10 @@
             "type": "boolean",
             "default": true
         },
+        "allowLink": {
+            "type": "boolean",
+            "default": false
+        },
         "badgeText": {
             "type": "string",
             "default": "Featured"
@@ -533,11 +537,23 @@
             "type": "string",
             "default": ""
         },
+        "iconImageRecolor": {
+            "type": "boolean",
+            "default": false
+        },
         "iconColor": {
             "type": "string",
             "default": "#000000"
         },
         "iconBgColor": {
+            "type": "string",
+            "default": ""
+        },
+        "iconHoverColor": {
+            "type": "string",
+            "default": ""
+        },
+        "iconHoverBgColor": {
             "type": "string",
             "default": ""
         },
@@ -701,6 +717,19 @@
             }
         },
         "iconLink": {
+            "type": "object",
+            "default": {
+                "linkDestination": "",
+                "href": "",
+                "lightbox": "",
+                "linkTarget": "",
+                "rel": "",
+                "noFollow": "",
+                "keyValue": "",
+                "linkClass": ""
+            }
+        },
+        "link": {
             "type": "object",
             "default": {
                 "linkDestination": "",
@@ -1000,11 +1029,23 @@
             "type": "string",
             "default": ""
         },
+        "btnIconImageRecolor": {
+            "type": "boolean",
+            "default": false
+        },
         "btnIconColor": {
             "type": "string",
             "default": "#FAFAFA"
         },
         "btnIconBgColor": {
+            "type": "string",
+            "default": ""
+        },
+        "btnIconHoverColor": {
+            "type": "string",
+            "default": ""
+        },
+        "btnIconHoverBgColor": {
             "type": "string",
             "default": ""
         },
@@ -1443,11 +1484,23 @@
             "type": "string",
             "default": ""
         },
+        "starIconImageRecolor": {
+            "type": "boolean",
+            "default": false
+        },
         "starIconColor": {
             "type": "string",
             "default": "#69727d"
         },
         "starIconBgColor": {
+            "type": "string",
+            "default": ""
+        },
+        "starIconHoverColor": {
+            "type": "string",
+            "default": ""
+        },
+        "starIconHoverBgColor": {
             "type": "string",
             "default": ""
         },
@@ -2055,7 +2108,7 @@
                 "xPosition": "",
                 "xPositionTablet": "0",
                 "xPositionMobile": "0",
-                "yPositionUnit": "0",
+                "yPositionUnit": "px",
                 "yPositionUnitTablet": "px",
                 "yPositionUnitMobile": "px",
                 "yPosition": "0",
@@ -2132,6 +2185,10 @@
         "_hide_on_mobile": {
             "type": "boolean",
             "default": false
+        },
+        "_hide_on_custom": {
+            "type": "object",
+            "default": []
         },
         "_custom_css": {
             "type": "string",

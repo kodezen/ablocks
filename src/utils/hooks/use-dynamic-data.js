@@ -194,7 +194,7 @@ export const useDynamicData = ( {
 			);
 			if ( dataFieldValue !== undefined ) {
 				return applyDynamicData( setData, {
-					value: dataFieldType,
+					value: dataFieldValue,
 					before,
 					after,
 					fallback,
@@ -360,6 +360,9 @@ export const useDynamicData = ( {
 							return;
 						case 'numberOfEnrolled':
 							handleALMSData( 'numberOfEnrolled' );
+							return;
+						case 'numberOfBundleCourses':
+							handleALMSData( 'numberOfBundleCourses' );
 							return;
 					}
 					applyDynamicData( setData, {

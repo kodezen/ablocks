@@ -57,13 +57,16 @@ export default function Settings( { attributes, setAttributes, context } ) {
 	);
 
 	const CORE_OPTIONS = [
-		{ label: 'Title', value: 'core:title' },
-		{ label: 'Content', value: 'core:content' },
-		{ label: 'Excerpt', value: 'core:excerpt' },
-		{ label: 'Date (published)', value: 'core:date' },
-		{ label: 'Date (Modified)', value: 'core:last_modified' },
-		{ label: 'Permalink', value: 'core:permalink' },
-		{ label: 'Author Name', value: 'core:author' },
+		{ label: __( 'Title', 'ablocks' ), value: 'core:title' },
+		{ label: __( 'Content', 'ablocks' ), value: 'core:content' },
+		{ label: __( 'Excerpt', 'ablocks' ), value: 'core:excerpt' },
+		{ label: __( 'Date (published)', 'ablocks' ), value: 'core:date' },
+		{
+			label: __( 'Date (Modified)', 'ablocks' ),
+			value: 'core:last_modified',
+		},
+		{ label: __( 'Permalink', 'ablocks' ), value: 'core:permalink' },
+		{ label: __( 'Author Name', 'ablocks' ), value: 'core:author' },
 	];
 
 	const TAX_OPTIONS = ( taxonomies || [] ).flatMap( ( t ) => [

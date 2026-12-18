@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import debounce from 'just-debounce-it';
 import RenderContainer from '@Components/block-container/render2';
-import { BlockControls, useBlockProps } from '@wordpress/block-editor';
+import { BlockControls } from '@wordpress/block-editor';
 import AblocksRichText from '@Components/rich-text';
 import { __ } from '@wordpress/i18n';
 import metadata from './block.json';
@@ -31,7 +31,6 @@ export default function Render( props ) {
 		buttonAlignment,
 		source,
 	} = attributes;
-	const blockProps = useBlockProps();
 	const postId = useSelect(
 		( select ) => select( 'core/editor' ).getCurrentPostId(),
 		[]
@@ -70,6 +69,30 @@ export default function Render( props ) {
 				strokeLinecap="round"
 			/>
 		</svg>
+	);
+
+	// Mirrors the frontend markup (block.php render_button): one flex wrapper
+	// holding the icon svg and the text, so `> span` / `> span > svg` styles match.
+	const ButtonContent = () => (
+		<span className="button-content">
+			{ isIcon !== 'text' &&
+				( showSpinner ? LoadingSpinner() : SearchIcon() ) }
+			{ isIcon !== 'icon' &&
+				( showSpinner && isIcon === 'text' ? (
+					LoadingSpinner()
+				) : (
+					<AblocksRichText
+						tagName="span"
+						identifier="text"
+						value={ buttonText }
+						placeholder={ __( 'write', 'ablocks' ) }
+						className="ablocks-button__text"
+						onChange={ ( value ) => setAttributes( { value } ) }
+						aria-label={ __( 'Text', 'ablocks' ) }
+						withoutInteractiveFormatting
+					/>
+				) ) }
+		</span>
 	);
 
 	const searchInputChnage = ( e ) => {
@@ -162,31 +185,7 @@ export default function Render( props ) {
 								} searchbar-submit-left` }
 								onClick={ clickSearch }
 							>
-								{ isIcon !== 'text' && (
-									<span>
-										{ showSpinner
-											? LoadingSpinner()
-											: SearchIcon() }
-									</span>
-								) }
-								{ isIcon !== 'icon' &&
-									( showSpinner ? (
-										<span>{ LoadingSpinner() }</span>
-									) : (
-										<AblocksRichText
-											{ ...blockProps }
-											tagName="span"
-											identifier="text"
-											value={ buttonText }
-											placeholder="write"
-											className="ablocks-button__text"
-											onChange={ ( value ) =>
-												setAttributes( { value } )
-											}
-											aria-label={ __( 'Text' ) }
-											withoutInteractiveFormatting
-										/>
-									) ) }
+								{ ButtonContent() }
 							</button>
 						) }
 						<input
@@ -218,26 +217,7 @@ export default function Render( props ) {
 								} searchbar-submit-right` }
 								onClick={ clickSearch }
 							>
-								<span>
-									{ showSpinner
-										? LoadingSpinner()
-										: SearchIcon() }
-								</span>
-								{ isIcon !== 'icon' && (
-									<AblocksRichText
-										{ ...blockProps }
-										aria-label={ __( 'Text' ) }
-										tagName={ 'span' }
-										identifier="text"
-										withoutInteractiveFormatting
-										value={ buttonText }
-										placeholder="write"
-										className="ablocks-button__text"
-										onChange={ ( value ) =>
-											setAttributes( { value } )
-										}
-									/>
-								) }
+								{ ButtonContent() }
 							</button>
 						) }
 					</form>

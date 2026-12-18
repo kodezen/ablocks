@@ -338,17 +338,26 @@ export default function Settings( props ) {
 											isResponsive={ true }
 											options={ [
 												{
-													label: 'editor-flex-start',
+													label: __(
+														'editor-flex-start',
+														'ablocks'
+													),
 													value: 'flex-start',
 													icon: 'align-top',
 												},
 												{
-													label: 'editor-align-center',
+													label: __(
+														'editor-align-center',
+														'ablocks'
+													),
 													value: 'center',
 													icon: 'align-center',
 												},
 												{
-													label: 'editor-align-bottom',
+													label: __(
+														'editor-align-bottom',
+														'ablocks'
+													),
 													value: 'flex-end',
 													icon: 'align-bottom',
 													tooltipPosition: 'top-left',
@@ -607,7 +616,8 @@ export default function Settings( props ) {
 																									)
 																								}
 																								placeholder={ __(
-																									'Enter your text'
+																									'Enter your text',
+																									'ablocks'
 																								) }
 																								disableDynamicContent={
 																									true
@@ -754,7 +764,9 @@ export default function Settings( props ) {
 																							{ ( markerType ===
 																								'disc' ||
 																								markerType ===
-																									'square' ) && (
+																									'square' ||
+																								markerType ===
+																									'number' ) && (
 																								<>
 																									<ABlocksColorControl
 																										label={ __(
@@ -806,7 +818,7 @@ export default function Settings( props ) {
 									</DragDropContext>
 
 									<Button
-										label="Add item"
+										label={ __( 'Add item', 'ablocks' ) }
 										onClick={ addNewListItem }
 										className="ablocks-add-list-item-button"
 									></Button>
@@ -832,17 +844,22 @@ export default function Settings( props ) {
 									/>
 
 									{ ( markerType === 'disc' ||
+										markerType === 'square' ||
+										markerType === 'number' ) && (
+										<ABlocksColorControl
+											label={ __(
+												'Marker color',
+												'ablocks'
+											) }
+											attributeName="markerColor"
+											attributeValue={ markerColor }
+											setAttributes={ setAttributes }
+										/>
+									) }
+
+									{ ( markerType === 'disc' ||
 										markerType === 'square' ) && (
 										<>
-											<ABlocksColorControl
-												label={ __(
-													'Marker color',
-													'ablocks'
-												) }
-												attributeName="markerColor"
-												attributeValue={ markerColor }
-												setAttributes={ setAttributes }
-											/>
 											<ABlocksRangeControl
 												label={ __(
 													'Marker size',
@@ -902,7 +919,7 @@ export default function Settings( props ) {
 									/>
 									<ABlocksToggleControl
 										isResponsive={ false }
-										label="Divider"
+										label={ __( 'Divider', 'ablocks' ) }
 										attributeValue={ divider }
 										setAttributes={ setAttributes }
 										attributeName="divider"
@@ -1085,7 +1102,7 @@ export default function Settings( props ) {
 										/>
 										<Separator />
 										<ControlLabel
-											label="Border"
+											label={ __( 'Border', 'ablocks' ) }
 											isResponsive={ false }
 											isHeader={ true }
 										/>

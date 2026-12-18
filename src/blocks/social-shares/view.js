@@ -1,10 +1,12 @@
+import initOnce from '@Utils/init-once';
+
 document.addEventListener( 'DOMContentLoaded', function () {
 	const socialShareBlocks = document.querySelectorAll(
 		'.ablocks-social-share-item'
 	);
 
-	// Iterate through each block instance
-	socialShareBlocks.forEach( ( block ) => {
+	// Iterate through each block instance (guarded so the click handler binds once)
+	initOnce( socialShareBlocks, ( block ) => {
 		// Access `data-windowspopup` from the block itself
 		const windowsPopUp =
 			block.getAttribute( 'data-windowspopup' ) === 'true';
@@ -33,5 +35,5 @@ document.addEventListener( 'DOMContentLoaded', function () {
 			const fullLink = `${ link }${ currentUrl }`;
 			handleSocialClick( e, fullLink );
 		} );
-	} );
+	}, 'ablocksSocialShareInit' );
 } );

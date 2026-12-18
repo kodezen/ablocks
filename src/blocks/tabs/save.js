@@ -21,6 +21,7 @@ export default function Save( props ) {
 		tabsMenuPositioning,
 		tabsChangingEffect,
 		tabIcons,
+		tabIconImages,
 		enableHoverSwitch,
 	} = attributes;
 	return (
@@ -56,6 +57,11 @@ export default function Save( props ) {
 								<div className="ablocks-block-tabs__icon">
 									<RenderIcon
 										customIconData={ tabIcons?.[ index ] }
+										attributes={ {
+											iconImageUrl:
+												tabIconImages?.[ index ]
+													?.iconImageUrl,
+										} }
 									/>
 								</div>
 							) }

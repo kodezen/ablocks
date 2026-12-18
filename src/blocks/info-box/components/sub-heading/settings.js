@@ -41,7 +41,7 @@ const SubHeadingSettings = ( props ) => {
 							attributeName="subHeading"
 							attributeValue={ subHeading }
 							setAttributes={ setAttributes }
-							placeholder={ __( 'Enter your title' ) }
+							placeholder={ __( 'Enter your title', 'ablocks' ) }
 							context={ context }
 						/>
 						<Separator />

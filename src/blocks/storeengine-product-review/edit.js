@@ -58,39 +58,45 @@ export default function Edit( props ) {
 			`{{WRAPPER}} .storeengine-single-product__content-item--feedback .storeengine-product-feedback-ratings`,
 			getFeedbackSectionCSS( attributes ),
 			getFeedbackSectionCSS( attributes, 'Tablet' ),
-			getFeedbackSectionCSS( attributes, 'Mobile' )
+			getFeedbackSectionCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getFeedbackSectionCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-single-product__content-item h2`,
 			getHeaddingCSS( attributes ),
 			getHeaddingCSS( attributes, 'Tablet' ),
-			getHeaddingCSS( attributes, 'Mobile' )
+			getHeaddingCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getHeaddingCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-single-product__content-item--feedback .storeengine-product-feedback-ratings .storeengine-avg-rating`,
 			getAvarageCSS( attributes ),
 			getAvarageCSS( attributes, 'Tablet' ),
-			getAvarageCSS( attributes, 'Mobile' )
+			getAvarageCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getAvarageCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-single-product__content-item--feedback .storeengine-product-feedback-ratings .storeengine-avg-rating-html .storeengine-icon`,
 			getRatingCSS( attributes ),
 			getRatingCSS( attributes, 'Tablet' ),
-			getRatingCSS( attributes, 'Mobile' )
+			getRatingCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getRatingCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-single-product__content-item--feedback .storeengine-product-feedback-ratings .storeengine-avg-review`,
 			getReviewTextCSS( attributes ),
 			getReviewTextCSS( attributes, 'Tablet' ),
-			getReviewTextCSS( attributes, 'Mobile' )
+			getReviewTextCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getReviewTextCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-single-product__content-item--feedback .storeengine-product-feedback-ratings .storeengine-ratings-list-item .storeengine-ratings-list-item-fill`,
 			getRatingFillCSS( attributes ),
 			getRatingFillCSS( attributes, 'Tablet' ),
-			getRatingFillCSS( attributes, 'Mobile' )
+			getRatingFillCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getRatingFillCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
@@ -100,13 +106,15 @@ export default function Edit( props ) {
 			{{WRAPPER}} .storeengine-single-product__content-item--feedback .storeengine-product-feedback-ratings .storeengine-ratings-list-item .storeengine-ratings-list-item-col`,
 			getRatingTextCSS( attributes ),
 			getRatingTextCSS( attributes, 'Tablet' ),
-			getRatingTextCSS( attributes, 'Mobile' )
+			getRatingTextCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getRatingTextCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-single-product__content-item--feedback .storeengine-product-feedback-ratings .storeengine-ratings-list-item .storeengine-icon`,
 			getFeedbackStarCSS( attributes ),
 			getFeedbackStarCSS( attributes, 'Tablet' ),
-			getFeedbackStarCSS( attributes, 'Mobile' )
+			getFeedbackStarCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getFeedbackStarCSS( attributes, device ) )
 		);
 		return cssGenerator.generateCSS();
 	}, [ attributes ] );

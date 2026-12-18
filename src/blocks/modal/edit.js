@@ -88,6 +88,10 @@ export default function Edit( props ) {
 		if ( cssGenerator === null ) {
 			return '';
 		}
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
 		if ( 'popup' === popupPosition && popupTopOffset ) {
 			cssGenerator.addClassStyles(
 				'{{WRAPPER}}.ablocks-block-modal-position--popup .ablocks-block-modal---panel-wrap .ablocks-modal-popup-content-wrap',
@@ -98,26 +102,30 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .ablocks-block-modal---panel-wrap.ablocks-block-modal---panel-wrap',
 			getPanelMainWrapperCss( attributes ),
 			getPanelMainWrapperCss( attributes, 'Tablet' ),
-			getPanelMainWrapperCss( attributes, 'Mobile' )
+			getPanelMainWrapperCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getPanelMainWrapperCss( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block-modal---panel-wrap.ablocks-block-modal---panel-wrap .ablocks-modal-popup-content-wrap',
 			getPanelContentWrapCss( attributes ),
 			getPanelContentWrapCss( attributes, 'Tablet' ),
-			getPanelContentWrapCss( attributes, 'Mobile' )
+			getPanelContentWrapCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getPanelContentWrapCss( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block-modal---panel-wrap.ablocks-block-modal---panel-wrap .ablocks-modal-popup-content-wrap:hover',
 			getPanelContentWrapHoverCss( attributes ),
 			getPanelContentWrapHoverCss( attributes, 'Tablet' ),
-			getPanelContentWrapHoverCss( attributes, 'Mobile' )
+			getPanelContentWrapHoverCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getPanelContentWrapHoverCss( attributes, device ) )
 		);
 		if ( ! disableCloseButton ) {
 			cssGenerator.addClassStyles(
 				'{{WRAPPER}} .ablocks-block-modal---panel-wrap.ablocks-block-modal---panel-wrap.ablocks-block-modal---panel-wrap.ablocks-block-modal---panel-wrap.ablocks-block-modal---panel-wrap .ablocks-modal-popup-close',
 				getPanelCloseButtonCss( attributes ),
 				getPanelCloseButtonCss( attributes, 'Tablet' ),
-				getPanelCloseButtonCss( attributes, 'Mobile' )
+				getPanelCloseButtonCss( attributes, 'Mobile' ),
+				customStyles( ( device ) => getPanelCloseButtonCss( attributes, device ) )
 			);
 
 			if ( closeBtnColor ) {

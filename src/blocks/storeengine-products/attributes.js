@@ -4,6 +4,7 @@ import { getAttribute as getBackgroundAttribute } from '@Controls/background/hel
 import { getAttribute as getBorderAttributes } from '@Controls/border/helper';
 import { getAttribute as getDimensionsAttributes } from '@Controls/dimensions/helper';
 import { getAttribute as getRangeAttributes } from '@Controls/range/helper';
+import { getAttribute as alignmentAttributes } from '@Controls/alignment/helper';
 
 export const buttonWidth = getRangeAttributes( {
 	attributeName: 'buttonWidth',
@@ -148,6 +149,13 @@ const attributes = {
 	...getDimensionsAttributes( 'card_padding', true ),
 	...getDimensionsAttributes( 'card_hover_padding', true ),
 	...getBackgroundAttribute( 'wish_icon_background', true ),
+	...getBorderAttributes( 'cart_border', true ),
+	...alignmentAttributes( 'titleTextAlign', true, {
+		value: 'center',
+	} ),
+	...alignmentAttributes( 'priceTextAlign', true, {
+		value: 'center',
+	} ),
 	...globalAttributes,
 };
 export default attributes;

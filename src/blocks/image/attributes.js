@@ -95,6 +95,10 @@ const attributes = {
 		},
 		copyStyle: true,
 	},
+	imageDataAttribute: {
+		type: 'object',
+		default: {},
+	},
 	...opacity,
 	...opacityH,
 	aspectRatio: {

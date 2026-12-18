@@ -33,14 +33,36 @@ class PostType extends Abstracts\Interpreter {
 			$this->default = strval( $this->setting[1] ?? '' );
 		}
 	}
+	/**
+	 * Whether this post's data may be shown to the current visitor. The ID
+	 * comes from the block, so any editor could otherwise print a private
+	 * or draft post's fields, or a password-protected post's meta.
+	 *
+	 * @return bool
+	 */
+	protected function can_read_post() : bool {
+		$post = get_post( $this->ID );
+		if ( ! $post ) {
+			return false;
+		}
+		if ( post_password_required( $post ) && ! in_array( $this->field, [ 'post-title', 'post-id' ], true ) ) {
+			return false;
+		}
+		// read_post also covers drafts (edit rights) and private posts.
+		return is_post_publicly_viewable( $post ) || current_user_can( 'read_post', $post->ID );
+	}
+
 	public function content() : string {
+		if ( ! $this->can_read_post() ) {
+			return $this->esc_label( $this->pre ) . $this->esc_label( $this->default ) . $this->esc_label( $this->post );
+		}
 		$thumbnail_id = (int) get_post_thumbnail_id( $this->ID );
 
 		switch ( $this->field ) {
 			case 'post-custom-field':
 				$key = $this->is_richtext ? ( empty( $this->m_key ) ? ( $this->setting[2] ?? '' ) : $this->m_key ) : ( $this->setting[6] ?? '' );
 				$this->default = $this->is_richtext ? ( $this->setting[1] ?? '' ) : $this->default;
-				$meta_data = empty( $key ) ? '' : get_post_meta( $this->ID, $key, true );
+				$meta_data = ! $this->is_allowed_meta_key( $key, 'post' ) ? '' : Helper::get_post_custom_field( $this->ID, $key );
 				$this->content = is_string( $meta_data ) || is_numeric( $meta_data ) ? $meta_data : '';
 				break;
 
@@ -95,7 +117,8 @@ class PostType extends Abstracts\Interpreter {
 					$type = $this->setting[6] ?? 'category';
 					$sep  = $this->setting[7] ?? ', ';
 				}
-				$this->content = $this->get_post_terms( $type, $sep );
+				// Escaped here, term by term, so an HTML separator survives.
+				$this->content = $this->get_escaped_post_terms( $type, $sep );
 				break;
 
 			case 'author-name':
@@ -111,11 +134,11 @@ class PostType extends Abstracts\Interpreter {
 				break;
 
 			case 'author-posts-url':
-				$this->content = esc_url( get_author_posts_url( get_post_field( 'post_author', $this->ID ) ) );
+				$this->content = get_author_posts_url( get_post_field( 'post_author', $this->ID ) );
 				break;
 
 			case 'author-profile-picture-url':
-				$this->content = esc_url( get_avatar_url( get_post_field( 'post_author', $this->ID ) ) );
+				$this->content = (string) get_avatar_url( get_post_field( 'post_author', $this->ID ) );
 				break;
 
 			case 'author-bio':
@@ -130,7 +153,8 @@ class PostType extends Abstracts\Interpreter {
 				break;
 
 			case 'author-meta':
-				$this->content = $this->get_author_data( $this->is_richtext ? ( $this->setting[2] ?? '' ) : ( $this->setting[6] ?? '' ), true );
+				$meta_key      = $this->is_richtext ? ( $this->setting[2] ?? '' ) : ( $this->setting[6] ?? '' );
+				$this->content = $this->is_allowed_meta_key( $meta_key, 'user' ) ? $this->get_author_data( $meta_key, true ) : '';
 				break;
 
 			case 'author-first-name':
@@ -188,21 +212,78 @@ class PostType extends Abstracts\Interpreter {
 				case 'totalDuration':
 						$this->content = (int) \Academy\Helper::get_course_duration( $this->ID );
 					break;
+				case 'numberOfBundleCourses':
+					$this->content = Helper::get_academy_bundle_course_count( $this->ID );
+					break;
 			}
 		}
 
-		return $this->pre . ( $this->content === '' ? $this->default : $this->content ) . $this->post;
+		$value = $this->content === '' ? $this->esc_label( $this->default ) : $this->escape_field( $this->content );
+		return $this->esc_label( $this->pre ) . $value . $this->esc_label( $this->post );
+	}
+
+	/**
+	 * Escape a field's value by what it holds. Titles, bios, captions and
+	 * custom fields may carry formatting (a Contributor can write post meta
+	 * with no filtering at all), so they are filtered, not flattened; URLs
+	 * stay URLs; everything else is plain text.
+	 *
+	 * @param string $value Raw value.
+	 * @return string
+	 */
+	protected function escape_field( string $value ) : string {
+		switch ( $this->field ) {
+			case 'post-terms':
+				return $value;
+			case 'post-title':
+			case 'post-custom-field':
+			case 'author-bio':
+			case 'author-meta':
+			case 'featured-image-caption':
+			case 'featured-image-description':
+				return $this->esc_label( $value );
+			case 'author-posts-url':
+			case 'author-profile-picture-url':
+			case 'author-website':
+			case 'featured-image-file-url':
+			case 'featured-image-attachment-url':
+				return $this->esc_url_value( $value );
+			default:
+				return $this->esc_value( $value );
+		}
+	}
+
+	/**
+	 * Term names as escaped values, joined by the author's separator.
+	 *
+	 * @param string $type Taxonomy.
+	 * @param string $sep  Separator.
+	 * @return string
+	 */
+	protected function get_escaped_post_terms( string $type, string $sep ) : string {
+		$terms = get_the_terms( $this->ID, $type );
+		if ( ! is_array( $terms ) ) {
+			return '';
+		}
+		$names = array_map(
+			function ( $term ) {
+				return $this->esc_value( $term->name );
+			},
+			$terms
+		);
+		return implode( $this->esc_label( $sep ), $names );
 	}
 
 	public function get_author_data( string $field, bool $meta = false ) : string {
 		$id = (int) get_post_field( 'post_author', $this->ID );
 		if ( $meta ) {
-			return get_the_author_meta( $field, $id );
+			$value = get_the_author_meta( $field, $id );
+			return is_scalar( $value ) ? (string) $value : '';
 		}
 
 		if ( $id ) {
 			$user_data = get_userdata( $id );
-			if ( ! property_exists( $user_data, 'data' ) ) {
+			if ( ! $user_data || ! property_exists( $user_data, 'data' ) ) {
 				return '';
 			}
 			$user_data = $user_data->data;
@@ -215,7 +296,7 @@ class PostType extends Abstracts\Interpreter {
 		$id = (int) get_post_thumbnail_id( $this->ID );
 		if ( $id ) {
 			if ( $attacment = get_post( $id ) ) {
-				return property_exists( $attacment, $field ) ? $attacment->{$field} : '';
+				return property_exists( $attacment, $field ) ? (string) $attacment->{$field} : '';
 			}
 		}
 		return '';

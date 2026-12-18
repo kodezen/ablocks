@@ -7,6 +7,7 @@ import {
 } from '../../../helper';
 import FormFieldWithAction from '../../Components/FormFieldWithAction';
 import { __ } from '@wordpress/i18n';
+import ABlocksSelectControl from '@Controls/select';
 
 export default function GetResponseAction( { attributes, setAttributes } ) {
 	const {
@@ -61,17 +62,17 @@ export default function GetResponseAction( { attributes, setAttributes } ) {
 		if ( checkEmail.length !== 0 ) {
 			setAttributes( {
 				mapEmailOptions: [
-					{ label: 'None', value: 'default' },
-					{ label: 'Email', value: 'email' },
+					{ label: __( 'None', 'ablocks' ), value: 'default' },
+					{ label: __( 'Email', 'ablocks' ), value: 'email' },
 				],
 			} );
 		}
 		if ( Array.isArray( childDetails ) && childDetails.length !== 0 ) {
 			const newChildDetails = childDetails.map( ( child ) => ( {
-				label: child.name?.toUpperCase() || 'Default Label', // Default if name is missing
+				label: child.name?.toUpperCase() || __( 'Default Label', 'ablocks' ), // Default if name is missing
 				value: child.name || 'default-value', // Default value if name is missing
 			} ) );
-			newChildDetails.push( { label: 'None', value: 'default' } );
+			newChildDetails.push( { label: __( 'None', 'ablocks' ), value: 'default' } );
 			setAttributes( {
 				mapOtherOptions: [ ...newChildDetails ],
 			} );
@@ -80,7 +81,7 @@ export default function GetResponseAction( { attributes, setAttributes } ) {
 	return (
 		<div className="ablock-form-builder-actions-wrapper">
 			<FormFieldWithAction
-				label="Api Key"
+				label={ __( 'Api Key', 'ablocks' ) }
 				type="select"
 				value={ getResponseOption }
 				onChange={ ( e ) =>
@@ -92,7 +93,7 @@ export default function GetResponseAction( { attributes, setAttributes } ) {
 			/>
 			{ getResponseOption === 'custom' && (
 				<FormFieldWithAction
-					label="Custom Api Key"
+					label={ __( 'Custom Api Key', 'ablocks' ) }
 					type="text"
 					value={ getResponseApiKey }
 					onChange={ ( e ) =>
@@ -106,7 +107,7 @@ export default function GetResponseAction( { attributes, setAttributes } ) {
 				getResponseApiKey !== '' ) && (
 				<>
 					<FormFieldWithAction
-						label="List"
+						label={ __( 'List', 'ablocks' ) }
 						type="select"
 						value={ getResponseListId }
 						onChange={ ( e ) =>
@@ -122,7 +123,7 @@ export default function GetResponseAction( { attributes, setAttributes } ) {
 						getResponseValidateApi === true && (
 							<>
 								<FormFieldWithAction
-									label="Day Of Cycle"
+									label={ __( 'Day Of Cycle', 'ablocks' ) }
 									type="number"
 									value={
 										attributes?.getResponseDayCycle || ''
@@ -157,55 +158,39 @@ export default function GetResponseAction( { attributes, setAttributes } ) {
 														key={ fieldIndex }
 														className="ablocks-form-builder-form-group"
 													>
-														<label className="ablocks-form-builder-form-input">
+														<label className="ablocks-form-builder-form-label">
 															{ field.name }
 														</label>
-														<select
-															className="ablocks-form-builder-form-select"
-															value={
+														<ABlocksSelectControl
+															label=""
+															isResponsive={
+																false
+															}
+															className="ablocks-form-builder-form-select-control ablocks-form-builder-form-select-control--map"
+															attributeValue={
 																value || ''
 															}
-															onChange={ (
-																e
-															) => {
+															options={
+																field.customFieldId ===
+																'email'
+																	? mapEmailOptions
+																	: mapOtherOptions
+															}
+															onChangeHandler={ (
+																selected
+															) =>
 																setAttributes( {
 																	...attributes,
 																	getResponseMapSelects:
 																		{
 																			...attributes.getResponseMapSelects,
 																			[ field.customFieldId ]:
-																				e
-																					.target
-																					.value ||
+																				selected ||
 																				null,
 																		},
-																} );
-															} }
-														>
-															{ ( field.customFieldId ===
-															'email'
-																? mapEmailOptions
-																: mapOtherOptions
-															).map(
-																(
-																	opt,
-																	idx
-																) => (
-																	<option
-																		key={
-																			idx
-																		}
-																		value={
-																			opt.value
-																		}
-																	>
-																		{
-																			opt.label
-																		}
-																	</option>
-																)
-															) }
-														</select>
+																} )
+															}
+														/>
 													</div>
 												);
 											}

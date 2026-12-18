@@ -188,7 +188,7 @@ export default function Settings( props ) {
 						{ ! is_pro ? (
 							<AblocksProToggleControl
 								isResponsive={ false }
-								label="Load More Button"
+								label={ __( 'Load More Button', 'ablocks' ) }
 								attributeValue={ '' }
 								setAttributes={ setAttributes }
 								attributeName=""
@@ -201,7 +201,7 @@ export default function Settings( props ) {
 						) : (
 							<ABlocksToggleControl
 								isResponsive={ false }
-								label="Load More Button"
+								label={ __( 'Load More Button', 'ablocks' ) }
 								attributeValue={ loadMoreButton }
 								setAttributes={ setAttributes }
 								attributeName="loadMoreButton"
@@ -226,17 +226,17 @@ export default function Settings( props ) {
 											isInline={ false }
 											options={ [
 												{
-													label: 'left',
+													label: __( 'left', 'ablocks' ),
 													value: 'left',
 													icon: 'left',
 												},
 												{
-													label: 'center',
+													label: __( 'center', 'ablocks' ),
 													value: 'center',
 													icon: 'center',
 												},
 												{
-													label: 'right',
+													label: __( 'right', 'ablocks' ),
 													value: 'right',
 													icon: 'right',
 												},
@@ -304,7 +304,7 @@ export default function Settings( props ) {
 										/>
 										<Separator />
 										<ControlLabel
-											label="Color"
+											label={ __( 'Color', 'ablocks' ) }
 											isResponsive={ false }
 											isHeader={ true }
 										/>
@@ -400,7 +400,7 @@ export default function Settings( props ) {
 
 										<Separator />
 										<ControlLabel
-											label="Border"
+											label={ __( 'Border', 'ablocks' ) }
 											isResponsive={ false }
 											isHeader={ true }
 										/>
@@ -423,7 +423,7 @@ export default function Settings( props ) {
 										/>
 										<Separator />
 										<ControlLabel
-											label="Box shadow"
+											label={ __( 'Box shadow', 'ablocks' ) }
 											isHeader={ true }
 											isResponsive={ false }
 										/>
@@ -449,7 +449,7 @@ export default function Settings( props ) {
 					>
 						<ABlocksToggleControl
 							isResponsive={ false }
-							label="Enable Filter"
+							label={ __( 'Enable Filter', 'ablocks' ) }
 							attributeValue={ enableFilter }
 							setAttributes={ setAttributes }
 							attributeName="enableFilter"
@@ -475,11 +475,11 @@ export default function Settings( props ) {
 							attributeName="gridStyle"
 							options={ [
 								{
-									label: 'Grid',
+									label: __( 'Grid', 'ablocks' ),
 									value: 'grid',
 								},
 								{
-									label: 'Masonry',
+									label: __( 'Masonry', 'ablocks' ),
 									value: 'masonry',
 								},
 							] }
@@ -489,7 +489,7 @@ export default function Settings( props ) {
 						{ ! is_pro ? (
 							<AblocksProToggleControl
 								isResponsive={ false }
-								label="Layout"
+								label={ __( 'Layout', 'ablocks' ) }
 								attributeValue={ '' }
 								setAttributes={ setAttributes }
 								attributeName=""
@@ -506,9 +506,9 @@ export default function Settings( props ) {
 									label={ __( 'Layout', 'ablocks' ) }
 									attributeName="layout"
 									options={ [
-										{ label: 'Filter', value: 'filter' },
+										{ label: __( 'Filter', 'ablocks' ), value: 'filter' },
 										{
-											label: 'Filter & Search',
+											label: __( 'Filter & Search', 'ablocks' ),
 											value: 'filter&search',
 										},
 									] }
@@ -555,7 +555,7 @@ export default function Settings( props ) {
 						{ ! is_pro ? (
 							<AblocksProToggleControl
 								isResponsive={ false }
-								label="Animation"
+								label={ __( 'Animation', 'ablocks' ) }
 								attributeValue={ '' }
 								setAttributes={ setAttributes }
 								attributeName=""
@@ -645,7 +645,7 @@ export default function Settings( props ) {
 										/>
 
 										<ControlLabel
-											label="Color"
+											label={ __( 'Color', 'ablocks' ) }
 											isResponsive={ false }
 										/>
 										<NormalHoverTabs
@@ -739,7 +739,7 @@ export default function Settings( props ) {
 											style={ { margin: '30px' } }
 										/>
 										<ControlLabel
-											label="Border"
+											label={ __( 'Border', 'ablocks' ) }
 											isResponsive={ false }
 										/>
 										<ABlocksBorderControl
@@ -797,7 +797,7 @@ export default function Settings( props ) {
 								style={
 									<>
 										<ControlLabel
-											label="Filter Menu"
+											label={ __( 'Filter Menu', 'ablocks' ) }
 											isResponsive={ false }
 										/>
 										<NormalHoverTabs
@@ -887,7 +887,7 @@ export default function Settings( props ) {
 											}
 										/>
 										<ControlLabel
-											label="Border"
+											label={ __( 'Border', 'ablocks' ) }
 											isResponsive={ false }
 										/>
 										<ABlocksBorderControl
@@ -936,7 +936,7 @@ export default function Settings( props ) {
 								setAttributes={ setAttributes }
 							/>
 							<ControlLabel
-								label="Border"
+								label={ __( 'Border', 'ablocks' ) }
 								isResponsive={ false }
 								isHeader={ true }
 							/>
@@ -1077,7 +1077,7 @@ export default function Settings( props ) {
 																/>
 
 																<ABlocksToggleControl
-																	label="Active as Default"
+																	label={ __( 'Active as Default', 'ablocks' ) }
 																	isResponsive={
 																		false
 																	}
@@ -1110,7 +1110,7 @@ export default function Settings( props ) {
 						</DragDropContext>
 
 						<Button
-							label="Add item"
+							label={ __( 'Add item', 'ablocks' ) }
 							onClick={ addNewListItem }
 							className="ablocks-add-list-item-button"
 						></Button>

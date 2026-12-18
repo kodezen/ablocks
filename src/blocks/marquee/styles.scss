@@ -44,5 +44,29 @@
     &__children-child {
       overflow-y: hidden;
     }
+
+    // Editor only (this file isn't loaded on the frontend). The minimums above
+    // keep auto-width items from collapsing in the editor's shrinking track.
+    // A Marquee Child with its own width doesn't shrink, and on the frontend
+    // its content follows that width (an image scales down to it), so lift
+    // them there. The class is added by marquee-child/render.js, never saved.
+    .ablocks-block-marquee-child--sized {
+      .ablocks-image-comparison__images-container,
+      .ablocks-image-figure,
+      .ablocks-video-player,
+      .ablocks-block--search-input,
+      .ablocks-image-scroll__figure,
+      .ablocks-map-block,
+      .ablocks-block-map-base-editor,
+      .ablocks-block-tabs,
+      .ablocks-block--news-ticker {
+        min-width: 0;
+      }
+
+      .ablocks-carousel-swiper,
+      .ablocks-block--divider {
+        max-width: 100%;
+      }
+    }
   }
   

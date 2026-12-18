@@ -249,11 +249,11 @@ export default function Settings( props ) {
 							label={ __( 'Option Type', 'ablocks' ) }
 							options={ [
 								{
-									label: 'Checkbox',
+									label: __( 'Checkbox', 'ablocks' ),
 									value: 'checkbox',
 								},
 								{
-									label: 'Radio',
+									label: __( 'Radio', 'ablocks' ),
 									value: 'radio',
 								},
 							] }
@@ -402,7 +402,7 @@ export default function Settings( props ) {
 																			)
 																		}
 																		placeholder={ __(
-																			'Enter your text'
+																			'Enter your text', 'ablocks'
 																		) }
 																	/>
 																</div>
@@ -455,7 +455,9 @@ export default function Settings( props ) {
 						</DragDropContext>
 						<div className="ablocks-editor-radio__new-option">
 							<input value={ value } onChange={ handleInput } />
-							<button onClick={ handleNewOption }>Add</button>
+							<button onClick={ handleNewOption }>
+								{ __( 'Add', 'ablocks' ) }
+							</button>
 						</div>
 						{ /* <ContentStyleTabs
 							content={

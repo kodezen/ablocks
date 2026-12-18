@@ -51,47 +51,59 @@ export default function Edit( props ) {
 		if ( cssGenerator === null ) {
 			return '';
 		}
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block-youtube-container > .plyr--video > .plyr__controls',
 			getYoutubeProgressStyleCSS( attributes ),
 			getYoutubeProgressStyleCSS( attributes, 'Tablet' ),
-			getYoutubeProgressStyleCSS( attributes, 'Mobile' )
+			getYoutubeProgressStyleCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getYoutubeProgressStyleCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block-youtube-container > .plyr--youtube > .plyr__control--overlaid',
 			getYoutubePlayPauseButtonStyleCSS( attributes ),
 			getYoutubePlayPauseButtonStyleCSS( attributes, 'Tablet' ),
-			getYoutubePlayPauseButtonStyleCSS( attributes, 'Mobile' )
+			getYoutubePlayPauseButtonStyleCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getYoutubePlayPauseButtonStyleCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block-selfhosted-container > .plyr--video  > .plyr__controls',
 			getSelfVideoStyleCSS( attributes ),
 			getSelfVideoStyleCSS( attributes, 'Tablet' ),
-			getSelfVideoStyleCSS( attributes, 'Mobile' )
+			getSelfVideoStyleCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getSelfVideoStyleCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block-selfhosted-container > .plyr--html5 > .plyr__control--overlaid',
 			getSelfHostControlStyleCSS( attributes ),
 			getSelfHostControlStyleCSS( attributes, 'Tablet' ),
-			getSelfHostControlStyleCSS( attributes, 'Mobile' )
+			getSelfHostControlStyleCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getSelfHostControlStyleCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block-vimeo-container > .plyr--video  > .plyr__controls',
 			getVimeoVideoStyleCSS( attributes ),
 			getVimeoVideoStyleCSS( attributes, 'Tablet' ),
-			getVimeoVideoStyleCSS( attributes, 'Mobile' )
+			getVimeoVideoStyleCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getVimeoVideoStyleCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block-vimeo-container > .plyr--vimeo > .plyr__control--overlaid',
 			getVimeoPlayerControlStyleCSS( attributes ),
 			getVimeoPlayerControlStyleCSS( attributes, 'Tablet' ),
-			getVimeoPlayerControlStyleCSS( attributes, 'Mobile' )
+			getVimeoPlayerControlStyleCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getVimeoPlayerControlStyleCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .plyr__poster',
 			getPosterImage( attributes ),
 			getPosterImage( attributes, 'Tablet' ),
-			getPosterImage( attributes, 'Mobile' )
+			getPosterImage( attributes, 'Mobile' ),
+			customStyles( ( device ) => getPosterImage( attributes, device ) )
 		);
 		return cssGenerator.generateCSS();
 	}, [ attributes ] );

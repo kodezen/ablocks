@@ -1,14 +1,16 @@
 import FormBuilder from './form-builder';
-function initializeCounters() {
-	const formBlocks = document.querySelectorAll(
-		'.ablocks-block--form-builder'
+import initOnce from '@Utils/init-once';
+
+function initializeForms() {
+	initOnce(
+		document.querySelectorAll( '.ablocks-block--form-builder' ),
+		( formBlock ) => {
+			new FormBuilder( formBlock );
+		},
+		'ablocksFormBuilderInit'
 	);
-	formBlocks?.forEach( ( formBlock ) => {
-		new FormBuilder( formBlock );
-	} );
 }
 
-// Initialize counters when the DOM is fully loaded
-document.addEventListener( 'DOMContentLoaded', () => {
-	initializeCounters();
-} );
+// Initialize forms when the DOM is fully loaded (guarded against double init so
+// the submit handler is never bound twice — which would submit the form twice).
+document.addEventListener( 'DOMContentLoaded', initializeForms );

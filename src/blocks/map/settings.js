@@ -169,7 +169,10 @@ export default function Settings( props ) {
 			{ third_party_plugin_status?.wp_map_block && (
 				<BlockControls>
 					<ToolbarButton
-						label="Import Block Settings"
+						label={ __(
+							'Import Block Settings',
+							'ablocks'
+						) }
 						icon="upload"
 						onClick={ importAttributes }
 					/>

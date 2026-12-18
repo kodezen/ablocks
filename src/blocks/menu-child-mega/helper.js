@@ -2,7 +2,7 @@ export const getMaxValueForUnit = ( unit ) => {
 	if ( unit === 'px' ) {
 		return 2000;
 	} else if ( unit === '%' ) {
-		return 1000;
+		return 100;
 	} else if ( unit === 'em' || unit === 'rem' ) {
 		return 200;
 	}

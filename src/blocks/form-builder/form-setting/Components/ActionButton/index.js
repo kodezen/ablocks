@@ -28,6 +28,7 @@ const ActionButton = ( {
 	isQuillEditor = false,
 } ) => {
 	const [ isOpen, setIsOpen ] = useState( false );
+	const [ dropdownPlacement, setDropdownPlacement ] = useState( 'bottom' );
 	const dropdownRef = useRef( null );
 
 	const toggleDropdown = () => setIsOpen( ! isOpen );
@@ -57,6 +58,23 @@ const ActionButton = ( {
 			document.removeEventListener( 'mousedown', handleClickOutside );
 	}, [] );
 
+	useEffect( () => {
+		if ( ! isOpen || ! dropdownRef.current ) {
+			return;
+		}
+
+		const rect = dropdownRef.current.getBoundingClientRect();
+		const estimatedDropdownHeight = 260;
+		const spaceBelow = window.innerHeight - rect.bottom;
+		const spaceAbove = rect.top;
+
+		setDropdownPlacement(
+			spaceBelow < estimatedDropdownHeight && spaceAbove > spaceBelow
+				? 'top'
+				: 'bottom'
+		);
+	}, [ isOpen ] );
+
 	return (
 		<div className="ablocks-form-builder-action-button" ref={ dropdownRef }>
 			<button
@@ -78,7 +96,9 @@ const ActionButton = ( {
 			</button>
 
 			{ isOpen && (
-				<div className="ablocks-form-builder-action-button__dropdown">
+				<div
+					className={ `ablocks-form-builder-action-button__dropdown ablocks-form-builder-action-button__dropdown--${ dropdownPlacement }` }
+				>
 					<div className="ablocks-form-builder-action-button__section">
 						<strong className="ablocks-form-builder-action-button__title">
 							{ __( 'Form input tags', 'ablocks' ) }

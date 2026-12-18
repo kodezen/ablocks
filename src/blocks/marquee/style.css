@@ -36,7 +36,7 @@
 .ablocks-block-marquee[data-animated="true"][data-direction="up"],
 .ablocks-block-marquee[data-animated="true"][data-direction="down"] {
     flex-direction: column;
-    height: 200px;
+    height: var(--ablocks-marquee-height, 200px);
 }
 
 .ablocks-block-marquee__children,
@@ -120,4 +120,19 @@
 .ablocks-block-marquee__children-child {
 	display: flex;
     align-items: center;
+}
+
+/* Editor preview of Up/Down: the same height-limited column viewport as the
+   frontend, scrollable instead of animated so the items stay editable. */
+.editor-styles-wrapper .ablocks-block-marquee[data-direction="up"],
+.editor-styles-wrapper .ablocks-block-marquee[data-direction="down"] {
+    height: var(--ablocks-marquee-height, 200px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding-block: 8px;
+}
+
+.editor-styles-wrapper .ablocks-block-marquee[data-direction="up"] .ablocks-block-marquee__children-child,
+.editor-styles-wrapper .ablocks-block-marquee[data-direction="down"] .ablocks-block-marquee__children-child {
+    flex-direction: column;
 }

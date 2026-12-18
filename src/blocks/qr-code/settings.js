@@ -42,7 +42,7 @@ export default function Settings( props ) {
 					setAttributes={ setAttributes }
 				>
 					<ABlocksPanelBody
-						title={ __( 'QR Code Content', 'academy-blocks' ) }
+						title={ __( 'QR Code Content', 'ablocks' ) }
 						initialOpen={ true }
 					>
 						<ABlocksTextControl
@@ -54,10 +54,19 @@ export default function Settings( props ) {
 						<ABlocksSelectControl
 							label={ __( 'Error Level', 'ablocks' ) }
 							options={ [
-								{ label: 'Low (7%)', value: 'L' },
-								{ label: 'Medium (15%)', value: 'M' },
-								{ label: 'Qurtile (25%)', value: 'Q' },
-								{ label: 'High (30%)', value: 'H' },
+								{ label: __( 'Low (7%)', 'ablocks' ), value: 'L' },
+								{
+									label: __( 'Medium (15%)', 'ablocks' ),
+									value: 'M',
+								},
+								{
+									label: __( 'Qurtile (25%)', 'ablocks' ),
+									value: 'Q',
+								},
+								{
+									label: __( 'High (30%)', 'ablocks' ),
+									value: 'H',
+								},
 							] }
 							isSearch={ true }
 							attributeName="qrLevel"
@@ -188,7 +197,7 @@ export default function Settings( props ) {
 										<h2 className="ablocks-settings-section-title">
 											{ __(
 												'Logo Position',
-												'academy-blocks'
+												'ablocks'
 											) }
 										</h2>
 										<Separator />

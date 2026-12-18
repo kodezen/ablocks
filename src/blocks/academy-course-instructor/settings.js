@@ -87,7 +87,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -163,7 +163,7 @@ export default function Settings( props ) {
 									/>
 									<Separator />
 									<ControlLabel
-										label="Review Color"
+										label={ __( 'Review Color', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -226,7 +226,7 @@ export default function Settings( props ) {
 									/>
 									<Separator />
 									<ControlLabel
-										label="Icon color"
+										label={ __( 'Icon color', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -286,7 +286,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>

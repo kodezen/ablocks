@@ -56,39 +56,45 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .storeengine-cart-sub-total-table-shortcode table',
 			getCartSubWrapperCSS( attributes ),
 			getCartSubWrapperCSS( attributes, 'Tablet' ),
-			getCartSubWrapperCSS( attributes, 'Mobile' )
+			getCartSubWrapperCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getCartSubWrapperCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .storeengine-cart-sub-total-table-shortcode ',
 			getCartSubCSS( attributes ),
 			getCartSubCSS( attributes, 'Tablet' ),
-			getCartSubCSS( attributes, 'Mobile' )
+			getCartSubCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getCartSubCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .storeengine-cart-sub-total-table-shortcode .storeengine-cart-sub-total-table tr:first-child ',
 			getCartSubTableRowCSS( attributes ),
 			getCartSubTableRowCSS( attributes, 'Tablet' ),
-			getCartSubTableRowCSS( attributes, 'Mobile' )
+			getCartSubTableRowCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getCartSubTableRowCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-cart-sub-total-table-shortcode .storeengine-cart-sub-total-table tr:first-child td,
 			{{WRAPPER}} .storeengine-cart-sub-total-table-shortcode .storeengine-cart-sub-total-table tr:first-child th`,
 			getCartSubTableRowTextCSS( attributes ),
 			getCartSubTableRowTextCSS( attributes, 'Tablet' ),
-			getCartSubTableRowTextCSS( attributes, 'Mobile' )
+			getCartSubTableRowTextCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getCartSubTableRowTextCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .storeengine-cart-sub-total-table-shortcode .storeengine-cart-sub-total-table tr',
 			getCartSubTableRowLastCSS( attributes ),
 			getCartSubTableRowLastCSS( attributes, 'Tablet' ),
-			getCartSubTableRowLastCSS( attributes, 'Mobile' )
+			getCartSubTableRowLastCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getCartSubTableRowLastCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-cart-sub-total-table-shortcode .storeengine-cart-sub-total-table tr td,
 			{{WRAPPER}} .storeengine-cart-sub-total-table-shortcode .storeengine-cart-sub-total-table tr th`,
 			getCartSubTableRowLastTextCSS( attributes ),
 			getCartSubTableRowLastTextCSS( attributes, 'Tablet' ),
-			getCartSubTableRowLastTextCSS( attributes, 'Mobile' )
+			getCartSubTableRowLastTextCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getCartSubTableRowLastTextCSS( attributes, device ) )
 		);
 		return cssGenerator.generateCSS();
 	}, [ attributes ] );

@@ -3,7 +3,7 @@ import Settings from './settings';
 import CSSGenerator from '@Utils/css-generator';
 import CSSGenerator2 from '@Utils/css-generator2';
 import Render from './render';
-import { getIconButtonCSS, getIconTextCSS } from './styling';
+import { getCartWrapperCSS, getIconButtonCSS, getIconTextCSS } from './styling';
 import './editor.scss';
 
 export default function Edit( props ) {
@@ -45,17 +45,31 @@ export default function Edit( props ) {
 			return '';
 		}
 
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-mini-cart-link svg`,
 			getIconButtonCSS( attributes ),
 			getIconButtonCSS( attributes, 'Tablet' ),
-			getIconButtonCSS( attributes, 'Mobile' )
+			getIconButtonCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getIconButtonCSS( attributes, device ) )
+		);
+		cssGenerator.addClassStyles(
+			`{{WRAPPER}} .storeengine-mini-cart`,
+			getCartWrapperCSS( attributes ),
+			getCartWrapperCSS( attributes, 'Tablet' ),
+			getCartWrapperCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getCartWrapperCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-mini-cart>button.storeengine-mini-cart-link>.storeengine-min-cart-count`,
 			getIconTextCSS( attributes ),
 			getIconTextCSS( attributes, 'Tablet' ),
-			getIconTextCSS( attributes, 'Mobile' )
+			getIconTextCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getIconTextCSS( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

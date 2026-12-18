@@ -33,27 +33,31 @@ export default function Edit( props ) {
 		`.ablocks-block--child-${ block_id }`,
 		getInputBlockMainWrapper( attributes ),
 		getInputBlockMainWrapper( attributes, 'Tablet' ),
-		getInputBlockMainWrapper( attributes, 'Mobile' )
+		getInputBlockMainWrapper( attributes, 'Mobile' ),
+		cssGenerator.customDeviceMap( ( device ) => getInputBlockMainWrapper( attributes, device ) )
 	);
 	if ( isSelected ) {
 		cssGenerator.addClassStyles(
 			`.ablocks-block--child-${ block_id }`,
 			getInputBlockMainSelected( attributes ),
 			getInputBlockMainSelected( attributes, 'Tablet' ),
-			getInputBlockMainSelected( attributes, 'Mobile' )
+			getInputBlockMainSelected( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getInputBlockMainSelected( attributes, device ) )
 		);
 	}
 	cssGenerator.addClassStyles(
 		'{{WRAPPER}} .ablocks-form-builder__input-icon .ablocks-icon-wrap',
 		getIconWrapperCSS( attributes ),
 		getIconWrapperCSS( attributes, 'Tablet' ),
-		getIconWrapperCSS( attributes, 'Mobile' )
+		getIconWrapperCSS( attributes, 'Mobile' ),
+		cssGenerator.customDeviceMap( ( device ) => getIconWrapperCSS( attributes, device ) )
 	);
 	cssGenerator.addClassStyles(
 		'{{WRAPPER}} .ablocks-form-builder__input-show-icon',
 		getIconSpaceCSS( attributes ),
 		getIconSpaceCSS( attributes, 'Tablet' ),
-		getIconSpaceCSS( attributes, 'Mobile' )
+		getIconSpaceCSS( attributes, 'Mobile' ),
+		cssGenerator.customDeviceMap( ( device ) => getIconSpaceCSS( attributes, device ) )
 	);
 	cssGenerator.addClassStyles(
 		'{{WRAPPER}} .ablocks-form-builder__input-toggle-password .ablocks-icon-wrap ',

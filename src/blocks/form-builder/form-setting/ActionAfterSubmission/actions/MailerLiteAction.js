@@ -7,6 +7,7 @@ import {
 } from '../../../helper';
 import FormFieldWithAction from '../../Components/FormFieldWithAction';
 import { __ } from '@wordpress/i18n';
+import ABlocksSelectControl from '@Controls/select';
 
 export default function MailerLiteAction( { attributes, setAttributes } ) {
 	const {
@@ -60,17 +61,17 @@ export default function MailerLiteAction( { attributes, setAttributes } ) {
 		if ( checkEmail.length !== 0 ) {
 			setAttributes( {
 				mapEmailOptions: [
-					{ label: 'None', value: 'default' },
-					{ label: 'Email', value: 'email' },
+					{ label: __( 'None', 'ablocks' ), value: 'default' },
+					{ label: __( 'Email', 'ablocks' ), value: 'email' },
 				],
 			} );
 		}
 		if ( Array.isArray( childDetails ) && childDetails.length !== 0 ) {
 			const newChildDetails = childDetails.map( ( child ) => ( {
-				label: child.name?.toUpperCase() || 'Default Label',
+				label: child.name?.toUpperCase() || __( 'Default Label', 'ablocks' ),
 				value: child.name || 'default-value',
 			} ) );
-			newChildDetails.push( { label: 'None', value: 'default' } );
+			newChildDetails.push( { label: __( 'None', 'ablocks' ), value: 'default' } );
 			setAttributes( {
 				mapOtherOptions: [ ...newChildDetails ],
 			} );
@@ -79,7 +80,7 @@ export default function MailerLiteAction( { attributes, setAttributes } ) {
 	return (
 		<div className="ablock-form-builder-actions-wrapper">
 			<FormFieldWithAction
-				label="Api Key"
+				label={ __( 'Api Key', 'ablocks' ) }
 				type="select"
 				value={ mailerliteOption }
 				onChange={ ( e ) =>
@@ -91,7 +92,7 @@ export default function MailerLiteAction( { attributes, setAttributes } ) {
 			/>
 			{ mailerliteOption === 'custom' && (
 				<FormFieldWithAction
-					label="Custom Api Key"
+					label={ __( 'Custom Api Key', 'ablocks' ) }
 					type="text"
 					value={ mailerliteApiKey }
 					onChange={ ( e ) =>
@@ -104,7 +105,7 @@ export default function MailerLiteAction( { attributes, setAttributes } ) {
 			{ ( mailerliteOption === 'default' || mailerliteApiKey !== '' ) && (
 				<>
 					<FormFieldWithAction
-						label="Group"
+						label={ __( 'Group', 'ablocks' ) }
 						type="select"
 						value={ mailerliteGroupId }
 						onChange={ ( e ) =>
@@ -121,7 +122,7 @@ export default function MailerLiteAction( { attributes, setAttributes } ) {
 							<>
 								<div className="mailerlite-section__field-map-group">
 									<label className="mailerlite-section__label">
-										Field Map
+										{ __( 'Field Map', 'ablocks' ) }
 									</label>
 									<hr className="mailerlite-section__divider" />
 									{ attributes?.mailerliteMapFields &&
@@ -137,53 +138,36 @@ export default function MailerLiteAction( { attributes, setAttributes } ) {
 														key={ fieldIndex }
 														className="mailerlite-section__field-group"
 													>
-														<label className="mailerlite-section__label">
-															{ field.title }
-														</label>
-														<select
-															className="mailerlite-section__select"
-															value={ value }
-															onChange={ (
-																e
-															) => {
+														<ABlocksSelectControl
+															label={ field.title }
+															isResponsive={
+																false
+															}
+															className="ablocks-form-builder-form-group"
+															attributeValue={
+																value
+															}
+															options={
+																field.key ===
+																'email'
+																	? mapEmailOptions
+																	: mapOtherOptions
+															}
+															onChangeHandler={ (
+																selected
+															) =>
 																setAttributes( {
 																	...attributes,
 																	mailerliteMapSelects:
 																		{
 																			...attributes.mailerliteMapSelects,
 																			[ field.key ]:
-																				e
-																					.target
-																					.value ||
+																				selected ||
 																				null,
 																		},
-																} );
-															} }
-														>
-															{ ( field.key ===
-															'email'
-																? mapEmailOptions
-																: mapOtherOptions
-															).map(
-																(
-																	opt,
-																	idx
-																) => (
-																	<option
-																		key={
-																			idx
-																		}
-																		value={
-																			opt.value
-																		}
-																	>
-																		{
-																			opt.label
-																		}
-																	</option>
-																)
-															) }
-														</select>
+																} )
+															}
+														/>
 													</div>
 												);
 											}

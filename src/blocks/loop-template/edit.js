@@ -21,12 +21,11 @@ export default function Edit( props ) {
 
 	// Temporary approch instead of attribute migration. Might remove it in future
 	useEffect( () => {
-		console.log( 'attributes.gridColumns', attributes.gridColumns );
 		if (
 			attributes.gridColumns !== '' &&
 			Number( attributes.gridColumns ) !== 2
 		) {
-			console.log( 'here' );
+			
 			const tempTemplateGridColumns = {
 				value: '',
 				valueTablet: 2,
@@ -46,19 +45,22 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .wp-block-ablocks-loop-template ',
 			loopTemplateWrapper( attributes ),
 			loopTemplateWrapper( attributes, 'Tablet' ),
-			loopTemplateWrapper( attributes, 'Mobile' )
+			loopTemplateWrapper( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => loopTemplateWrapper( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-loop-template-item',
 			templateCardStyleCSS( attributes ),
 			templateCardStyleCSS( attributes, 'Tablet' ),
-			templateCardStyleCSS( attributes, 'Mobile' )
+			templateCardStyleCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => templateCardStyleCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-loop-template-item:hover',
 			templateCardStyleHoverCSS( attributes ),
 			templateCardStyleHoverCSS( attributes, 'Tablet' ),
-			templateCardStyleHoverCSS( attributes, 'Mobile' )
+			templateCardStyleHoverCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => templateCardStyleHoverCSS( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

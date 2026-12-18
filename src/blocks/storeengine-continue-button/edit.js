@@ -49,13 +49,15 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .storeengine-continue-shopping-shortcode',
 			getCountinueButtonWrapperCSS( attributes ),
 			getCountinueButtonWrapperCSS( attributes, 'Tablet' ),
-			getCountinueButtonWrapperCSS( attributes, 'Mobile' )
+			getCountinueButtonWrapperCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getCountinueButtonWrapperCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .storeengine-continue-shopping-shortcode a',
 			getContinueButtonCSS( attributes ),
 			getContinueButtonCSS( attributes, 'Tablet' ),
-			getContinueButtonCSS( attributes, 'Mobile' )
+			getContinueButtonCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getContinueButtonCSS( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

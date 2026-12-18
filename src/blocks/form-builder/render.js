@@ -1,11 +1,18 @@
 import React, { useEffect, useState, useRef } from 'react';
+import classNames from 'classnames';
+import RenderIcon from '@Controls/icon-upload/render-icon';
 import RenderContainer from '@Components/block-container/render2';
 import { BlockControls, useInnerBlocksProps } from '@wordpress/block-editor';
 import { setRoles, TOOLBAR_ALIGNMENT_OPTIONS } from './helper';
 import ABlocksToolbarAlignment from '@Toolbar/alignment';
 import metadata from './block.json';
 import { useDispatch, select, subscribe, useSelect } from '@wordpress/data';
-import { getDuplicateFieldNames, getEmptyFieldNames } from './inner-data';
+import {
+	flattenContainers,
+	getDuplicateFieldNames,
+	getEmptyFieldNames,
+} from './inner-data';
+import { FORM_ALLOWED_BLOCKS } from './allowed-blocks';
 import { makeRequest } from '@Utils/helper';
 
 function generateShortUniqueName() {
@@ -21,6 +28,8 @@ export default function Render( props ) {
 		alignment,
 		buttonSize,
 		buttonText,
+		buttonShowIcon,
+		buttonIconPosition,
 		loginRedirect,
 		registerRedirect,
 		postId,
@@ -40,7 +49,7 @@ export default function Render( props ) {
 	const [ isUserInsertion, setIsUserInsertion ] = useState( false );
 	const fieldCounterRef = useRef( 1 );
 	const previousInnerBlocks = useRef(
-		wp.data.select( 'core/block-editor' ).getBlocks( clientId )
+		flattenContainers( select( 'core/block-editor' ).getBlocks( clientId ) )
 	);
 	const innerBlocks = useSelect(
 		( selected ) => selected( 'core/block-editor' ).getBlocks( clientId ),
@@ -51,7 +60,7 @@ export default function Render( props ) {
 	const emptyFieldNames = getEmptyFieldNames( innerBlocks );
 
 	useEffect( () => {
-		const combined = innerBlocks.map( ( child ) => ( {
+		const combined = flattenContainers( innerBlocks ).map( ( child ) => ( {
 			name: child.attributes.name,
 			inputType: child.attributes.inputType,
 		} ) );
@@ -59,25 +68,6 @@ export default function Render( props ) {
 			childDetails: combined,
 		} );
 	}, [ innerBlocks ] );
-	const allowedBlocks = [
-		'ablocks/form-input',
-		'ablocks/form-password',
-		'ablocks/form-email',
-		'ablocks/form-textarea',
-		'ablocks/form-checkbox',
-		'ablocks/form-select',
-		'ablocks/form-radio',
-		'ablocks/heading',
-		'ablocks/paragraph',
-		'ablocks/icon',
-		'ablocks/image',
-		'ablocks/divider',
-		'ablocks/form-hidden',
-		'ablocks/form-rating',
-		'ablocks/form-datepicker',
-		'ablocks/form-upload',
-		'ablocks/form-timepicker',
-	];
 
 	const dispatch = useDispatch();
 
@@ -100,10 +90,122 @@ export default function Render( props ) {
 		}
 	}, [] );
 
+	// Handle block duplication - generate new email_template_id for duplicated blocks
+	useEffect( () => {
+		const allBlocks = select( 'core/block-editor' ).getBlocks();
+		const formBuilderBlocks = allBlocks.filter(
+			( block ) => block.name === 'ablocks/form-builder'
+		);
+		const duplicateIds = formBuilderBlocks
+			.map( ( block ) => block.attributes.email_template_id )
+			.filter( ( id ) => id && id !== '' );
+		const hasDuplicate =
+			duplicateIds.filter( ( id ) => id === email_template_id ).length >
+			1;
+
+		// Handle duplicate blocks OR check if email_template_id has existing data
+		if ( hasDuplicate && email_template_id ) {
+			// Case 1: Duplicate blocks detected - generate new ID and copy data
+			const handleDuplicateBlock = async () => {
+				try {
+					// Check if templates exist for current email_template_id
+					const getPayload = {
+						action: 'ablocks/get_templates',
+						email_template_id,
+						isSubscription: formType === 'subscription',
+					};
+					const response = await makeRequest( getPayload );
+
+					// Generate new template ID
+					const newTemplateId = `ablocks-form-email-template-UnId${
+						Math.floor( Math.random() * 11500 ) + 133
+					}`;
+
+					// If API response is successful and has data, copy it
+					if (
+						response?.data?.success &&
+						response?.data?.data &&
+						Object.keys( response.data.data ).length > 0
+					) {
+						const templates = response.data.data;
+						for ( const slug in templates ) {
+							const templateData = templates[ slug ];
+							const savePayload = {
+								action: 'ablocks/update_template',
+								email_template_id: newTemplateId,
+								slug,
+								...templateData,
+							};
+							await makeRequest( savePayload );
+						}
+					}
+
+					// Update block with new template ID
+					setAttributes( { email_template_id: newTemplateId } );
+				} catch ( error ) {
+					console.error( 'Error handling duplicate block:', error );
+					const newTemplateId = `ablocks-form-email-template-UnId${
+						Math.floor( Math.random() * 11500 ) + 133
+					}`;
+					setAttributes( { email_template_id: newTemplateId } );
+				}
+			};
+
+			handleDuplicateBlock();
+		} else if ( email_template_id ) {
+			// Case 2: Check if email_template_id has existing data
+			const checkExistingTemplates = async () => {
+				try {
+					const getPayload = {
+						action: 'ablocks/get_templates',
+						email_template_id,
+						isSubscription: formType === 'subscription',
+					};
+					const response = await makeRequest( getPayload );
+
+					// If API is successful and has data, generate new ID and copy
+					if (
+						response?.data?.success &&
+						response?.data?.data &&
+						Object.keys( response.data.data ).length > 0
+					) {
+						const newTemplateId = `ablocks-form-email-template-UnId${
+							Math.floor( Math.random() * 11500 ) + 133
+						}`;
+
+						// Copy existing templates to new ID
+						const templates = response.data.data;
+						for ( const slug in templates ) {
+							const templateData = templates[ slug ];
+							const savePayload = {
+								action: 'ablocks/update_template',
+								email_template_id: newTemplateId,
+								slug,
+								...templateData,
+							};
+							await makeRequest( savePayload );
+						}
+
+						// Update block with new template ID
+						setAttributes( { email_template_id: newTemplateId } );
+					}
+				} catch ( error ) {
+					console.error(
+						'Error checking existing templates:',
+						error
+					);
+				}
+			};
+
+			checkExistingTemplates();
+		}
+	}, [ block_id ] );
+
 	useEffect( () => {
 		const unsubscribe = subscribe( () => {
-			const currentInnerBlocks =
-				select( 'core/block-editor' ).getBlocks( clientId );
+			const currentInnerBlocks = flattenContainers(
+				select( 'core/block-editor' ).getBlocks( clientId )
+			);
 			const hasNewBlocks =
 				currentInnerBlocks.length > previousInnerBlocks.current.length;
 
@@ -120,8 +222,9 @@ export default function Render( props ) {
 			return;
 		}
 
-		const currentInnerBlocks =
-			select( 'core/block-editor' ).getBlocks( clientId );
+		const currentInnerBlocks = flattenContainers(
+			select( 'core/block-editor' ).getBlocks( clientId )
+		);
 		const newInnerBlocks = currentInnerBlocks.filter(
 			( block ) =>
 				! previousInnerBlocks.current.some(
@@ -130,7 +233,7 @@ export default function Render( props ) {
 		);
 
 		newInnerBlocks.forEach( ( block ) => {
-			if ( allowedBlocks.includes( block.name ) ) {
+			if ( FORM_ALLOWED_BLOCKS.includes( block.name ) ) {
 				const uniqueName = generateShortUniqueName();
 				let updatedAttributes;
 				if (
@@ -163,7 +266,7 @@ export default function Render( props ) {
 	const innerBlocksProps = useInnerBlocksProps(
 		{ className: 'ablocks-form-builder__fields' },
 		{
-			allowedBlocks,
+			allowedBlocks: FORM_ALLOWED_BLOCKS,
 		}
 	);
 	const FormType =
@@ -172,12 +275,16 @@ export default function Render( props ) {
 			? formType
 			: 'submit';
 	const changeChildAttribute = () => {
-		const childBlocks = select( 'core/block-editor' ).getBlocks( clientId );
+		const childBlocks = flattenContainers(
+			select( 'core/block-editor' ).getBlocks( clientId )
+		);
 		if ( childBlocks.length > 0 ) {
 			childBlocks.forEach( ( childBlock ) => {
 				const childBlockId = childBlock.clientId;
 				updateBlockAttributes( childBlockId, {
 					formType,
+					submitButtonText: buttonText,
+					submitButtonSize: buttonSize,
 				} );
 			} );
 		}
@@ -264,10 +371,31 @@ export default function Render( props ) {
 					<div { ...innerBlocksProps }></div>
 					{ formType !== 'multi-step' && (
 						<button
-							className={ `ablocks-form-builder__submit-button ablocks-form-builder__submit-button--${ buttonSize }` }
+							className={ classNames(
+								'ablocks-form-builder__submit-button',
+								`ablocks-form-builder__submit-button--${ buttonSize }`,
+								{
+									'ablocks-form-builder__submit-button--has-icon':
+										buttonShowIcon,
+								}
+							) }
 							type="button"
 						>
+							{ buttonShowIcon &&
+								buttonIconPosition !== 'right' && (
+									<RenderIcon
+										attributePrefix="buttonIcon"
+										attributes={ attributes }
+									/>
+								) }
 							{ buttonText }
+							{ buttonShowIcon &&
+								buttonIconPosition === 'right' && (
+									<RenderIcon
+										attributePrefix="buttonIcon"
+										attributes={ attributes }
+									/>
+								) }
 						</button>
 					) }
 				</form>

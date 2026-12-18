@@ -145,7 +145,6 @@
 
 		.ablocks-container-block-variation-picker-title {
 			color: #13191B;
-			font-family: Roboto;
 			font-size: 29.705px;
 			font-style: normal;
 			font-weight: 400;
@@ -199,6 +198,28 @@
 	}
 
 
+}
+
+// Inside a form: as wide as the form, which can be narrower than the picker.
+.ablocks-form-builder__fields>.ablocks-container-block-variation-picker,
+.ablocks-form-multi-step-child>.ablocks-container-block-variation-picker {
+	position: relative;
+	flex: 1 1 100%;
+	width: 100%;
+
+	.block-editor-block-variation-picker {
+		padding: 40px 16px 16px;
+	}
+
+	.ablocks-container-block-variation-chose {
+		box-sizing: border-box;
+		width: 100%;
+	}
+
+	.ablocks-container-block-variation-picker-title {
+		font-size: 22px;
+		text-align: center;
+	}
 }
 
 .ablocks-container__note {

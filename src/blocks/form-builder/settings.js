@@ -16,11 +16,14 @@ import ABlocksSelectControl from '@Controls/select';
 import NormalHoverTabs from '@Components/normal-hover-tabs';
 import ABlocksTextControl from '@Controls/text';
 import ABlockLinkControl from '@Controls/link-control';
+import ABlocksIconUploader from '@Controls/icon-upload';
+import ABlocksIconStyleSettings from '@Controls/icon-upload/settings';
 import ContentStyleTabs from '@Components/content-style-tabs';
 import ABlocksButtonGroupControl from '@Components/button-group';
 import FormSetting from './form-setting';
 import { Modal, Button } from '@wordpress/components';
 import {
+	flattenContainers,
 	generateChildAttributes,
 	generateInnerBlockDetails,
 } from './inner-data';
@@ -30,6 +33,7 @@ import {
 	rowsSpacing as rowsSpacingDefaultAttributeValue,
 	inputIconPosition as inputIconPositionDefaultAttributeValue,
 	navigatorSpacing as navigatorSpacingDefaultAttributeValue,
+	buttonIconSpace as buttonIconSpaceDefaultAttributeValue,
 } from './attributes';
 import { buttonSizeOption } from './helper';
 
@@ -61,6 +65,8 @@ export default function Settings( props ) {
 		roleSlug,
 
 		showLabels,
+		subscriberToUser,
+		adminNotify,
 		rowsSpacing,
 		inputAlignment,
 		labelAlignment,
@@ -76,6 +82,9 @@ export default function Settings( props ) {
 		buttonText,
 		buttonTextAlignment,
 		buttonAlignment,
+		buttonShowIcon,
+		buttonIconPosition,
+		buttonIconSpace,
 		loginRedirect,
 		link,
 		registerRedirect,
@@ -114,11 +123,15 @@ export default function Settings( props ) {
 			? true
 			: false;
 
-	const childBlocks = useSelect(
+	// Multi-step forms use their own Next/Submit button, which has no icon.
+	const canShowButtonIcon = formType !== 'multi-step';
+
+	const innerBlocks = useSelect(
 		( select ) => select( 'core/block-editor' ).getBlocks( clientId ),
 		[ clientId ]
 	);
 
+	const childBlocks = flattenContainers( innerBlocks );
 	const childAttributes = generateChildAttributes( childBlocks );
 	const innerBlockDetails = generateInnerBlockDetails( childBlocks );
 	return (
@@ -202,6 +215,30 @@ export default function Settings( props ) {
 							attributeName="showLabels"
 							isResponsive={ false }
 						/>
+						{ formType === 'subscription' && (
+							<>
+								<ABlocksToggleControl
+									label={ __(
+										'Convert Subscriber to User',
+										'ablocks'
+									) }
+									attributeValue={ subscriberToUser }
+									setAttributes={ setAttributes }
+									attributeName="subscriberToUser"
+									isResponsive={ false }
+								/>
+								<ABlocksToggleControl
+									label={ __(
+										'Admin Notification',
+										'ablocks'
+									) }
+									attributeValue={ adminNotify }
+									setAttributes={ setAttributes }
+									attributeName="adminNotify"
+									isResponsive={ false }
+								/>
+							</>
+						) }
 						<ABlocksRangeControl
 							label={ __( 'Rows Spacing', 'ablocks' ) }
 							attributeName="rowsSpacing"
@@ -224,17 +261,17 @@ export default function Settings( props ) {
 							isInline={ false }
 							options={ [
 								{
-									label: 'left',
+									label: __( 'left', 'ablocks' ),
 									value: 'left',
 									icon: 'left',
 								},
 								{
-									label: 'center',
+									label: __( 'center', 'ablocks' ),
 									value: 'center',
 									icon: 'center',
 								},
 								{
-									label: 'right',
+									label: __( 'right', 'ablocks' ),
 									value: 'right',
 									icon: 'right',
 								},
@@ -248,17 +285,17 @@ export default function Settings( props ) {
 							isInline={ false }
 							options={ [
 								{
-									label: 'left',
+									label: __( 'left', 'ablocks' ),
 									value: 'left',
 									icon: 'left',
 								},
 								{
-									label: 'center',
+									label: __( 'center', 'ablocks' ),
 									value: 'center',
 									icon: 'center',
 								},
 								{
-									label: 'right',
+									label: __( 'right', 'ablocks' ),
 									value: 'right',
 									icon: 'right',
 								},
@@ -350,7 +387,7 @@ export default function Settings( props ) {
 					</ABlocksPanelBody>
 					{ navigatorAccess && (
 						<ABlocksPanelBody
-							title={ __( 'Navigator' ) }
+							title={ __( 'Navigator', 'ablocks' ) }
 							initialOpen={ false }
 						>
 							<ABlocksTextControl
@@ -427,17 +464,17 @@ export default function Settings( props ) {
 								isInline={ false }
 								options={ [
 									{
-										label: 'left',
+										label: __( 'left', 'ablocks' ),
 										value: 'left',
 										icon: 'left',
 									},
 									{
-										label: 'center',
+										label: __( 'center', 'ablocks' ),
 										value: 'center',
 										icon: 'center',
 									},
 									{
-										label: 'right',
+										label: __( 'right', 'ablocks' ),
 										value: 'right',
 										icon: 'right',
 									},
@@ -627,7 +664,7 @@ export default function Settings( props ) {
 												icon: 'left',
 											},
 											{
-												label: 'center',
+												label: __( 'center', 'ablocks' ),
 												value: 'center',
 												icon: 'center',
 											},
@@ -649,22 +686,34 @@ export default function Settings( props ) {
 										isInline={ false }
 										options={ [
 											{
-												label: 'left',
+												label: __( 'left', 'ablocks' ),
 												value: 'left',
 												icon: 'left',
 											},
 											{
-												label: 'center',
+												label: __( 'center', 'ablocks' ),
 												value: 'center',
 												icon: 'center',
 											},
 											{
-												label: 'right',
+												label: __( 'right', 'ablocks' ),
 												value: 'right',
 												icon: 'right',
 											},
 										] }
 									/>
+									{ canShowButtonIcon && (
+										<ABlocksToggleControl
+											label={ __(
+												'Show Icon',
+												'ablocks'
+											) }
+											attributeValue={ buttonShowIcon }
+											setAttributes={ setAttributes }
+											attributeName="buttonShowIcon"
+											isResponsive={ false }
+										/>
+									) }
 								</>
 							}
 							style={
@@ -760,6 +809,101 @@ export default function Settings( props ) {
 						/>
 					</ABlocksPanelBody>
 
+					{ canShowButtonIcon && buttonShowIcon && (
+						<ABlocksPanelBody
+							title={ __( 'Submit Button Icon', 'ablocks' ) }
+							initialOpen={ false }
+						>
+							<ContentStyleTabs
+								content={
+									<>
+										<ABlocksIconUploader
+											label={ __(
+												'Icon',
+												'ablocks'
+											) }
+											attributePrefix="buttonIcon"
+											attributes={ attributes }
+											setAttributes={ setAttributes }
+										/>
+										<ABlocksSelectControl
+											label={ __(
+												'Icon Position',
+												'ablocks'
+											) }
+											options={ [
+												{
+													label: __(
+														'Before',
+														'ablocks'
+													),
+													value: 'left',
+												},
+												{
+													label: __(
+														'After',
+														'ablocks'
+													),
+													value: 'right',
+												},
+											] }
+											isResponsive={ false }
+											attributeValue={
+												buttonIconPosition
+											}
+											attributeName="buttonIconPosition"
+											setAttributes={ setAttributes }
+										/>
+										<ABlocksRangeControl
+											label={ __(
+												'Icon Spacing',
+												'ablocks'
+											) }
+											min={ 0 }
+											max={ 100 }
+											hasUnit={ true }
+											isInline={ false }
+											isResponsive={ true }
+											attributeName="buttonIconSpace"
+											attributeValue={
+												buttonIconSpace
+											}
+											setAttributes={ setAttributes }
+											attributeObjectKey="value"
+											attributeDefaultValue={
+												buttonIconSpaceDefaultAttributeValue
+											}
+											unitOptions={ [
+												{
+													value: 'px',
+													label: 'px',
+												},
+												{
+													value: 'rem',
+													label: 'rem',
+												},
+												{
+													value: 'em',
+													label: 'em',
+												},
+											] }
+										/>
+									</>
+								}
+								style={
+									<>
+										<ABlocksIconStyleSettings
+											attributePrefix="buttonIcon"
+											attributes={ attributes }
+											setAttributes={ setAttributes }
+											isHoverColor={ true }
+										/>
+									</>
+								}
+							/>
+						</ABlocksPanelBody>
+					) }
+
 					<ABlocksPanelBody
 						title={ __( 'Success & Error Styles', 'ablocks' ) }
 						initialOpen={ false }
@@ -794,17 +938,17 @@ export default function Settings( props ) {
 							isInline={ false }
 							options={ [
 								{
-									label: 'left',
+									label: __( 'left', 'ablocks' ),
 									value: 'left',
 									icon: 'left',
 								},
 								{
-									label: 'center',
+									label: __( 'center', 'ablocks' ),
 									value: 'center',
 									icon: 'center',
 								},
 								{
-									label: 'right',
+									label: __( 'right', 'ablocks' ),
 									value: 'right',
 									icon: 'right',
 								},

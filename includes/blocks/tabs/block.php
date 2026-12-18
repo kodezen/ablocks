@@ -22,96 +22,124 @@ class Block extends BlockBaseAbstract {
 
 	protected $block_name = 'tabs';
 
+	/**
+	 * Restricts a selector to this block's own elements. A Tabs block nested
+	 * in a tab of another one has the same classes, and would match the outer
+	 * block's rules. Everything of the block's own is outside the body of any
+	 * nested block; `:where()` keeps the specificity unchanged.
+	 * Mirrors ownTabs() in src/blocks/tabs/own-selector.js.
+	 *
+	 * @param string $selector Comma separated selectors starting with {{WRAPPER}}.
+	 * @return string
+	 */
+	private static function own( $selector ) {
+		$only = ':where(:not({{WRAPPER}} .ablocks-block-tabs__body *))';
+		return implode( ',', array_map( function ( $part ) use ( $only ) { return trim( $part ) . $only; }, explode( ',', $selector ) ) );
+	}
+
 	public function build_css_v1( $attributes ) {
 		$css_generator = new CssGenerator( $attributes, $this->block_name );
 
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs' ),
 			$this->get_tabs_css( $attributes ),
 			$this->get_tabs_css( $attributes, 'Tablet' ),
-			$this->get_tabs_css( $attributes, 'Mobile' )
+			$this->get_tabs_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_tabs_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__tab-panel',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__tab-panel' ),
 			$this->get_tabs_panel_css( $attributes ),
 			$this->get_tabs_panel_css( $attributes, 'Tablet' ),
-			$this->get_tabs_panel_css( $attributes, 'Mobile' )
+			$this->get_tabs_panel_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_tabs_panel_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__tab-panel:hover',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__tab-panel:hover' ),
 			$this->get_tabs_panel_hover_css( $attributes ),
 			$this->get_tabs_panel_hover_css( $attributes, 'Tablet' ),
-			$this->get_tabs_panel_hover_css( $attributes, 'Mobile' )
+			$this->get_tabs_panel_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_tabs_panel_hover_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__tab',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__tab' ),
 			$this->get_tabs_menu_content_css( $attributes ),
 			$this->get_tabs_menu_content_css( $attributes, 'Tablet' ),
-			$this->get_tabs_menu_content_css( $attributes, 'Mobile' )
+			$this->get_tabs_menu_content_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_tabs_menu_content_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
-			'{{WRAPPER}}  .ablocks-block-tabs__tab--active',
+			self::own( '{{WRAPPER}}  .ablocks-block-tabs__tab--active' ),
 			$this->get_tabs_menu_content_active_css( $attributes ),
 			$this->get_tabs_menu_content_active_css( $attributes, 'Tablet' ),
-			$this->get_tabs_menu_content_active_css( $attributes, 'Mobile' )
+			$this->get_tabs_menu_content_active_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_tabs_menu_content_active_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
-			'{{WRAPPER}}  .ablocks-block-tabs__tab:hover',
+			self::own( '{{WRAPPER}}  .ablocks-block-tabs__tab:hover' ),
 			$this->get_tabs_menu_content_hover_css( $attributes ),
 			$this->get_tabs_menu_content_hover_css( $attributes, 'Tablet' ),
-			$this->get_tabs_menu_content_hover_css( $attributes, 'Mobile' )
+			$this->get_tabs_menu_content_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_tabs_menu_content_hover_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__tab-menu-title',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__tab-menu-title' ),
 			$this->get_tabs_title_css( $attributes ),
 			$this->get_tabs_title_css( $attributes, 'Tablet' ),
-			$this->get_tabs_title_css( $attributes, 'Mobile' )
+			$this->get_tabs_title_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_tabs_title_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__tab--active .ablocks-block-tabs__tab-menu-title',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__tab--active .ablocks-block-tabs__tab-menu-title' ),
 			$this->get_tabs_active_title_css( $attributes ),
 			$this->get_tabs_active_title_css( $attributes, 'Tablet' ),
-			$this->get_tabs_active_title_css( $attributes, 'Mobile' )
+			$this->get_tabs_active_title_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_tabs_active_title_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__tab-menu-subtitle',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__tab-menu-subtitle' ),
 			$this->get_tabs_subtitle_css( $attributes ),
 			$this->get_tabs_subtitle_css( $attributes, 'Tablet' ),
-			$this->get_tabs_subtitle_css( $attributes, 'Mobile' )
+			$this->get_tabs_subtitle_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_tabs_subtitle_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
-			'{{WRAPPER}}  .ablocks-block-tabs__tab--active .ablocks-block-tabs__tab-menu-subtitle',
+			self::own( '{{WRAPPER}}  .ablocks-block-tabs__tab--active .ablocks-block-tabs__tab-menu-subtitle' ),
 			$this->get_tabs_active_subtitle_text_css( $attributes ),
 			$this->get_tabs_active_subtitle_text_css( $attributes, 'Tablet' ),
-			$this->get_tabs_active_subtitle_text_css( $attributes, 'Mobile' )
+			$this->get_tabs_active_subtitle_text_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_tabs_active_subtitle_text_css( $attributes, $device ); } )
 		);
 		if ( isset( $attributes['showActiveSubTitle'] ) && $attributes['showActiveSubTitle'] === false ) {
 			$css_generator->add_class_styles(
-				'{{WRAPPER}} .ablocks-block-tabs__icon',
+				self::own( '{{WRAPPER}} .ablocks-block-tabs__icon' ),
 				$this->get_icon_position_css( $attributes ),
 				$this->get_icon_position_css( $attributes, 'Tablet' ),
-				$this->get_icon_position_css( $attributes, 'Mobile' )
+				$this->get_icon_position_css( $attributes, 'Mobile' ),
+				$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_icon_position_css( $attributes, $device ); } )
 			);
 		} else {
 			$css_generator->add_class_styles(
-				'{{WRAPPER}} .ablocks-block-tabs__tab--active .ablocks-block-tabs__icon',
+				self::own( '{{WRAPPER}} .ablocks-block-tabs__tab--active .ablocks-block-tabs__icon' ),
 				$this->get_icon_position_css( $attributes ),
 				$this->get_icon_position_css( $attributes, 'Tablet' ),
-				$this->get_icon_position_css( $attributes, 'Mobile' )
+				$this->get_icon_position_css( $attributes, 'Mobile' ),
+				$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_icon_position_css( $attributes, $device ); } )
 			);
 		}
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__tab--active .ablocks-block-tabs__progressbar',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__tab--active .ablocks-block-tabs__progressbar' ),
 			$this->progress_bar_style_css( $attributes ),
 			$this->progress_bar_style_css( $attributes, 'Tablet' ),
-			$this->progress_bar_style_css( $attributes, 'Mobile' )
+			$this->progress_bar_style_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->progress_bar_style_css( $attributes, $device ); } )
 		);
 		$tabs_element_icon_wrapper_styles = Icon::get_wrapper_css( $attributes );
 
@@ -183,74 +211,83 @@ class Block extends BlockBaseAbstract {
 		// Add icon wrapper styles to the CSS generator
 		if ( ! empty( $tabs_element_icon_wrapper_styles ) || ! empty( $tablet_styles ) || ! empty( $mobile_styles ) ) {
 			$css_generator->add_class_styles(
-				'{{WRAPPER}} .ablocks-block-tabs__icon .ablocks-icon-wrap',
+				self::own( '{{WRAPPER}} .ablocks-block-tabs__icon .ablocks-icon-wrap' ),
 				$tabs_element_icon_wrapper_styles,
 				$tablet_styles,
 				$mobile_styles
 			);
 		}
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__icon .ablocks-icon-wrap:hover',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__icon .ablocks-icon-wrap:hover' ),
 			Icon::get_wrapper_hover_css( $attributes ),
 			Icon::get_wrapper_hover_css( $attributes, 'Tablet' ),
 			Icon::get_wrapper_hover_css( $attributes, 'Mobile' ),
 		);
 
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__icon .ablocks-icon-wrap img.ablocks-image-icon',
-			Icon::get_element_image_css( $attributes ),
-			Icon::get_element_image_css( $attributes, 'Tablet' ),
-			Icon::get_element_image_css( $attributes, 'Mobile' ),
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__icon .ablocks-icon-wrap img.ablocks-image-icon' ),
+			$this->get_tabs_icon_image_css( $attributes ),
+			$this->get_tabs_icon_image_css( $attributes, 'Tablet' ),
+			$this->get_tabs_icon_image_css( $attributes, 'Mobile' ),
 		);
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__icon .ablocks-icon-wrap img.ablocks-image-icon:hover',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__icon .ablocks-icon-wrap img.ablocks-image-icon:hover' ),
 			Icon::get_element_image_hover_css( $attributes ),
 			Icon::get_element_image_hover_css( $attributes, 'Tablet' ),
 			Icon::get_element_image_hover_css( $attributes, 'Mobile' ),
 		);
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__icon .ablocks-icon-wrap svg.ablocks-svg-icon',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__icon .ablocks-icon-wrap svg.ablocks-svg-icon' ),
 			Icon::get_element_css( $attributes ),
 			Icon::get_element_css( $attributes, 'Tablet' ),
 			Icon::get_element_css( $attributes, 'Mobile' ),
 		);
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__icon .ablocks-icon-wrap svg.ablocks-svg-icon:hover',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__tab--active .ablocks-block-tabs__icon .ablocks-icon-wrap svg.ablocks-svg-icon' ),
+			$this->get_tabs_active_icon_css( $attributes )
+		);
+		$css_generator->add_class_styles(
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__icon .ablocks-icon-wrap svg.ablocks-svg-icon:hover' ),
 			Icon::get_element_image_hover_css( $attributes ),
 			Icon::get_element_image_hover_css( $attributes, 'Tablet' ),
 			Icon::get_element_image_hover_css( $attributes, 'Mobile' ),
 		);
 
 		$css_generator->add_class_styles(
-			'{{WRAPPER}}  .ablocks-block-tabs__body',
+			self::own( '{{WRAPPER}}  .ablocks-block-tabs__body' ),
 			$this->get_tabs_content_css( $attributes ),
 			$this->get_tabs_content_css( $attributes, 'Tablet' ),
-			$this->get_tabs_content_css( $attributes, 'Mobile' )
+			$this->get_tabs_content_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_tabs_content_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__body:hover',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__body:hover' ),
 			$this->get_tabs_content_hover_css( $attributes ),
 			$this->get_tabs_content_hover_css( $attributes, 'Tablet' ),
-			$this->get_tabs_content_hover_css( $attributes, 'Mobile' )
+			$this->get_tabs_content_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_tabs_content_hover_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__tab-menu-content',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__tab-menu-content' ),
 			$this->get_content_css( $attributes ),
 			$this->get_content_css( $attributes, 'Tablet' ),
-			$this->get_content_css( $attributes, 'Mobile' )
+			$this->get_content_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_content_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__tab-panel',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__tab-panel' ),
 			$this->get_tabs_width_css( $attributes ),
 			$this->get_tabs_width_css( $attributes, 'Tablet' ),
-			$this->get_tabs_width_css( $attributes, 'Mobile' )
+			$this->get_tabs_width_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_tabs_width_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__body',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__body' ),
 			$this->get_content_width_css( $attributes ),
 			$this->get_content_width_css( $attributes, 'Tablet' ),
-			$this->get_content_width_css( $attributes, 'Mobile' )
+			$this->get_content_width_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_content_width_css( $attributes, $device ); } )
 		);
 
 		return $css_generator->generate_css();
@@ -259,168 +296,197 @@ class Block extends BlockBaseAbstract {
 		$css_generator = new CssGeneratorV2( $attributes, $this->block_name );
 
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs' ),
 			$this->get_tabs_css( $attributes ),
 			$this->get_tabs_css( $attributes, 'Tablet' ),
-			$this->get_tabs_css( $attributes, 'Mobile' )
+			$this->get_tabs_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_tabs_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__tab-panel',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__tab-panel' ),
 			$this->get_tabs_panel_css( $attributes ),
 			$this->get_tabs_panel_css( $attributes, 'Tablet' ),
-			$this->get_tabs_panel_css( $attributes, 'Mobile' )
+			$this->get_tabs_panel_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_tabs_panel_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__tab-panel:hover',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__tab-panel:hover' ),
 			$this->get_tabs_panel_hover_css( $attributes ),
 			$this->get_tabs_panel_hover_css( $attributes, 'Tablet' ),
-			$this->get_tabs_panel_hover_css( $attributes, 'Mobile' )
+			$this->get_tabs_panel_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_tabs_panel_hover_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__tab',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__tab' ),
 			$this->get_tabs_menu_content_css( $attributes ),
 			$this->get_tabs_menu_content_css( $attributes, 'Tablet' ),
-			$this->get_tabs_menu_content_css( $attributes, 'Mobile' )
+			$this->get_tabs_menu_content_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_tabs_menu_content_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
-			'{{WRAPPER}}  .ablocks-block-tabs__tab--active',
+			self::own( '{{WRAPPER}}  .ablocks-block-tabs__tab--active' ),
 			$this->get_tabs_menu_content_active_css( $attributes ),
 			$this->get_tabs_menu_content_active_css( $attributes, 'Tablet' ),
-			$this->get_tabs_menu_content_active_css( $attributes, 'Mobile' )
+			$this->get_tabs_menu_content_active_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_tabs_menu_content_active_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
-			'{{WRAPPER}}  .ablocks-block-tabs__tab:hover',
+			self::own( '{{WRAPPER}}  .ablocks-block-tabs__tab:hover' ),
 			$this->get_tabs_menu_content_hover_css( $attributes ),
 			$this->get_tabs_menu_content_hover_css( $attributes, 'Tablet' ),
-			$this->get_tabs_menu_content_hover_css( $attributes, 'Mobile' )
+			$this->get_tabs_menu_content_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_tabs_menu_content_hover_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__tab-menu-title',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__tab-menu-title' ),
 			$this->get_tabs_title_css( $attributes ),
 			$this->get_tabs_title_css( $attributes, 'Tablet' ),
-			$this->get_tabs_title_css( $attributes, 'Mobile' )
+			$this->get_tabs_title_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_tabs_title_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__tab--active .ablocks-block-tabs__tab-menu-title',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__tab--active .ablocks-block-tabs__tab-menu-title' ),
 			$this->get_tabs_active_title_css( $attributes ),
 			$this->get_tabs_active_title_css( $attributes, 'Tablet' ),
-			$this->get_tabs_active_title_css( $attributes, 'Mobile' )
+			$this->get_tabs_active_title_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_tabs_active_title_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__tab-menu-subtitle',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__tab-menu-subtitle' ),
 			$this->get_tabs_subtitle_css( $attributes ),
 			$this->get_tabs_subtitle_css( $attributes, 'Tablet' ),
-			$this->get_tabs_subtitle_css( $attributes, 'Mobile' )
+			$this->get_tabs_subtitle_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_tabs_subtitle_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
-			'{{WRAPPER}}  .ablocks-block-tabs__tab--active .ablocks-block-tabs__tab-menu-subtitle',
+			self::own( '{{WRAPPER}}  .ablocks-block-tabs__tab--active .ablocks-block-tabs__tab-menu-subtitle' ),
 			$this->get_tabs_active_subtitle_text_css( $attributes ),
 			$this->get_tabs_active_subtitle_text_css( $attributes, 'Tablet' ),
-			$this->get_tabs_active_subtitle_text_css( $attributes, 'Mobile' )
+			$this->get_tabs_active_subtitle_text_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_tabs_active_subtitle_text_css( $attributes, $device ); } )
 		);
 		if ( isset( $attributes['showActiveSubTitle'] ) && $attributes['showActiveSubTitle'] === false ) {
 			$css_generator->add_class_styles(
-				'{{WRAPPER}} .ablocks-block-tabs__icon',
+				self::own( '{{WRAPPER}} .ablocks-block-tabs__icon' ),
 				$this->get_icon_position_css( $attributes ),
 				$this->get_icon_position_css( $attributes, 'Tablet' ),
-				$this->get_icon_position_css( $attributes, 'Mobile' )
+				$this->get_icon_position_css( $attributes, 'Mobile' ),
+				$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_icon_position_css( $attributes, $device ); } )
 			);
 		} else {
 			$css_generator->add_class_styles(
-				'{{WRAPPER}} .ablocks-block-tabs__tab--active .ablocks-block-tabs__icon',
+				self::own( '{{WRAPPER}} .ablocks-block-tabs__tab--active .ablocks-block-tabs__icon' ),
 				$this->get_icon_position_css( $attributes ),
 				$this->get_icon_position_css( $attributes, 'Tablet' ),
-				$this->get_icon_position_css( $attributes, 'Mobile' )
+				$this->get_icon_position_css( $attributes, 'Mobile' ),
+				$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_icon_position_css( $attributes, $device ); } )
 			);
 		}
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__tab--active .ablocks-block-tabs__progressbar',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__tab--active .ablocks-block-tabs__progressbar' ),
 			$this->progress_bar_style_css( $attributes ),
 			$this->progress_bar_style_css( $attributes, 'Tablet' ),
-			$this->progress_bar_style_css( $attributes, 'Mobile' )
+			$this->progress_bar_style_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->progress_bar_style_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__icon .ablocks-icon-wrap',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__icon .ablocks-icon-wrap' ),
 			Icon::get_wrapper_css( $attributes ),
 			Icon::get_wrapper_css( $attributes, 'Tablet' ),
-			Icon::get_wrapper_css( $attributes, 'Mobile' )
+			Icon::get_wrapper_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return Icon::get_wrapper_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__icon .ablocks-icon-wrap:hover',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__icon .ablocks-icon-wrap:hover' ),
 			Icon::get_wrapper_hover_css( $attributes ),
 			Icon::get_wrapper_hover_css( $attributes, 'Tablet' ),
 			Icon::get_wrapper_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return Icon::get_wrapper_hover_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__icon .ablocks-icon-wrap',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__icon .ablocks-icon-wrap' ),
 			$this->get_icon_spacing_css( $attributes ),
 			$this->get_icon_spacing_css( $attributes, 'Tablet' ),
 			$this->get_icon_spacing_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_icon_spacing_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__icon .ablocks-icon-wrap img.ablocks-image-icon',
-			Icon::get_element_image_css( $attributes ),
-			Icon::get_element_image_css( $attributes, 'Tablet' ),
-			Icon::get_element_image_css( $attributes, 'Mobile' ),
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__icon .ablocks-icon-wrap img.ablocks-image-icon' ),
+			$this->get_tabs_icon_image_css( $attributes ),
+			$this->get_tabs_icon_image_css( $attributes, 'Tablet' ),
+			$this->get_tabs_icon_image_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_tabs_icon_image_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__icon .ablocks-icon-wrap img.ablocks-image-icon:hover',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__icon .ablocks-icon-wrap img.ablocks-image-icon:hover' ),
 			Icon::get_element_image_hover_css( $attributes ),
 			Icon::get_element_image_hover_css( $attributes, 'Tablet' ),
 			Icon::get_element_image_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return Icon::get_element_image_hover_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__icon .ablocks-icon-wrap svg.ablocks-svg-icon',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__icon .ablocks-icon-wrap svg.ablocks-svg-icon' ),
 			Icon::get_element_css( $attributes ),
 			Icon::get_element_css( $attributes, 'Tablet' ),
 			Icon::get_element_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return Icon::get_element_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__icon .ablocks-icon-wrap svg.ablocks-svg-icon:hover',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__tab--active .ablocks-block-tabs__icon .ablocks-icon-wrap svg.ablocks-svg-icon' ),
+			$this->get_tabs_active_icon_css( $attributes )
+		);
+		$css_generator->add_class_styles(
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__icon .ablocks-icon-wrap svg.ablocks-svg-icon:hover' ),
 			Icon::get_element_image_hover_css( $attributes ),
 			Icon::get_element_image_hover_css( $attributes, 'Tablet' ),
 			Icon::get_element_image_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return Icon::get_element_image_hover_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
-			'{{WRAPPER}}  .ablocks-block-tabs__body',
+			self::own( '{{WRAPPER}}  .ablocks-block-tabs__body' ),
 			$this->get_tabs_content_css( $attributes ),
 			$this->get_tabs_content_css( $attributes, 'Tablet' ),
-			$this->get_tabs_content_css( $attributes, 'Mobile' )
+			$this->get_tabs_content_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_tabs_content_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__body:hover',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__body:hover' ),
 			$this->get_tabs_content_hover_css( $attributes ),
 			$this->get_tabs_content_hover_css( $attributes, 'Tablet' ),
-			$this->get_tabs_content_hover_css( $attributes, 'Mobile' )
+			$this->get_tabs_content_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_tabs_content_hover_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__tab-menu-content',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__tab-menu-content' ),
 			$this->get_content_css( $attributes ),
 			$this->get_content_css( $attributes, 'Tablet' ),
-			$this->get_content_css( $attributes, 'Mobile' )
+			$this->get_content_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_content_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__tab-panel',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__tab-panel' ),
 			$this->get_tabs_width_css( $attributes ),
 			$this->get_tabs_width_css( $attributes, 'Tablet' ),
-			$this->get_tabs_width_css( $attributes, 'Mobile' )
+			$this->get_tabs_width_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_tabs_width_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-tabs__body',
+			self::own( '{{WRAPPER}} .ablocks-block-tabs__body' ),
 			$this->get_content_width_css( $attributes ),
 			$this->get_content_width_css( $attributes, 'Tablet' ),
-			$this->get_content_width_css( $attributes, 'Mobile' )
+			$this->get_content_width_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_content_width_css( $attributes, $device ); } )
 		);
 
 		return $css_generator->generate_css();
@@ -567,7 +633,11 @@ class Block extends BlockBaseAbstract {
 
 		if ( isset( $attributes['activeColorOptions'] ) && $attributes['activeColorOptions'] === 'background' ) {
 			if ( isset( $attributes['tabActiveBackgroundColor'] ) ) {
-				$tabs_menu_content_active_css['background-color'] = Color::get_css( isset( $attributes['tabActiveBackgroundColor'] ) ? $attributes['tabActiveBackgroundColor'] : '' ) . ' !important';
+				$active_background = Color::get_css( $attributes['tabActiveBackgroundColor'] );
+				// A gradient is a background image, so it needs the shorthand;
+				// solid colours keep the original background-color output.
+				$property = ( is_string( $active_background ) && false !== strpos( $active_background, 'gradient(' ) ) ? 'background' : 'background-color';
+				$tabs_menu_content_active_css[ $property ] = $active_background . ' !important';
 			}
 		} elseif ( isset( $attributes['activeColorOptions'] ) && $attributes['activeColorOptions'] === 'border' ) {
 			if ( isset( $attributes['activeBorderColor'] ) ) {
@@ -704,19 +774,29 @@ class Block extends BlockBaseAbstract {
 		$iconViewCSS );
 	}
 
+	// The active tab's icon uses the icon Active colour, falling back to the
+	// title active colour (the behaviour before the icon Active colour existed).
 	public function get_tabs_active_icon_css( $attributes ) {
-		$css = [];
-
-		// Check for active icon color
-		if ( isset( $attributes['iconActiveColor'] ) ) {
-			$css['fill'] = Color::get_css( isset( $attributes['iconActiveColor'] ) ? $attributes['iconActiveColor'] : '' );
+		$css          = [];
+		$active_color = ! empty( $attributes['iconActiveColor'] ) ? $attributes['iconActiveColor'] : ( $attributes['titleTextActiveColor'] ?? '' );
+		if ( ! empty( $active_color ) ) {
+			$css['fill'] = Color::get_css( $active_color );
 		}
+		return $css;
+	}
 
-		// Check for icon type and active background color
-		if ( isset( $attributes['iconType'] ) && $attributes['iconType'] !== 'default' && $attributes['iconType'] !== 'framed' ) {
-				$css['background-color'] = Color::get_css( isset( $attributes['iconActiveBackground'] ) ? $attributes['iconActiveBackground'] : '' );
+	// Image icons are stored per tab (tabIconImages), so they are sized from
+	// the icon Size control, the same value SVG icons use. Mirrors
+	// getTabsIconImageCSS() in the editor.
+	public function get_tabs_icon_image_css( $attributes, $device = '' ) {
+		$css = Icon::get_element_image_css( $attributes, $device );
+		unset( $css['width'] );
+		$sizing = isset( $attributes['iconSizing'] ) && is_array( $attributes['iconSizing'] ) ? $attributes['iconSizing'] : [];
+		$value  = $sizing[ 'value' . $device ] ?? '';
+		if ( '' !== $value && null !== $value ) {
+			$unit = ! empty( $sizing[ 'valueUnit' . $device ] ) ? $sizing[ 'valueUnit' . $device ] : ( ! empty( $sizing['valueUnit'] ) ? $sizing['valueUnit'] : 'px' );
+			$css['width'] = $value . $unit;
 		}
-
 		return $css;
 	}
 

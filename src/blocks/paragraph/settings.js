@@ -39,7 +39,7 @@ export default function Settings( props ) {
 					}
 				>
 					<ABlocksPanelBody
-						title={ __( 'Title', 'academy-blocks' ) }
+						title={ __( 'Title', 'ablocks' ) }
 						initialOpen={ true }
 					>
 						<ContentStyleTabs
@@ -50,7 +50,7 @@ export default function Settings( props ) {
 										attributeName="paragraph"
 										attributeValue={ paragraph }
 										setAttributes={ setAttributes }
-										placeholder={ __( 'Enter your title' ) }
+										placeholder={ __( 'Enter your title', 'ablocks' ) }
 										context={ context }
 									/>
 									<Separator />
@@ -65,9 +65,9 @@ export default function Settings( props ) {
 										label={ __( 'Sizes', 'ablocks' ) }
 										isResponsive={ false }
 										options={ [
-											{ label: 'Small', value: 'sm' },
-											{ label: 'Medium', value: 'md' },
-											{ label: 'Large', value: 'lg' },
+											{ label: __( 'Small', 'ablocks' ), value: 'sm' },
+											{ label: __( 'Medium', 'ablocks' ), value: 'md' },
+											{ label: __( 'Large', 'ablocks' ), value: 'lg' },
 										] }
 										attributeValue={ paragraphSize || 'md' }
 										attributeName="paragraphSize"
@@ -75,7 +75,7 @@ export default function Settings( props ) {
 									/>
 									<ABlocksToggleControl
 										isResponsive={ false }
-										label="Drop caps"
+										label={ __( 'Drop caps', 'ablocks' ) }
 										attributeValue={ attributes.dropCaps }
 										setAttributes={ setAttributes }
 										attributeName="dropCaps"

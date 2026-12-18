@@ -1,0 +1,3241 @@
+/**
+ * Editor styling for the atomic blocks. The inspector uses the DEFAULT WordPress
+ * panel look (no bespoke tab/panel chrome) — only the genuinely custom pieces are
+ * styled here: the Elementor-style class + state control, the empty-container
+ * layout picker/placeholder, the Display toggle and the animation cards.
+ */
+$abl-accent: var(--ablocks-primary-color); // #13191b aBlocks ink
+$abl-accent-soft: rgba(19, 25, 27, 0.06);
+$abl-border: var(--ablocks-primary-border-color); // #dddddf
+$abl-bg: #f4f4f5;
+$abl-text: #13191b;
+$abl-muted: #787c82;
+
+// ToggleControl chrome (the accent-coloured pill every atomic toggle uses —
+// Advanced tab's "Hide on…" switches, the animation card's per-device
+// switches). A mixin, defined this early so it's available to both scopes
+// that need it regardless of where each falls in the file: inline in the
+// sidebar tree (Scope 1) and inside the animation entry popover (Scope 2,
+// see `.ablocks-eff__popover-inner.ablocks-anim-popover`) — the portalled
+// popover is outside `.ablocks-atomic-panel` entirely, so a single Scope-1
+// copy never reaches it. Sass requires a mixin's `@mixin` to appear before
+// any `@include` of it in the same file, and the Scope-2 popover rule below
+// comes well before Scope 1's own mixins do.
+@mixin abl-native-toggle-chrome {
+	.components-form-toggle {
+		.components-form-toggle__track {
+			background: $abl-border;
+			border-color: transparent;
+		}
+		.components-form-toggle__thumb {
+			background: #fff;
+		}
+		&.is-checked .components-form-toggle__track {
+			background: $abl-accent;
+		}
+	}
+	// The toggle's real `<input>` is an invisible, absolutely-positioned
+	// square sitting over the rounded pill; WP's default focus ring is a
+	// double box-shadow painted on that square input, so it renders as an
+	// unwanted rectangular border around an otherwise round control.
+	// Suppress it on the input and paint an equivalent ring on the
+	// (already pill-shaped) track instead, so keyboard focus stays clearly
+	// visible without the square artifact.
+	.components-form-toggle__input {
+		&:focus,
+		&:focus-visible {
+			box-shadow: none !important;
+			outline: none !important;
+		}
+		&:focus ~ .components-form-toggle__track,
+		&:focus-visible ~ .components-form-toggle__track {
+			box-shadow: 0 0 0 2px #fff, 0 0 0 4px $abl-accent !important;
+		}
+	}
+}
+
+// PanelBody's opening reveal (see the `.components-panel__body` rule under
+// "Scope 1" below for where this is applied). `@wordpress/components`'
+// PanelBody has no built-in open/close transition and no persistent content
+// wrapper — it unmounts `children` entirely on close (`isOpened && children`,
+// nothing else) — so a `transition` on height/opacity has no existing element
+// to animate from. A `@keyframes` animation instead plays automatically each
+// time fresh content mounts, which is the only way to animate this without
+// changing PanelBody's own mount/unmount behaviour. `@keyframes` must be a
+// top-level at-rule (unlike a mixin, order doesn't matter — only nesting
+// does), hence its home up here rather than beside where it's used.
+@keyframes ablocks-panel-body-reveal {
+	from {
+		opacity: 0;
+		transform: translateY(-4px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+// State dots (shared by the state pill + its menu).
+.ablocks-dot {
+	width: 9px;
+	height: 9px;
+	border-radius: 999px;
+	flex: none;
+	display: inline-block;
+	background: #9ca3af;
+
+	&--normal { background: #22c55e; }
+	&--hover { background: #3b82f6; }
+	&--focus { background: #a855f7; }
+	&--active { background: #f59e0b; }
+}
+
+// Standing "you are editing a non-normal state" strip above the Style panels.
+// Reuses .ablocks-dot for the state colour so the banner, the pill chip and the
+// state menu all read as the same thing.
+.ablocks-state-banner {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 12px;
+	padding: 8px 10px;
+	border-radius: 4px;
+	background: rgba(59, 130, 246, 0.08);
+	border: 1px solid rgba(59, 130, 246, 0.24);
+
+	&__text {
+		flex: 1;
+		font-size: 11px;
+		line-height: 1.4;
+	}
+
+	&__reset.components-button {
+		height: auto;
+		padding: 0;
+		font-size: 11px;
+	}
+}
+
+/* A block's own value winning over the global class being edited — amber, so it
+   reads as "here is why nothing happened" rather than as a second state banner. */
+.ablocks-override-banner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 6px;
+	margin: 0 0 12px;
+	padding: 8px 10px;
+	border-radius: 4px;
+	background: rgba(217, 119, 6, 0.08);
+	border: 1px solid rgba(217, 119, 6, 0.24);
+
+	&__icon.dashicons {
+		flex: none;
+		width: 14px;
+		height: 14px;
+		font-size: 14px;
+		line-height: 1.4;
+		color: #b45309;
+	}
+
+	&__text {
+		flex: 1;
+		font-size: 11px;
+		line-height: 1.4;
+	}
+
+	// Its own row under the message: side by side, the sentence was squeezed
+	// into a four-word column.
+	&__clear.components-button {
+		flex: 0 0 100%;
+		height: auto;
+		padding: 0 0 0 20px;
+		font-size: 11px;
+		justify-content: flex-start;
+	}
+}
+
+/* --------------------------------------------------------------------------
+ * Atomic inspector — control normalisation.
+ * Device is chosen from the editor top-bar switcher, so the per-control device
+ * icon is redundant noise; hide it everywhere inside the atomic panel and tidy
+ * the range/unit rows into a clean Elementor-like layout.
+ * ----------------------------------------------------------------------- */
+.ablocks-atomic-panel {
+	// Per-control responsive (device) icon — removed; use the top-bar switcher.
+	.ablocks-responsive-navigation {
+		display: none !important;
+	}
+
+	// Range control, Elementor-style:
+	//
+	//   Label .................... [UNIT]
+	//   [========slider========] [ 12 ]
+	//
+	// The unit belongs on the LABEL row, not squeezed in beside the number —
+	// it is a property of the measurement, and putting it top-right frees the
+	// whole second row for the slider. `display: contents` on the head hoists
+	// the label and unit so they become grid items alongside the control.
+	.ablocks-control--range {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		grid-template-areas:
+			"label unit"
+			"control control";
+		align-items: center;
+		column-gap: 8px;
+		row-gap: 6px;
+
+		.ablocks-control__head {
+			display: contents;
+		}
+
+		.ablocks-component-control-label {
+			grid-area: label;
+			display: flex;
+			align-items: center;
+			margin: 0;
+			min-width: 0;
+		}
+		.ablocks-component-control-label__label {
+			font-size: 11px;
+			font-weight: 500;
+			text-transform: none;
+			color: $abl-text;
+		}
+
+		.ablocks-unit-select {
+			grid-area: unit;
+			justify-self: end;
+		}
+
+		// Slider + number field share the full width of the second row.
+		> .components-base-control {
+			grid-area: control;
+			margin: 0;
+			min-width: 0;
+		}
+
+		// WP lays this inner row out `row-reverse` (number lands left of the
+		// slider). A deeper, !important selector restores normal order so the row
+		// reads [====slider====] [number].
+		.components-base-control__field .components-range-control__root {
+			flex-direction: row !important;
+		}
+		.components-range-control__wrapper {
+			flex: 1 1 auto;
+			min-width: 0;
+		}
+
+		// Number field — a fixed, narrow column. Without a bound, its inner
+		// input-control container renders wider than the space flex gave it and
+		// slides underneath its neighbour.
+		.components-input-control {
+			flex: 0 0 52px;
+			width: 52px;
+			min-width: 0;
+		}
+		.components-input-control__container,
+		.components-input-control__input,
+		.components-input-control__backdrop {
+			max-width: 100%;
+			min-width: 0;
+		}
+	}
+
+	// Unit select — compact pill.
+	.ablocks-unit-select {
+		> button {
+			display: inline-flex;
+			align-items: center;
+			gap: 2px;
+			height: 24px;
+			padding: 0 6px;
+			font-size: 10px;
+			font-weight: 600;
+			text-transform: uppercase;
+			color: $abl-muted;
+			background: $abl-bg;
+			border: 1px solid $abl-border;
+			border-radius: 4px;
+		}
+	}
+
+	// Padding / Margin (Dimensions control), Elementor-style boxed row:
+	//
+	//   Label .................... [PX v]      (already handled generically by
+	//                                            .ablocks-control__head's shared
+	//                                            flex/space-between rule)
+	//   [ Top ][ Right ][ Bottom ][ Left ][link]
+	//    Top     Right    Bottom    Left
+	//
+	// The four inputs and the link/unlink button already share one continuous
+	// border in the generic control (each field's own border, with the shared
+	// seams de-duplicated via `border-inline-start`). The one real defect is
+	// the link button: it renders 40px tall against the inputs' 30px, and the
+	// row's `align-items: baseline` floats it at a different vertical position
+	// — reading as a separate, disconnected block instead of the row's
+	// right-hand cap. Match its height to the inputs and top-align the row so
+	// both box edges line up.
+	.ablocks-control--dimensions {
+		.ablocks-control__fields {
+			align-items: flex-start;
+		}
+
+		// Direction fields (Top/Right/Bottom/Left) — equal width regardless of
+		// content, so the box divides evenly at any sidebar width.
+		.ablocks-control__field:not(.ablocks-control__field--control) {
+			flex: 1 1 0;
+			min-width: 0;
+		}
+
+		.ablocks-dimension-control__input {
+			width: 100%;
+
+			.components-text-control__input {
+				width: 100%;
+				height: 30px;
+			}
+		}
+
+		.ablocks-dimension-control__label {
+			display: block;
+			width: 100%;
+			text-align: center;
+			color: $abl-muted;
+		}
+
+		.ablocks-btn-unlinked,
+		.ablocks-btn-Linked {
+			height: 30px;
+		}
+	}
+}
+
+/* --------------------------------------------------------------------------
+ * Elementor-style class + state control.
+ * ----------------------------------------------------------------------- */
+.ablocks-elc {
+	font-family: var(--ablocks-primary-font);
+
+	// Panel header: "Classes" label + the class-manager launcher.
+	&__head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-bottom: 8px;
+	}
+	&__head-label {
+		font-size: 11px;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		color: $abl-muted;
+	}
+	// Queued class writes, so a slow save is visible instead of looking lost.
+	&__saving {
+		margin-right: auto;
+		margin-left: 8px;
+		font-size: 10px;
+		font-style: italic;
+		color: #757575;
+	}
+	&__manage {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 24px;
+		height: 24px;
+		border: 0;
+		background: transparent;
+		color: $abl-muted;
+		cursor: pointer;
+		border-radius: 4px;
+		.dashicons { width: 16px; height: 16px; font-size: 16px; }
+		&:hover { background: $abl-bg; color: $abl-text; }
+	}
+
+	// Globe glyph on the "local" pill (Elementor marks the element's own style).
+	&__pill-globe {
+		font-size: 12px;
+		width: 12px;
+		height: 12px;
+		margin-right: 3px;
+		opacity: 0.75;
+	}
+
+	// The active state shown INLINE on the active class pill (Normal shows
+	// nothing). A solid coloured badge so it reads clearly on the dark active pill.
+	&__pill-state {
+		display: inline-flex;
+		align-items: center;
+		gap: 1px;
+		height: 18px;
+		margin-left: 5px;
+		padding: 0 2px 0 6px;
+		border-radius: 3px;
+		font-size: 10px;
+		font-weight: 600;
+		line-height: 1;
+		white-space: nowrap;
+		color: #fff;
+
+		&.is-hover { background: #3b82f6; }
+		&.is-focus { background: #a855f7; }
+		&.is-active { background: #f59e0b; }
+	}
+	&__pill-state-x {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 14px;
+		height: 14px;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: inherit;
+		cursor: pointer;
+		opacity: 0.85;
+		.dashicons { width: 12px; height: 12px; font-size: 12px; }
+		&:hover { opacity: 1; }
+	}
+
+	// Inline rename input inside a class pill.
+	&__pill--editing {
+		padding: 0 4px;
+	}
+	&__pill-input {
+		height: 20px;
+		min-width: 40px;
+		border: 0;
+		background: transparent;
+		color: #fff;
+		font: inherit;
+		font-size: 11px;
+		font-weight: 500;
+		padding: 0 2px;
+		outline: none;
+	}
+
+	// Unified bar holding the class pills, state badge and the (placeholder-less)
+	// add-input — one bordered container so the pills and the input read as a
+	// single combined control (Elementor-style), not two disconnected pieces.
+	&__bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px;
+		min-height: 32px;
+		padding: 3px 6px;
+		border: 1px solid $abl-border;
+		border-radius: 6px;
+		background: #fff;
+		transition: border-color 0.12s ease;
+
+		// &:focus-within {
+		// 	border-color: $abl-accent;
+		// }
+	}
+
+	&__pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 1px;
+		height: 24px;
+		padding: 0 2px 0 8px;
+		border: 0;
+
+		// Marks a chip with something saved behind it. A dot rather than a
+		// colour change, so it reads independently of `is-active`.
+		&.has-styles > .ablocks-elc__pill-label::after {
+			content: '';
+			display: inline-block;
+			width: 5px;
+			height: 5px;
+			margin-left: 5px;
+			border-radius: 50%;
+			background: currentcolor;
+			opacity: 0.55;
+		}
+		border-radius: 4px;
+		background: $abl-bg;
+		color: $abl-text;
+		font-size: 11px;
+		font-weight: 500;
+		line-height: 1;
+		cursor: pointer;
+		white-space: nowrap;
+
+		&.is-active {
+			background: $abl-text;
+			color: #fff;
+		}
+		&-label {
+			display: inline-flex;
+			align-items: center;
+			border: 0;
+			background: transparent;
+			color: inherit;
+			font: inherit;
+			cursor: pointer;
+			padding: 0;
+			line-height: 1;
+		}
+		// The options ("⋯") menu on each class pill.
+		&-dots {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 18px;
+			height: 18px;
+			border: 0;
+			background: transparent;
+			color: inherit;
+			cursor: pointer;
+			line-height: 1;
+			border-radius: 3px;
+			opacity: 0.55;
+			padding: 0;
+			&:hover { opacity: 1; background: rgba(0, 0, 0, 0.08); }
+			.dashicons {
+				width: 14px;
+				height: 14px;
+				font-size: 14px;
+				line-height: 14px;
+			}
+		}
+		&-x {
+			border: 0;
+			background: transparent;
+			color: inherit;
+			cursor: pointer;
+			font-size: 14px;
+			line-height: 1;
+			padding: 0 4px;
+			opacity: 0.6;
+			&:hover { opacity: 1; }
+		}
+
+		// State pill — coloured by the active interaction state.
+		&--state {
+			padding: 0 4px 0 8px;
+			cursor: pointer;
+			&.is-nonnormal { background: $abl-accent-soft; }
+			&.is-hover.is-nonnormal { background: rgba(59, 130, 246, 0.12); color: #2563eb; }
+			&.is-focus.is-nonnormal { background: rgba(168, 85, 247, 0.12); color: #7c3aed; }
+			&.is-active.is-nonnormal { background: rgba(245, 158, 11, 0.14); color: #b45309; }
+		}
+	}
+	&__pillmenu {
+		display: inline-flex;
+	}
+	// Section header inside the pill menu / combo dropdown.
+	&__menuhead {
+		padding: 6px 10px 4px;
+		font-size: 10px;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		color: $abl-muted;
+	}
+	&__menudiv {
+		height: 1px;
+		background: $abl-border;
+		margin: 4px 0;
+	}
+	&__menucheck {
+		margin-left: auto;
+		font-size: 15px;
+		width: 15px;
+		height: 15px;
+		color: $abl-accent;
+	}
+	// "This state holds styles", which is a different question from "this is
+	// the state you are editing" (the tick above). Sits against the label so
+	// the two never read as one control.
+	&__menudot {
+		display: inline-block;
+		width: 5px;
+		height: 5px;
+		margin-left: 6px;
+		border-radius: 50%;
+		background: $abl-accent;
+		vertical-align: 2px;
+	}
+	&__menuitem--danger {
+		color: #dc2626;
+		&:hover { background: rgba(220, 38, 38, 0.08); }
+	}
+	&__combohead {
+		padding: 6px 10px 4px;
+		font-size: 10px;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		color: $abl-muted;
+	}
+
+	&__input {
+    flex: 1;
+    min-width: 70px;
+    height: 24px;
+    border: 0 !important;
+    outline: none;
+    background: transparent;
+    font-size: 12px;
+    color: $abl-text;
+    
+    &::placeholder { 
+        color: $abl-muted; 
+    }
+    
+    &:focus {
+        border: 0 !important;
+        box-shadow: none !important;
+        outline: none !important;
+    }
+}
+	
+
+	// State dropdown.
+	&__menu {
+		min-width: 168px;
+		padding: 4px;
+		background: #fff;
+	}
+	&__menuitem {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		width: 100%;
+		border: 0;
+		background: transparent;
+		border-radius: 6px;
+		padding: 7px 10px;
+		font-size: 12px;
+		color: $abl-text;
+		cursor: pointer;
+		text-align: left;
+		&:hover { background: $abl-bg; }
+		&.is-active { background: $abl-accent-soft; font-weight: 500; }
+	}
+	&__menulabel { flex: 1; }
+	&__menuicon {
+		font-size: 15px;
+		width: 15px;
+		height: 15px;
+		flex: none;
+		color: $abl-muted;
+	}
+	&__menuitem--danger &__menuicon { color: #dc2626; }
+	&__menumark {
+		width: 6px;
+		height: 6px;
+		border-radius: 999px;
+		background: $abl-accent;
+		flex: none;
+	}
+
+	// Class manager: search / create dropdown.
+	&__combo {
+		margin-top: 4px;
+		border: 1px solid $abl-border;
+		border-radius: 8px;
+		box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12);
+		padding: 4px;
+		max-height: 220px;
+		overflow-y: auto;
+		background: #fff;
+	}
+	&__comboitem {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		width: 100%;
+		border: 0;
+		background: transparent;
+		border-radius: 6px;
+		padding: 7px 10px;
+		font-size: 12px;
+		color: $abl-text;
+		cursor: pointer;
+		text-align: left;
+		&:hover { background: $abl-bg; }
+	}
+	&__combodot {
+		width: 7px;
+		height: 7px;
+		border-radius: 999px;
+		background: $abl-accent;
+		flex: none;
+	}
+	&__comboitemlabel { flex: 1; font-weight: 500; }
+	&__combotag {
+		font-size: 10px;
+		text-transform: uppercase;
+		color: $abl-muted;
+		background: $abl-bg;
+		padding: 2px 6px;
+		border-radius: 999px;
+	}
+	&__combocreate {
+		color: $abl-accent;
+		font-weight: 600;
+		border-top: 1px solid $abl-border;
+		border-radius: 0 0 6px 6px;
+		margin-top: 2px;
+	}
+	&__comboplus {
+		display: inline-flex;
+		align-items: center;
+		margin-right: 4px;
+		.dashicons {
+			width: 15px;
+			height: 15px;
+			font-size: 15px;
+			line-height: 15px;
+		}
+	}
+
+	// Footer: device row + convert action.
+	&__foot {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		margin-top: 8px;
+	}
+	&__devices {
+		display: flex;
+		gap: 2px;
+		background: $abl-bg;
+		border-radius: 6px;
+		padding: 2px;
+	}
+	&__device {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 30px;
+		height: 24px;
+		border: 0;
+		background: transparent;
+		border-radius: 5px;
+		color: $abl-muted;
+		cursor: pointer;
+
+		.dashicons {
+			font-size: 15px;
+			width: 15px;
+			height: 15px;
+		}
+		&:hover { color: $abl-text; }
+		&.is-active {
+			background: #fff;
+			color: $abl-accent;
+			box-shadow: 0 1px 1px 0 rgba(16, 21, 23, 0.12);
+		}
+	}
+	&__convert {
+		border: 0;
+		background: transparent;
+		color: $abl-accent;
+		font-size: 11px;
+		cursor: pointer;
+		padding: 2px 4px;
+		&:hover { text-decoration: underline; }
+	}
+	&__hint {
+		margin: 8px 0 0;
+		font-size: 10px;
+		color: $abl-muted;
+		line-height: 1.4;
+	}
+}
+
+/* --------------------------------------------------------------------------
+ * Inline typography (fields rendered straight into the panel, no popover).
+ * ----------------------------------------------------------------------- */
+.ablocks-control--typography-inline {
+	.ablocks-typography-inline__head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		min-height: 20px;
+	}
+	.ablocks-typography-inline__reset {
+		margin-left: auto;
+		border: 0;
+		background: transparent;
+		color: $abl-muted;
+		font-size: 11px;
+		cursor: pointer;
+		padding: 2px 4px;
+		border-radius: 6px;
+		&:hover { color: $abl-accent; }
+	}
+	.ablocks-popover__content {
+		padding: 4px 0 0;
+		gap: 4px;
+	}
+}
+
+// Sub-heading inside the Layout panel (e.g. "Flex child").
+.ablocks-layout-subhead {
+	margin: 14px 0 6px;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.03em;
+	text-transform: uppercase;
+	color: $abl-muted;
+	border-top: 1px solid $abl-border;
+	padding-top: 12px;
+}
+
+/* Display row: the segmented buttons and the chevron holding the inline
+ * variants, inside ONE bordered container.
+ *
+ * The chevron used to be a separate bordered box sitting beside the group. Two
+ * controls of different heights, only one of which the flex row could align,
+ * left it hanging low and pressed against the panel edge — and it read as an
+ * unrelated button rather than "more of this control".
+ */
+.ablocks-display-toggle {
+	margin: 10px 0;
+
+	&__label {
+		display: block;
+		margin-bottom: 6px;
+		font-size: 11px;
+		// font-weight: 500;
+		color: $abl-text;
+	}
+
+	&__row {
+		display: flex;
+		align-items: stretch;
+		border: 1px solid #d5d5d5a6;
+		border-radius: 8px;
+		background: #fff;
+		overflow: hidden;
+	}
+
+	// The group now lives inside __row, so it contributes no chrome of its own.
+	.ablocks-component--buttongroup {
+		flex: 1 1 auto;
+		min-width: 0;
+		margin: 0;
+	}
+	.ablocks-component__buttons {
+		border: 0;
+		border-radius: 0;
+		background: none;
+	}
+	.ablocks-component__button {
+		flex: 1 1 0;
+		min-width: 0;
+		height: 32px;
+		font-size: 12px;
+		border-radius: 0;
+	}
+
+	&__more {
+		display: flex;
+		flex: none;
+
+		// A hairline divider instead of a second box, so the chevron reads as
+		// part of the control.
+		.components-button {
+			width: 28px;
+			height: auto;
+			min-width: 28px;
+			padding: 0;
+			border-radius: 0;
+			border-left: 1px solid #d5d5d5a6;
+			color: $abl-muted;
+
+			&:hover {
+				background: #e5e5e6;
+				color: $abl-text;
+			}
+		}
+	}
+
+	&__menu {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		padding: 6px;
+		min-width: 150px;
+
+		.components-button {
+			justify-content: flex-start;
+		}
+	}
+}
+
+/* --------------------------------------------------------------------------
+ * Interactions / animation cards.
+ *
+ * Structural/generic bits only — the card chrome, its header, the Details/
+ * Settings tabs and the controls-grid rules that need to win over the
+ * generic `.ablocks-atomic-panel` panel rules on specificity all live in
+ * the `.ablocks-atomic-panel` block below instead (see the comment there).
+ * ----------------------------------------------------------------------- */
+.ablocks-anim-empty {
+	font-size: 12px;
+	color: $abl-muted;
+	margin: 0 0 12px;
+	line-height: 1.5;
+}
+.ablocks-anim-add {
+	width: 100%;
+	justify-content: center;
+	height: 36px;
+	margin-top: 6px;
+}
+// The editor for the selected animation. It opens in a popover from its row,
+// the same way an effect entry does, so the list stays readable however many
+// animations a block has.
+.ablocks-anim-card {
+	.ablocks-prow:last-child {
+		margin-bottom: 0;
+	}
+}
+
+// Wider than an effect entry's popover: these rows carry a label and a full
+// control, where a shadow's carry a number and a unit.
+//
+// Eight rows plus a 3x3 direction pad is a tall form for a popover anchored
+// part-way down a sidebar, so the rows are tighter here than in a panel and the
+// whole thing is capped to the viewport. The cap is a backstop — the content is
+// sized to fit without it on a normal screen — because the aBlocks select
+// renders its menu inside the field rather than in a portal, and a scrolling
+// ancestor clips it.
+// Two classes deep: `.ablocks-eff__popover-inner` sets the shared 248px and is
+// declared later in this file, so a lone class here would lose the tie.
+.ablocks-eff__popover-inner.ablocks-anim-popover {
+	width: 258px;
+	padding: 12px;
+	max-height: calc(100vh - 160px);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+
+	// The Settings tab's per-device switches — this popover is portalled
+	// outside `.ablocks-atomic-panel`, so the Scope-1 toggle chrome (used by
+	// e.g. the Advanced tab's "Hide on…" switches) never reaches it without
+	// this Scope-2 copy of the same mixin.
+	@include abl-native-toggle-chrome;
+
+	.ablocks-prow,
+	.ablocks-mgrid {
+		margin-bottom: 5px;
+	}
+
+	// Type (In/Out — plain text, no icon) is the only row here that actually
+	// needs help: `ABlocksButtonGroup` renders every button at a hard-coded
+	// `width: 100%` (`assets/scss/editor/components/button-group.scss`), which
+	// is fine with one button filling the row but leaves two siblings each
+	// demanding the full row's width — an unresolved fight that, in this
+	// popover's much narrower 258px, squeezed both options into an illegibly
+	// overlapping pill. `!important` matches that global rule's own
+	// specificity exactly, so this is the only way to reliably win regardless
+	// of which rule happens to come later in the merged stylesheet.
+	//
+	// Direction (and every other icon-based group — "Align self"/"Justify
+	// content"/etc. in the Layout panel use the same `ABlocksButtonGroup`)
+	// is deliberately EXCLUDED (`:not(.ablocks-component__button--has-icon)`)
+	// and left completely untouched: it already renders the same bordered,
+	// individually-padded icon chrome those other groups use everywhere
+	// else — which is the exact look wanted here — and widening this rule to
+	// include it was what flattened its border and padding away.
+	.ablocks-prow
+		.ablocks-component__button:not(.ablocks-component__button--has-icon) {
+		flex: 1 1 0 !important;
+		width: auto !important;
+		min-width: 0;
+	}
+
+	// The Type row's control column specifically — `:has()` matches only the
+	// row that actually contains a plain-text (non-icon) button, i.e. Type,
+	// not Direction — a touch wider than the row would otherwise get so its
+	// two-button group reads as a comfortable pill instead of a pinched one.
+	.ablocks-prow__control:has(
+			.ablocks-component__button:not(.ablocks-component__button--has-icon)
+		) {
+		width: 112px;
+		flex: 0 0 112px;
+	}
+
+	// Two equal tabs with centred labels, and the rule under them spanning the
+	// popover edge to edge — the negative margin cancels the inner padding.
+	//
+	// WP's own `::after` already draws the active indicator across a tab's full
+	// width, so letting each tab own half the strip is all it takes to get the
+	// underline sitting beneath just the selected one. Its 48px height and 16px
+	// side padding are the parts worth overriding: in a popover that height ate
+	// a row's worth of space.
+	.components-tab-panel__tabs {
+		display: flex;
+		margin: 0 -12px 8px;
+		border-bottom: 1px solid $abl-border;
+	}
+
+	.components-tab-panel__tabs-item {
+		flex: 1 1 0;
+		justify-content: center;
+		height: 34px !important;
+		padding: 0;
+		font-size: 12px;
+	}
+
+	// Vertical rhythm between stacked rows in a tab's content — most rows
+	// (`.ablocks-prow`, `.ablocks-mgrid`) already carry their own bottom
+	// margin, but the Settings tab's per-device `ToggleControl`s render with
+	// `__nextHasNoMarginBottom` and nothing else in this scope replaces it,
+	// so they had no gap between them at all. Matches the 12px rhythm
+	// `.components-panel__body`'s own direct-child controls use elsewhere in
+	// the panel (see "Control normalisation" above) for the same look.
+	.components-tab-panel__tab-content {
+		> * {
+			margin-bottom: 12px;
+		}
+		> :last-child {
+			margin-bottom: 0;
+		}
+	}
+}
+// Sentence case at the same weight the aBlocks controls use, so "Type" and
+// "Direction" no longer read as a different design from "Trigger"/"Effect"
+// right above them.
+.ablocks-anim-label {
+	font-size: 11px;
+	font-weight: 500;
+	color: $abl-text;
+	margin: 12px 0 6px;
+}
+.ablocks-anim-help {
+	font-size: 11px;
+	color: $abl-muted;
+	margin: 4px 0 0;
+	line-height: 1.5;
+}
+
+.ablocks-anim-tabs {
+	.components-tab-panel__tabs {
+		margin-bottom: 8px;
+	}
+}
+.ablocks-anim-foot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-top: 10px;
+}
+
+/* --------------------------------------------------------------------------
+ * Empty-container layout picker (Elementor-style).
+ * ----------------------------------------------------------------------- */
+
+/* The picker is rendered INSIDE the container it is offering to lay out, so it
+   is a flex item in an Atomic Flex and a grid item in an Atomic Grid — and with
+   nothing telling it otherwise it took its content width and sat in the corner
+   of a full-width block (measured: 502px of 1300 in a flex row, 642px in a grid,
+   where it landed in a single track). Same three declarations as
+   .ablocks-atomic-empty below, which is the same situation solved already. */
+.ablocks-layout-picker {
+	position: relative;
+	box-sizing: border-box;
+	width: 100%;
+	grid-column: 1 / -1;
+	padding: 28px 20px 20px;
+	border: 1px dashed $abl-border;
+	border-radius: 10px;
+	background: $abl-bg;
+	text-align: center;
+
+	&__close {
+		position: absolute;
+		top: 10px;
+		right: 12px;
+		cursor: pointer;
+		color: $abl-muted;
+		font-size: 14px;
+		&:hover { color: $abl-text; }
+	}
+	&__title {
+		font-size: 13px;
+		font-weight: 500;
+		color: $abl-text;
+		margin: 0 0 16px;
+	}
+	&__grid {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 10px;
+	}
+	&__item {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		width: 84px;
+		height: 74px;
+		padding: 8px;
+		border: 1px solid $abl-border;
+		border-radius: 8px;
+		background: #fff;
+		color: $abl-text;
+		cursor: pointer;
+		transition: all 0.12s ease;
+
+		.ablocks-icon {
+			font-size: 22px;
+			color: $abl-muted;
+		}
+		&:hover {
+			border-color: $abl-accent;
+			box-shadow: 0 2px 8px rgba(19, 25, 27, 0.08);
+			.ablocks-icon { color: $abl-accent; }
+		}
+	}
+	&__label {
+		font-size: 11px;
+		// font-weight: 500;
+	}
+	&__blank {
+		margin-top: 14px !important;
+		color: $abl-muted !important;
+		font-size: 12px !important;
+	}
+}
+
+/* An Atomic Image with no image chosen yet renders a MediaPlaceholder INSIDE
+   the block element, which is where the block's own compiled border-radius
+   lands. So the outer box was rounded to the radius the author configured
+   while the placeholder panel and its file input kept their own square-ish
+   corners — measured 12px against 2px, and reported as "the outer block has
+   the radius but the actual image/input element does not".
+
+   Once an image is chosen the block element IS the <img>, which the radius
+   rounds directly (measured 12px in the editor and on the front end), so this
+   is the only wrapping where the two could disagree. `inherit` is right here
+   and not merely convenient: the placeholder is a CHILD of the element
+   carrying the radius, so it resolves to that value and follows it when the
+   author changes it, per corner. Editor-only — this markup does not exist in
+   the saved output. */
+.ablocks-atomic-image .components-placeholder {
+	border-radius: inherit;
+}
+
+/* The quick-actions overlay must not grow the admin document.
+
+   It is a Popover placed with `placement="overlay"`, so its box is exactly as
+   tall as the block it decorates — that is what lets it draw the outline and
+   hang the button cluster off the block's top edge. WordPress could not place
+   it in the editor's `.popover-slot`, so it renders into a
+   `components-popover__fallback-container` appended to <body>, positioned
+   `absolute`. An absolutely positioned box that hangs below the fold extends
+   the document's scrollable overflow, and the block editor is otherwise a
+   fixed-height app — so a tall block selected low in the viewport pushed
+   wp-admin past the window and the whole admin page grew a SECOND vertical
+   scrollbar, next to the canvas's own. Measured at a 600px viewport: document
+   606px against a 600px client, in fullscreen AND windowed mode. A core-block
+   document of the same height stayed at 600/600.
+
+   `fixed` takes it out of the scrollable overflow while leaving the geometry
+   untouched — the popover and its buttons land on exactly the same pixels,
+   because this is the only thing that was making the admin document scroll in
+   the first place (after this rule, `scrollTo(0, 200)` leaves scrollY at 0).
+   The `!important` is needed because the Popover writes `position: absolute`
+   inline. */
+.ablocks-atomic-qa.components-popover {
+	position: fixed !important;
+}
+
+// --- The editor's own appender is not a child block ----------------------
+// With inner blocks present, Gutenberg renders its default appender as a real
+// last child of the container: <div class="block-list-appender wp-block">. It
+// used to pick up `flex-grow: 1` from the base stylesheet's
+// `.ablocks-atomic-div > *` rule and, once that gained `flex-basis: 0%` beside
+// it, a full equal COLUMN of its own — two children laid out as thirds while
+// editing and as halves once published.
+//
+// That base rule is now scoped to container children
+// (`> :where(.ablocks-atomic-div, .ablocks-atomic-flex, .ablocks-atomic-grid)`,
+// see atomic-div/style.css), which the appender is not, so it no longer
+// inherits either declaration. This stays as a guard: the appender exists only
+// in the canvas, and holding it at its content size keeps the columns either
+// side of it identical in the editor and on the front end whatever that
+// selector does later.
+.ablocks-atomic-div,
+.ablocks-atomic-flex,
+.ablocks-atomic-grid {
+	> .block-list-appender {
+		flex: 0 0 auto;
+	}
+}
+
+// --- Blank Atomic Text placeholder ------------------------------------------
+// Text that is only whitespace or line breaks is not "empty" to RichText, so it
+// never shows its own placeholder (see atomic-text/edit.js). Draw the same hint
+// over the block, out of the flow so the caret and the text never move. Only
+// while the outline shows (selected or hovered), as RichText's own does.
+.ablocks-atomic-text--blank[data-ablocks-placeholder]:is(.is-selected, :hover)::before {
+	content: attr(data-ablocks-placeholder);
+	position: absolute;
+	opacity: 0.62;
+	pointer-events: none;
+	white-space: nowrap;
+}
+
+// --- Empty flex/grid/div placeholder (Elementor-style dashed drop zone) -----
+.ablocks-atomic--empty {
+	outline: 1px dashed rgba(19, 25, 27, 0.22);
+	// Offset 0, not -1px. An outline is painted just OUTSIDE the border edge;
+	// pulling it inward by 1px laid it directly over a thin border, so an empty
+	// container showed this dashed placeholder line instead of the border the
+	// author had set. Sitting outside, both are visible.
+	outline-offset: 0;
+	min-height: 120px;
+	// No `border-radius` here. This class rides on the AUTHOR'S block (see
+	// container.js, which adds it to any atomic container with no children),
+	// so a radius set for the placeholder's benefit is painted on their box:
+	// an empty Atomic Div with a background colour and no radius configured
+	// measured 6px in the editor against 0px on the front end. The dashed
+	// outline is enough to read as a drop zone, and unlike a rounded corner it
+	// cannot be mistaken for styling the author set — an outline takes no part
+	// in layout and is plainly editor chrome.
+}
+.ablocks-atomic-empty {
+	position: relative;
+	box-sizing: border-box;
+	width: 100%;
+	grid-column: 1 / -1;
+	min-height: 116px;
+	padding: 10px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+
+	&__cells {
+		position: absolute;
+		inset: 8px;
+		display: grid;
+		grid-auto-rows: 1fr;
+		gap: 8px;
+		pointer-events: none;
+	}
+	&__cell {
+		border: 1px dashed rgba(19, 25, 27, 0.16);
+		border-radius: 6px;
+		min-height: 38px;
+	}
+	&__plus {
+		position: relative;
+		z-index: 1;
+
+		.block-editor-button-block-appender {
+			width: 44px;
+			height: 44px;
+			padding: 0;
+			border-radius: 50%;
+			background: #fff;
+			border: 1px solid $abl-border;
+			box-shadow: 0 2px 8px rgba(19, 25, 27, 0.1);
+			color: $abl-accent;
+			transition: all 0.12s ease;
+
+			&:hover {
+				border-color: $abl-accent;
+				box-shadow: 0 4px 12px rgba(19, 25, 27, 0.16);
+				transform: translateY(-1px);
+			}
+			svg { fill: currentColor; }
+		}
+	}
+}
+
+/* --------------------------------------------------------------------------
+ * Class manager modal (Elementor Design-System-style). Rendered in a portal
+ * outside the inspector, so dashicons are sized explicitly here.
+ * ----------------------------------------------------------------------- */
+.ablocks-clm {
+	font-family: var(--ablocks-primary-font);
+
+	&__intro {
+		margin: 0 0 14px;
+		font-size: 12px;
+		line-height: 1.5;
+		color: $abl-muted;
+	}
+
+	&__search {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding: 0 10px;
+		height: 36px;
+		border: 1px solid $abl-border;
+		border-radius: 6px;
+
+		&:focus-within {
+			border-color: none;
+		}
+	}
+	&__search-icon {
+		flex: none;
+		color: $abl-muted;
+		width: 16px;
+		height: 16px;
+		font-size: 16px;
+	}
+	// Two classes deep to outrank WP's `input[type="text"]` in the admin.
+	& &__search-input {
+		flex: 1;
+		min-width: 0;
+		height: 100%;
+		min-height: 0;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		outline: none;
+		box-shadow: none;
+		background: transparent;
+		font-size: 13px;
+		color: $abl-text;
+		&:focus{
+			outline: none;
+			border: 0;
+			box-shadow: none;
+		}
+	}
+
+	// A count line rather than a chip inside the search field, where it read as
+	// a stray control.
+	&__count {
+		margin: 12px 0 6px;
+		font-size: 11px;
+		font-weight: 600;
+		letter-spacing: 0.03em;
+		text-transform: uppercase;
+		color: $abl-muted;
+	}
+
+	// Bulk selection bar. Only rendered once something is ticked, so the modal
+	// looks exactly as it did for anyone who is not deleting.
+	&__bulk {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		flex-wrap: wrap;
+		margin: 0 0 8px;
+		padding: 8px 10px;
+		border: 1px solid $abl-border;
+		border-radius: 8px;
+		background: $abl-bg;
+	}
+	&__bulkcount {
+		font-size: 12px;
+		font-weight: 600;
+		color: $abl-text;
+	}
+	// Says which of the ticked classes will be kept, so a partial delete is
+	// never a surprise.
+	&__bulknote {
+		flex: 1;
+		min-width: 0;
+		font-size: 11px;
+		color: $abl-muted;
+	}
+	&__bulkclear,
+	&__bulkdelete {
+		flex: none;
+		height: 28px;
+		padding: 0 10px;
+		border-radius: 6px;
+		border: 1px solid $abl-border;
+		background: #fff;
+		font-size: 12px;
+		cursor: pointer;
+	}
+	&__bulkdelete {
+		border-color: #d3232f;
+		color: #d3232f;
+		&:hover:not(:disabled) {
+			background: #d3232f;
+			color: #fff;
+		}
+		&:disabled {
+			opacity: 0.5;
+			cursor: not-allowed;
+		}
+	}
+
+	&__pick {
+		flex: none;
+		margin: 0 2px 0 0;
+	}
+
+	// The usage count doubles as the explanation for why Delete is disabled.
+	&__usage {
+		flex: none;
+		font-size: 11px;
+		color: $abl-muted;
+		white-space: nowrap;
+	}
+
+	&__list {
+		max-height: 46vh;
+		overflow-y: auto;
+		border: 1px solid $abl-border;
+		border-radius: 8px;
+	}
+
+	&__empty {
+		color: $abl-muted;
+		font-size: 13px;
+		text-align: center;
+		padding: 32px 0;
+		margin: 0;
+	}
+
+	&__row {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding: 6px 8px 6px 12px;
+
+		// A rule between rows rather than gaps: nine names floating in space had
+		// nothing to read them against.
+		& + & {
+			border-top: 1px solid $abl-border;
+		}
+
+		&:hover {
+			background: $abl-bg;
+		}
+
+		&.is-applied {
+			background: $abl-accent-soft;
+		}
+	}
+
+	&__name {
+		flex: 1;
+		min-width: 0;
+		text-align: left;
+		border: 0;
+		background: transparent;
+		cursor: pointer;
+		padding: 4px 0;
+	}
+
+	// Class names are CSS identifiers, so they are set as one — the leading dot
+	// and the mono face say what the row is without a label.
+	&__chip {
+		display: inline-block;
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-family: Menlo, Consolas, monaco, monospace;
+		font-size: 12px;
+		color: $abl-text;
+	}
+
+	&__rename {
+		flex: 1;
+		border: 1px solid $abl-accent;
+		border-radius: 4px;
+		padding: 4px 6px;
+		font-size: 12px;
+		font-family: Menlo, Consolas, monaco, monospace;
+		outline: none;
+	}
+
+	&__applied {
+		flex: none;
+		font-size: 9px;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+		color: $abl-text;
+		background: #fff;
+		border: 1px solid $abl-border;
+		padding: 2px 7px;
+		border-radius: 999px;
+	}
+
+	// The row menu is quiet until the row is hovered or the menu has focus, so
+	// nine identical ellipses do not compete with the names.
+	&__rowmenu {
+		flex: none;
+		opacity: 0;
+	}
+	&__row:hover &__rowmenu,
+	&__row:focus-within &__rowmenu {
+		opacity: 1;
+	}
+
+	// Dashicons used inside the manager (menu icons, dots) — portal is outside
+	// the atomic panel, so size them here.
+	.ablocks-elc__menuicon {
+		width: 15px;
+		height: 15px;
+		font-size: 15px;
+	}
+	.ablocks-elc__pill-dots .dashicons {
+		width: 14px;
+		height: 14px;
+		font-size: 14px;
+	}
+}
+
+// Shared "Advanced" tab hints.
+.ablocks-atomic-panel {
+	.ablocks-adv-hint {
+		margin: 6px 0 10px;
+		font-size: 11px;
+		line-height: 1.5;
+		color: #787c82;
+		code {
+			font-size: 11px;
+			padding: 1px 4px;
+			border-radius: 3px;
+			background: #f4f4f5;
+			color: #13191b;
+		}
+	}
+}
+
+// "Inherited" note — shown on a field when the ACTIVE bucket does not override
+// the prop but a wider device (or the normal state) does, so an empty control
+// reads as "inherits X" rather than as "nothing set". See InheritedNote.
+.ablocks-elc__inherited {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin-bottom: 4px;
+	font-size: 10px;
+	line-height: 1.4;
+	text-transform: uppercase;
+	letter-spacing: 0.02em;
+	color: #7b7f86;
+	opacity: 0.9;
+
+	code {
+		padding: 0 4px;
+		border-radius: 2px;
+		background: rgba(0, 0, 0, 0.06);
+		font-size: 10px;
+		text-transform: none;
+		letter-spacing: 0;
+		color: #50575e;
+	}
+
+	// The inherited colour itself, beside its code (colour fields only).
+	.ablocks-elc__inherited-swatch {
+		width: 10px;
+		height: 10px;
+		border-radius: 2px;
+		box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+	}
+}
+
+// A control showing a value inherited from a wider device / the normal state
+// rather than one set here — greyed like the width/radius placeholders, so it
+// reads as "in force, not chosen on this device". Nothing is stored until the
+// author picks a value, and there is nothing of this bucket's own to clear.
+.ablocks-elc__inherited-control {
+	.ablocks-component-popover__input,
+	.ablocks-custom-select--single-value {
+		color: $abl-muted;
+	}
+	.ablocks-component-popover__color-button {
+		opacity: 0.6;
+	}
+	.ablocks-component-popover__clear-button {
+		display: none;
+	}
+}
+
+/* --------------------------------------------------------------------------
+ * Inspector tabs.
+ *
+ * The General/Style/Advanced row reuses the SAME tab implementation every
+ * other aBlocks block (Heading, Button, …) already uses — `AtomicInspector`'s
+ * `<TabPanel>` carries `ablocks-inspector-tabs` / `ablocks-inspector-tab__item`
+ * / `ablocks-inspector-tab__item--active`, styled once in
+ * `assets/scss/editor/components/inspector-tabs.scss`. No bespoke chrome is
+ * defined here — this keeps the atomic tabs visually identical to every
+ * other block's tabs by construction, rather than duplicating a second
+ * (and previously mismatched) implementation. `.ablocks-atomic-tabs` is kept
+ * on the element only as an anchor class for the (very small) amount of
+ * layout below that is genuinely atomic-specific.
+ * ----------------------------------------------------------------------- */
+
+/* --------------------------------------------------------------------------
+ * Control normalisation.
+ *
+ * The atomic panel composes aBlocks controls that were each designed for a
+ * different context, so left/right padding, label size and row rhythm drifted
+ * between panels. These rules give every control in the panel one gutter and
+ * one label treatment.
+ * ----------------------------------------------------------------------- */
+.ablocks-atomic-panel {
+	.components-panel__body {
+		// One gutter for every panel body, whatever control is inside it.
+		// Bumped from 12px to 16px so a stack of controls reads as a list of
+		// rows rather than a wall of text — the General tab of atomic-image
+		// (Resolution, Alt text, HTML anchor, Link URL) ran together at the
+		// smaller value.
+		> .components-base-control,
+		> .ablocks-control,
+		> .ablocks-component-control {
+			margin-bottom: 16px;
+
+			&:last-child {
+				margin-bottom: 0;
+			}
+		}
+
+		// Give the label a little air above its control.
+		.components-base-control__label {
+			margin-bottom: 6px;
+			display: inline-block;
+		}
+	}
+
+	// One label treatment. Several controls shipped their own size/weight/case,
+	// which read as inconsistent once they were stacked in one panel. 11px
+	// without uppercase or extra weight read as faint on the sidebar
+	// background — raised to 12px and given a half-weight bump so the label
+	// has presence without going shouty.
+	.ablocks-component-control-label__label,
+	.components-base-control__label {
+		font-size: 12px;
+		line-height: 1.5;
+		font-weight: 500;
+		text-transform: none;
+		letter-spacing: 0;
+		color: $abl-text;
+	}
+
+	// Colour rows: swatch and value on one line, aligned with every other row.
+	.ablocks-control--color {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		column-gap: 8px;
+
+		.ablocks-component-control-label {
+			margin: 0;
+			flex: 1 1 auto;
+			min-width: 0;
+		}
+	}
+
+	// Text inputs, selects and textareas share one height, radius and inner
+	// padding. The previous `padding: 0; min-height: 0` collapsed inputs down
+	// to the glyph height on every row, so a filled field looked like a line
+	// of text rather than an input — most visible on Alt text and the Link
+	// URL field. Core's own 36px / 8px treatment is reinstated with a 4px
+	// radius to match the rest of the panel chrome.
+	input[type='text'],
+	input[type='number'],
+	input[type='url'],
+	input[type='email'],
+	select,
+	textarea {
+		border-radius: 4px;
+		padding: 6px 8px;
+		min-height: 32px;
+		font-size: 13px;
+		line-height: 1.4;
+	}
+
+	textarea {
+		min-height: 64px;
+	}
+}
+
+// The `:focus-visible` state had no dot colour, so it fell back to grey and
+// was indistinguishable from a state with nothing set.
+.ablocks-dot--focus-visible {
+	background: #8b5cf6;
+}
+
+/* --------------------------------------------------------------------------
+ * Reclaim the unused right column.
+ *
+ * The panel body is 280px with 16px gutters, so controls have 248px to work
+ * with — but rows were rendering at 202px, leaving a 46px dead strip down the
+ * right of every typography row (the last control ended 117px short of the
+ * edge). The typography control is a flex row whose options wrapper never grew
+ * (`flex: 0 1 auto`), so the spare width was simply abandoned.
+ * ----------------------------------------------------------------------- */
+.ablocks-atomic-panel {
+	.ablocks-control--typography {
+		width: 100%;
+
+		> .ablocks-typography--btn-options,
+		.ablocks-typography--btn-options {
+			flex: 1 1 auto;
+			min-width: 0;
+			width: 100%;
+		}
+	}
+
+	// Selects and inputs fill their row rather than sitting at an inherited
+	// intrinsic width, so every control lines up on the same right edge.
+	.ablocks-control--typography-inline,
+	.ablocks-control--select,
+	.ablocks-select,
+	.ablocks-select__control,
+	.components-select-control,
+	.components-select-control__input {
+		width: 100%;
+		max-width: 100%;
+		min-width: 0;
+	}
+
+	// The typography control stacks its head (the Reset link) ABOVE its
+	// options. Do not make this a flex row: the head then becomes a 38px
+	// column and shoves every typography row 46px to the right, which is the
+	// dead strip this block exists to remove.
+	.ablocks-control--typography-inline {
+		display: block;
+
+		> .ablocks-typography-inline__head {
+			display: flex;
+			justify-content: flex-end;
+			margin-bottom: 4px;
+		}
+		> .ablocks-popover__content {
+			width: 100%;
+			min-width: 0;
+		}
+	}
+}
+
+/* --------------------------------------------------------------------------
+ * Repeatable effects (box shadow, transform, transition, filters).
+ *
+ *   Box shadow                        +
+ *   [ Outset: 0px 0px 10px 0px  ] [x]
+ *
+ * A header row with the add button, then one summary row per entry. Clicking
+ * a summary opens that entry's editor in a popover.
+ * ----------------------------------------------------------------------- */
+.ablocks-eff {
+	margin-bottom: 14px;
+
+	&:last-child {
+		margin-bottom: 0;
+	}
+
+	&__head {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		min-height: 24px;
+	}
+
+	&__label {
+		font-size: 11px;
+		// font-weight: 500;
+		color: $abl-text;
+	}
+
+	// Marks a prop that carries entries, matching the state dots elsewhere.
+	&__dot {
+		width: 6px;
+		height: 6px;
+		border-radius: 999px;
+		background: #d63638;
+		flex: none;
+	}
+
+	// The prop-level settings control sits with the `+`, both pushed right.
+	&__action {
+		margin-left: auto;
+		display: inline-flex;
+
+		.components-button {
+			min-width: 24px;
+			width: 24px;
+			height: 24px;
+			padding: 0;
+			justify-content: center;
+			color: $abl-muted;
+
+			&:hover {
+				color: $abl-text;
+			}
+		}
+
+		+ .ablocks-eff__add {
+			margin-left: 0;
+		}
+	}
+
+	&__settings {
+		width: 232px;
+		padding: 12px;
+
+		.ablocks-prow {
+			margin: 0;
+		}
+	}
+
+	&__add {
+		margin-left: auto;
+		min-width: 24px !important;
+		width: 24px;
+		height: 24px;
+		padding: 0 !important;
+		color: $abl-muted;
+
+		&:hover {
+			color: $abl-text;
+		}
+	}
+
+	&__item {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		margin-top: 6px;
+
+		// A disabled entry stays in the list — dimmed, not hidden — so the row
+		// itself carries the state rather than only the toggle icon.
+		&--disabled {
+			.ablocks-eff__summary {
+				opacity: 0.5;
+			}
+		}
+	}
+
+	&__summary {
+		flex: 1 1 auto;
+		min-width: 0;
+		display: block;
+		padding: 6px 8px;
+		font-size: 11px;
+		text-align: left;
+		color: $abl-text;
+		background: #fff;
+		border: 1px solid $abl-border;
+		border-radius: 4px;
+		cursor: pointer;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+
+		&:hover {
+			border-color: #a7aaad;
+		}
+	}
+
+	&__toggle,
+	&__duplicate,
+	&__remove {
+		flex: none;
+		min-width: 24px !important;
+		width: 24px;
+		height: 24px;
+		padding: 0 !important;
+		color: $abl-muted;
+
+		.ablocks-icon {
+			font-size: 14px;
+			width: 14px;
+			height: 14px;
+		}
+	}
+
+	&__toggle:hover,
+	&__duplicate:hover {
+		color: $abl-text;
+	}
+
+	&__remove:hover {
+		color: #d63638;
+	}
+
+	// An image overlay's picker opens the media modal while this popover stays
+	// mounted (unmounting it takes the modal's contents with it — see the
+	// onClose note in effect-field.js). Popovers stack above the modal, so it
+	// sat on top of the media grid. Hidden, not removed, until the modal closes.
+	@at-root body.modal-open .ablocks-eff__popover {
+		visibility: hidden;
+	}
+
+	// The entry editor. Sized and padded like the border popover, and built from
+	// the same rows and fields as the panel behind it — it used to carry its own
+	// labels, inputs and spacing, which read as a different product.
+	&__popover-inner {
+		box-sizing: border-box;
+		width: 228px;
+		padding: 12px;
+		// A backstop for a tall entry (background overlay's image fields run to
+		// eight rows) on a short viewport — `resize` on the Popover itself caps
+		// its outer box, but without this the content inside could still push
+		// past the visible screen instead of scrolling.
+		max-height: calc(100vh - 120px);
+		overflow-y: auto;
+		overscroll-behavior: contain;
+
+		// Whatever the last control is, the popover's own padding is the space
+		// under it — a trailing row margin doubled it.
+		> :last-child {
+			margin-bottom: 0;
+		}
+		.ablocks-prow:last-child,
+		.ablocks-mgrid:last-child {
+			margin-bottom: 0;
+		}
+	}
+}
+
+/* --------------------------------------------------------------------------
+ * Sortable lists.
+ *
+ * Order is meaningful for every list this is used on — CSS applies transforms
+ * in sequence, shadows and filters paint in order, and animations run in list
+ * order — so the grip is a real control, not decoration.
+ * ----------------------------------------------------------------------- */
+.ablocks-sortable {
+	&__item {
+		// The row being dragged. The browser paints its own translucent drag
+		// image, so this only needs to show which row left the list.
+		&.is-dragging {
+			opacity: 0.4;
+		}
+
+		// Where it would land. A line rather than a moving gap: the rows are
+		// short and reflowing them under the cursor makes the target jump.
+		&.is-over {
+			box-shadow: inset 0 2px 0 0 $abl-accent;
+		}
+	}
+}
+
+// The handle carries role="button", and at least one other active plugin ships
+// `button, [role="button"] { cursor: pointer }` from a
+// stylesheet that loads after this one. Same specificity, later wins — so the
+// grab cursor needs the extra attribute selector to survive.
+.ablocks-eff__grip,
+.ablocks-eff__grip[role='button'],
+.ablocks-anim-grip,
+.ablocks-anim-grip[role='button'] {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	width: 20px;
+	height: 24px;
+	cursor: grab;
+	color: #8c8f94;
+	border-radius: 3px;
+
+	&:hover {
+		color: $abl-text;
+		background: $abl-bg;
+	}
+	&:active,
+	&:active[role='button'] {
+		cursor: grabbing;
+	}
+	&:focus-visible {
+		outline: 1px solid $abl-accent;
+		outline-offset: -1px;
+	}
+
+	.dashicons {
+		width: 16px;
+		height: 16px;
+		font-size: 16px;
+		// The grip must receive the pointer events its handle listens for; a
+		// blanket icon rule elsewhere would otherwise make it undraggable.
+		pointer-events: none;
+	}
+}
+
+/* --------------------------------------------------------------------------
+ * Media picker.
+ *
+ * A click-to-choose tile with the filename under it, rather than a bare
+ * "Replace image" button that showed nothing about the current selection.
+ * ----------------------------------------------------------------------- */
+.ablocks-media-field {
+	margin-bottom: 12px;
+
+	&__label {
+		display: block;
+		font-size: 11px;
+		// font-weight: 500;
+		color: $abl-text;
+		margin-bottom: 6px;
+	}
+
+	&__tile {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		min-height: 92px;
+		padding: 6px;
+		cursor: pointer;
+		border: 1px dashed $abl-border;
+		border-radius: 8px;
+		background: $abl-bg;
+
+		&:hover {
+			border-color: $abl-accent;
+		}
+		&:focus-visible {
+			outline: 1px solid $abl-accent;
+			outline-offset: 1px;
+		}
+
+		img {
+			max-width: 100%;
+			max-height: 120px;
+			display: block;
+			border-radius: 4px;
+		}
+	}
+
+	&__empty {
+		font-size: 12px;
+		color: $abl-muted;
+	}
+
+	&__name {
+		display: block;
+		margin-top: 6px;
+		font-size: 11px;
+		color: $abl-muted;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	&__actions {
+		display: flex;
+		gap: 6px;
+		margin-top: 6px;
+
+		.components-button {
+			height: 28px;
+			font-size: 12px;
+		}
+	}
+}
+
+// The overlay layer editor's inline image tile — same idea, popover-sized.
+.ablocks-eff__media {
+	margin-bottom: 10px;
+
+	&-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		min-height: 64px;
+		padding: 4px;
+		cursor: pointer;
+		border: 1px dashed $abl-border;
+		border-radius: 6px;
+		background: $abl-bg;
+
+		&:hover {
+			border-color: $abl-accent;
+		}
+
+		img {
+			max-width: 100%;
+			max-height: 90px;
+			display: block;
+			border-radius: 3px;
+		}
+	}
+
+	&-empty {
+		font-size: 12px;
+		color: $abl-muted;
+	}
+}
+
+// Inline explanatory note under a control (e.g. background-clip: text).
+// Deliberately not `.ablocks-elc__hint`: that one belongs to the class/state
+// control and is already defined there, so reusing the name would have been two
+// rules fighting over one selector.
+.ablocks-field-hint {
+	font-size: 11px;
+	line-height: 1.5;
+	color: $abl-muted;
+	margin: -4px 0 12px;
+}
+
+
+/* --------------------------------------------------------------------------
+ * Flex child rows.
+ *
+ * Label left, control right — the same rhythm as the icon toggles above them,
+ * so a Custom toggle revealing its numbers does not break the column.
+ * ----------------------------------------------------------------------- */
+.ablocks-inline-field {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin: 6px 0 0;
+	padding-left: 10px;
+
+	&__label {
+		font-size: 11px;
+		// font-weight: 500;
+		color: $abl-muted;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	// Two classes deep for the same reason as the spacing fields: WP's
+	// `input[type="number"]` rule carries a 30px min-height and its own margin.
+	.ablocks-inline-field__input {
+		flex: 0 0 92px;
+		width: 92px;
+		min-width: 0;
+		height: 28px;
+		min-height: 0;
+		margin: 0;
+		padding: 0 8px;
+		font-size: 12px;
+		line-height: 1;
+		color: $abl-text;
+		background: #fff;
+		border: 1px solid $abl-border;
+		border-radius: 4px;
+		box-shadow: none;
+
+		&:focus {
+			border-color: $abl-accent;
+			outline: none;
+			box-shadow: none;
+		}
+
+		&::placeholder {
+			color: #a7aaad;
+		}
+	}
+}
+
+// Inline SVG icons share the icon font's 24px box (see svgIc), so the selected
+// state paints the same rounded square behind them. Only the drawing inside
+// needs sizing — and it must not swallow the button's clicks.
+.ablocks-icon--inline-svg > svg {
+	display: block;
+	width: 16px;
+	height: 16px;
+	pointer-events: none;
+}
+
+
+/* --------------------------------------------------------------------------
+ * The shared measurement field: glyph + number + unit, in one small box.
+ * Used by Spacing, Border width and Border radius.
+ * ----------------------------------------------------------------------- */
+.ablocks-mfield {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	height: 28px;
+	padding: 0 2px 0 6px;
+	background: #fff;
+	border: 1px solid #d5d5d5a6;
+	border-radius: 6px;
+
+	&:focus-within {
+		border-color: $abl-accent;
+	}
+
+	&__glyph {
+		flex: none;
+		width: 14px;
+		height: 14px;
+		color: $abl-muted;
+	}
+
+	/* Two classes deep on purpose. WP admin styles `input[type="number"]`
+	 * (0-1-1) with its own border, box-shadow, margin and 30px min-height — a
+	 * single class cannot outrank that, which is what drew a second box inside
+	 * the field and made every row stand too tall.
+	 */
+	& &__input {
+		flex: 1 1 auto;
+		width: 100%;
+		min-width: 0;
+		height: 100%;
+		min-height: 0;
+		margin: 0;
+		padding: 0 2px;
+		font-size: 12px;
+		line-height: 1;
+		color: $abl-text;
+		background: none;
+		border: 0;
+		box-shadow: none;
+
+		&:focus {
+			outline: none;
+			border: 0;
+			box-shadow: none;
+		}
+
+		// The spinners eat the width the unit picker needs, and the field is
+		// already a small number box.
+		&::-webkit-outer-spin-button,
+		&::-webkit-inner-spin-button {
+			appearance: none;
+			margin: 0;
+		}
+		appearance: textfield;
+	}
+
+	&__unit {
+		flex: none;
+	}
+
+	// A fixed unit label, for measurements with only one sensible unit.
+	&__static-unit {
+		flex: none;
+		padding: 0 6px 0 2px;
+		font-size: 10px;
+		font-style: normal;
+		font-weight: 600;
+		text-transform: uppercase;
+		color: $abl-muted;
+	}
+
+	&__unit-toggle {
+		height: 20px;
+		padding: 0 4px;
+		font-size: 10px;
+		font-weight: 600;
+		line-height: 1;
+		text-transform: uppercase;
+		color: $abl-muted;
+		background: none;
+		border: 0;
+		border-radius: 4px;
+		box-shadow: none;
+		cursor: pointer;
+
+		&:hover {
+			background: $abl-bg;
+			color: $abl-text;
+		}
+	}
+
+	&__unit-menu {
+		display: flex;
+		flex-direction: column;
+		padding: 4px;
+		// The longest label ("REM") measures ~22px at this font; each button
+		// adds its own 8px side padding (16px), and the menu adds 4px more on
+		// each side (8px) — 46px total, rounded up to 48px. 64px left a
+		// visible dead strip to the right of every shorter label ("PX", "EM",
+		// "VH"…), since every button stretches to the menu's own width.
+		min-width: 48px;
+
+		button {
+			padding: 5px 8px;
+			font-size: 11px;
+			text-transform: uppercase;
+			text-align: left;
+			color: $abl-text;
+			background: none;
+			border: 0;
+			border-radius: 4px;
+			cursor: pointer;
+
+			&:hover {
+				background: $abl-bg;
+			}
+			&.is-active {
+				background: $abl-accent;
+				color: #fff;
+			}
+		}
+	}
+}
+
+// The unit-picker popover — a portal outside `.ablocks-atomic-panel`, keyed
+// off its own `popoverProps.className` like the other top-level popovers in
+// this file. WP's default `.components-popover__content` padding (8px) was
+// stacking with `.ablocks-mfield__unit-menu`'s own 4px, doubling the inset
+// around a menu that is otherwise already tight and centered under its
+// toggle — removed here so the menu's own padding is the only padding.
+.ablocks-mfield__unit-popover.components-popover .components-popover__content {
+	padding: 0;
+}
+
+// A field in a labelled cell, and the two-column grid those cells sit in.
+//
+// The bottom margin matches a row's, so a grid followed by ordinary rows (as in
+// Position, where the offsets sit above Z-index) keeps the same rhythm instead
+// of butting straight into the next label.
+.ablocks-mgrid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px 8px;
+	margin-bottom: 10px;
+}
+
+.ablocks-mcell {
+	min-width: 0;
+
+	&__label {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		margin-bottom: 4px;
+		font-size: 11px;
+		color: #13191b;
+	}
+
+	// Marks a part that carries a value, so an override is visible without
+	// reading four numbers.
+	&__dot {
+		width: 5px;
+		height: 5px;
+		border-radius: 999px;
+		background: $abl-accent;
+	}
+}
+
+/* --------------------------------------------------------------------------
+ * Spacing: padding / margin as a two-column grid of measurement fields.
+ * ----------------------------------------------------------------------- */
+.ablocks-spacing {
+	margin: 0 0 16px;
+
+	& + & {
+		padding-top: 14px;
+		border-top: 1px solid $abl-border;
+	}
+
+	&__head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		margin-bottom: 10px;
+	}
+
+	&__title {
+		font-size: 11px;
+		font-weight: 500;
+		color: $abl-text;
+	}
+
+	/* A quiet icon button. The bordered square read as heavily as the fields it
+	 * governs, and `is-pressed` on a WP Button paints a solid dark block by
+	 * default — far too loud for a link/unlink affordance.
+	 */
+	&__link.components-button {
+		width: 24px;
+		height: 24px;
+		min-width: 24px;
+		padding: 0;
+		justify-content: center;
+		border: 0;
+		border-radius: 4px;
+		color: $abl-muted;
+		background: none;
+
+		&:hover:not(:disabled) {
+			color: $abl-text;
+			background: $abl-bg;
+		}
+
+		&:focus-visible:not(:disabled) {
+			box-shadow: none;
+			outline: 1px solid $abl-accent;
+			outline-offset: 1px;
+		}
+
+		&.is-pressed {
+			color: $abl-text;
+			background: $abl-accent-soft;
+
+			// `@wordpress/components` ships
+			// `.is-pressed:hover:not(:disabled, [aria-disabled=true]) { background: #1e1e1e }`
+			// at specificity (0,4,0) — one class above this button's own
+			// hover/pressed rules above, so it was winning and forcing a
+			// near-black background under this button's still-dark
+			// `$abl-text` icon colour on hover, i.e. an invisible icon.
+			// Restated at (0,5,0) so it always wins instead.
+			&:hover:not(:disabled) {
+				color: $abl-text;
+				background: $abl-accent-soft;
+			}
+		}
+
+		.dashicon,
+		.dashicons {
+			width: 16px;
+			height: 16px;
+			font-size: 16px;
+		}
+	}
+}
+
+/* --------------------------------------------------------------------------
+ * Border: a uniform measurement per row, with a button opening the per-side or
+ * per-corner overrides.
+ * ----------------------------------------------------------------------- */
+.ablocks-border {
+	&__row {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		margin: 0 0 10px;
+
+		// Scoped to the row div itself (the field's actual DOM parent) rather
+		// than a `.ablocks-border` wrapper, which nothing in border-field.js
+		// ever renders — the previous unscoped-descendant version of this rule
+		// never matched anything, so the field silently fell back to the
+		// browser's default number-input width (~155px) instead of this value.
+		.ablocks-mfield {
+			flex: 0 0 80px;
+			width: 80px;
+		}
+	}
+
+	&__label {
+		flex: 1 1 auto;
+		min-width: 0;
+		font-size: 11px;
+		color: $abl-text;
+	}
+
+	&__split.components-button {
+		flex: none;
+		width: 26px;
+		height: 26px;
+		min-width: 26px;
+		padding: 0;
+		justify-content: center;
+		border: 1px solid $abl-border;
+		border-radius: 6px;
+		color: $abl-muted;
+		background: #fff;
+
+		&:hover {
+			color: $abl-text;
+			border-color: $abl-text;
+		}
+
+		&.is-pressed {
+			color: $abl-text;
+			background: $abl-accent-soft;
+			border-color: $abl-text;
+		}
+	}
+
+	// The popover's own padding is the spacing here, so the grid's margin would
+	// only push its card out of shape.
+	&__parts {
+		width: 244px;
+		padding: 12px;
+		margin-bottom: 0;
+	}
+}
+
+
+/* --------------------------------------------------------------------------
+ * Panel rows: label left, control right.
+ *
+ * Shared by Typography and Size — and by anything else that wants the same
+ * rhythm — rather than living under one panel's name, since a stack of rows
+ * only reads as a column when every panel lines up on the same edge.
+ * ----------------------------------------------------------------------- */
+.ablocks-prow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin: 0 0 10px;
+
+	&__label {
+		flex: 0 0 auto;
+		font-size: 11px;
+		// font-weight: 500;
+		color: $abl-text;
+	}
+
+	// A fixed control column, which is what makes fifteen stacked rows scannable.
+	&__control {
+
+		// The shared controls each bring their own block margins; inside a row
+		// the row owns the spacing.
+		.ablocks-component,
+		.ablocks-control,
+		.components-base-control {
+			margin: 0;
+		}
+		.ablocks-component__buttons {
+			width: 100%;
+		}
+
+		// A single measurement (Font size, Opacity, a filter's Amount…) only
+		// needs room for a few digits and its unit, not the full column a
+		// Select/Color/ButtonGroup control wants — left unset it stretched to
+		// fill all 128px (a block-level flex container defaults its width to
+		// its containing block), reading as an oversized field with a dead gap
+		// before the unit. Matches the same fixed width `.ablocks-border__row`
+		// already uses for the same reason.
+		.ablocks-mfield {
+			flex: 0 0 80px;
+			width: 80px;
+		}
+
+		// A bare number input (Z-index, Typography's Columns) has nothing
+		// else in the column competing for space, unlike a Select/Color/
+		// ButtonGroup row — so unlike those, its container should hug the
+		// input instead of leaving the rest of the fixed 128px column empty
+		// on the right. `:has()` targets the container itself (not just the
+		// input inside it) so no dead strip is left between the value and
+		// wherever the column's right edge used to be.
+		&:has(> .ablocks-prow__number) {
+			flex: 0 0 56px;
+			width: 56px;
+		}
+	}
+
+	// Two classes deep to outrank WP's `input[type="number"]` (0-1-1). Element
+	// + class, not two classes: `.ablocks-atomic-panel input[type="number"]`
+	// elsewhere in this file (class + attribute + element) otherwise beats a
+	// plain `.ablocks-prow .ablocks-prow__number` on specificity and silently
+	// wins its `padding: 0` regardless of source order, flattening this input
+	// against its own edges.
+	& input.ablocks-prow__number {
+		display: block;
+		width: 100%;
+		height: 28px;
+		min-height: 0;
+		margin: 0;
+		padding: 0 8px;
+		font-size: 12px;
+		line-height: 1;
+		color: $abl-text;
+		background: #fff;
+		border: 1px solid #d5d5d5a6;
+		border-radius: 6px;
+		box-shadow: none;
+
+		&:focus {
+			border-color: $abl-accent;
+			outline: none;
+			box-shadow: none;
+		}
+	}
+
+	&__add.components-button {
+		width: 24px;
+		height: 24px;
+		min-width: 24px;
+		padding: 0;
+		justify-content: center;
+		color: $abl-muted;
+
+		&:hover {
+			color: $abl-text;
+			background: $abl-bg;
+		}
+	}
+}
+
+// The `+`/gear icon glyph itself, standardised to 16px wherever a WP `Button`
+// renders one via its `icon` prop (a dashicon `<span>`, not `.ablocks-icon`)
+// inside an atomic panel — left to the default, WP renders that glyph at
+// 20px, one size up from its 24px button box and out of step with every
+// `.ablocks-icon`-based control nearby, which is explicitly sized to 14px.
+.ablocks-prow__add,
+.ablocks-eff__add,
+.ablocks-eff__action .components-button {
+	.dashicon {
+		width: 16px;
+		height: 16px;
+		font-size: 16px;
+	}
+}
+
+// A divider between groups of rows.
+.ablocks-prule {
+	height: 0;
+	margin: 14px 0;
+	border: 0;
+	border-top: 1px solid $abl-border;
+}
+
+// The "Show more" / "Show less" split every long panel uses.
+//
+// Centred and sized to its label rather than stretched edge to edge: it is a
+// divider between two halves of a panel, not another field, and a full-width
+// button pressed against the rows above and below read as one. Rendered with
+// the WP `Button` `variant="secondary"`, which paints its own white
+// background and 1px border — the boxed-in look this overrides, in favour of
+// a plain text-plus-chevron control matching the panel's other lightweight
+// affordances (the class pill menu, the split button).
+.ablocks-showmore.components-button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	margin: 8px auto;
+	height: 24px;
+	padding: 0 8px;
+	font-size: 11px;
+	font-weight: 500;
+	color: $abl-muted;
+	background: transparent;
+	border: 0;
+	border-radius: 4px;
+	box-shadow: none;
+
+	&:hover:not(:disabled) {
+		color: $abl-text;
+		background: $abl-bg;
+	}
+
+	&:focus-visible:not(:disabled) {
+		box-shadow: none;
+		outline: 1px solid $abl-accent;
+		outline-offset: 1px;
+	}
+
+	// The trailing chevron shares the icon-size fix above.
+	.dashicon {
+		width: 16px;
+		height: 16px;
+		font-size: 16px;
+	}
+}
+
+/*
+ * Letterform glyphs for the typography toggles. The icon font has no overline,
+ * no direction pair and no "unset" mark, and the transform options are
+ * literally letterforms, so these are text inside the icon box the button group
+ * already sizes and inverts on selection.
+ */
+.ablocks-icon--glyphtext {
+	font-size: 11px;
+	font-weight: 600;
+	font-style: normal;
+	line-height: 1;
+	letter-spacing: 0;
+	text-transform: none;
+
+	&.is-underline {
+		text-decoration: underline;
+	}
+	&.is-overline {
+		text-decoration: overline;
+	}
+	&.is-strike {
+		text-decoration: line-through;
+	}
+	&.is-italic {
+		font-style: italic;
+	}
+	&.is-flipped {
+		transform: scaleX(-1);
+	}
+}
+
+
+/* --------------------------------------------------------------------------
+ * Panel title indicator: a dot when the panel holds saved settings.
+ * ----------------------------------------------------------------------- */
+.ablocks-ptitle {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+
+	// Sized and coloured like the repeater's dot, so "there is something here"
+	// reads the same wherever it appears.
+	&__dot {
+		width: 6px;
+		height: 6px;
+		flex: none;
+		border-radius: 999px;
+		background: #d63638;
+	}
+}
+
+/* ============================================================================
+ * Native @wordpress/components chrome — Elementor parity.
+ *
+ * Everything above this point is either an aBlocks-authored control or a
+ * custom-classed element already carrying its own full visual language. The
+ * rules below restyle the remaining RAW @wordpress/components primitives
+ * still used in the atomic inspector (PanelBody, TextControl, TextareaControl,
+ * ToggleControl, native RangeControl, native SelectControl, Button, TabPanel,
+ * Dropdown, Popover, Modal) so they read as the same design instead of the
+ * default WP admin look, using the exact tokens/rhythm already established
+ * above ($abl-accent, $abl-border, $abl-bg, $abl-text, $abl-muted; 4-8px
+ * radii; 11-12px labels; 24-30px control heights).
+ *
+ * Two scoping groups, because not everything here is a DOM descendant of
+ * `.ablocks-atomic-panel`:
+ *   - Controls rendered directly in the sidebar tree ARE descendants, and are
+ *     scoped under `.ablocks-atomic-panel` as usual.
+ *   - `Popover`/`Dropdown`/`Modal` render their content into a portal
+ *     appended to <body>, OUTSIDE `.ablocks-atomic-panel` — verified by
+ *     inspecting the rendered DOM. Those get their own top-level rules keyed
+ *     off the distinguishing className each already carries
+ *     (`.ablocks-eff__popover`, `.ablocks-clm`), mirroring how `.ablocks-clm`
+ *     and `.ablocks-elc__menu` already had to do this for the class manager.
+ * ============================================================================ */
+
+// Shared field chrome (text/textarea/select inputs), reused by both scopes.
+@mixin abl-native-field-chrome {
+	// `!important` here: WP core ships element-plus-class rules (e.g.
+	// `.wp-core-ui select`) that tie or beat this two-class selector on
+	// specificity depending on version — confirmed live, where border-color/
+	// font-size/min-height on the Effects popover's native select lost
+	// despite border-radius (not set by that core rule) winning normally.
+	.components-text-control__input,
+	.components-textarea-control__input,
+	.components-input-control__input,
+	.components-select-control__input {
+		border-radius: 4px;
+		border-color: $abl-border !important;
+		font-size: 12px !important;
+		color: $abl-text !important;
+
+		&:focus {
+			border-color: $abl-accent !important;
+			box-shadow: 0 0 0 1px $abl-accent;
+			outline: none;
+		}
+	}
+
+	.components-text-control__input,
+	.components-select-control__input,
+	.components-input-control__container {
+		min-height: 30px !important;
+	}
+
+	.components-textarea-control__input {
+		padding: 8px;
+		line-height: 1.5;
+	}
+
+	// One label treatment for every native BaseControl-backed field, matching
+	// the aBlocks label already normalised above — undoes WP's own uppercase
+	// default so a native Select/Text field reads identically to its
+	// aBlocks-authored neighbours. Two selectors: newer @wordpress/components
+	// (SelectControl and others built on InputBase) render
+	// `.components-input-control__label`, while some controls still render
+	// the older `.components-base-control__label` — confirmed by inspecting
+	// the live DOM, where the Effects popover's "Position" select used the
+	// former and was missed until checked directly.
+	//
+	// `!important`: this WP version's Emotion CSS-in-JS ships its own
+	// uppercase rule as `.hash.hash.hash { text-transform: uppercase }` —
+	// the same class tripled specifically to self-boost specificity to
+	// (0,3,0), beating an ordinary two-class override outright. Confirmed
+	// live by reading the actual matching rule off the page.
+	.components-base-control__label,
+	.components-input-control__label {
+		font-size: 11px !important;
+		font-weight: 400 !important;
+		line-height: 1.4 !important;
+		text-transform: none !important;
+		letter-spacing: 0 !important;
+		color: $abl-text !important;
+	}
+
+	input[type='range'] {
+		accent-color: $abl-accent;
+	}
+}
+
+// WP's Button component shows a real blue `outline` (not just a
+// box-shadow) via `.components-button:focus:not(:active) { outline: ...
+// var(--wp-admin-theme-color, #3858e9) }` — confirmed live. That's a plain
+// `:focus` match, not `:focus-visible`, so it appears around every button
+// (segmented Type/Direction buttons, the modal close button, "+ Add
+// animation", etc.) on ordinary mouse clicks, not just keyboard
+// navigation. Suppressed only for that exact case — `:not(:focus-visible)`
+// leaves real keyboard focus (the rule below) completely untouched, so
+// Tab-navigating still shows a clear indicator, just in the aBlocks accent
+// color instead of WP blue. `!important` because the source rule ties/beats
+// this on specificity depending on WP version (same pattern documented
+// throughout this file for WP-core collisions).
+@mixin abl-native-button-focus-fix {
+	&:focus:not(:active):not(:focus-visible) {
+		outline: none !important;
+	}
+	&:focus-visible {
+		box-shadow: none;
+		outline: 1px solid $abl-accent;
+		outline-offset: -1px;
+	}
+}
+
+// Shared button chrome, reused by every scope that renders raw
+// `@wordpress/components` buttons (the main panel tree, the Effects
+// popover, the class-manager modal — see each scope's `@include` below).
+// `!important` throughout on color-bearing properties: this WP version's
+// Button/Emotion styles set `border-color`/`color`/`background` off
+// `--wp-admin-theme-color` via self-boosted-specificity rules (see the
+// label note above) — confirmed live, where an `.is-secondary` button kept
+// its WP-blue real `border` despite winning the `box-shadow` fake-border
+// and `color` already.
+@mixin abl-native-button-chrome {
+	// `:not(.ablocks-inspector-tab__item)`: WP's TabPanel tab buttons also
+	// carry `.components-button`, so this generic rule was tying the reused
+	// Heading-Block tab styling (see the Inspector tabs comment above) on
+	// specificity and winning its own 12px font-size — excluded so the tabs
+	// get their font-size/weight/height entirely from the reused classes.
+	.components-button:not(.ablocks-inspector-tab__item) {
+		font-size: 12px;
+		border-radius: 4px;
+		box-shadow: none;
+
+		&.is-primary {
+			background: $abl-text !important;
+			border-color: $abl-text !important;
+			color: #fff !important;
+
+			&:hover:not(:disabled) {
+				background: $abl-accent !important;
+				border-color: $abl-accent !important;
+			}
+		}
+		&.is-secondary {
+			border-color: $abl-border !important;
+			box-shadow: inset 0 0 0 1px $abl-border;
+			color: $abl-text !important;
+
+			&:hover:not(:disabled) {
+				border-color: $abl-accent !important;
+				box-shadow: inset 0 0 0 1px $abl-accent;
+				color: $abl-accent !important;
+			}
+		}
+		&.is-link {
+			color: $abl-accent !important;
+			text-decoration: none;
+
+			&:hover:not(:disabled) {
+				text-decoration: underline;
+			}
+			&.is-destructive {
+				color: #d63638 !important;
+			}
+		}
+		@include abl-native-button-focus-fix;
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Scope 1: controls rendered inline in the sidebar tree.
+// ---------------------------------------------------------------------------
+.ablocks-atomic-panel {
+	@include abl-native-field-chrome;
+	@include abl-native-button-chrome;
+
+	// Panel sections (Color, Background, Border, Size, Spacing, Layout,
+	// Position, Effects, Classes & state, Advanced, Animations, the animation
+	// entry cards). Chrome only — PanelBody keeps managing open/closed state
+	// and keyboard access itself, so nothing here touches behaviour.
+	// The inset/top-padding is scoped to `.is-opened`, same as WP core's own
+	// `.components-panel__body.is-opened { padding: 16px }` — a closed
+	// section must have zero container padding, or the padding box hangs
+	// around the header with nothing to fill it, showing as dead space
+	// above/below the hover highlight (the toggle button's own padding is
+	// what actually draws the hover box, not this).
+	.components-panel__body {
+		border: 0;
+		border-top: 1px solid $abl-border;
+
+		&:first-child {
+			border-top: 0;
+		}
+
+		&.is-opened {
+			padding: 10px 16px 16px;
+		}
+	}
+	// The title pulls fully out of that padding box (horizontally AND
+	// vertically) so the clickable header row still spans full width, flush
+	// to the top border, matching WP core's own
+	// `.is-opened > .components-panel__body-title { margin: -16px -16px 5px }`
+	// mechanism — just with our padding values. `margin-bottom` is left
+	// positive so the header keeps a real gap before the first control
+	// instead of touching it.
+	.components-panel__body.is-opened > .components-panel__body-title {
+		margin: -10px -16px 8px;
+	}
+	.components-panel__body-toggle {
+		padding: 12px 16px;
+		font-size: 12px;
+		font-weight: 600;
+		color: $abl-text;
+
+		&:hover:not(:disabled) {
+			color: $abl-accent;
+		}
+		// `:focus` (not `:focus-visible`) fires on every mouse click too, so
+		// the previous rule painted this outline around the entire header
+		// row every time a panel was expanded by clicking it — reading as an
+		// unwanted black rectangle around "the active panel". `:focus-visible`
+		// only matches keyboard focus, so clicking to expand/collapse stays
+		// clean while Tab-navigating still shows a clear indicator.
+		&:focus:not(:disabled) {
+			box-shadow: none;
+			outline: none;
+		}
+		&:focus-visible:not(:disabled) {
+			box-shadow: none;
+			outline: 1px solid $abl-accent;
+			outline-offset: -2px;
+		}
+	}
+	.components-panel__arrow {
+		color: $abl-muted;
+	}
+
+	// A subtle reveal for a section's content the moment it mounts (see the
+	// `@keyframes ablocks-panel-body-reveal` comment near the top of this
+	// file for why this has to be a mount-triggered animation rather than an
+	// open/close transition). Closing stays instant either way — the content
+	// unmounts immediately, with nothing left in the DOM to animate out.
+	// `:not(.components-panel__body-title)` excludes the header, which stays
+	// mounted the whole time and shouldn't replay this on every toggle.
+	@media (prefers-reduced-motion: no-preference) {
+		.components-panel__body.is-opened > *:not(.components-panel__body-title) {
+			animation: ablocks-panel-body-reveal 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+		}
+	}
+
+	// The Animations section's own `padding-top` (from the generic
+	// `.components-panel__body` rule above) adds space above its *header*
+	// row — the title is the first child inside that padded box, so the
+	// padding lands there, not between the header and the content below it.
+	// WP's own default title margin used to include a small bottom margin
+	// for exactly that gap; the override above dropped it when normalising
+	// the rest of the title's margin. Restored here, scoped to the
+	// Animations panel specifically via `:has(> .ablocks-sortable)` — its
+	// drag-sort list is a direct child of this PanelBody (unlike e.g. the
+	// Effects list, which wraps its own list in `.ablocks-eff`), so this
+	// reaches only this one panel with no class/JSX change needed.
+	.components-panel__body:has(> .ablocks-sortable) > .components-panel__body-title {
+		margin-bottom: 10px;
+	}
+
+	// Animation cards — each is its own nested PanelBody, one level deeper
+	// than the Animations section itself. The generic `.components-panel__body`
+	// rule above (border-top only, no side padding — meant for stacked
+	// top-level sections) otherwise wins on specificity over a plain
+	// `.ablocks-anim-card` rule, so the self-contained "card" look (full
+	// border, rounded corners, own inset) is restated here at higher
+	// specificity instead.
+	// Each card is wrapped in its own `.ablocks-sortable__item` (from the
+	// shared drag-sort list — see `sortable-list.js` — also used by the
+	// Effects entries, so it carries no per-list class of its own). That
+	// wrapper, not the card, is what's actually a sibling of the other
+	// items: a `margin-bottom`/`:last-child` pair on the card itself
+	// matches on *every* card (each is the sole child of its own wrapper),
+	// zeroing the gap everywhere and letting adjacent cards touch. `:has()`
+	// scopes the real fix to animation-item wrappers only, leaving the
+	// Effects list's own item spacing untouched.
+	.ablocks-sortable__item:has(> .ablocks-anim-card) {
+		margin-bottom: 10px;
+
+		&:last-child {
+			margin-bottom: 0;
+		}
+	}
+
+	.ablocks-anim-card {
+		&.components-panel__body {
+			border: 1px solid $abl-border;
+			border-radius: 8px;
+			padding: 0 16px 14px;
+			overflow: hidden;
+			background: #fff;
+		}
+
+		// The title/toggle row keeps the shared header treatment (weight,
+		// hover, focus-visible ring) from the generic rule above; only the
+		// vertical rhythm is tightened for a nested card.
+		.components-panel__body-toggle {
+			padding: 10px 16px;
+		}
+	}
+
+	// Details / Settings — reuses the same `ablocks-inspector-tab__item`
+	// pattern as the outer General/Style/Advanced tabs (see the Inspector
+	// tabs comment above `.ablocks-atomic-tabs`), so no bespoke indicator is
+	// needed; only the surrounding layout is animation-card-specific.
+	.ablocks-anim-tabs {
+		margin-bottom: 4px;
+
+		.components-tab-panel__tabs {
+			gap: 4px;
+		}
+
+		// Vertical rhythm between stacked controls inside a Details/Settings
+		// tab (ABlocksSelectControl rows, the Type/Direction groups, the
+		// Duration/Delay row, ToggleControl rows). These aren't direct
+		// children of `.components-panel__body`, so the generic "Control
+		// normalisation" spacing above doesn't reach them.
+		.components-tab-panel__tab-content {
+			padding-top: 12px;
+
+			> * {
+				margin-bottom: 12px;
+
+				&:last-child {
+					margin-bottom: 0;
+				}
+			}
+		}
+	}
+
+	.ablocks-anim-label {
+		display: block;
+		font-size: 11px;
+		font-weight: 600;
+		letter-spacing: 0.03em;
+		text-transform: uppercase;
+		color: $abl-muted;
+		margin: 0 0 6px;
+	}
+
+	.ablocks-anim-foot {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		margin-top: 4px;
+		padding-top: 10px;
+		border-top: 1px solid $abl-border;
+	}
+
+	.ablocks-anim-move {
+		display: flex;
+		align-items: center;
+		gap: 2px;
+	}
+
+	// ToggleControl (Responsive visibility, animation breakpoints).
+	@include abl-native-toggle-chrome;
+
+	// Native RangeControl (Effects → Opacity) — same slider/number-field
+	// layout as ABlocksRangeControl, reproduced directly on the bare WP
+	// markup since it doesn't carry ABlocksRangeControl's own wrapper divs.
+	.components-range-control__root {
+		flex-direction: row;
+	}
+	.components-range-control__wrapper {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+	// The visible track/thumb are painted by these spans (in WP's admin
+	// theme blue), independent of the native input's own `accent-color` —
+	// confirmed by inspecting the live DOM, since setting `accent-color` on
+	// the (invisible) native slider input alone had no visible effect. The
+	// actual thumb circle is an unnamed inner span (no stable semantic
+	// class in this WP version), reached via its wrapper; `!important`
+	// because it ties WP core's own theme-color rule on specificity.
+	.components-range-control__track,
+	.components-range-control__thumb-wrapper {
+		background-color: $abl-accent !important;
+	}
+	.components-range-control__thumb-wrapper > span {
+		background-color: $abl-accent !important;
+	}
+
+	// Nested Details / Settings tabs inside each animation card only — the
+	// outer General/Style/Advanced row now reuses the shared
+	// `ablocks-inspector-tab__item` implementation (see the comment above
+	// `.ablocks-atomic-tabs`) instead of a bespoke indicator, so it's
+	// explicitly excluded here to avoid two rules fighting over the same
+	// element at tied specificity.
+	.components-tab-panel__tabs-item:not(.ablocks-inspector-tab__item) {
+		position: relative;
+		font-size: 12px;
+		font-weight: 500;
+		color: $abl-muted;
+		box-shadow: none;
+
+		&:focus:not(:disabled) {
+			box-shadow: none;
+			outline: none;
+		}
+		&:focus-visible:not(:disabled) {
+			box-shadow: none;
+			outline: 1px solid $abl-accent;
+			outline-offset: -2px;
+		}
+		&[aria-selected='true'] {
+			color: $abl-text;
+			font-weight: 600;
+			box-shadow: inset 0 -2px $abl-text;
+		}
+		&:hover:not([aria-selected='true']) {
+			color: $abl-text;
+		}
+	}
+
+	// Icon-only move-up/move-down buttons on an animation card — same
+	// treatment as the effect/sortable grips they sit next to.
+	.ablocks-anim-move .components-button {
+		min-width: 24px;
+		width: 24px;
+		height: 24px;
+		padding: 0;
+		color: $abl-muted;
+
+		&:hover:not(:disabled) {
+			color: $abl-text;
+			background: $abl-bg;
+		}
+	}
+
+	// Shared colour control (`ABlocksColorControl`, from `src/controls/color`,
+	// used by every non-atomic block too) — only its box model is corrected
+	// here, scoped to the atomic panel so no other block's colour picker is
+	// touched. The global stylesheet
+	// (assets/scss/editor/controls/color.scss) hard-codes the text input at a
+	// fixed 130px and never gives the row around it a height, so inside this
+	// panel's 128px control column the field silently overflowed by 4px, and
+	// the 20px swatch button — centred on that row via `top: 50%` — sat inside
+	// an 18px-tall box, clipped top and bottom instead of centred.
+	//
+	// `ABlocksColorControl` renders in two shapes depending on the caller:
+	//   - Row-wrapped (Typography's Text colour, an Effects entry's Color row):
+	//     the Row already renders the label, so the control gets `label=""`
+	//     and `-root-wrapper`'s only child is the control itself.
+	//   - Used directly (Background panel's own "Color", Border panel's
+	//     "Border color"): no Row, so `-root-wrapper` renders ITS OWN label
+	//     next to the control, laid out by the global stylesheet's
+	//     `display:flex; justify-content:space-between` on that same wrapper.
+	// A first pass fixed the overflow above by putting a fixed compact width
+	// on `-root-wrapper` itself — correct for the first shape (nothing else is
+	// in there), but for the second it squeezed the label AND the swatch/input
+	// into that one narrow box together, which is what compressed and
+	// wrapped/clipped "Border color" and Background's "Color". The fix
+	// belongs one level down, on `.ablocks-control-color-gradient` (the
+	// control alone) — sized to the swatch's own 30px reserved left inset plus
+	// enough room for the longest realistic value (a 7-character hex like
+	// `#e63946`) — leaving `-root-wrapper`'s own label-left/control-right row
+	// free to size to its full available width either way.
+	.ablocks-control-color-gradient-root-wrapper {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 8px;
+		width: 100%;
+
+		// The label `ABlocksColorControl` renders itself when it's used
+		// directly rather than inside a Row — kept from wrapping or
+		// shrinking so a longer label ("Border color") never fights the
+		// control next to it for space.
+		.ablocks-control-label {
+			flex: none;
+			margin-bottom: 0;
+			white-space: nowrap;
+		}
+
+		.ablocks-control-color-gradient {
+			width: 112px;
+			flex: none;
+		}
+
+		.ablocks-component-popover {
+			width: 100%;
+		}
+
+		.ablocks-component-popover__field,
+		.ablocks-component-popover-toggler-wrapper,
+		.ablocks-component-popover__input-wrapper {
+			width: 100%;
+			height: 28px;
+		}
+
+		input.ablocks-component-popover__input {
+			width: 100% !important;
+			height: 28px;
+			box-sizing: border-box;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+	}
+}
+
+// Effects entry-editor popover (box-shadow / transform / transition / filter).
+.ablocks-eff__popover {
+	@include abl-native-field-chrome;
+
+	&.components-popover .components-popover__content {
+		padding: 0;
+	}
+}
+
+// Class-manager modal — extend the existing `.ablocks-clm` treatment to the
+// default Modal chrome (header, title, close button) it doesn't cover yet.
+.ablocks-clm {
+	&.components-modal__frame {
+		border-radius: 10px;
+		border-color: $abl-border;
+	}
+	.components-modal__header {
+		border-bottom: 1px solid $abl-border;
+		padding: 12px 16px;
+		height: auto;
+	}
+	.components-modal__header-heading {
+		font-size: 14px;
+		font-weight: 600;
+		color: $abl-text;
+	}
+	.components-modal__header .components-button {
+		color: $abl-muted;
+		border-radius: 4px;
+
+		&:hover:not(:disabled) {
+			color: $abl-text;
+			background: $abl-bg;
+		}
+		@include abl-native-button-focus-fix;
+	}
+	.components-modal__content {
+		padding: 16px;
+	}
+}
+
+// Class-pill / class-manager-row options menu — already fully custom-content
+// (`.ablocks-elc__menu`), just add the same rounded/shadowed frame used by
+// the create/apply combobox for a consistent popover silhouette.
+.ablocks-elc__menu {
+	border-radius: 8px;
+	box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12);
+}

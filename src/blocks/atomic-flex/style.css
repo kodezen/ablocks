@@ -1,0 +1,116 @@
+/* min-width and overflow-wrap: see the notes in atomic-div/style.css —
+   min-width keeps an author's width authoritative as a flex/grid item (and
+   there is deliberately no `min-height: 0` beside it: that note explains how
+   it let content spill out of a stretched card), and overflow-wrap is what stops the TEXT overflowing once
+   min-width has let the box get narrower than a word inside it. `flex-shrink`
+   and `max-width` are no longer here: both are emitted by the compiler
+   alongside the width they protect, which is the only place it is known that
+   there IS one.
+
+   grid-auto-columns: minmax(0, auto) — a no-op while this stays `display:
+   flex`, its default; it only matters once the Layout panel switches it to
+   Grid without also giving it a Template columns value, which leaves CSS to
+   create one implicit column sized by grid-auto-columns. Plain `auto` there
+   lets a child's own explicit width inflate that column past the parent's
+   edge instead of being constrained by it — see the fuller note on
+   .ablocks-atomic-div in atomic-div/style.css, which this mirrors exactly. */
+.ablocks-atomic-flex { box-sizing: border-box; display: flex; gap: 16px; min-width: 0; grid-auto-columns: minmax(0, auto); overflow-wrap: break-word; }
+
+/* An empty container has nothing to give it a size. The vertical half of that
+   was already handled; the horizontal half was not, and inside a flex row it is
+   the one that bites: `flex-basis: auto` resolves to a content width of zero, so
+   a container whose only styling was a background painted a 0px-wide box —
+   invisible on the front end, while the editor's own placeholder made it look
+   several times wider. Shrink behaviour cannot help here, since there is no
+   base size to protect. Deliberately a floor and not a fill: the note above
+   explains why an author's own width has to stay authoritative, so filling the
+   row remains what the layout presets and Flex grow are for. */
+.ablocks-atomic-flex:has(> :where(.ablocks-atomic-link:only-child)),
+.ablocks-atomic-flex:empty { min-height: 40px; min-width: 40px; }
+
+/* Container children fill the row and share it equally, leaf blocks keep their
+   intrinsic size, and a wrapping container gets a compiler-emitted child rule
+   instead of this basis — see the full note in atomic-div/style.css for why
+   grow needs a zero basis beside it, and why that basis is written as a
+   percentage. */
+.ablocks-atomic-flex > :where(.ablocks-atomic-div, .ablocks-atomic-flex, .ablocks-atomic-grid, .ablocks-block--container) {
+	flex-grow: 1;
+	flex-shrink: 1;
+	flex-basis: 0%;
+}
+
+/* No automatic centring margin across the row. A child with a Width is centred
+   by `margin-left/right: var(--ablocks-center-margin, auto)` from the compiler,
+   and in a flex row an auto margin takes every pixel of free space on the main
+   axis, overriding justify-content and pushing siblings far wider apart than
+   the gap. This block is a row from this stylesheet alone, with no compiled
+   `display`, so its default lives here; a compiled display or direction
+   (0-2-0) overrides it per breakpoint. The `:where()` reset keeps the value
+   from inheriting into grandchildren. Full note: flexChildCss() in
+   atomic-shared/styles.js and AtomicStyles::flex_child_css(). */
+.ablocks-atomic-flex > * { --ablocks-center-margin: var(--ablocks-column-margin, 0); }
+
+:where(.ablocks-atomic-flex > * > *) { --ablocks-center-margin: initial; --ablocks-column-margin: initial; }
+
+/* A linked container, and the overlay that carries the link.
+
+   A container with a Link URL used to BE the <a> element. It cannot be: an <a>
+   may not contain another <a>, and the HTML parser does not merely complain
+   about one — it closes the outer anchor at the nested one, leaves an empty
+   clone of it behind, and lifts every later child out of the container, which
+   took the layout apart on the front end while the editor (which renders the
+   plain htmlTag and no anchor at all) looked right. The container is rendered
+   back as its own tag now, with the link as a transparent overlay child; see
+   AtomicContainerBase::unnest_container_link, which does the rewrite and
+   explains it at length.
+
+   The overlay covers the box, so the whole container stays clickable exactly as
+   the anchor-as-container was. Being absolutely positioned takes it out of
+   flow, so it is not a flex item and not a grid item — it adds nothing to any
+   layout, at any breakpoint, and the compiled per-device rules land on the
+   container itself as they always did.
+
+   `position: relative` on the container is what the overlay is measured
+   against; at 0-1-0 it is only a floor, so a position the author compiles
+   (0-2-0) still wins, and any of those values is a containing block too.
+   The last two rules keep what is genuinely interactive above the overlay —
+   including the inner links whose nesting caused all this — so they are
+   clickable rather than covered. Two rules and not one, because the halves
+   need different weights. The z-index is the point, and keeps the 0-2-0 it
+   has always had (`:not()` counts its argument, so this selector was never
+   the 0-1-0 it looks like). The `position: relative` exists only so that
+   z-index applies, and has to stay a floor: at 0-2-0 it beat a child block's
+   own `position: absolute` (0-1-0), and an Info Box badge pinned to a corner
+   fell back into the flow at the top of the box — on the front end only,
+   since the editor renders no overlay. Wrapped whole in `:where()` it weighs
+   0-0-0, so any position a block sets for itself wins, and an absolutely
+   positioned element takes the z-index just as well.
+
+   `:empty` gains a second selector because a linked container that holds
+   nothing else now holds the overlay, and would otherwise lose the floor that
+   gives an empty box a size.
+
+   A linked container inside another needs no special case: its own overlay is
+   excluded from those rules as well, so it keeps the overlay z-index rather than
+   the bumped one — and, sitting later in the document at the same level, paints
+   over the outer overlay and takes the click. */
+.ablocks-has-link { position: relative; }
+
+.ablocks-atomic-link { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+
+.ablocks-has-link :where(a, button, input, select, textarea, [role="button"]):not(.ablocks-atomic-link) { z-index: 2; }
+
+:where(.ablocks-has-link :is(a, button, input, select, textarea, [role="button"]):not(.ablocks-atomic-link)) { position: relative; }
+
+/* Restores the block-gap two top-level Atomic blocks lose on a classic
+   theme's front end (the editor canvas always shows it via its own
+   `.is-layout-flow` wrapper). See the full note in atomic-div/style.css,
+   whose copy of this rule this mirrors exactly, including the guards that
+   keep it from ever doubling up spacing a Flex/Grid row's own `gap` or
+   WordPress's own block-gap mechanism already provides. */
+:where(.ablocks-atomic-div, .ablocks-atomic-flex, .ablocks-atomic-grid, .ablocks-atomic-text, .ablocks-atomic-image, .ablocks-atomic-svg)
++ :where(.ablocks-atomic-div, .ablocks-atomic-flex, .ablocks-atomic-grid, .ablocks-atomic-text, .ablocks-atomic-image, .ablocks-atomic-svg):not(
+	:is(.ablocks-atomic-div, .ablocks-atomic-flex, .ablocks-atomic-grid, .ablocks-block--container, .is-layout-flow, .is-layout-constrained) > *
+) {
+	margin-top: var(--wp--style--block-gap);
+}

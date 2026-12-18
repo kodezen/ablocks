@@ -152,6 +152,25 @@
     text-decoration: none;
 }
 
+/* Collapsible icon */
+.ablocks-taxonomy-title .ablocks-taxonomy-collapse-icon{
+    flex-shrink: 0;
+}
+.ablocks-taxonomy-collapse-icon svg{
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+.ablocks-taxonomy-title .ablocks-taxonomy-collapse-icon__close,
+.ablocks-taxonomy-blower input:checked ~ .ablocks-taxonomy-title .ablocks-taxonomy-collapse-icon__open,
+.ablocks-taxonomy-blower input:checked ~ a .ablocks-taxonomy-title .ablocks-taxonomy-collapse-icon__open{
+    display: none;
+}
+.ablocks-taxonomy-blower input:checked ~ .ablocks-taxonomy-title .ablocks-taxonomy-collapse-icon__close,
+.ablocks-taxonomy-blower input:checked ~ a .ablocks-taxonomy-title .ablocks-taxonomy-collapse-icon__close{
+    display: flex;
+}
+
 /* Editor part position drag */
 .ablocks-taxonomy__position-drag{
     margin-top: 10px;

@@ -2,6 +2,7 @@ import { getAttribute as typographyAttributes } from '@Controls/typography/helpe
 import { getAttribute as textShadowAttributes } from '@Controls/textShadow/helper';
 import { getAttribute as textStrokeAttributes } from '@Controls/textStroke/helper';
 import { getAttribute as getDimensionsAttributes } from '@Controls/dimensions/helper';
+import { __ } from '@wordpress/i18n';
 
 const subHeadingAttributes = {
 	// sub heading starts
@@ -9,7 +10,7 @@ const subHeadingAttributes = {
 		type: 'string',
 		source: 'html',
 		selector: '.ablocks-info-box-sub-heading',
-		default: 'Your Info Box Sub Title',
+		default: __( 'Your Info Box Sub Title', 'ablocks' ),
 	},
 	subHeadingTag: {
 		type: 'string',

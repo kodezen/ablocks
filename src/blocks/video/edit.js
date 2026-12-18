@@ -48,11 +48,17 @@ export default function Edit( props ) {
 			return '';
 		}
 
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}',
 			getVideoContainerCSS( attributes ),
 			getVideoContainerCSS( attributes, 'Tablet' ),
-			getVideoContainerCSS( attributes, 'Mobile' )
+			getVideoContainerCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getVideoContainerCSS( attributes, device ) )
 		);
 
 		// eslint-disable-next-line

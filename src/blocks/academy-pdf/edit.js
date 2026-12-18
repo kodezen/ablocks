@@ -5,8 +5,6 @@ import CSSGenerator from '@Utils/css-generator';
 import CSSGenerator2 from '@Utils/css-generator2';
 import { applyFilters } from '@wordpress/hooks';
 
-import './editor.scss';
-
 export default function Edit( props ) {
 	const { isSelected, attributes, setAttributes, clientId } = props;
 	const { block_id } = attributes;

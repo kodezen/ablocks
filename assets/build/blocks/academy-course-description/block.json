@@ -3,7 +3,7 @@
   "apiVersion": 3,
   "name": "ablocks/academy-course-description",
   "version": "0.1.0",
-  "title": "Academy Course Description",
+  "title": "Course Description",
   "category": "academy",
   "description": "Showcase student reviews and testimonials in a styled list.",
   "keywords": [
@@ -610,6 +610,10 @@
     "_hide_on_mobile": {
       "type": "boolean",
       "default": false
+    },
+    "_hide_on_custom": {
+      "type": "object",
+      "default": []
     },
     "_custom_css": {
       "type": "string",

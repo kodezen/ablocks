@@ -267,8 +267,8 @@ export default function Render( props ) {
 
 						<div className="ablocks-block-news-ticker--icons">
 							<button
-								aria-label="Previous Button"
-								title="Previous Button"
+								aria-label={ __( 'Previous Button', 'ablocks' ) }
+								title={ __( 'Previous Button', 'ablocks' ) }
 								className="ablocks-block-news-ticker--icons__prev"
 							>
 								<svg
@@ -287,8 +287,8 @@ export default function Render( props ) {
 								</svg>
 							</button>
 							<button
-								aria-label="Pause Button"
-								title="Pause Button"
+								aria-label={ __( 'Pause Button', 'ablocks' ) }
+								title={ __( 'Pause Button', 'ablocks' ) }
 								className="ablocks-block-news-ticker--icons__pause"
 							>
 								<svg
@@ -319,8 +319,8 @@ export default function Render( props ) {
 								</svg>
 							</button>
 							<button
-								aria-label="Next Button"
-								title="Next Button"
+								aria-label={ __( 'Next Button', 'ablocks' ) }
+								title={ __( 'Next Button', 'ablocks' ) }
 								className="ablocks-block-news-ticker--icons__next"
 							>
 								<svg

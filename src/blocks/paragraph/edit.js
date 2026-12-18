@@ -52,23 +52,31 @@ export default function Edit( props ) {
 			return '';
 		}
 
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}',
 			getWrapperCSS( attributes ),
 			getWrapperCSS( attributes, 'Tablet' ),
-			getWrapperCSS( attributes, 'Mobile' )
+			getWrapperCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getWrapperCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-paragraph-text',
 			getParagraphTextCSS( attributes ),
 			getParagraphTextCSS( attributes, 'Tablet' ),
-			getParagraphTextCSS( attributes, 'Mobile' )
+			getParagraphTextCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getParagraphTextCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-paragraph-text-drop-caps::first-letter',
 			getParagraphDropTextCSS( attributes ),
 			getParagraphDropTextCSS( attributes, 'Tablet' ),
-			getParagraphDropTextCSS( attributes, 'Mobile' )
+			getParagraphDropTextCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getParagraphDropTextCSS( attributes, device ) )
 		);
 
 		// eslint-disable-next-line

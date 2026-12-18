@@ -89,7 +89,7 @@ export default function Settings( props ) {
 							}
 						/>
 						<ControlLabel
-							label="Border"
+							label={ __( 'Border', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -143,7 +143,7 @@ export default function Settings( props ) {
 										isResponsive={ true }
 									/>
 									<ControlLabel
-										label="Color"
+										label={ __( 'Color', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -239,7 +239,7 @@ export default function Settings( props ) {
 									/>
 									<Separator margin={ '30px' } />
 									<ControlLabel
-										label="Border"
+										label={ __( 'Border', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -274,7 +274,7 @@ export default function Settings( props ) {
 							}
 						/>
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>

@@ -1,13 +1,14 @@
 import ABImageHotspot from './image-hotspot';
+import initOnce from '@Utils/init-once';
 
 function initialImageHotspot() {
-	const imageHotspots = document.querySelectorAll(
-		'.ablocks-block--image-hotspot'
+	initOnce(
+		document.querySelectorAll( '.ablocks-block--image-hotspot' ),
+		( element ) => {
+			new ABImageHotspot( element );
+		},
+		'ablocksHotspotInit'
 	);
-
-	imageHotspots.forEach( ( element ) => {
-		new ABImageHotspot( element );
-	} );
 }
 
 document.addEventListener( 'DOMContentLoaded', () => {

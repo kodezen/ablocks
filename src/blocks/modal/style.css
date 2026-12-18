@@ -189,8 +189,8 @@
 
 .ablocks-block--modal.ablocks-block-modal-panel-visibility--open
 	.ablocks-block-modal---panel-wrap {
-	visibility: visible;
-	opacity: 1;
+	visibility: visible !important;
+	opacity: 1 !important;
 }
 
 .ablocks-block-modal---panel-wrap .ablocks-modal-popup-content-wrap {

@@ -37,12 +37,16 @@ import {
 	navigationIconPositionY as navigationIconPositionYDefaultAttributeValue,
 	slidesPerView as slidesPerViewDefaultAttributeValue,
 	gap as gapDefaultAttributeValue,
+	slidesPerGroup as slidesPerGroupDefaultAttributeValue,
+	activeSlideOffset as activeSlideOffsetDefaultAttributeValue,
+	paginationActiveWidth as paginationActiveWidthDefaultAttributeValue,
 } from './attributes';
+import { useSelect } from '@wordpress/data';
 
 import { getMaxValueForIconSize, getMaxValueForIconPosition } from './helper';
 
 export default function Settings( props ) {
-	const { attributes, setAttributes } = props;
+	const { attributes, setAttributes, clientId } = props;
 	const {
 		verticalAlign,
 		autoplayDelay,
@@ -77,8 +81,41 @@ export default function Settings( props ) {
 		navigationIconColor,
 		navigationIconBgColor,
 		gap,
+		slidesPerGroup,
+		centeredSlides,
+		activeSlideOffset,
+		paginationActiveWidth,
 	} = attributes;
 	const device = GetDeviceType();
+
+	// Values the selected device actually uses (own or inherited).
+	const deviceSlidesPerView =
+		parseFloat(
+			getResponsiveValue(
+				slidesPerView,
+				'value',
+				device,
+				slidesPerViewDefaultAttributeValue.slidesPerView.default
+			)
+		) || 1;
+	const deviceSlidesPerGroup =
+		parseFloat(
+			getResponsiveValue(
+				slidesPerGroup,
+				'value',
+				device,
+				slidesPerGroupDefaultAttributeValue.slidesPerGroup.default
+			)
+		) || 1;
+	const slideCount = useSelect(
+		( select ) =>
+			select( 'core/block-editor' ).getBlockOrder( clientId ).length,
+		[ clientId ]
+	);
+	// Swiper needs at least slidesPerView + slidesPerGroup slides to loop.
+	const hasTooFewSlidesToLoop =
+		effect === 'slide' &&
+		slideCount < Math.ceil( deviceSlidesPerView ) + deviceSlidesPerGroup;
 
 	const iconUnit = getResponsiveValue(
 		navigationIconSize,
@@ -110,8 +147,10 @@ export default function Settings( props ) {
 										} }
 									>
 										<i>
-											These feature will only works in
-											frontend
+											{ __(
+												'Autoplay, loop and transition effects preview on the frontend only.',
+												'ablocks'
+											) }
 										</i>
 									</u>
 									<ABlocksSelectControl
@@ -121,19 +160,31 @@ export default function Settings( props ) {
 										) }
 										options={ [
 											{
-												label: 'Slide',
+												label: __(
+													'Slide',
+													'ablocks'
+												),
 												value: 'slide',
 											},
 											{
-												label: 'Fade',
+												label: __(
+													'Fade',
+													'ablocks'
+												),
 												value: 'fade',
 											},
 											{
-												label: 'Cube',
+												label: __(
+													'Cube',
+													'ablocks'
+												),
 												value: 'cube',
 											},
 											{
-												label: 'Flip',
+												label: __(
+													'Flip',
+													'ablocks'
+												),
 												value: 'flip',
 											},
 										] }
@@ -153,12 +204,15 @@ export default function Settings( props ) {
 									/>
 									{ effect === 'slide' && (
 										<ABlocksRangeControl
-											label={ __( 'Slides Per View' ) }
+											label={ __(
+												'Slides to Show',
+												'ablocks'
+											) }
 											attributeValue={ slidesPerView }
 											setAttributes={ setAttributes }
 											attributeName="slidesPerView"
 											min={ 1 }
-											step={ 1 }
+											step={ 0.1 }
 											max={ 10 }
 											isInline={ false }
 											isResponsive={ true }
@@ -167,11 +221,63 @@ export default function Settings( props ) {
 											}
 										/>
 									) }
+									{ effect === 'slide' && (
+										<ABlocksRangeControl
+											label={ __(
+												'Slides to Scroll',
+												'ablocks'
+											) }
+											attributeValue={ slidesPerGroup }
+											setAttributes={ setAttributes }
+											attributeName="slidesPerGroup"
+											min={ 1 }
+											step={ 1 }
+											max={ 10 }
+											isInline={ false }
+											isResponsive={ true }
+											attributeDefaultValue={
+												slidesPerGroupDefaultAttributeValue
+											}
+										/>
+									) }
+									{ effect === 'slide' && (
+										<ABlocksToggleControl
+											isResponsive={ false }
+											label={ __(
+												'Centered Slides',
+												'ablocks'
+											) }
+											attributeValue={ centeredSlides }
+											setAttributes={ setAttributes }
+											attributeName="centeredSlides"
+										/>
+									) }
+									{ effect === 'slide' && centeredSlides && (
+										<ABlocksRangeControl
+											label={ __(
+												'Active Slide Offset',
+												'ablocks'
+											) }
+											attributeValue={ activeSlideOffset }
+											setAttributes={ setAttributes }
+											attributeName="activeSlideOffset"
+											hasUnit={ true }
+											unitOptions={ [
+												{ value: 'px', label: 'px' },
+											] }
+											min={ 0 }
+											max={ 200 }
+											isInline={ false }
+											isResponsive={ true }
+											attributeDefaultValue={
+												activeSlideOffsetDefaultAttributeValue
+											}
+										/>
+									) }
 									{ effect === 'slide' &&
-										slidesPerView[ 'value' + device ] >
-											1 && (
+										deviceSlidesPerView > 1 && (
 											<ABlocksRangeControl
-												label={ __( 'Gap' ) }
+												label={ __( 'Gap', 'ablocks' ) }
 												attributeValue={ gap }
 												setAttributes={ setAttributes }
 												attributeName="gap"
@@ -192,8 +298,17 @@ export default function Settings( props ) {
 										setAttributes={ setAttributes }
 										attributeName="isLoop"
 									/>
+									{ attributes?.isLoop &&
+										hasTooFewSlidesToLoop && (
+											<p className="components-base-control__help">
+												{ __(
+													'Loop needs at least Slides to Show + Slides to Scroll slides; with fewer, the carousel will not loop.',
+													'ablocks'
+												) }
+											</p>
+										) }
 									<ABlocksRangeControl
-										label={ __( 'Speed (ms)' ) }
+										label={ __( 'Speed (ms)', 'ablocks' ) }
 										attributeValue={ speed }
 										setAttributes={ setAttributes }
 										attributeName="speed"
@@ -224,7 +339,7 @@ export default function Settings( props ) {
 							style={
 								<React.Fragment>
 									<ABlocksRangeControl
-										label={ __( 'Carousel Height' ) }
+										label={ __( 'Carousel Height', 'ablocks' ) }
 										attributeName="carouselHeight"
 										attributeValue={ carouselHeight }
 										setAttributes={ setAttributes }
@@ -309,19 +424,31 @@ export default function Settings( props ) {
 												) }
 												options={ [
 													{
-														label: 'Default',
+														label: __(
+															'Default',
+															'ablocks'
+														),
 														value: 'default',
 													},
 													{
-														label: 'Border 1',
+														label: __(
+															'Border 1',
+															'ablocks'
+														),
 														value: 'border1',
 													},
 													{
-														label: 'Border 2',
+														label: __(
+															'Border 2',
+															'ablocks'
+														),
 														value: 'border2',
 													},
 													{
-														label: 'Border 3',
+														label: __(
+															'Border 3',
+															'ablocks'
+														),
 														value: 'border3',
 													},
 												] }
@@ -344,7 +471,7 @@ export default function Settings( props ) {
 												attributeName="paginationClickable"
 											/>
 											<ABlocksRangeControl
-												label={ __( 'Position Y' ) }
+												label={ __( 'Position Y', 'ablocks' ) }
 												attributeName="paginationPositionY"
 												attributeValue={
 													paginationPositionY
@@ -376,7 +503,7 @@ export default function Settings( props ) {
 												autoSyncRange={ false }
 											/>
 											<ABlocksRangeControl
-												label={ __( 'Position X' ) }
+												label={ __( 'Position X', 'ablocks' ) }
 												attributeName="paginationPositionX"
 												attributeValue={
 													paginationPositionX
@@ -443,7 +570,7 @@ export default function Settings( props ) {
 													}
 												/>
 												<ABlocksRangeControl
-													label={ __( 'Size' ) }
+													label={ __( 'Size', 'ablocks' ) }
 													attributeName="paginationSize"
 													attributeValue={
 														paginationSize
@@ -475,9 +602,7 @@ export default function Settings( props ) {
 													}
 												/>
 												<ABlocksRangeControl
-													label={ __(
-														'Active Size'
-													) }
+													label={ __( 'Active Size', 'ablocks' ) }
 													attributeName="paginationActiveSize"
 													attributeValue={
 														paginationActiveSize
@@ -508,6 +633,36 @@ export default function Settings( props ) {
 														paginationActiveSizeDefaultAttributeValue
 													}
 												/>
+												{ paginationType ===
+													'default' && (
+													<ABlocksRangeControl
+														label={ __(
+															'Active Width',
+															'ablocks'
+														) }
+														attributeName="paginationActiveWidth"
+														attributeValue={
+															paginationActiveWidth
+														}
+														setAttributes={
+															setAttributes
+														}
+														hasUnit={ true }
+														unitOptions={ [
+															{
+																value: 'px',
+																label: 'px',
+															},
+														] }
+														min={ 0 }
+														max={ 100 }
+														isInline={ false }
+														isResponsive={ true }
+														attributeDefaultValue={
+															paginationActiveWidthDefaultAttributeValue
+														}
+													/>
+												) }
 											</>
 										}
 										hover={
@@ -539,7 +694,7 @@ export default function Settings( props ) {
 													}
 												/>
 												<ABlocksRangeControl
-													label={ __( 'Size' ) }
+													label={ __( 'Size', 'ablocks' ) }
 													attributeName="paginationHoverSize"
 													attributeValue={
 														paginationHoverSize
@@ -571,9 +726,7 @@ export default function Settings( props ) {
 													}
 												/>
 												<ABlocksRangeControl
-													label={ __(
-														'Active Size'
-													) }
+													label={ __( 'Active Size', 'ablocks' ) }
 													attributeName="paginationActiveHoverSize"
 													attributeValue={
 														paginationActiveHoverSize
@@ -609,7 +762,7 @@ export default function Settings( props ) {
 									/>
 
 									<ControlLabel
-										label="Border"
+										label={ __( 'Border', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -621,7 +774,10 @@ export default function Settings( props ) {
 										setAttributes={ setAttributes }
 									/>
 									<ControlLabel
-										label="Active Border"
+										label={ __(
+											'Active Border',
+											'ablocks'
+										) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -646,7 +802,12 @@ export default function Settings( props ) {
 								display: 'block',
 							} }
 						>
-							<i>These feature will only works in frontend</i>
+							<i>
+								{ __(
+									'These feature will only works in frontend',
+									'ablocks'
+								) }
+							</i>
 						</u>
 						<ABlocksToggleControl
 							isResponsive={ false }
@@ -665,7 +826,7 @@ export default function Settings( props ) {
 						{ autoplay && (
 							<React.Fragment>
 								<ABlocksRangeControl
-									label={ __( 'Autoplay Delay (ms)' ) }
+									label={ __( 'Autoplay Delay (ms)', 'ablocks' ) }
 									attributeValue={ autoplayDelay }
 									setAttributes={ setAttributes }
 									attributeName="autoplayDelay"
@@ -713,6 +874,7 @@ export default function Settings( props ) {
 											attributePrefix="leftIcon"
 											setAttributes={ setAttributes }
 											legacySupport
+											imageSupport
 										/>
 										<ABlocksIconUploader
 											label={ __(
@@ -723,9 +885,10 @@ export default function Settings( props ) {
 											attributes={ attributes }
 											setAttributes={ setAttributes }
 											legacySupport
+											imageSupport
 										/>
 										<ABlocksRangeControl
-											label={ __( 'Size' ) }
+											label={ __( 'Size', 'ablocks' ) }
 											attributeName="navigationIconSize"
 											attributeValue={
 												navigationIconSize
@@ -748,7 +911,7 @@ export default function Settings( props ) {
 											}
 										/>
 										<ABlocksRangeControl
-											label={ __( 'Position Y' ) }
+											label={ __( 'Position Y', 'ablocks' ) }
 											attributeName="navigationIconPositionY"
 											attributeValue={
 												navigationIconPositionY
@@ -777,7 +940,7 @@ export default function Settings( props ) {
 											autoSyncRange={ false }
 										/>
 										<ABlocksRangeControl
-											label={ __( 'Nav Next X' ) }
+											label={ __( 'Nav Next X', 'ablocks' ) }
 											attributeName="navigationIconPositionNextX"
 											attributeValue={
 												navigationIconPositionNextX
@@ -806,7 +969,7 @@ export default function Settings( props ) {
 											autoSyncRange={ false }
 										/>
 										<ABlocksRangeControl
-											label={ __( 'Nav Prev X' ) }
+											label={ __( 'Nav Prev X', 'ablocks' ) }
 											attributeName="navigationIconPositionPrevX"
 											attributeValue={
 												navigationIconPositionPrevX
@@ -932,7 +1095,7 @@ export default function Settings( props ) {
 											setAttributes={ setAttributes }
 										/>
 										<ControlLabel
-											label="Border"
+											label={ __( 'Border', 'ablocks' ) }
 											isResponsive={ false }
 											isHeader={ true }
 										/>
@@ -944,7 +1107,10 @@ export default function Settings( props ) {
 											setAttributes={ setAttributes }
 										/>
 										<ControlLabel
-											label="Box shadow"
+											label={ __(
+												'Box shadow',
+												'ablocks'
+											) }
 											isHeader={ true }
 											isResponsive={ false }
 										/>

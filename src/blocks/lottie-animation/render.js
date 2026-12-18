@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { __ } from '@wordpress/i18n';
 import metadata from './block.json';
 import RenderContainer from '@Components/block-container/render2';
 import { MediaUpload, MediaUploadCheck } from '@wordpress/block-editor';
-import lottie from 'lottie-web';
 
 export default function Render( props ) {
 	const { attributes, setAttributes } = props;
@@ -30,6 +30,13 @@ export default function Render( props ) {
 		}
 
 		const loadAnimation = async () => {
+			// Load lottie-web on demand so it stays out of the main editor bundle.
+			const { default: lottie } = await import(
+				/* webpackChunkName: "ablocks-lottie" */ 'lottie-web'
+			);
+			if ( ! animationContainer.current ) {
+				return;
+			}
 			if ( animationInstance.current ) {
 				animationInstance.current.destroy();
 			}
@@ -62,8 +69,7 @@ export default function Render( props ) {
 					break;
 				case 'default':
 				default:
-					animationConfig.path =
-						asset_url;
+					animationConfig.path = asset_url;
 					break;
 			}
 
@@ -199,18 +205,20 @@ export default function Render( props ) {
 						render={ ( { open } ) => (
 							<div className="ablocks-image-upload">
 								<h2 className="ablocks-image-upload__title">
-									Lottie Animation
+									{ __( 'Lottie Animation', 'ablocks' ) }
 								</h2>
 								<p className="ablocks-image-upload__description">
-									Upload a JSON file or pick one from your
-									media library
+									{ __(
+										'Upload a JSON file or pick one from your media library',
+										'ablocks'
+									) }
 								</p>
 								<div className="ablocks-image-upload__buttons">
 									<button
 										onClick={ open }
 										className="ablocks-image-upload__button ablocks-image-upload__button--primary"
 									>
-										Upload JSON
+										{ __( 'Upload JSON', 'ablocks' ) }
 									</button>
 									<button
 										onClick={ () =>
@@ -220,7 +228,7 @@ export default function Render( props ) {
 										}
 										className="ablocks-image-upload__button ablocks-image-upload__button--url"
 									>
-										Use URL Instead
+										{ __( 'Use URL Instead', 'ablocks' ) }
 									</button>
 								</div>
 							</div>
@@ -232,10 +240,13 @@ export default function Render( props ) {
 			{ ! custom_url && animationSource === 'custom' && (
 				<div className="ablocks-image-upload">
 					<h2 className="ablocks-image-upload__title">
-						Enter Lottie URL
+						{ __( 'Enter Lottie URL', 'ablocks' ) }
 					</h2>
 					<p className="ablocks-image-upload__description">
-						Paste the URL of your Lottie JSON animation
+						{ __(
+							'Paste the URL of your Lottie JSON animation',
+							'ablocks'
+						) }
 					</p>
 					<div className="ablocks-image-upload__buttons">
 						<input
@@ -251,7 +262,7 @@ export default function Render( props ) {
 							}
 							className="ablocks-image-upload__button ablocks-image-upload__button--primary"
 						>
-							Use This URL
+							{ __( 'Use This URL', 'ablocks' ) }
 						</button>
 					</div>
 				</div>

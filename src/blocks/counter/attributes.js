@@ -1,3 +1,4 @@
+import { __ } from '@wordpress/i18n';
 import globalAttributes from '@Global/AdvancedSettings/attributes';
 import { getAttribute as alignmentAttributes } from '@Controls/alignment/helper';
 import { getAttribute as typographyAttributes } from '@Controls/typography/helper';
@@ -37,6 +38,16 @@ export const iconSize = getRangeAttributes( {
 	attributeName: 'iconSize',
 	isResponsive: true,
 	defaultValue: 30,
+	copyStyle: true,
+} );
+// Space between the icon and the number/title. No default, so existing
+// counters keep their current spacing until a value is set.
+export const iconGap = getRangeAttributes( {
+	attributeName: 'iconGap',
+	attributeObjectKey: 'value',
+	isResponsive: true,
+	hasUnit: true,
+	unitDefaultValue: 'px',
 	copyStyle: true,
 } );
 export const iconRotate = getRangeAttributes( {
@@ -88,7 +99,7 @@ const attributes = {
 
 	counterTitle: {
 		type: 'string',
-		default: 'Enter your heading',
+		default: __( 'Enter your heading', 'ablocks' ),
 	},
 
 	// number attributes
@@ -171,6 +182,7 @@ const attributes = {
 		default: 'circle',
 	},
 	...iconSize,
+	...iconGap,
 	...iconRotate,
 	iconPrimaryColor: {
 		type: 'string',

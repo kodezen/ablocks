@@ -1,5 +1,7 @@
 .ablocks-block--countdown .ablocks-block-container {
  	display: flex;
+	/* The editor wrapper is a flex row too: fill it so Justify has room. */
+	flex-grow: 1;
 }
 
 .ablocks-block--countdown .ablocks-countdown__item {

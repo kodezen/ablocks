@@ -51,13 +51,15 @@ export default function Edit( props ) {
 			{{WRAPPER}} .is-layout-constrained .storeengine-gallery_wrapper .storeengine-col-12 img`,
 			getGallaryImageCSS( attributes ),
 			getGallaryImageCSS( attributes, 'Tablet' ),
-			getGallaryImageCSS( attributes, 'Mobile' )
+			getGallaryImageCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getGallaryImageCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-gallery_wrapper .storeengine-row .storeengine-col-12 `,
 			getGallaryImageContainerCSS( attributes ),
 			getGallaryImageContainerCSS( attributes, 'Tablet' ),
-			getGallaryImageContainerCSS( attributes, 'Mobile' )
+			getGallaryImageContainerCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getGallaryImageContainerCSS( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

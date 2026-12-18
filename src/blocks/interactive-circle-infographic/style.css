@@ -1,0 +1,183 @@
+.ablocks-interactive-circle-wrapper {
+	position: relative;
+}
+
+.ablocks-interactive-circle {
+	width: 100%;
+	height: 100%;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: #fff;
+	overflow: hidden;
+}
+
+.ablocks-interactive-circle-content {
+	z-index: 0;
+	text-align: center;
+	/* width: 330px; */
+	transition: all 0.25s ease;
+}
+.ablocks-interactive-circle-content h3 {
+	margin: 0;
+	color: #333;
+	font-size: 1.15rem;
+}
+.ablocks-interactive-circle-content p {
+	margin: 0.25rem 0 0;
+	color: #666;
+	font-size: 0.9rem;
+}
+
+/* rotating ring */
+.ablocks-interactive-items {
+	position: absolute;
+	top: 51%;
+	left: 51%;
+	width: 100%;
+	height: 100%;
+	transform: translate(-50%, -50%);
+	transform-origin: center center;
+}
+
+/* Pause rotation when hovering the circle (or you can pause on hover of .ablocks-interactive-items) */
+.ablocks-interactive-circle:hover .ablocks-interactive-items {
+	animation-play-state: paused;
+}
+
+/* each icon is positioned absolutely; we apply translate(-50%,-50%) for centering */
+.ablocks-interactive-item {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%); /* we will set left/top inline via JS */
+	cursor: pointer;
+	z-index: 3;
+	transition:
+		transform 0.18s ease,
+		background 0.18s ease,
+		color 0.18s ease;
+}
+
+/* wrapper inside icon — used to counter-rotate so glyph stays upright */
+.ablocks-interactive-item-inner {
+	display: inline-block;
+	border-radius: 50%;
+	padding: 8px;
+	box-shadow: 0 0 8px rgba(0, 0, 0, 0.08);
+	font-size: 22px;
+	line-height: 1;
+	transition:
+		transform 0.18s ease,
+		background 0.18s ease,
+		color 0.18s ease;
+	/* counter-rotate at same speed but opposite direction of parent rotation */
+	transform-origin: center center;
+}
+
+/* pause the inner counter-rotation when hovering the circle (so hovered icon doesn't spin) */
+.ablocks-interactive-circle:hover .ablocks-interactive-item-inner {
+	animation-play-state: paused;
+}
+
+/* keyframes: ring rotates clockwise (0 -> 360). If you want reverse direction, use -360deg */
+@keyframes ring-rotate {
+	from {
+		transform: translate(-50%, -50%) rotate(0deg);
+	}
+	to {
+		transform: translate(-50%, -50%) rotate(360deg);
+	}
+}
+
+/* counter-rotation to keep ablocks-interactive-items upright */
+@keyframes inner-counter-rotate {
+	from {
+		transform: rotate(0deg);
+	}
+	to {
+		transform: rotate(-360deg);
+	} /* opposite sign of ring-rotate */
+}
+
+.ablocks-interactive-item-content {
+	align-items: center;
+	gap: 5px;
+	justify-content: center;
+	display: flex;
+	flex-direction: column;
+}
+
+/* --- CHART STYLES --- */
+.ablocks-interactive-segments {
+	position: relative;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
+
+.ablocks-interactive-segments-inner {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	border-radius: 50%;
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	z-index: 2;
+	overflow: hidden;
+	transition: all 0.3s ease;
+}
+
+.ablocks-interactive-segment {
+	position: absolute;
+	top: 0;
+	right: 0;
+	width: 50%;
+	height: 50%;
+	transform-origin: 0% 100%;
+	cursor: pointer;
+	transition:
+		filter 0.3s,
+		transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+	box-sizing: border-box;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
+
+.ablocks-interactive-segment-content {
+	position: absolute;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	pointer-events: none;
+	width: 60px;
+}
+
+/* Middle Box (Underneath) */
+.ablocks-interactive-circle-inner {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	z-index: 2; /* Below Segments */
+	transition: all 0.4s ease;
+}
+
+.ablocks-interactive-circle-inner i {
+	font-size: 2.5rem;
+	margin-bottom: 5px;
+}
+.ablocks-interactive-circle-inner h3 {
+	margin: 0;
+	font-size: 1.1rem;
+}
+
+.ablocks-interactive-divider {
+	width: 100%;
+	height: 1px;
+	background-color: #e0e0e0;
+}

@@ -33,27 +33,31 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}} .storeengine-order-shipping-shortcode .storeengine-order-shipping-heading',
 			$this->get_shipping_heading_css( $attributes, '' ),
 			$this->get_shipping_heading_css( $attributes, 'Tablet' ),
-			$this->get_shipping_heading_css( $attributes, 'Mobile' )
+			$this->get_shipping_heading_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_shipping_heading_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .storeengine-order-shipping-shortcode .storeengine-order-shipping-heading:hover',
 			$this->get_shipping_heading_hover_css( $attributes, '' ),
 			$this->get_shipping_heading_hover_css( $attributes, 'Tablet' ),
-			$this->get_shipping_heading_hover_css( $attributes, 'Mobile' )
+			$this->get_shipping_heading_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_shipping_heading_hover_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .storeengine-order-shipping-shortcode .storeengine-order-shipping-address p',
 			$this->get_shipping_address_css( $attributes, '' ),
 			$this->get_shipping_address_css( $attributes, 'Tablet' ),
-			$this->get_shipping_address_css( $attributes, 'Mobile' )
+			$this->get_shipping_address_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_shipping_address_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .storeengine-order-shipping-shortcode .storeengine-order-shipping-address p:hover',
 			$this->get_shipping_address_hover_css( $attributes, '' ),
 			$this->get_shipping_address_hover_css( $attributes, 'Tablet' ),
-			$this->get_shipping_address_hover_css( $attributes, 'Mobile' )
+			$this->get_shipping_address_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_shipping_address_hover_css( $attributes, $device ); } )
 		);
 
 		return $css_generator->generate_css();
@@ -100,15 +104,9 @@ class Block extends BlockBaseAbstract {
 	}
 
 	public function render_block_content( $attributes, $content, $block_instance ) {
-		$attr_array = [];
-
-		// phpcs:ignore  WordPress.Security.NonceVerification.Recommended,  WordPress.Security.ValidatedSanitizedInput.MissingUnslash 
-		if ( isset( $_GET['context'] ) && 'edit' === sanitize_text_field( $_GET['context'] ) ) {
-			$attr_array['dummy'] = true;
-		}
-
-		$shortcode = '[storeengine_order_shipping_address ' . Helper::attr_shortcode( $attr_array ) . ']';
-		echo do_shortcode( $shortcode );
+		// StoreEngine core falls back to sample content when there's no real
+		// order (e.g. in the editor), so no dummy flag is needed here.
+		echo do_shortcode( '[storeengine_order_shipping_address]' );
 	}
 
 }

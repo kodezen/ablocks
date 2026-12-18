@@ -44,6 +44,7 @@ class ABlocksTabs {
 				tabTitle: '.ablocks-block-tabs__tab',
 				tabContent: '.ablocks-block--tabs-child',
 				progressBar: '.ablocks-block-tabs__progressbar',
+				tabBody: '.ablocks-block-tabs__body',
 			},
 			classes: {
 				activeTitle: 'ablocks-block-tabs__tab--active',
@@ -56,6 +57,7 @@ class ABlocksTabs {
 			autoChange: false,
 			activeDuration: 10000,
 			enableHoverSwitch: false,
+			heightTransitionDuration: 250,
 		};
 	}
 	getDataSettings() {
@@ -84,8 +86,13 @@ class ABlocksTabs {
 		};
 	}
 
+	// Only this block's own elements. A Tabs block placed inside a tab's content
+	// has the same classes, so a plain descendant query would also return its
+	// titles and panels: clicking an inner tab then switched the outer one.
 	queryElements( selector ) {
-		return Array.from( this.tabs.querySelectorAll( selector ) );
+		return Array.from( this.tabs.querySelectorAll( selector ) ).filter(
+			( element ) => element.closest( '.ablocks-block-tabs' ) === this.tabs
+		);
 	}
 
 	bindEvents() {
@@ -94,7 +101,7 @@ class ABlocksTabs {
 
 			if ( this.settings.enableHoverSwitch ) {
 				const hoverHandler = () => {
-					this.changeActiveTab( tabIndex );
+					this.changeActiveTab( tabIndex, true );
 				};
 				tabTitle.addEventListener( 'mouseenter', hoverHandler );
 				this.eventListeners.push( {
@@ -104,7 +111,7 @@ class ABlocksTabs {
 			} else {
 				const clickHandler = ( event ) => {
 					event.preventDefault();
-					this.changeActiveTab( tabIndex );
+					this.changeActiveTab( tabIndex, true );
 				};
 				tabTitle.addEventListener( 'click', clickHandler );
 				this.eventListeners.push( {
@@ -115,17 +122,139 @@ class ABlocksTabs {
 		} );
 	}
 
-	changeActiveTab( tabIndex ) {
+	// keepTitleInPlace: pin the interacted tab title to its viewport position,
+	// so a height change of the tab body can't move it away from the pointer.
+	changeActiveTab( tabIndex, keepTitleInPlace = false ) {
 		const isActive = this.isActiveTab( tabIndex );
 
 		if ( ! isActive ) {
+			const tabTitle = keepTitleInPlace
+				? this.elements.tabTitles.find(
+						( tab ) => tab.getAttribute( 'data-tab' ) === tabIndex
+				  )
+				: null;
+			const titleTop = tabTitle
+				? tabTitle.getBoundingClientRect().top
+				: null;
+			const body = this.queryElements(
+				this.settings.selectors.tabBody
+			)[ 0 ];
+			// Current (possibly mid-transition) height to animate from.
+			const fromHeight = body ? body.getBoundingClientRect().height : 0;
+			this.resetBodyHeight( body );
+
 			this.deactivateAllTabs();
 			this.activateTab( tabIndex );
+
+			this.animateBodyHeight( body, fromHeight );
+			if ( tabTitle ) {
+				this.keepInViewport( tabTitle, titleTop );
+			}
 			if ( this.editor === false && this.settings.autoChange ) {
 				clearInterval( this.autoChangeInterval );
 				this.startAutoChange();
 			}
 		}
+	}
+
+	// Transition the body from its previous height to the new tab's height
+	// instead of snapping, so content below the tabs doesn't jump.
+	animateBodyHeight( body, fromHeight ) {
+		if ( ! body || ! fromHeight ) {
+			return;
+		}
+		const view = this.tabs.ownerDocument.defaultView;
+		const toHeight = body.getBoundingClientRect().height;
+		if (
+			Math.abs( toHeight - fromHeight ) < 1 ||
+			view.matchMedia( '(prefers-reduced-motion: reduce)' ).matches
+		) {
+			return;
+		}
+		body.style.boxSizing = 'border-box';
+		body.style.overflow = 'hidden';
+		body.style.height = `${ fromHeight }px`;
+		// Force a reflow so the start height is committed before transitioning.
+		body.getBoundingClientRect();
+		body.style.transition = `height ${ this.settings.heightTransitionDuration }ms ease`;
+		body.style.height = `${ toHeight }px`;
+
+		const onEnd = ( event ) => {
+			if ( event && event.target !== body ) {
+				return;
+			}
+			this.resetBodyHeight( body );
+		};
+		this.bodyTransitionEnd = onEnd;
+		body.addEventListener( 'transitionend', onEnd );
+		// Fallback in case transitionend doesn't fire (e.g. hidden tab).
+		this.bodyTransitionTimeout = setTimeout(
+			onEnd,
+			this.settings.heightTransitionDuration + 50
+		);
+	}
+
+	resetBodyHeight( body ) {
+		if ( ! body ) {
+			return;
+		}
+		clearTimeout( this.bodyTransitionTimeout );
+		if ( this.bodyTransitionEnd ) {
+			body.removeEventListener( 'transitionend', this.bodyTransitionEnd );
+			this.bodyTransitionEnd = null;
+		}
+		body.style.transition = '';
+		body.style.height = '';
+		body.style.overflow = '';
+		body.style.boxSizing = '';
+	}
+
+	// Re-pin the element every frame while the body height transitions (the
+	// title moves with it when the menu sits below/after the body). Browser
+	// scroll anchoring is suspended meanwhile, as it would shift the page by
+	// the height delta and fight the pinning.
+	keepInViewport( element, previousTop ) {
+		const doc = this.tabs.ownerDocument;
+		const view = doc.defaultView;
+		const root = doc.documentElement;
+		this.stopKeepInViewport();
+		this.pinnedOverflowAnchor = root.style.overflowAnchor;
+		root.style.overflowAnchor = 'none';
+
+		const pin = () => {
+			const shift = element.getBoundingClientRect().top - previousTop;
+			if ( Math.abs( shift ) >= 1 ) {
+				view.scrollBy( 0, shift );
+			}
+			this.pinFrame = view.requestAnimationFrame( pin );
+		};
+		// Let the user take over scrolling immediately.
+		this.stopPinOnScroll = () => this.stopKeepInViewport();
+		view.addEventListener( 'wheel', this.stopPinOnScroll, {
+			passive: true,
+		} );
+		view.addEventListener( 'touchstart', this.stopPinOnScroll, {
+			passive: true,
+		} );
+		this.pinTimeout = setTimeout(
+			() => this.stopKeepInViewport(),
+			this.settings.heightTransitionDuration + 100
+		);
+		pin();
+	}
+
+	stopKeepInViewport() {
+		if ( ! this.stopPinOnScroll ) {
+			return;
+		}
+		const doc = this.tabs.ownerDocument;
+		const view = doc.defaultView;
+		view.cancelAnimationFrame( this.pinFrame );
+		clearTimeout( this.pinTimeout );
+		view.removeEventListener( 'wheel', this.stopPinOnScroll );
+		view.removeEventListener( 'touchstart', this.stopPinOnScroll );
+		this.stopPinOnScroll = null;
+		doc.documentElement.style.overflowAnchor = this.pinnedOverflowAnchor;
 	}
 
 	isActiveTab( tabIndex ) {
@@ -185,6 +314,7 @@ class ABlocksTabs {
 	}
 
 	removeListeners() {
+		this.stopKeepInViewport();
 		this.eventListeners.forEach( ( { element, handler } ) => {
 			element.removeEventListener( 'click', handler );
 			element.removeEventListener( 'mouseenter', handler );

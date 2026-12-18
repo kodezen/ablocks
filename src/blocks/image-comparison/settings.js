@@ -63,7 +63,7 @@ export default function Settings( props ) {
 				>
 					{ /* settings */ }
 					<ABlocksPanelBody
-						title={ __( 'Settings', 'academy-blocks' ) }
+						title={ __( 'Settings', 'ablocks' ) }
 						initialOpen={ true }
 					>
 						<ABlockSelectControl
@@ -125,7 +125,7 @@ export default function Settings( props ) {
 					{ /* Label */ }
 					{ showLabels && (
 						<ABlocksPanelBody
-							title={ __( 'Label', 'academy-blocks' ) }
+							title={ __( 'Label', 'ablocks' ) }
 							initialOpen={ false }
 						>
 							<ContentStyleTabs
@@ -224,7 +224,10 @@ export default function Settings( props ) {
 										/>
 
 										<ControlLabel
-											label="Label Border Options:"
+											label={ __(
+												'Label Border Options:',
+												'ablocks'
+											) }
 											isResponsive={ false }
 											isHeader={ true }
 										/>
@@ -243,7 +246,7 @@ export default function Settings( props ) {
 					<>
 						{ /* Handle */ }
 						<ABlocksPanelBody
-							title={ __( 'Handle', 'academy-blocks' ) }
+							title={ __( 'Handle', 'ablocks' ) }
 							initialOpen={ false }
 						>
 							<ABlocksColorControl

@@ -60,37 +60,43 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .storeengine-cart-table',
 			getCartListTableCSS( attributes ),
 			getCartListTableCSS( attributes, 'Tablet' ),
-			getCartListTableCSS( attributes, 'Mobile' )
+			getCartListTableCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getCartListTableCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .storeengine-cart-table .storeengine-cart-table__head tr',
 			getCartListTableHeaderCSS( attributes ),
 			getCartListTableHeaderCSS( attributes, 'Tablet' ),
-			getCartListTableHeaderCSS( attributes, 'Mobile' )
+			getCartListTableHeaderCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getCartListTableHeaderCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .storeengine-cart-list-table-shortcode .storeengine-cart-table__head tr th',
 			getCartListTableHeaderTextCSS( attributes ),
 			getCartListTableHeaderTextCSS( attributes, 'Tablet' ),
-			getCartListTableHeaderTextCSS( attributes, 'Mobile' )
+			getCartListTableHeaderTextCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getCartListTableHeaderTextCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .storeengine-cart-product .storeengine-cart-product__content .storeengine-cart-product-title a',
 			getCartListProductTitleCSS( attributes ),
 			getCartListProductTitleCSS( attributes, 'Tablet' ),
-			getCartListProductTitleCSS( attributes, 'Mobile' )
+			getCartListProductTitleCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getCartListProductTitleCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .storeengine-cart-product__content .storeengine-cart-product-price',
 			getCartListProductSubTitleCSS( attributes ),
 			getCartListProductSubTitleCSS( attributes, 'Tablet' ),
-			getCartListProductSubTitleCSS( attributes, 'Mobile' )
+			getCartListProductSubTitleCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getCartListProductSubTitleCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .storeengine-cart-list-table-shortcode .storeengine-cart-table__body-td .storeengine-price bdi',
 			getCartListPoductPriceCSS( attributes ),
 			getCartListPoductPriceCSS( attributes, 'Tablet' ),
-			getCartListPoductPriceCSS( attributes, 'Mobile' )
+			getCartListPoductPriceCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getCartListPoductPriceCSS( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

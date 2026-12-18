@@ -86,7 +86,7 @@ export default function Settings( props ) {
 							<React.Fragment>
 								<Separator />
 								<ControlLabel
-									label="Color"
+									label={ __( 'Color', 'ablocks' ) }
 									isResponsive={ false }
 								/>
 								<NormalHoverTabs
@@ -172,7 +172,7 @@ export default function Settings( props ) {
 									attributeName="boxShadow"
 								/>
 								<ControlLabel
-									label="Border"
+									label={ __( 'Border', 'ablocks' ) }
 									isResponsive={ false }
 								/>
 								<ABlocksBorderControl
@@ -265,7 +265,7 @@ export default function Settings( props ) {
 							attributes={ attributes }
 						/>
 						<Separator />
-						<ControlLabel label="Border" isResponsive={ false } />
+						<ControlLabel label={ __( 'Border', 'ablocks' ) } isResponsive={ false } />
 						<ABlocksBorderControl
 							attributeName="menuItemBorder"
 							attributeValue={ menuItemBorder }

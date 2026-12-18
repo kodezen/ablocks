@@ -99,7 +99,7 @@ export default function Settings( props ) {
 										attributeName="heading"
 										attributeValue={ heading }
 										setAttributes={ setAttributes }
-										placeholder={ __( 'Enter your title' ) }
+										placeholder={ __( 'Enter your title', 'ablocks' ) }
 									/>
 									<Separator />
 									<ABlocksSelectControl
@@ -132,7 +132,7 @@ export default function Settings( props ) {
 										attributeName="typography"
 										attributeValue={ typography }
 										setAttributes={ setAttributes }
-										isResponsive={ false }
+										isResponsive={ true }
 										showOnlyCustomFonts={ true }
 										customFontsOption={ certificateFont }
 										attributes={ attributes }

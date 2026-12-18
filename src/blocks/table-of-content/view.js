@@ -2,6 +2,11 @@ document.addEventListener( 'DOMContentLoaded', function () {
 	const tocLinks = document.querySelectorAll( '.ablocks-toc-item-link' );
 
 	tocLinks.forEach( ( link ) => {
+		// Guard so the click/observer handlers are not bound twice on a double init.
+		if ( link.dataset.ablocksTocInit ) {
+			return;
+		}
+		link.dataset.ablocksTocInit = '1';
 		link.addEventListener( 'click', function ( e ) {
 			e.preventDefault();
 			const targetId = this.getAttribute( 'href' ).substring( 1 );
@@ -49,6 +54,24 @@ document.addEventListener( 'DOMContentLoaded', function () {
 
 		headings.forEach( ( h ) => observer.observe( h ) );
 	}
+
+	document
+		.querySelectorAll( '.ablocks-toc__see-more' )
+		.forEach( ( button ) => {
+			if ( button.dataset.ablocksTocInit ) {
+				return;
+			}
+			button.dataset.ablocksTocInit = '1';
+			button.addEventListener( 'click', function ( e ) {
+				e.preventDefault();
+				const body = button.closest( '.ablocks-toc-body' );
+				const isExpanded = body.classList.toggle( 'is-expanded' );
+				button.setAttribute( 'aria-expanded', String( isExpanded ) );
+				button.textContent = isExpanded
+					? button.dataset.seeLess
+					: button.dataset.seeMore;
+			} );
+		} );
 
 	const ablocksToggleIcons = document.querySelectorAll(
 		'.ablocks-toc__header-toggle-icon'

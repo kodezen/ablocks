@@ -283,17 +283,17 @@ export default function Settings( props ) {
 				isInline={ false }
 				options={ [
 					{
-						label: 'left',
+						label: __( 'left', 'ablocks' ),
 						value: 'left',
 						icon: 'left',
 					},
 					{
-						label: 'center',
+						label: __( 'center', 'ablocks' ),
 						value: 'center',
 						icon: 'center',
 					},
 					{
-						label: 'right',
+						label: __( 'right', 'ablocks' ),
 						value: 'right',
 						icon: 'right',
 					},
@@ -304,7 +304,7 @@ export default function Settings( props ) {
 
 			{ /* Image Dimensions controls  */ }
 			<ControlLabel
-				label={ 'Featured Image Dimensions' }
+				label={ __( 'Featured Image Dimensions', 'ablocks' ) }
 				isHeader={ true }
 			/>
 			<ABlocksTextControl
@@ -314,7 +314,7 @@ export default function Settings( props ) {
 					attributes?.widthHeightWidget[ 'width' + deviceType ]
 				}
 				onChangeHandler={ setWidthHandler }
-				placeholder="Auto"
+				placeholder={ __( 'Auto', 'ablocks' ) }
 				isInline={ false }
 				isResponsive={ true }
 				disableDynamicContent={ true }
@@ -327,7 +327,7 @@ export default function Settings( props ) {
 						? widthHeightWidget[ 'height' + deviceType ]
 						: ''
 				}
-				placeholder="Auto"
+				placeholder={ __( 'Auto', 'ablocks' ) }
 				isResponsive={ true }
 				onChangeHandler={ setHeightHandler }
 				isInline={ false }
@@ -359,7 +359,7 @@ export default function Settings( props ) {
 
 			{ /* Link control  */ }
 			<ABlockSelectControl
-				label="Link"
+				label={ __( 'Link', 'ablocks' ) }
 				options={ imageLinkOptions }
 				attributeObjectKey="linkDestination"
 				attributeValue={ attributes?.imgLink }
@@ -443,7 +443,7 @@ export default function Settings( props ) {
 	const stylePanel = (
 		<>
 			<ControlLabel
-				label="Filter & Opacity"
+				label={ __( 'Filter & Opacity', 'ablocks' ) }
 				isHeader={ true }
 				isResponsive={ false }
 			/>
@@ -517,7 +517,7 @@ export default function Settings( props ) {
 			<Separator margin="20" />
 
 			<ControlLabel
-				label="Border"
+				label={ __( 'Border', 'ablocks' ) }
 				isHeader={ true }
 				isResponsive={ false }
 			/>
@@ -526,11 +526,11 @@ export default function Settings( props ) {
 				attributeValue={ attributes?.border }
 				setAttributes={ setAttributes }
 			/>
-			<ABlocksControlNote note="Border hover worked only frontend" />
+			<ABlocksControlNote note={ __( 'Border hover worked only frontend', 'ablocks' ) } />
 
 			<Separator margin="20" />
 			<ControlLabel
-				label="Box shadow"
+				label={ __( 'Box shadow', 'ablocks' ) }
 				isHeader={ true }
 				isResponsive={ false }
 			/>
@@ -540,7 +540,7 @@ export default function Settings( props ) {
 				attributeValue={ boxShadow }
 				setAttributes={ setAttributes }
 			/>
-			<ABlocksControlNote note="Box shadow hover worked only frontend" />
+			<ABlocksControlNote note={ __( 'Box shadow hover worked only frontend', 'ablocks' ) } />
 		</>
 	);
 

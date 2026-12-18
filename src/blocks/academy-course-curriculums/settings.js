@@ -68,7 +68,7 @@ export default function Settings( props ) {
 		  } ) )
 		: [];
 	courseOptions.unshift( {
-		label: 'Select a Course',
+		label: __( 'Select a Course', 'ablocks' ),
 		value: 0,
 	} );
 
@@ -105,7 +105,7 @@ export default function Settings( props ) {
 									/>
 									<Separator />
 									<ControlLabel
-										label="Color"
+										label={ __( 'Color', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -149,7 +149,7 @@ export default function Settings( props ) {
 									/>
 									<Separator />
 									<ControlLabel
-										label="Curriculum Header"
+										label={ __( 'Curriculum Header', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -164,7 +164,7 @@ export default function Settings( props ) {
 									/>
 									<Separator />
 									<ControlLabel
-										label="Color"
+										label={ __( 'Color', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -251,7 +251,7 @@ export default function Settings( props ) {
 									/>
 									<Separator />
 									<ControlLabel
-										label="Color"
+										label={ __( 'Color', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -330,12 +330,12 @@ export default function Settings( props ) {
 						initialOpen={ false }
 					>
 						<h2 className="ablocks-settings-section-title">
-							{ __( 'Lock Icon Style', 'academy-blocks' ) }
+							{ __( 'Lock Icon Style', 'ablocks' ) }
 						</h2>
 						<ContentStyleTabs
 							content={
 								<ABlocksRangeControl
-									label={ __( 'Lock Icon' ) }
+									label={ __( 'Lock Icon', 'ablocks' ) }
 									attributeValue={ lock_icon_size }
 									setAttributes={ setAttributes }
 									attributeName="lock_icon_size"
@@ -352,7 +352,7 @@ export default function Settings( props ) {
 							style={
 								<>
 									<ControlLabel
-										label="Color"
+										label={ __( 'Color', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -400,7 +400,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Read Icon Style"
+							label={ __( 'Read Icon Style', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -425,7 +425,7 @@ export default function Settings( props ) {
 							style={
 								<>
 									<ControlLabel
-										label="Color"
+										label={ __( 'Color', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>

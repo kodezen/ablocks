@@ -30,7 +30,7 @@ export default function DripAcion( { attributes, setAttributes } ) {
 	return (
 		<div className="ablock-form-builder-actions-wrapper">
 			<FormFieldWithAction
-				label="Api Key"
+				label={ __( 'Api Key', 'ablocks' ) }
 				type="select"
 				value={ dripOption }
 				onChange={ ( e ) =>
@@ -42,7 +42,7 @@ export default function DripAcion( { attributes, setAttributes } ) {
 			/>
 			{ dripOption === 'custom' && (
 				<FormFieldWithAction
-					label="Custom Api Key"
+					label={ __( 'Custom Api Key', 'ablocks' ) }
 					type="text"
 					value={ dripApiKey }
 					onChange={ ( e ) =>
@@ -55,7 +55,7 @@ export default function DripAcion( { attributes, setAttributes } ) {
 			{ ( dripOption === 'default' || dripApiKey !== '' ) && (
 				<>
 					<FormFieldWithAction
-						label="Account"
+						label={ __( 'Account', 'ablocks' ) }
 						type="select"
 						value={ dripAccountId }
 						onChange={ ( e ) =>
@@ -73,7 +73,7 @@ export default function DripAcion( { attributes, setAttributes } ) {
 								</h4>
 								<hr className="drip-section__divider" />
 								<FormFieldWithAction
-									label="Email"
+									label={ __( 'Email', 'ablocks' ) }
 									type="select"
 									value={ dripEmailSelects }
 									onChange={ ( e ) =>
@@ -101,7 +101,7 @@ export default function DripAcion( { attributes, setAttributes } ) {
 									</label>
 								</div>
 								<FormFieldWithAction
-									label="Tags"
+									label={ __( 'Tags', 'ablocks' ) }
 									type="textarea"
 									value={ dripTags }
 									onChange={ ( e ) =>
@@ -109,7 +109,7 @@ export default function DripAcion( { attributes, setAttributes } ) {
 											dripTags: e.target.value,
 										} )
 									}
-									placeholder="Add comma separated tags"
+									placeholder={ __( 'Add comma separated tags', 'ablocks' ) }
 									attributes={ attributes }
 									setAttributes={ setAttributes }
 								/>

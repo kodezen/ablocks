@@ -24,7 +24,6 @@ export default function Image( props ) {
 		alignment,
 		imgSize,
 		widthHeightWidget,
-		objectFit,
 	} = attributes;
 
 	const deviceType = getDeviceType();
@@ -45,6 +44,7 @@ export default function Image( props ) {
 	const imgNaturalHeight = dimensionsOfCurrentSize.height || 1;
 	const responsiveImageWidth = widthHeightWidget[ 'width' + deviceType ];
 	const responsiveImageHeight = widthHeightWidget[ 'height' + deviceType ];
+	const showHeight = widthHeightWidget[ 'showHeight' + deviceType ];
 
 	// eslint-disable-next-line
 	let parsedImageUrlWithDeviceType = applyFilters(
@@ -190,12 +190,7 @@ export default function Image( props ) {
 				loading="lazy"
 				style={ {
 					width: '100%',
-					height: '100%',
-					objectFit:
-						objectFit?.[ 'value' + deviceType ] &&
-						objectFit[ 'value' + deviceType ] !== 'default'
-							? objectFit[ 'value' + deviceType ]
-							: 'contain',
+					height: showHeight ? '100%' : 'auto',
 				} }
 			/>
 		</ResizableBox>

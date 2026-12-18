@@ -1,7 +1,6 @@
 <?php
 namespace ABlocks\Blocks\FormBuilder;
 
-
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -43,7 +42,9 @@ class Query {
 			$args[] = $form_type;
 		}
 		if ( $search_by_email ) {
-			$conditions[] = 'user_email like %s';
+			// The search box matches the submitter's email or the form type.
+			$conditions[] = '( user_email like %s or form_type like %s )';
+			$args[] = '%' . $wpdb->esc_like( $search_by_email ) . '%';
 			$args[] = '%' . $wpdb->esc_like( $search_by_email ) . '%';
 		}
 
@@ -185,7 +186,7 @@ class Query {
 			if ( $item['is_in_trash'] === 'yes' ) {
 				$item['status'] = 'trash';
 			}
-			$data[] = $item;
+			$data[] = self::prepare_entry_for_admin( $item );
 		}
 
 		return [
@@ -198,6 +199,119 @@ class Query {
 			'available_forms' => $wpdb->get_results( $get_available_forms_query, ARRAY_A ) ?? [],
 			'data'            => $data,
 		];
+	}
+
+	/**
+	 * Drop the columns the admin screens never need (the email verification
+	 * secret and its expiry) and add what tells the admin which form a
+	 * submission came from.
+	 *
+	 * @param array $entry A row of the entries table.
+	 * @return array
+	 */
+	public static function prepare_entry_for_admin( array $entry ) : array {
+		unset( $entry['email_verification_token'], $entry['expire'] );
+		return array_merge(
+			$entry,
+			self::get_form_details( $entry['post_id'] ?? 0, (string) ( $entry['block_id'] ?? '' ), (string) ( $entry['form_type'] ?? '' ) )
+		);
+	}
+
+	/**
+	 * Human readable label of a stored form type, e.g. `contact` -> `Contact Form`.
+	 * A custom form stores its own name as its type, so that name is returned as is.
+	 *
+	 * @param string $form_type
+	 * @return string Empty when the type is empty.
+	 */
+	public static function get_form_type_label( string $form_type ) : string {
+		$form_type = sanitize_text_field( $form_type );
+		$labels    = [
+			'contact'         => __( 'Contact Form', 'ablocks' ),
+			'subscription'    => __( 'Subscription Form', 'ablocks' ),
+			'registration'    => __( 'Registration Form', 'ablocks' ),
+			'login'           => __( 'Login Form', 'ablocks' ),
+			'forget_password' => __( 'Forgot Password Form', 'ablocks' ),
+			'multistep'       => __( 'Multi-step Form', 'ablocks' ),
+			'multi-step'      => __( 'Multi-step Form', 'ablocks' ),
+			'customform'      => __( 'Custom Form', 'ablocks' ),
+			'custom'          => __( 'Custom Form', 'ablocks' ),
+		];
+		$key = strtolower( $form_type );
+		if ( isset( $labels[ $key ] ) ) {
+			return $labels[ $key ];
+		}
+		return ucwords( trim( preg_replace( '/[_-]+/', ' ', $form_type ) ) );
+	}
+
+	/**
+	 * Which form a submission belongs to, resolved from the post that holds the
+	 * Form Builder block and the block's own attributes, never from the request.
+	 *
+	 * The title is the block's "Form Name" when it has one, otherwise the label
+	 * of the stored form type, otherwise "Unknown Form". Links are only given
+	 * when the current user may use them.
+	 *
+	 * @param int|string $post_id   Post that held the form when it was submitted.
+	 * @param string     $block_id  The Form Builder block id.
+	 * @param string     $form_type Form type stored with the submission.
+	 * @return array{form_title:string,form_type_label:string,form_exists:bool,source_title:string,source_exists:bool,source_edit_url:string,source_view_url:string}
+	 */
+	public static function get_form_details( $post_id, string $block_id, string $form_type = '' ) : array {
+		static $cache = [];
+
+		$post_id   = absint( $post_id );
+		// Links depend on the current user's capabilities, so the user is part of the key.
+		$cache_key = get_current_user_id() . '|' . $post_id . '|' . $block_id . '|' . $form_type;
+		if ( isset( $cache[ $cache_key ] ) ) {
+			return $cache[ $cache_key ];
+		}
+
+		$type_label = self::get_form_type_label( $form_type );
+		$details    = [
+			'form_title'      => '' !== $type_label ? $type_label : __( 'Unknown Form', 'ablocks' ),
+			'form_type_label' => $type_label,
+			'form_exists'     => false,
+			'source_title'    => '',
+			'source_exists'   => false,
+			'source_edit_url' => '',
+			'source_view_url' => '',
+		];
+
+		$post = $post_id ? get_post( $post_id ) : null;
+		if ( $post && 'trash' !== $post->post_status ) {
+			if ( '' !== $block_id ) {
+				$block = self::get_block_attributes_recursive( $block_id, parse_blocks( $post->post_content ) );
+				if ( ! empty( $block ) ) {
+					$details['form_exists'] = true;
+					$form_name = sanitize_text_field( $block['parentAttributes']['formName'] ?? '' );
+					if ( '' !== $form_name ) {
+						$details['form_title'] = $form_name;
+					}
+				}
+			}
+
+			// The stored post id is only a meaningful "page" when it holds the form
+			// or is a normal viewable post (the form may since have been removed).
+			// Internal posts such as global styles are not shown as the source.
+			if ( $details['form_exists'] || is_post_type_viewable( $post->post_type ) ) {
+				$details['source_exists'] = true;
+				$details['source_title']  = wp_strip_all_tags( get_the_title( $post ) );
+				if ( '' === $details['source_title'] ) {
+					/* translators: %d: post ID */
+					$details['source_title'] = sprintf( __( '(no title) #%d', 'ablocks' ), $post_id );
+				}
+				if ( current_user_can( 'edit_post', $post_id ) ) {
+					$details['source_edit_url'] = (string) get_edit_post_link( $post_id, 'raw' );
+				}
+				if ( is_post_publicly_viewable( $post ) ) {
+					$details['source_view_url'] = (string) get_permalink( $post );
+				}
+			}
+		}
+
+		$cache[ $cache_key ] = $details;
+		return $details;
 	}
 
 	public static function get_block_attributes( $post_id, $block_id ) {
@@ -219,7 +333,7 @@ class Query {
 
 						$fields[ $name ] = [
 							'inputType' => sanitize_text_field( $input_type ), // sanitize value
-							'label'     => strtolower( sanitize_text_field( $label ) ), // sanitize value
+							'label'     => sanitize_text_field( $label ), // sanitize value
 						];
 
 						if ( is_array( $radio_arr ) ) {
@@ -229,6 +343,7 @@ class Query {
 						$name = strtolower( sanitize_text_field( $attr['hiddenname'] ?? '' ) );
 						$fields[ $name ] = [
 							'inputType' => 'textarea', // sanitize value
+							'fieldType' => 'hidden',
 							'label'     => ucfirst( preg_replace( '/[_-]/m', ' ', $name ) ), // sanitize value
 						];
 					}
@@ -258,12 +373,37 @@ class Query {
 					$name = strtolower( sanitize_text_field( $input_element_data['attributes']['hiddenname'] ?? '' ) );
 					$fields[ $name ] = [
 						'inputType' => 'textarea', // sanitize value
+						'fieldType' => 'hidden',
 						'label'     => ucfirst( preg_replace( '/[_-]/m', ' ', $name ) ), // sanitize value
 					];
 				}
 			}//end foreach
 		}//end if
 		return $fields;
+	}
+
+	/**
+	 * A Container only lays blocks out: to the form, what is inside it (at any
+	 * depth) counts as the form's own. Also applies inside the steps of a
+	 * multi-step form. Editor twin: flattenContainers() in inner-data.js.
+	 *
+	 * @param array $blocks Blocks from Helper::extract_inner_blocks().
+	 * @return array
+	 */
+	public static function flatten_containers( array $blocks ) : array {
+		$flat = [];
+		foreach ( $blocks as $block ) {
+			$inner_blocks = self::flatten_containers( $block['innerBlocks'] ?? [] );
+			if ( 'ablocks/container' === $block['blockName'] ) {
+				$flat = array_merge( $flat, $inner_blocks );
+				continue;
+			}
+			if ( isset( $block['innerBlocks'] ) ) {
+				$block['innerBlocks'] = $inner_blocks;
+			}
+			$flat[] = $block;
+		}
+		return $flat;
 	}
 
 	public static function get_block_attributes_recursive( $block_id, $blocks ) {
@@ -275,7 +415,7 @@ class Query {
 			) {
 				return [
 					'parentAttributes' => $block['attrs'] ?? [],
-					'innerBlocks'      => \ABlocks\Helper::extract_inner_blocks( $block['innerBlocks'] ?? [] ),
+					'innerBlocks'      => self::flatten_containers( \ABlocks\Helper::extract_inner_blocks( $block['innerBlocks'] ?? [] ) ),
 				];
 			}
 
@@ -307,9 +447,15 @@ class Query {
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery,  WordPress.DB.DirectDatabaseQuery.NoCaching
 		$entry = $wpdb->get_row( $wpdb->prepare( $query, $id ), ARRAY_A );
 		if ( $entry ) {
-			// mark this entry as reas
-			if ( count( self::update_status_of_entries( [ $id ] ) ) > 0 ) {
-				$entry['status'] = 'read';
+			// Viewing marks the entry read. Only the status: update_status_of_entries()
+			// also takes the entry out of the trash, and opening a trashed entry (now
+			// one click in the Trash list) must leave it there.
+			if ( 'read' !== $entry['status'] ) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$marked = $wpdb->update( $table_entries, [ 'status' => 'read' ], [ 'id' => $id ], [ '%s' ], [ '%d' ] );
+				if ( $marked ) {
+					$entry['status'] = 'read';
+				}
 			}
 			// phpcs:ignore  WordPress.DB.DirectDatabaseQuery.DirectQuery,  WordPress.DB.DirectDatabaseQuery.NoCaching
 			$meta = $wpdb->get_results(
@@ -322,6 +468,12 @@ class Query {
 			);
 
 			$fields = self::get_block_attributes( $entry['post_id'], $entry['block_id'] );
+			// Passed to ablocks/form_builder/meta_output so add-ons can read the form a value came from.
+			$meta_context = [
+				'entry_id' => (int) $entry['id'],
+				'post_id'  => (int) $entry['post_id'],
+				'block_id' => (string) $entry['block_id'],
+			];
 			$found = [];
 			foreach ( $meta as $field ) {
 				if ( array_key_exists( $field['meta_key'], $fields ) ) {
@@ -331,11 +483,14 @@ class Query {
 						isset( $fields[ $field['meta_key'] ]['radioArr'] )
 					) {
 						$decoded_value = json_decode( $field['meta_value'], true );
-					if ( json_last_error() === JSON_ERROR_NONE && is_array( $decoded_value ) ) {
-						$field['meta_value'] = array_values( $decoded_value );
-					} else {
-						$field['meta_value'] = [];
-					}
+						if ( json_last_error() === JSON_ERROR_NONE && is_array( $decoded_value ) ) {
+							$field['meta_value'] = array_values( $decoded_value );
+						} elseif ( is_string( $field['meta_value'] ) && '' !== $field['meta_value'] ) {
+							// A single choice stored as plain text rather than a JSON list.
+							$field['meta_value'] = [ $field['meta_value'] ];
+						} else {
+							$field['meta_value'] = [];
+						}
 					} elseif (
 						! isset( $fields[ $field['meta_key'] ]['radioArr'] ) &&
 						( $fields[ $field['meta_key'] ]['inputType'] ?? '' ) === 'checkbox'
@@ -346,7 +501,7 @@ class Query {
 					$entry['meta'][] = apply_filters( 'ablocks/form_builder/meta_output', array_merge(
 						$fields[ $field['meta_key'] ],
 						$field
-					) );
+					), $meta_context );
 
 				} else {
 					$entry['meta'][] = apply_filters( 'ablocks/form_builder/meta_output', array_merge(
@@ -355,7 +510,7 @@ class Query {
 							'inputType' => 'text',
 							'label'     => ucfirst( preg_replace( '/[_-]/m', ' ', $field['meta_key'] ) ),
 						]
-					) );
+					), $meta_context );
 				}//end if
 			}//end foreach
 
@@ -376,10 +531,10 @@ class Query {
 					$fields[ $key ]['meta_value'] = null;
 				}
 
-				$entry['meta'][] = apply_filters( 'ablocks/form_builder/meta_output', $fields[ $key ] );
+				$entry['meta'][] = apply_filters( 'ablocks/form_builder/meta_output', $fields[ $key ], $meta_context );
 			}//end foreach
 
-			return $entry;
+			return self::prepare_entry_for_admin( $entry );
 		}//end if
 		return [];
 	}
@@ -419,12 +574,14 @@ class Query {
 		foreach ( $get_meta_keys as $key ) {
 			$meta_key = $key['meta_key'];
 
-			// Check if the input data has this meta key
-			if ( array_key_exists( $meta_key, $data ) ) {
+			// Check if the input data has this meta key. Only plain values can be
+			// edited: lists (choices, uploaded files) are left as they were stored,
+			// since sanitizing one as text would wipe it.
+			if ( array_key_exists( $meta_key, $data ) && is_scalar( $data[ $meta_key ] ) ) {
 				// phpcs:ignore  WordPress.DB.DirectDatabaseQuery.DirectQuery,  WordPress.DB.DirectDatabaseQuery.NoCaching
 				$is_updated = $wpdb->update(
 					$table_meta,
-					[ 'meta_value' => sanitize_text_field( $data[ $meta_key ] ) ],
+					[ 'meta_value' => sanitize_textarea_field( (string) $data[ $meta_key ] ) ],
 					[
 						'entry_id' => $id,
 						'meta_key' => $meta_key,
@@ -453,7 +610,7 @@ class Query {
 
 				// phpcs:ignore  WordPress.DB.DirectDatabaseQuery.DirectQuery,  WordPress.DB.DirectDatabaseQuery.NoCaching
 				if ( $wpdb->delete( $table_entries, [ 'id' => $entry_id ], [ '%d' ] ) ) {
-					
+
 					// phpcs:ignore  WordPress.DB.DirectDatabaseQuery.DirectQuery,  WordPress.DB.DirectDatabaseQuery.NoCaching
 					$wpdb->delete( $table_meta, [ 'entry_id' => $entry_id ], [ '%d' ] );
 					$total_deleted[] = $entry_id;

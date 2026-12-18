@@ -55,59 +55,72 @@ export default function Edit( props ) {
 		if ( cssGenerator === null ) {
 			return '';
 		}
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}',
 			getWrapperCSS( attributes ),
 			getWrapperCSS( attributes, 'Tablet' ),
-			getWrapperCSS( attributes, 'Mobile' )
+			getWrapperCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getWrapperCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-list',
 			getListCSS( attributes ),
 			getListCSS( attributes, 'Tablet' ),
-			getListCSS( attributes, 'Mobile' )
+			getListCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getListCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-list__item-content',
 			getListWrapperCSS( attributes ),
 			getListWrapperCSS( attributes, 'Tablet' ),
-			getListWrapperCSS( attributes, 'Mobile' )
+			getListWrapperCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getListWrapperCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-list_item-content-divider',
 			getDividerWrapperCSS( attributes ),
 			getDividerWrapperCSS( attributes, 'Tablet' ),
-			getDividerWrapperCSS( attributes, 'Mobile' )
+			getDividerWrapperCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getDividerWrapperCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-list__item-content .ablocks-list__item-marker',
 			getMarkerCSS( attributes, '' ),
 			getMarkerCSS( attributes, 'Tablet' ),
-			getMarkerCSS( attributes, 'Mobile' )
+			getMarkerCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getMarkerCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
-			'{{WRAPPER}} .ablocks-list__item-content .ablocks-svg-icon',
+			'{{WRAPPER}} .ablocks-list__item-content .ablocks-icon-wrap .ablocks-svg-icon',
 			getIconCSS( attributes ),
 			getIconCSS( attributes, 'Tablet' ),
-			getIconCSS( attributes, 'Mobile' )
+			getIconCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getIconCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
-			'{{WRAPPER}} .ablocks-list__item-content .ablocks-svg-icon:hover',
+			'{{WRAPPER}} .ablocks-list__item-content .ablocks-icon-wrap:hover .ablocks-svg-icon',
 			getIconHoverCSS( attributes ),
 			getIconHoverCSS( attributes, 'Tablet' ),
-			getIconHoverCSS( attributes, 'Mobile' )
+			getIconHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getIconHoverCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-list__item-content .ablocks-list__item-text',
 			getListTextCSS( attributes ),
 			getListTextCSS( attributes, 'Tablet' ),
-			getListTextCSS( attributes, 'Mobile' )
+			getListTextCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getListTextCSS( attributes, device ) )
 		);
 
 		// eslint-disable-next-line

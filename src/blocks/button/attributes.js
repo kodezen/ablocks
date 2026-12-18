@@ -8,6 +8,7 @@ import { getAttribute as iconPickerAttributes } from '@Controls/icon-upload/help
 import { getAttribute as getLinkAttributes } from '@Controls/link-control/helper';
 import { getAttribute as getBoxShadowAttributes } from '@Controls/box-shadow/helper';
 import { getAttribute as getRangeAttributes } from '@Controls/range/helper';
+import { __ } from '@wordpress/i18n';
 
 export const iconSpace = getRangeAttributes( {
 	attributeName: 'iconSpace',
@@ -29,7 +30,7 @@ const attributes = {
 	},
 	text: {
 		type: 'string',
-		default: 'Click here',
+		default: __( 'Click here', 'ablocks' ),
 	},
 	buttonType: {
 		type: 'string',

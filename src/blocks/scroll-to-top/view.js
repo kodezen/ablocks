@@ -1,10 +1,12 @@
 import ScrollToTop from './scroll';
-document.addEventListener( 'DOMContentLoaded', () => {
-	const scrollToTopContainers = document.querySelectorAll(
-		'.ablocks-block--scroll-to-top'
-	);
+import initOnce from '@Utils/init-once';
 
-	scrollToTopContainers.forEach( ( element ) => {
-		new ScrollToTop( element, true );
-	} );
+document.addEventListener( 'DOMContentLoaded', () => {
+	initOnce(
+		document.querySelectorAll( '.ablocks-block--scroll-to-top' ),
+		( element ) => {
+			new ScrollToTop( element, true );
+		},
+		'ablocksScrollTopInit'
+	);
 } );

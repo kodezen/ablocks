@@ -22,6 +22,7 @@ import {
 	circleSize as circleSizeDefaultValueAttribute,
 	circleStrokeSize as circleStrokeSizeDefaultValueAttribute,
 	barSize as barSizeDefaultValueAttribute,
+	iconGap as iconGapDefaultValueAttribute,
 } from './attributes';
 import {
 	separatorOptions,
@@ -46,6 +47,7 @@ export default function Settings( props ) {
 		layout,
 		alignment,
 		mediaPosition,
+		iconGap,
 		decimalPlaces,
 		duration,
 		animationRepeat,
@@ -250,7 +252,7 @@ export default function Settings( props ) {
 										attributeName="counterTitle"
 										attributeValue={ counterTitle }
 										setAttributes={ setAttributes }
-										placeholder={ __( 'Enter your title' ) }
+										placeholder={ __( 'Enter your title', 'ablocks' ) }
 									/>
 								</>
 							}
@@ -444,6 +446,32 @@ export default function Settings( props ) {
 											attributeName="mediaPosition"
 											attributeValue={ mediaPosition }
 											setAttributes={ setAttributes }
+										/>
+										<ABlocksRangeControl
+											label={ __(
+												'Icon Gap',
+												'ablocks'
+											) }
+											attributeName="iconGap"
+											attributeValue={ iconGap }
+											setAttributes={ setAttributes }
+											attributeObjectKey="value"
+											attributeDefaultValue={
+												iconGapDefaultValueAttribute
+											}
+											min={ 0 }
+											max={ 100 }
+											isInline={ false }
+											isResponsive={ true }
+											hasUnit={ true }
+											unitOptions={ [
+												{ value: 'px', label: 'px' },
+												{ value: 'em', label: 'em' },
+												{
+													value: 'rem',
+													label: 'rem',
+												},
+											] }
 										/>
 
 										<ABlocksIconUploader

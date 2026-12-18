@@ -1,0 +1,108 @@
+{
+    "$schema": "https://schemas.wp.org/trunk/block.json",
+    "apiVersion": 3,
+    "name": "ablocks/atomic-divider",
+    "version": "0.1.0",
+    "title": "Atomic Divider",
+    "category": "ablocks-atomic",
+    "description": "A semantic <hr> separator with line style, thickness, colour, length and alignment on the atomic style system.",
+    "keywords": [
+        "ablocks",
+        "divider",
+        "separator",
+        "hr",
+        "line",
+        "atomic"
+    ],
+    "supports": {
+        "html": false,
+        "anchor": true,
+        "className": false
+    },
+    "textdomain": "ablocks",
+    "editorStyle": [
+        "ablocks-common-style",
+        "file:./style.css"
+    ],
+    "style": [
+        "file:./style.css"
+    ],
+    "editorScript": [
+        "ablocks-common-script"
+    ],
+    "viewScript": [
+        "file:./view.js"
+    ],
+    "attributes": {
+        "block_id": {
+            "type": "string",
+            "default": ""
+        },
+        "blockVersion": {
+            "type": "number",
+            "default": 3
+        },
+        "decorative": {
+            "type": "boolean",
+            "default": false
+        },
+        "globalClasses": {
+            "type": "array",
+            "default": []
+        },
+        "htmlId": {
+            "type": "string",
+            "default": ""
+        },
+        "link": {
+            "type": "object",
+            "default": {
+                "url": "",
+                "newTab": false,
+                "noFollow": false
+            }
+        },
+        "animation": {
+            "type": "object",
+            "default": {
+                "type": "",
+                "duration": "0.6",
+                "delay": "0"
+            }
+        },
+        "animations": {
+            "type": "array",
+            "default": []
+        },
+        "transitionDuration": {
+            "type": "string",
+            "default": ""
+        },
+        "alignment": {
+            "type": "object",
+            "default": {
+                "value": "",
+                "valueTablet": "",
+                "valueMobile": ""
+            }
+        },
+        "styles": {
+            "type": "object",
+            "default": {
+                "v": 3
+            }
+        },
+        "customCSS": {
+            "type": "string",
+            "default": ""
+        },
+        "hideOn": {
+            "type": "object",
+            "default": {
+                "desktop": false,
+                "tablet": false,
+                "mobile": false
+            }
+        }
+    }
+}

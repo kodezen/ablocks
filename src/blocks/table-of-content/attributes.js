@@ -5,6 +5,7 @@ import { getAttribute as getBoxShadowAttributes } from '@Controls/box-shadow/hel
 import { getAttribute as iconPickerAttributes } from '@Controls/icon-upload/helper';
 import { getAttribute as getRangeAttributes } from '@Controls/range/helper';
 import { getAttribute as getDimensionsAttributes } from '@Controls/dimensions/helper';
+import { getAttribute as getAlignmentAttributes } from '@Controls/alignment/helper';
 
 export const iconSize = getRangeAttributes( {
 	attributeName: 'iconSize',
@@ -115,6 +116,37 @@ const attributes = {
 		default: '#2763f3',
 		copyStyle: true,
 	},
+	seeMore: {
+		type: 'boolean',
+		default: false,
+		copyStyle: true,
+	},
+	seeMoreVisibleItems: {
+		type: 'number',
+		default: 5,
+		copyStyle: true,
+	},
+	// See More button style (empty = the button keeps its inherited look).
+	seeMoreColor: {
+		type: 'string',
+		default: '',
+		copyStyle: true,
+	},
+	seeMoreBG: {
+		type: 'string',
+		default: '',
+		copyStyle: true,
+	},
+	seeMoreHoverColor: {
+		type: 'string',
+		default: '',
+		copyStyle: true,
+	},
+	seeMoreHoverBG: {
+		type: 'string',
+		default: '',
+		copyStyle: true,
+	},
 	search_background_color: {
 		type: 'string',
 		default: '',
@@ -134,12 +166,18 @@ const attributes = {
 	} ),
 	...getBorderAttributes( 'headerBorder', true ),
 	...getBorderAttributes( 'iconBorder', true ),
+	...getBorderAttributes( 'listBorder', true ),
 	...getBoxShadowAttributes( 'iconBoxShadow', true ),
 	...getDimensionsAttributes( 'header_padding', true ),
 	...getDimensionsAttributes( 'list_padding', true ),
 	...getDimensionsAttributes( 'icon_padding', true ),
 	...typographyAttributes( 'titleTypography', true ),
 	...typographyAttributes( 'contentTypography', true ),
+	...typographyAttributes( 'seeMoreTypography', true ),
+	...getBorderAttributes( 'seeMoreBorder', true ),
+	...getDimensionsAttributes( 'seeMorePadding', true ),
+	...getDimensionsAttributes( 'seeMoreMargin', true ),
+	...getAlignmentAttributes( 'seeMoreAlignment', true ),
 	...globalAttributes,
 };
 export default attributes;

@@ -117,6 +117,10 @@ const attributes = {
 		type: 'string',
 		default: '#fff',
 	},
+	button_display: {
+		type: 'string',
+		default: 'yes',
+	},
 	...button_width,
 	...boxWidth,
 	...elementGapAttribute,

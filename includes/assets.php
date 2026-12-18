@@ -9,11 +9,17 @@ use ABlocks\Classes\FileUpload;
 use ABlocks\Classes\AssetsGenerator;
 use ABlocks\Classes\RegisterScripts;
 use ABlocks\Classes\GlobalCssGenerator;
+use ABlocks\Classes\GlobalClasses;
+use ABlocks\Classes\AtomicStyles;
 use ABlocks\Classes\FontLoadLocally;
 use ABlocks\Admin\Menu;
 use ABlocks\Helper;
 
 class Assets {
+
+	/** Records which plugin version last generated the page stylesheets. */
+	const BUILD_OPTION = 'ablocks_assets_build';
+
 	public $current_page_template_part = [];
 	public $current_page_blocks = [];
 	private $FileUpload;
@@ -27,7 +33,8 @@ class Assets {
 		add_action( 'admin_enqueue_scripts', [ $self, 'demo_importer_scripts' ], 10 );
 		add_action( 'enqueue_block_assets', [ $self, 'block_editor_assets' ] );
 		add_action( 'enqueue_block_assets', [ $self, 'register_scripts' ] );
-		add_action( 'wp_enqueue_scripts', [ $self, 'front_end_google_fonts' ], 999 );
+		// Frontend fonts are now emitted by core via CoreFontRegistry (theme.json
+		// @font-face) with a Google Fonts fallback. See docs/FONT-MANAGEMENT-PLAN.md.
 
 		add_action( 'wp_enqueue_scripts', [ $self, 'enqueue_frontend_assets' ], 99 );
 		// Global CSS
@@ -35,6 +42,14 @@ class Assets {
 		add_action( 'wp_enqueue_scripts', [ $self, 'global_css_variable' ] );
 		add_action( 'enqueue_block_editor_assets', [ $self, 'global_css_variable' ] );
 		add_action( 'enqueue_block_editor_assets', [ $self, 'add_editor_inline_css' ] );
+		add_action( 'enqueue_block_editor_assets', [ $self, 'editor_google_fonts' ] );
+		add_action( 'enqueue_block_assets', [ $self, 'editor_bundled_fonts' ] );
+
+		// The localized ablocks_nonce is minted once per page load, so a tab left
+		// open past the nonce lifetime (or across a re-login) 403s on every
+		// aBlocks request. Renew it the way core renews wp_rest.
+		add_filter( 'wp_refresh_nonces', [ $self, 'refresh_heartbeat_nonce' ] );
+		add_action( 'wp_ajax_ablocks/refresh_nonce', [ $self, 'ajax_refresh_nonce' ] );
 
 		// Detect page
 		add_action( 'wp', array( $self, 'detect_page' ) );
@@ -48,6 +63,7 @@ class Assets {
 				add_action( 'wp', [ $self, 'regenerate_missing_assets' ], 20 );
 			}
 		}
+
 	}
 
 	public function detect_page() {
@@ -104,16 +120,30 @@ class Assets {
 			'is_pro'                => (bool) Helper::is_active_ablocks_pro(),
 			'is_archive' => (bool) is_archive(),
 			'archive_post_type' => $this->get_current_archive_post_type(),
+			// Responsive breakpoint widths (px) shared with the JS CSS generators
+			// and the block editor so media queries match the frontend.
+			'breakpoints'           => Helper::get_breakpoints(),
+			// Ordered device list (Desktop + built-ins + custom breakpoints) for
+			// the atomic block's responsive device switcher. Widest-first, so
+			// the editor and the frontend agree on breakpoint precedence.
+			'responsive_devices'    => Helper::get_responsive_devices(),
+			// Whether breakpoint queries overlap (cascade) or are exclusive
+			// bands (strict). The editor preview builds matching queries.
+			'breakpoint_mode'       => Helper::get_breakpoint_mode(),
 		];
 	}
 
 	public function get_localize_dashboard_data() {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		// Anyone permitted to reach an aBlocks screen needs the nonce, or the
+		// dashboard loads and then 403s on every request it makes.
+		if ( ! current_user_can( Permissions::ACCESS ) ) {
 			return $this->get_localize_script_data();
 		}
 		return array_merge($this->get_localize_script_data(), [
 			'nonce'                 => wp_create_nonce( 'wp_rest' ),
 			'ablocks_nonce'         => wp_create_nonce( 'ablocks_nonce' ),
+			'permissions'           => Permissions::for_user(),
+			'is_admin_user'         => Permissions::is_real_admin(),
 		]);
 	}
 	public function get_localize_editor_data() {
@@ -126,10 +156,81 @@ class Assets {
 		]);
 	}
 	public function get_localize_frontend_data() {
-		return array_merge($this->get_localize_script_data(), [
+		$data = array_merge($this->get_localize_script_data(), [
 			'nonce'                 => wp_create_nonce( 'wp_rest' ),
 			'ablocks_nonce'         => wp_create_nonce( 'ablocks_nonce' ),
 		]);
+		// The absolute server path is only meaningful to admin-side code; on the
+		// frontend it would publish the filesystem layout in page source. No
+		// frontend script reads it (it is re-exported but never consumed).
+		unset( $data['plugin_root_path'] );
+		return $data;
+	}
+
+	/**
+	 * Whether the current user is issued ablocks_nonce in the editor or the
+	 * dashboard, and so may have it renewed. Mirrors the gates above.
+	 */
+	private function can_renew_nonce() {
+		return is_user_logged_in() && ( current_user_can( 'edit_posts' ) || current_user_can( Permissions::ACCESS ) );
+	}
+
+	/**
+	 * Heartbeat: hand an open page a fresh ablocks_nonce whenever core refreshes
+	 * its own nonces (the page's nonces are ageing, or the session changed).
+	 *
+	 * @param array $response The Heartbeat response.
+	 * @return array
+	 */
+	public function refresh_heartbeat_nonce( $response ) {
+		if ( $this->can_renew_nonce() ) {
+			$response['ablocks_nonce'] = wp_create_nonce( 'ablocks_nonce' );
+		}
+		return $response;
+	}
+
+	/**
+	 * A fresh ablocks_nonce for a request that was rejected with a stale one —
+	 * the aBlocks counterpart of core's `rest-nonce` action. Logged-in only, and
+	 * only for users who would be given the nonce on page load anyway.
+	 */
+	public function ajax_refresh_nonce() {
+		if ( ! $this->can_renew_nonce() ) {
+			wp_send_json_error( [ 'message' => 'forbidden' ], 403 );
+		}
+		wp_send_json_success( [ 'nonce' => wp_create_nonce( 'ablocks_nonce' ) ] );
+	}
+
+	/**
+	 * Whether the frontend ABlocksGlobal payload has been attached this request.
+	 *
+	 * @var bool
+	 */
+	private static $globals_localized = false;
+
+	/**
+	 * Attach the frontend ABlocksGlobal payload to the shared data-only
+	 * `ablocks-globals` handle, at most once per request.
+	 *
+	 * Previously each per-block script handle localized its own copy, so a page
+	 * using N block types printed N identical `var ABlocksGlobal = {...}` blocks
+	 * (and called wp_create_nonce() N times). Every aBlocks frontend script now
+	 * depends on `ablocks-globals`, so WP prints the object once, before any
+	 * consumer, in both asset-generation modes.
+	 */
+	public static function localize_globals_once() {
+		if ( self::$globals_localized ) {
+			return;
+		}
+		self::$globals_localized = true;
+		// Self-register so callers never depend on RegisterScripts having run
+		// first — theme-builder templates and block render callbacks fire on
+		// different hooks, and a missing handle would drop the payload silently.
+		if ( ! wp_script_is( 'ablocks-globals', 'registered' ) ) {
+			wp_register_script( 'ablocks-globals', false, array(), ABLOCKS_VERSION, array() );
+		}
+		$self = new self();
+		wp_localize_script( 'ablocks-globals', 'ABlocksGlobal', $self->get_localize_frontend_data() );
 	}
 
 	public function get_dashboard_localize_script_data() {
@@ -146,6 +247,9 @@ class Assets {
 				'enabled_load_google_font_locally' => (bool) Helper::get_settings( 'enabled_load_google_font_locally', false ),
 				'enabled_only_selected_fonts' => (bool) Helper::get_settings( 'enabled_only_selected_fonts', false ),
 				'selected_fonts' => (array) Helper::get_settings( 'selected_fonts', [] ),
+				'font_metric_fallback' => (bool) Helper::get_settings( 'font_metric_fallback', true ),
+				// Global typography picks from the same list the editor offers.
+				'theme_fonts' => \ABlocks\Classes\FontStack::get_theme_font_families(),
 			],
 			'is_gutenberg_editor'   => Helper::is_gutenberg_editor(),
 			'is_fse_theme'          => Helper::is_fse_theme(),
@@ -154,6 +258,9 @@ class Assets {
 				'storeengine' => Helper::is_active_storeengine(),
 				'wp_map_block' => Helper::is_active_wp_map_block(),
 				'easy_content_manager' => Helper::is_active_easy_content_manager(),
+				'zencommunity' => Helper::is_active_zencommunity(),
+				'gemboards' => Helper::is_active_gemboards(),
+				'quizpress' => Helper::is_active_quizpress(),
 			]
 		);
 		return apply_filters(
@@ -177,11 +284,22 @@ class Assets {
 				'enabled_load_google_font_locally' => (bool) Helper::get_settings( 'enabled_load_google_font_locally', false ),
 				'enabled_only_selected_fonts' => (bool) Helper::get_settings( 'enabled_only_selected_fonts', false ),
 				'selected_fonts' => (array) Helper::get_settings( 'selected_fonts', [] ),
+				// Design system lock — the editor hides the custom pickers when these
+				// are on, leaving only the global presets.
+				'lock_global_typography' => (bool) Helper::get_settings( 'lock_global_typography', false ),
+				'lock_global_typography_strict' => (bool) Helper::get_settings( 'lock_global_typography_strict', false ),
+				'lock_global_colors' => (bool) Helper::get_settings( 'lock_global_colors', false ),
 				'frontend_dashboard_page' => (int) Helper::get_settings( 'frontend_dashboard_page' ),
 				'global_color' => (array) Helper::get_settings( 'global_color', [] ),
 				'global_typography' => (array) Helper::get_settings( 'global_typography', [] ),
 				'global_typography_list' => wp_list_pluck( Helper::get_settings( 'global_typography', [] ), 'value', 'id' ),
 				'global_font_family_fallback' => (string) Helper::get_settings( 'global_font_family_fallback', 'Sans-serif' ),
+				// Editor paste — see includes/api/paste-controller.php.
+				'paste_google_docs' => (bool) Helper::get_settings( 'paste_google_docs', true ),
+				'paste_convert_webp' => (bool) Helper::get_settings( 'paste_convert_webp', true ),
+				// Theme.json + Font Library families, so uploaded/theme fonts are
+				// selectable next to the Google catalog.
+				'theme_fonts' => \ABlocks\Classes\FontStack::get_theme_font_families(),
 			],
 			'is_gutenberg_editor' => Helper::is_gutenberg_editor(),
 			'has_required_block_attribute_migration' => get_option( 'ablocks_has_required_block_attribute_migration' ),
@@ -190,9 +308,14 @@ class Assets {
 				'storeengine' => Helper::is_active_storeengine(),
 				'wp_map_block' => Helper::is_active_wp_map_block(),
 				'quizpress' => Helper::is_active_quizpress(),
+				'easy_content_manager' => Helper::is_active_easy_content_manager(),
 			],
 			'blocks_status' => $ablocks_blocks,
-			'post_types' => $post_types
+			'post_types' => $post_types,
+			// What this user may do inside the editor. Read by
+			// src/utils/permissions.js to hide controls they cannot use.
+			'permissions' => Permissions::for_user(),
+			'is_admin_user' => Permissions::is_real_admin(),
 		);
 		return apply_filters(
 			'ablocks/assets/editor_scripts_data',
@@ -234,7 +357,6 @@ class Assets {
 				1
 			);
 
-			wp_enqueue_style( 'ablocks-fonts', $this->web_fonts_url( 'Roboto:ital,wght@0,300;0,400;0,500;0,700;1,300&display=swap' ), array(), ABLOCKS_VERSION );
 			wp_enqueue_style( 'ablocks-icon', ABLOCKS_ASSETS_URL . 'library/css/ablocks-icon/style.css', array( 'wp-components' ), filemtime( ABLOCKS_ASSETS_PATH . 'library/css/ablocks-icon/style.css' ), 'all' );
 			wp_enqueue_style( 'ablocks-dashboard-style', ABLOCKS_ASSETS_URL . 'build/dashboard.css', array( 'wp-components' ), filemtime( ABLOCKS_ASSETS_PATH . 'build/dashboard.css' ), 'all' );
 
@@ -287,7 +409,6 @@ class Assets {
 	}
 
 	public function demo_template_importer_scripts() {
-		wp_enqueue_style( 'ablocks-fonts', $this->web_fonts_url( 'Roboto:ital,wght@0,300;0,400;0,500;0,700;1,300&display=swap' ), array(), ABLOCKS_VERSION );
 		wp_enqueue_style( 'ablocks-icon', ABLOCKS_ASSETS_URL . 'library/css/ablocks-icon/style.css', array( 'wp-components' ), filemtime( ABLOCKS_ASSETS_PATH . 'library/css/ablocks-icon/style.css' ), 'all' );
 		wp_enqueue_style( 'ablocks-dashboard-style', ABLOCKS_ASSETS_URL . 'build/demo-import.css', array( 'wp-components' ), filemtime( ABLOCKS_ASSETS_PATH . 'build/demo-import.css' ), 'all' );
 
@@ -303,40 +424,24 @@ class Assets {
 		wp_set_script_translations( 'ablocks-demo-import-scripts', 'ablocks', ABLOCKS_ROOT_DIR_PATH . 'languages' );
 	}
 
+	public function build_google_fonts_url( array $fonts ): string {
+		$family_strings = [];
+		foreach ( $fonts as $family => $weights ) {
+			$family_encoded = str_replace( ' ', '+', $family );
+			$weights = array_unique( array_map( 'strval', (array) $weights ) );
+			sort( $weights );
+			$family_strings[] = ! empty( $weights ) ? $family_encoded . ':wght@' . implode( ';', $weights ) : $family_encoded;
+		}
+		return '//fonts.googleapis.com/css2?family=' . implode( '&family=', $family_strings ) . '&display=swap';
+	}
+
 	public function web_fonts_url( $font ) {
-		$font_url = '';
-		if ( 'off' !== _x( 'on', 'Google font: on or off', 'ablocks' ) ) {
-			$font_url = add_query_arg( 'family', rawurlencode( $font ), '//fonts.googleapis.com/css' );
+		if ( 'off' === _x( 'on', 'Google font: on or off', 'ablocks' ) ) {
+			return '';
 		}
-		return $font_url;
+		return '//fonts.googleapis.com/css2?family=' . $font;
 	}
 
-	public function front_end_google_fonts() {
-		global $ablocks_fonts;
-		if ( empty( $ablocks_fonts ) || ! is_array( $ablocks_fonts ) ) {
-			return false;
-		}
-
-		if ( Helper::get_settings( 'enabled_load_google_font_locally', false ) ) {
-			$FontLoadLocally = new FontLoadLocally();
-			$FontLoadLocally->enqueue_fonts( $ablocks_fonts ); // Attempt to load local fonts (fallback inside method)
-		} else {
-			$font_families = [];
-			foreach ( $ablocks_fonts as $family => $weights ) {
-				$font_family_string = $family;
-				$total_weights = count( $weights );
-
-				if ( $total_weights > 0 ) {
-					$font_family_string .= ':wght@' . implode( ';', $weights );
-				}
-
-				$font_families[] = $font_family_string;
-			}
-			// Generate the URL using the web_fonts_url method
-			$google_fonts_url = $this->web_fonts_url( implode( '|', $font_families ) ) . '&display=swap';
-			wp_register_style( 'ablocks-frontend-google-fonts', esc_url( $google_fonts_url ), array(), ABLOCKS_VERSION );
-		}
-	}
 
 
 	public function block_editor_assets() {
@@ -375,15 +480,95 @@ class Assets {
 		if ( $this->current_page_slug ) {
 			// Enqueue google fonts
 			wp_enqueue_style( 'ablocks-frontend-google-fonts' );
-			wp_enqueue_style( 'ablocks-blocks-combine-style', $this->FileUpload->get_file_url( $this->current_page_slug . '.min.css' ), array(), filemtime( $this->FileUpload->get_file_path( $this->current_page_slug . '.min.css' ) ), 'all' );
 
-			wp_enqueue_script( 'ablocks-blocks-combine-script', $this->FileUpload->get_file_url( $this->current_page_slug . '.min.js' ), array(), filemtime( $this->FileUpload->get_file_path( $this->current_page_slug . '.min.js' ) ), true, [ 'strategy' => $script_loading_strategy ] );
-			wp_localize_script( 'ablocks-blocks-combine-script', 'ABlocksGlobal', $this->get_localize_frontend_data() );
+			$css_path = $this->FileUpload->get_file_path( $this->current_page_slug . '.min.css' );
+
+			// Performance Suite — inline the page CSS when it's small enough to
+			// avoid a render-blocking request; fall back to a normal <link> above
+			// the threshold. Opt-in via perf_inline_css.
+			$inline_css = (bool) apply_filters(
+				'ablocks/perf/perf_inline_css',
+				(bool) Helper::get_settings( 'perf_inline_css', true )
+			);
+			$inline_max = (int) apply_filters( 'ablocks/perf/inline_css_max_bytes', 50 * 1024 );
+			$css_size = file_exists( $css_path ) ? (int) filesize( $css_path ) : 0;
+
+			if ( $inline_css && $css_size > 0 && $css_size <= $inline_max ) {
+				wp_register_style( 'ablocks-blocks-combine-style', false, array(), ABLOCKS_VERSION );
+				wp_enqueue_style( 'ablocks-blocks-combine-style' );
+				// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+				wp_add_inline_style( 'ablocks-blocks-combine-style', (string) file_get_contents( $css_path ) );
+			} else {
+				wp_enqueue_style( 'ablocks-blocks-combine-style', $this->FileUpload->get_file_url( $this->current_page_slug . '.min.css' ), array(), filemtime( $css_path ), 'all' );
+
+				// Performance Suite — when the page stylesheet is too large to inline,
+				// load it non-blocking (media="print" + onload swap) so it no longer
+				// delays first paint. Opt-in via perf_async_css (default off: a too-
+				// aggressive critical set risks FOUC, so promote after QA). Editors
+				// viewing the frontend are bypassed so previews render immediately.
+				$async_css = (bool) apply_filters(
+					'ablocks/perf/perf_async_css',
+					(bool) Helper::get_settings( 'perf_async_css', false )
+				);
+				// Critical CSS — inline the above-the-fold/structural subset in
+				// <head> and load the full stylesheet non-blocking. This is a
+				// stronger form of async (it prevents the FOUC async alone can
+				// cause), so enabling it implies async delivery of the full file.
+				$critical_css = (bool) apply_filters(
+					'ablocks/perf/perf_critical_css',
+					(bool) Helper::get_settings( 'perf_critical_css', false )
+				);
+				$bypass_for_editor = is_user_logged_in() && current_user_can( 'edit_posts' )
+					&& (bool) apply_filters( 'ablocks/perf/bypass_optimizations_for_editors', true );
+
+				if ( ( $async_css || $critical_css ) && ! $bypass_for_editor ) {
+					// Before deferring the full stylesheet, always inline the
+					// layout-critical CSS so the page paints with correct box
+					// sizes and never reflows when the deferred file loads. The
+					// split is property-based: the deferred remainder is cosmetic
+					// only (colors, shadows, hover states), so it cannot cause a
+					// layout shift (CLS). This makes async delivery safe.
+					// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+					list( $critical ) = \ABlocks\Classes\CriticalCss::split( (string) file_get_contents( $css_path ) );
+					if ( '' !== trim( (string) $critical ) ) {
+						wp_register_style( 'ablocks-critical-css', false, array(), ABLOCKS_VERSION );
+						wp_enqueue_style( 'ablocks-critical-css' );
+						wp_add_inline_style( 'ablocks-critical-css', $critical );
+					}
+					add_filter( 'style_loader_tag', [ $this, 'async_combined_style_tag' ], 20, 2 );
+				}
+			}
+
+			wp_enqueue_script( 'ablocks-blocks-combine-script', $this->FileUpload->get_file_url( $this->current_page_slug . '.min.js' ), array( 'ablocks-globals' ), filemtime( $this->FileUpload->get_file_path( $this->current_page_slug . '.min.js' ) ), true, [ 'strategy' => $script_loading_strategy ] );
+			self::localize_globals_once();
 			wp_set_script_translations( 'ablocks-blocks-combine-script', 'ablocks', ABLOCKS_ROOT_DIR_PATH . 'languages' );
 		} else {
 			// fallback if assets not available
 			add_filter( 'ablocks/is_allow_block_inline_assets', '__return_true' );
 		}
+	}
+
+	/**
+	 * Rewrite the combined page stylesheet <link> so it loads without blocking
+	 * render: fetch as media="print", then flip to media="all" on load, with a
+	 * <noscript> fallback for JS-disabled clients. Only touches the aBlocks
+	 * combined handle — third-party stylesheets are left untouched.
+	 */
+	public function async_combined_style_tag( $tag, $handle ) {
+		if ( 'ablocks-blocks-combine-style' !== $handle ) {
+			return $tag;
+		}
+		$async_tag = preg_replace(
+			[ "/media=(['\"])[^'\"]*\\1/", '/>$/', '/\/>$/' ],
+			[ 'media="print" onload="this.media=\'all\'"', '>', '/>' ],
+			trim( $tag )
+		);
+		// Guarantee the print/onload attributes even if the original tag had no media.
+		if ( strpos( $async_tag, 'onload=' ) === false ) {
+			$async_tag = str_replace( '<link ', '<link media="print" onload="this.media=\'all\'" ', $async_tag );
+		}
+		$noscript = '<noscript>' . $tag . '</noscript>';
+		return $async_tag . "\n" . $noscript;
 	}
 
 	public function regenerate_missing_assets() {
@@ -429,7 +614,18 @@ class Assets {
 		foreach ( $register_scripts as $register_handler => $register_script ) {
 			if ( isset( $register_script['dependencies'] ) ) {
 				$dependencies = include $register_script['dependencies'];
-				$register_script['deps'] = $dependencies['dependencies'];
+				// Merge rather than overwrite: the generated asset.php only knows
+				// about build-time (@wordpress/*) dependencies, so replacing the
+				// declared list would silently drop hand-declared handles such as
+				// ablocks-globals.
+				$register_script['deps'] = array_values(
+					array_unique(
+						array_merge(
+							isset( $register_script['deps'] ) ? (array) $register_script['deps'] : array(),
+							$dependencies['dependencies']
+						)
+					)
+				);
 				$register_script['ver'] = $dependencies['version'];
 			}
 			wp_register_script(
@@ -439,12 +635,17 @@ class Assets {
 				$register_script['ver'],
 				$register_script['args']
 			);
-		}
+		}//end foreach
 	}
 	public function global_css_variable() {
 		wp_register_style( 'ablocks-editor-global-styles', false, array(), ABLOCKS_VERSION );
 		wp_enqueue_style( 'ablocks-editor-global-styles' );
 
+		// The :root variables only change when global settings change, so cache
+		// the generated string and rebuild it on settings save (see Blocks
+		// ::clear_global_css_cache) instead of looping settings on every request.
+		$css = get_transient( 'ablocks_global_css_vars' );
+		if ( false === $css ) {
 		$container_padding = Helper::get_settings( 'container_padding', 10 ) . 'px';
 		$css = ":root, body .editor-styles-wrapper {\n";
 		$css .= "    --ablocks-container-padding: $container_padding;\n";
@@ -466,7 +667,15 @@ class Assets {
 
 				// Desktop values
 				if ( ! empty( $value->fontFamily ) ) {
-					$css .= "    --ablocks-{$id}-font-family: {$value->fontFamily};\n";
+					// Every consumer of this variable drops it straight into
+					// font-family, so it has to carry the whole stack.
+					$font_stack = \ABlocks\Classes\FontStack::build(
+						$value->fontFamily,
+						isset( $value->fontFallback ) ? $value->fontFallback : ''
+					);
+					if ( '' !== $font_stack ) {
+						$css .= "    --ablocks-{$id}-font-family: {$font_stack};\n";
+					}
 				}
 				if ( ! empty( $value->weight ) ) {
 					$css .= "    --ablocks-{$id}-weight: {$value->weight};\n";
@@ -536,12 +745,50 @@ class Assets {
 		}//end foreach
 
 		$css .= "}\n";
+			set_transient( 'ablocks_global_css_vars', $css, DAY_IN_SECONDS );
+		}
 
 		if ( ! is_admin() && ! Helper::is_gutenberg_editor() ) {
 			$css .= $this->get_common_css();
 		}
 		wp_add_inline_style( 'ablocks-editor-global-styles', $css );
 		wp_add_inline_style( 'ablocks-common-style', $css );
+	}
+
+	public function editor_google_fonts() {
+		// Load the fonts already used by the post being edited (plus globals) so
+		// existing content previews correctly on editor load. Live selections are
+		// handled client-side by the typography control.
+		$fonts = \ABlocks\Classes\FontCollector::get_global_fonts();
+
+		$post_id = 0;
+		if ( function_exists( 'get_the_ID' ) && get_the_ID() ) {
+			$post_id = (int) get_the_ID();
+		} elseif ( isset( $_GET['post'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$post_id = absint( $_GET['post'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		}
+		if ( $post_id ) {
+			$fonts = \ABlocks\Classes\FontCollector::merge( $fonts, \ABlocks\Classes\FontCollector::get_post_fonts( $post_id ) );
+		}
+
+		// Google does not serve these, and one unknown family fails the whole request.
+		$fonts = array_diff_key( $fonts, FontLoadLocally::BUNDLED_FONTS );
+
+		if ( empty( $fonts ) ) {
+			return;
+		}
+		$url = $this->build_google_fonts_url( $fonts );
+		wp_enqueue_style( 'ablocks-editor-google-fonts', $url, array(), null );
+	}
+
+	public function editor_bundled_fonts() {
+		// On the front end CoreFontRegistry registers the faces a page uses.
+		if ( ! is_admin() ) {
+			return;
+		}
+		wp_register_style( 'ablocks-editor-bundled-fonts', false, array(), ABLOCKS_VERSION );
+		wp_enqueue_style( 'ablocks-editor-bundled-fonts' );
+		wp_add_inline_style( 'ablocks-editor-bundled-fonts', FontLoadLocally::get_bundled_font_face_css() );
 	}
 
 	public function add_editor_inline_css() {
@@ -643,21 +890,111 @@ class Assets {
 	public function is_assets_generated() {
 		$file_name = $this->current_page_slug;
 		$css_file_path = $this->FileUpload->get_file_path( $file_name . '.min.css' );
-		return file_exists( $css_file_path );
+
+		if ( ! file_exists( $css_file_path ) ) {
+			return false;
+		}
+
+		// The file embeds the global-class CSS this page needs, so editing a
+		// class has to make every generated stylesheet stale. Comparing the
+		// file's mtime against the library's change stamp rebuilds them lazily,
+		// one page at a time on next visit, without stamping a revision into
+		// every file name (which the per-post delete in Blocks relies on).
+		//
+		// Strictly greater, not >=: mtime has one-second resolution, so a file
+		// written in the same second as a class edit is indistinguishable from
+		// one written just after it. Treating that tie as stale costs one extra
+		// regeneration; treating it as fresh would serve the old CSS until the
+		// next edit.
+		return filemtime( $css_file_path ) > max(
+			GlobalClasses::get_revision(),
+			self::build_revision()
+		);
+	}
+
+	/**
+	 * When this plugin's own CSS last changed, as a timestamp.
+	 *
+	 * The generated file bakes in each block's static stylesheet (see
+	 * AssetsGenerator, which concatenates get_static_css() into it), so a CSS
+	 * fix shipped in an update reached nobody whose pages were generated before
+	 * it: the file still existed, still parsed, and nothing about it looked
+	 * stale, so it was served unchanged forever. Verified by planting a
+	 * stylesheet carrying the previous release's rules — it survived every
+	 * subsequent page load untouched. That is why a fix could land in the
+	 * editor, which loads each block's style.css directly, and never appear on
+	 * the front end.
+	 *
+	 * Keyed on the version rather than a file scan: it is one option read on
+	 * the common path, and every shipped CSS change comes with a version bump.
+	 * Each page then rebuilds once, on its next visit, exactly the way a
+	 * global-class edit already makes them rebuild.
+	 *
+	 * @return int Timestamp of the running version's first request.
+	 */
+	public static function build_revision() {
+		$stamp = get_option( self::BUILD_OPTION );
+
+		// The compiler's output revision is part of the key, so an emission
+		// change stales every baked page even without a version bump. See
+		// AtomicStyles::OUTPUT_REVISION.
+		$build = ABLOCKS_VERSION . '+' . AtomicStyles::OUTPUT_REVISION;
+
+		if (
+			is_array( $stamp ) &&
+			isset( $stamp['version'], $stamp['time'] ) &&
+			$build === $stamp['version']
+		) {
+			return (int) $stamp['time'];
+		}
+
+		$now = time();
+		update_option(
+			self::BUILD_OPTION,
+			[
+				'version' => $build,
+				'time'    => $now,
+			],
+			true
+		);
+
+		return $now;
 	}
 
 	public function set_current_page_template_part( $content, $block ) {
 		if ( ! isset( $block['blockName'] ) && is_array( $block ) ) {
 			foreach ( $block as $block_item ) {
-				if ( ! empty( $block_item['blockName'] ) && strpos( $block_item['blockName'], 'ablocks/' ) !== false ) {
+				if ( $this->is_page_asset_block( $block_item ) ) {
 					$this->current_page_blocks[] = $block_item;
 				}
 			}
 		}
-		if ( ! empty( $block['blockName'] ) && strpos( $block['blockName'], 'ablocks/' ) !== false ) {
+		if ( $this->is_page_asset_block( $block ) ) {
 			$this->current_page_blocks[] = $block;
 		}
 		return $content;
+	}
+
+	/**
+	 * Whether a top-level block contributes to the page's generated assets.
+	 *
+	 * A synced pattern counts too: AssetsGenerator::recursive_block_parser()
+	 * already expands its reference. Collecting only `ablocks/*` names left a
+	 * page whose content is just a pattern with no combined CSS/JS at all — so a
+	 * Loop Filter placed from a pattern rendered unstyled and did nothing when
+	 * clicked.
+	 *
+	 * @param mixed $block Parsed block.
+	 * @return bool
+	 */
+	private function is_page_asset_block( $block ) {
+		if ( ! is_array( $block ) || empty( $block['blockName'] ) ) {
+			return false;
+		}
+		if ( 'core/block' === $block['blockName'] ) {
+			return ! empty( $block['attrs']['ref'] );
+		}
+		return strpos( $block['blockName'], 'ablocks/' ) !== false;
 	}
 
 	public function set_theme_builder_locations( $args ) {

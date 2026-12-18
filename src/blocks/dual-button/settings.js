@@ -18,7 +18,7 @@ import ABlocksButtonGroupControl from '@Controls/group-button';
 //colors
 import ABlocksColorControl from '@Controls/color';
 import ABlocksAlignmentControl from '@Controls/alignment';
-import './style.css';
+
 const propTypes = {};
 const defaultProps = {};
 
@@ -212,28 +212,28 @@ export default function Settings( props ) {
 										label={ __( 'Type', 'ablocks' ) }
 										options={ [
 											{
-												label: 'Default',
+												label: __( 'Default', 'ablocks' ),
 												value: '#ddd',
 											},
 											{
-												label: 'Link',
+												label: __( 'Link', 'ablocks' ),
 												value: 'link',
 											},
 											{
-												label: 'Danger',
+												label: __( 'Danger', 'ablocks' ),
 												value: '#dc3545',
 											},
-											{ label: 'Info', value: '#0dcaf0' },
+											{ label: __( 'Info', 'ablocks' ), value: '#0dcaf0' },
 											{
-												label: 'Success',
+												label: __( 'Success', 'ablocks' ),
 												value: '#198754',
 											},
 											{
-												label: 'Warning',
+												label: __( 'Warning', 'ablocks' ),
 												value: '#fd7e14',
 											},
 											{
-												label: 'Primary',
+												label: __( 'Primary', 'ablocks' ),
 												value: '#0d6efd',
 											},
 										] }
@@ -248,17 +248,17 @@ export default function Settings( props ) {
 										label={ __( 'Sizes', 'ablocks' ) }
 										options={ [
 											{
-												label: 'Extra small',
+												label: __( 'Extra small', 'ablocks' ),
 												value: 'xs',
 											},
-											{ label: 'Small', value: 'sm' },
+											{ label: __( 'Small', 'ablocks' ), value: 'sm' },
 											{
-												label: 'Medium',
+												label: __( 'Medium', 'ablocks' ),
 												value: 'md',
 											},
-											{ label: 'Large', value: 'lg' },
+											{ label: __( 'Large', 'ablocks' ), value: 'lg' },
 											{
-												label: 'Extra large',
+												label: __( 'Extra large', 'ablocks' ),
 												value: 'xl',
 											},
 										] }
@@ -288,7 +288,7 @@ export default function Settings( props ) {
 									/>
 									<Separator />
 									<ControlLabel
-										label="Color"
+										label={ __( 'Color', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -384,7 +384,7 @@ export default function Settings( props ) {
 
 									<Separator />
 									<ControlLabel
-										label="Border"
+										label={ __( 'Border', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>

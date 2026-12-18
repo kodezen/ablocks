@@ -7,12 +7,19 @@ import ABlockLinkControl from '@Controls/link-control';
 import ABlocksTextControl from '@Controls/text';
 import ABlocksPanelBody from '@Components/panel-body';
 import ABlocksToggleControl from '@Controls/toggleButton';
+import ABlocksSelectControl from '@Controls/select';
+import ABlocksRangeControl from '@Controls/range';
+import ContentStyleTabs from '@Components/content-style-tabs';
+import ABlocksIconUploader from '@Controls/icon-upload';
+import ABlocksIconStyleSettings from '@Controls/icon-upload/settings';
+import { iconSpace as iconSpaceDefaultAttributeValue } from './attributes';
 const propTypes = {};
 
 export default function Settings( props ) {
 	const { attributes, setAttributes } = props;
 
-	const { link, label, hasLink } = attributes;
+	const { link, label, hasLink, showIcon, iconPosition, iconSpace } =
+		attributes;
 	return (
 		<React.Fragment>
 			<InspectorControls>
@@ -36,7 +43,10 @@ export default function Settings( props ) {
 					</div>
 				</ABlocksPanelBody>
 				<Separator />
-				<ABlocksPanelBody initialOpen={ true } title="Menu Item">
+				<ABlocksPanelBody
+					initialOpen={ true }
+					title={ __( 'Menu Item', 'ablocks' ) }
+				>
 					<React.Fragment>
 						<ABlocksTextControl
 							label={ __( 'Label', 'ablocks' ) }
@@ -61,6 +71,90 @@ export default function Settings( props ) {
 							/>
 						) }
 					</React.Fragment>
+				</ABlocksPanelBody>
+				<ABlocksPanelBody
+					initialOpen={ false }
+					title={ __( 'Icon', 'ablocks' ) }
+				>
+					<ABlocksToggleControl
+						label={ __( 'Show Icon', 'ablocks' ) }
+						attributeValue={ showIcon }
+						setAttributes={ setAttributes }
+						attributeName="showIcon"
+						isResponsive={ false }
+					/>
+					{ showIcon && (
+						<ContentStyleTabs
+							content={
+								<>
+									<ABlocksIconUploader
+										label={ __( 'Icon', 'ablocks' ) }
+										attributes={ attributes }
+										setAttributes={ setAttributes }
+									/>
+									<ABlocksSelectControl
+										label={ __(
+											'Icon position',
+											'ablocks'
+										) }
+										options={ [
+											{
+												label: __(
+													'Before',
+													'ablocks'
+												),
+												value: 'left',
+											},
+											{
+												label: __(
+													'After',
+													'ablocks'
+												),
+												value: 'right',
+											},
+										] }
+										isResponsive={ false }
+										attributeValue={
+											iconPosition || 'left'
+										}
+										attributeName="iconPosition"
+										setAttributes={ setAttributes }
+									/>
+									<ABlocksRangeControl
+										label={ __(
+											'Icon spacing',
+											'ablocks'
+										) }
+										min={ 0 }
+										max={ 100 }
+										hasUnit={ true }
+										isInline={ false }
+										isResponsive={ true }
+										attributeName="iconSpace"
+										attributeValue={ iconSpace }
+										setAttributes={ setAttributes }
+										attributeObjectKey="value"
+										attributeDefaultValue={
+											iconSpaceDefaultAttributeValue
+										}
+										unitOptions={ [
+											{ value: 'px', label: 'px' },
+											{ value: 'rem', label: 'rem' },
+											{ value: 'em', label: 'em' },
+										] }
+									/>
+								</>
+							}
+							style={
+								<ABlocksIconStyleSettings
+									label={ __( 'Icon', 'ablocks' ) }
+									attributes={ attributes }
+									setAttributes={ setAttributes }
+									isHoverColor={ true }
+								/>
+							}
+						/>
+					) }
 				</ABlocksPanelBody>
 			</InspectorControls>
 		</React.Fragment>

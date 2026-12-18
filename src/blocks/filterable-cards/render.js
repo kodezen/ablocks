@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { __ } from '@wordpress/i18n';
 import metadata from './block.json';
 import RenderContainer from '@Components/block-container/render2';
 import './style.css';
@@ -212,7 +213,7 @@ export default function Render( props ) {
 					onClick={ handleAddItem }
 				>
 					<span className="ablocks-icon ablocks-icon--plus"></span>
-					Add Item
+					{ __( 'Add Item', 'ablocks' ) }
 				</button>
 			</RenderContainer>
 		</React.Fragment>

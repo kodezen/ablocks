@@ -28,14 +28,16 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .dynami-text-output',
 			getDynamicTextCSS( attributes ),
 			getDynamicTextCSS( attributes, 'Tablet' ),
-			getDynamicTextCSS( attributes, 'Mobile' )
+			getDynamicTextCSS( attributes, 'Mobile' ),
+			css.customDeviceMap( ( device ) => getDynamicTextCSS( attributes, device ) )
 		);
 
 		css.addClassStyles(
 			'{{WRAPPER}} .dynami-text-output a',
 			getDynamicTextCSS( attributes ),
 			getDynamicTextCSS( attributes, 'Tablet' ),
-			getDynamicTextCSS( attributes, 'Mobile' )
+			getDynamicTextCSS( attributes, 'Mobile' ),
+			css.customDeviceMap( ( device ) => getDynamicTextCSS( attributes, device ) )
 		);
 
 		return applyFilters(

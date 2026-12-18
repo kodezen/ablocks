@@ -8,39 +8,52 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use ABlocks\Classes\AbstractAjaxHandler;
 use ABlocks\Classes\Sanitizer;
+use ABlocks\Classes\Breakpoints;
 use ABlocks\Helper;
 use ABlocks\Admin\Settings\Base as BaseSettings;
+use ABlocks\Permissions\SettingsGuard;
 
 class Settings extends AbstractAjaxHandler {
 	public function __construct() {
 		$this->actions = array(
 			'get_blocks_visibility'      => array(
 				'callback'      => array( $this, 'get_blocks_visibility' ),
-				'capability'    => 'manage_options'
+				'capability'    => 'ablocks_manage_settings'
 			),
 			'save_block_visibility'      => array(
 				'callback' => array( $this, 'save_block_visibility' ),
-				'capability'    => 'manage_options',
+				'capability'    => 'ablocks_manage_settings',
 				'fields' => array(
 					'block_name'        => 'string',
 					'status'            => 'boolean',
 				)
 			),
+			'save_bulk_block_visibility'      => array(
+				'callback' => array( $this, 'save_bulk_block_visibility' ),
+				'capability'    => 'ablocks_manage_settings',
+				'fields' => array(
+					'blocks'        => 'json',
+				)
+			),
 			'get_settings'      => array(
 				'callback' => array( $this, 'get_settings' ),
-				'capability'    => 'manage_options',
+				'capability'    => 'ablocks_access',
 			),
 			'save_settings'      => array(
 				'callback' => array( $this, 'save_settings' ),
-				'capability'    => 'manage_options',
+				'capability'    => 'ablocks_save_settings',
 				'fields' => array(
 					'default_container_width' => 'integer',
 					'container_padding' => 'integer',
 					'container_element_gap' => 'integer',
 					'enabled_assets_file_generation' => 'boolean',
 					'enabled_block_copy_paste_style' => 'boolean',
+					'lock_global_typography' => 'boolean',
+					'lock_global_typography_strict' => 'boolean',
+					'lock_global_colors' => 'boolean',
 					'enabled_load_google_font_locally' => 'boolean',
 					'enabled_only_selected_fonts' => 'boolean',
+					'font_metric_fallback' => 'boolean',
 					'enabled_coming_soon_page' => 'boolean',
 					'coming_soon_page' => 'integer',
 					'enabled_maintenance_page' => 'boolean',
@@ -54,6 +67,64 @@ class Settings extends AbstractAjaxHandler {
 					'getresponse_api_key' => 'string',
 					'convertkit_api_key' => 'string',
 					'mailerlite_api_key' => 'string',
+					// Performance Suite
+					'perf_lazy_images' => 'boolean',
+					'perf_lcp_eager_count' => 'integer',
+					'perf_image_dimensions' => 'boolean',
+					'perf_responsive_images' => 'boolean',
+					'perf_preload_lcp' => 'boolean',
+					'perf_touch_targets' => 'boolean',
+					'perf_inline_css' => 'boolean',
+					'perf_async_css' => 'boolean',
+					'perf_critical_css' => 'boolean',
+					'perf_defer_js' => 'boolean',
+					'perf_delay_js' => 'boolean',
+					'perf_delay_js_timeout' => 'integer',
+					'perf_disable_emojis' => 'boolean',
+					'perf_disable_embeds' => 'boolean',
+					'perf_disable_dashicons' => 'boolean',
+					'perf_disable_jquery_migrate' => 'boolean',
+					'perf_control_heartbeat' => 'boolean',
+					'perf_heartbeat_frequency' => 'integer',
+					// Editor paste
+					'paste_google_docs' => 'boolean',
+					'paste_convert_webp' => 'boolean',
+					'paste_webp_quality' => 'integer',
+					// Responsive breakpoints
+					'breakpoint_tablet' => 'integer',
+					'breakpoint_mobile' => 'integer',
+					'breakpoint_mode' => 'string',
+					'breakpoint_custom' => 'json',
+					// Performance Suite — full-page cache.
+					'perf_page_cache' => 'boolean',
+					'perf_page_cache_scope' => 'string',
+					'perf_page_cache_ttl' => 'integer',
+					'perf_page_cache_gzip' => 'boolean',
+					'perf_page_cache_prewarm' => 'boolean',
+					'perf_page_cache_mobile_variant' => 'boolean',
+					'perf_page_cache_crawler' => 'boolean',
+					'perf_page_cache_crawl_batch' => 'integer',
+					'perf_consolidate_css' => 'boolean',
+					'perf_consolidate_css_min' => 'integer',
+					'perf_fragment_cache' => 'boolean',
+					'perf_fragment_cache_ttl' => 'integer',
+					'perf_template_cache' => 'boolean',
+					'perf_template_cache_ttl' => 'integer',
+					'perf_image_optimize_on_upload' => 'boolean',
+					'perf_image_level' => 'string',
+					'perf_image_webp' => 'boolean',
+					'perf_image_quarantine_autodelete' => 'boolean',
+					'perf_image_quarantine_days' => 'integer',
+					'perf_image_require_filename' => 'boolean',
+					'perf_image_require_alt' => 'boolean',
+					// Marketing — query param passthrough
+					'param_passthrough_enabled' => 'boolean',
+					'param_passthrough_keys' => 'string',
+					'param_passthrough_match' => 'string',
+					'param_passthrough_class' => 'string',
+					'param_passthrough_keyword' => 'string',
+					'param_passthrough_persist' => 'boolean',
+					'param_passthrough_cookie_days' => 'integer',
 					// global color & typography
 					'global_color' => 'json',
 					'global_typography' => 'json',
@@ -81,7 +152,7 @@ class Settings extends AbstractAjaxHandler {
 			),
 			'fetch_posts'      => array(
 				'callback' => array( $this, 'fetch_posts' ),
-				'capability'    => 'manage_options',
+				'capability'    => 'ablocks_access',
 				'fields' => array(
 					'postId'   => 'integer',
 					'postType' => 'string',
@@ -90,11 +161,11 @@ class Settings extends AbstractAjaxHandler {
 			),
 			'get_fronted_dashboard_pages'      => array(
 				'callback' => array( $this, 'get_fronted_dashboard_pages' ),
-				'capability'    => 'manage_options',
+				'capability'    => 'ablocks_manage_settings',
 			),
 			'create_fronted_dashboard_page'      => array(
 				'callback' => array( $this, 'create_fronted_dashboard_page' ),
-				'capability'    => 'manage_options',
+				'capability'    => 'ablocks_manage_settings',
 				'fields' => [
 					'label'     => 'string',
 					'slug'      => 'string',
@@ -106,7 +177,7 @@ class Settings extends AbstractAjaxHandler {
 			),
 			'create_fronted_dashboard_link'      => array(
 				'callback' => array( $this, 'create_fronted_dashboard_link' ),
-				'capability'    => 'manage_options',
+				'capability'    => 'ablocks_manage_settings',
 				'fields' => [
 					'label'     => 'string',
 					'link'      => 'string',
@@ -118,7 +189,7 @@ class Settings extends AbstractAjaxHandler {
 			),
 			'edit_fronted_dashboard_link'      => array(
 				'callback' => array( $this, 'edit_fronted_dashboard_link' ),
-				'capability'    => 'manage_options',
+				'capability'    => 'ablocks_manage_settings',
 				'fields' => [
 					'label'     => 'string',
 					'link'      => 'string',
@@ -130,14 +201,14 @@ class Settings extends AbstractAjaxHandler {
 			),
 			'delete_fronted_dashboard_link'      => array(
 				'callback' => array( $this, 'delete_fronted_dashboard_link' ),
-				'capability'    => 'manage_options',
+				'capability'    => 'ablocks_manage_settings',
 				'fields' => array(
 					'page_id' => 'string',
 				)
 			),
 			'edit_fronted_dashboard_page'      => array(
 				'callback' => array( $this, 'edit_fronted_dashboard_page' ),
-				'capability'    => 'manage_options',
+				'capability'    => 'ablocks_manage_settings',
 				'fields' => [
 					'label'     => 'string',
 					'slug'      => 'string',
@@ -150,14 +221,14 @@ class Settings extends AbstractAjaxHandler {
 			),
 			'move_fronted_dashboard_page'      => array(
 				'callback' => array( $this, 'move_fronted_dashboard_page' ),
-				'capability'    => 'manage_options',
+				'capability'    => 'ablocks_manage_settings',
 				'fields' => [
 					'reordered_items'  => 'string',
 				]
 			),
 			'delete_fronted_dashboard_page'      => array(
 				'callback' => array( $this, 'delete_fronted_dashboard_page' ),
-				'capability'    => 'manage_options',
+				'capability'    => 'ablocks_manage_settings',
 				'fields' => array(
 					'slug'   => 'string',
 					'page_id' => 'integer',
@@ -177,7 +248,7 @@ class Settings extends AbstractAjaxHandler {
 
 		$json_payload = Sanitizer::sanitize_payload([
 			'required_plugin' => 'json',
-		], $payload); 
+		], $payload);
 
 		$required_plugin = $json_payload['required_plugin'];
 
@@ -208,16 +279,31 @@ class Settings extends AbstractAjaxHandler {
 		}
 		wp_send_json_success( $saved_blocks );
 	}
+	public function save_bulk_block_visibility( $payload ) {
+		$blocks = wp_list_pluck( \json_decode( $payload['blocks'], true ), 'status', 'block_name' );
+		$saved_blocks = (array) json_decode( get_option( ABLOCKS_BLOCKS_VISIBILITY_SETTINGS_NAME ), true );
+		$updated_settings = wp_parse_args( $blocks, $saved_blocks );
+		update_option( ABLOCKS_BLOCKS_VISIBILITY_SETTINGS_NAME, wp_json_encode( $updated_settings ) );
+		wp_send_json_success( $updated_settings );
+	}
 	public function get_settings() {
 		$settings = BaseSettings::get_saved_data();
 		wp_send_json_success( $settings );
 	}
 
 	public function save_settings( $payload ) {
+		// The design system, the performance suite and site configuration are
+		// three separate permissions but one endpoint. Keys this user may not
+		// change are rewritten back to what is already saved, so the save
+		// succeeds and simply leaves them alone.
+		$payload = SettingsGuard::filter_payload( $payload );
+
         // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		do_action( 'ablocks/before_save_settings', $payload, 'base' );
 		$json_payload = Sanitizer::sanitize_payload([
 			'selected_fonts' => 'json',
+			'perf_page_cache_query_args' => 'json',
+			'perf_page_cache_exclusions' => 'json',
 			'global_color' => 'json',
 			'global_typography' => 'json',
 			'global_body_typography' => 'json',
@@ -230,18 +316,98 @@ class Settings extends AbstractAjaxHandler {
 			'global_h4_typography' => 'json',
 			'global_h5_typography' => 'json',
 			'global_h6_typography' => 'json',
+			'breakpoint_custom' => 'json',
 		], $_POST ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
 
+		// The JSON fields are read straight from $_POST rather than the sanitized
+		// payload, so they need the same guard — the global colour and typography
+		// presets live in here, and they are the design system.
+		$json_payload = SettingsGuard::filter_payload( $json_payload );
+
+		// Breakpoints are only written when the request carries them, so a save
+		// that omits them keeps the stored list rather than resetting it.
+		$breakpoints = [];
+		foreach ( [ 'breakpoint_tablet', 'breakpoint_mobile' ] as $key ) {
+			if ( isset( $payload[ $key ] ) && $payload[ $key ] > 0 ) {
+				$breakpoints[ $key ] = $payload[ $key ];
+			}
+		}
+		if ( isset( $payload['breakpoint_mode'] ) ) {
+			$breakpoints['breakpoint_mode'] = 'strict' === $payload['breakpoint_mode'] ? 'strict' : 'cascade';
+		}
+		if ( isset( $json_payload['breakpoint_custom'] ) && is_array( $json_payload['breakpoint_custom'] ) ) {
+			$breakpoints['breakpoint_custom'] = Breakpoints::sanitize( $json_payload['breakpoint_custom'] );
+		}
+
 		$default = BaseSettings::get_default_data();
-		$is_update = BaseSettings::save_settings( [
+		$is_update = BaseSettings::save_settings( $breakpoints + [
 			'default_container_width' => $payload['default_container_width'] ?? $default['default_container_width'],
 			'container_padding' => $payload['container_padding'] ?? $default['container_padding'],
 			'container_element_gap' => $payload['container_element_gap'] ?? $default['container_element_gap'],
 			'enabled_assets_file_generation' => $payload['enabled_assets_file_generation'] ?? $default['enabled_assets_file_generation'],
 			'enabled_block_copy_paste_style' => $payload['enabled_block_copy_paste_style'] ?? $default['enabled_block_copy_paste_style'],
+			'lock_global_typography' => $payload['lock_global_typography'] ?? $default['lock_global_typography'],
+			'lock_global_typography_strict' => $payload['lock_global_typography_strict'] ?? $default['lock_global_typography_strict'],
+			'lock_global_colors' => $payload['lock_global_colors'] ?? $default['lock_global_colors'],
 			'enabled_load_google_font_locally' => $payload['enabled_load_google_font_locally'] ?? $default['enabled_load_google_font_locally'],
 			'enabled_only_selected_fonts' => $payload['enabled_only_selected_fonts'] ?? $default['enabled_only_selected_fonts'],
 			'selected_fonts' => $json_payload['selected_fonts'] ?? $default['selected_fonts'],
+			'font_metric_fallback' => $payload['font_metric_fallback'] ?? $default['font_metric_fallback'],
+			// Performance Suite — platform optimizations.
+			'perf_disable_emojis' => $payload['perf_disable_emojis'] ?? $default['perf_disable_emojis'],
+			'perf_disable_embeds' => $payload['perf_disable_embeds'] ?? $default['perf_disable_embeds'],
+			'perf_disable_dashicons' => $payload['perf_disable_dashicons'] ?? $default['perf_disable_dashicons'],
+			'perf_disable_jquery_migrate' => $payload['perf_disable_jquery_migrate'] ?? $default['perf_disable_jquery_migrate'],
+			'perf_control_heartbeat' => $payload['perf_control_heartbeat'] ?? $default['perf_control_heartbeat'],
+			'perf_heartbeat_frequency' => $payload['perf_heartbeat_frequency'] ?? $default['perf_heartbeat_frequency'],
+			'perf_delay_js' => $payload['perf_delay_js'] ?? $default['perf_delay_js'],
+			'perf_delay_js_timeout' => $payload['perf_delay_js_timeout'] ?? $default['perf_delay_js_timeout'],
+			'perf_lazy_images' => $payload['perf_lazy_images'] ?? $default['perf_lazy_images'],
+			'perf_lcp_eager_count' => $payload['perf_lcp_eager_count'] ?? $default['perf_lcp_eager_count'],
+			'perf_image_dimensions' => $payload['perf_image_dimensions'] ?? $default['perf_image_dimensions'],
+			'perf_responsive_images' => $payload['perf_responsive_images'] ?? $default['perf_responsive_images'],
+			'perf_preload_lcp' => $payload['perf_preload_lcp'] ?? $default['perf_preload_lcp'],
+			'perf_touch_targets' => $payload['perf_touch_targets'] ?? $default['perf_touch_targets'],
+			'perf_inline_css' => $payload['perf_inline_css'] ?? $default['perf_inline_css'],
+			'perf_async_css' => $payload['perf_async_css'] ?? $default['perf_async_css'],
+			'perf_critical_css' => $payload['perf_critical_css'] ?? $default['perf_critical_css'],
+			'perf_defer_js' => $payload['perf_defer_js'] ?? $default['perf_defer_js'],
+			// Editor paste.
+			'paste_google_docs' => $payload['paste_google_docs'] ?? $default['paste_google_docs'],
+			'paste_convert_webp' => $payload['paste_convert_webp'] ?? $default['paste_convert_webp'],
+			'paste_webp_quality' => $payload['paste_webp_quality'] ?? $default['paste_webp_quality'],
+			// Performance Suite — full-page cache.
+			'perf_page_cache' => $payload['perf_page_cache'] ?? $default['perf_page_cache'],
+			'perf_page_cache_scope' => $payload['perf_page_cache_scope'] ?? $default['perf_page_cache_scope'],
+			'perf_page_cache_ttl' => $payload['perf_page_cache_ttl'] ?? $default['perf_page_cache_ttl'],
+			'perf_page_cache_gzip' => $payload['perf_page_cache_gzip'] ?? $default['perf_page_cache_gzip'],
+			'perf_page_cache_prewarm' => $payload['perf_page_cache_prewarm'] ?? $default['perf_page_cache_prewarm'],
+			'perf_page_cache_mobile_variant' => $payload['perf_page_cache_mobile_variant'] ?? $default['perf_page_cache_mobile_variant'],
+			'perf_page_cache_crawler' => $payload['perf_page_cache_crawler'] ?? $default['perf_page_cache_crawler'],
+			'perf_page_cache_crawl_batch' => $payload['perf_page_cache_crawl_batch'] ?? $default['perf_page_cache_crawl_batch'],
+			'perf_page_cache_query_args' => $json_payload['perf_page_cache_query_args'] ?? $default['perf_page_cache_query_args'],
+			'perf_page_cache_exclusions' => $json_payload['perf_page_cache_exclusions'] ?? $default['perf_page_cache_exclusions'],
+			'perf_consolidate_css' => $payload['perf_consolidate_css'] ?? $default['perf_consolidate_css'],
+			'perf_consolidate_css_min' => $payload['perf_consolidate_css_min'] ?? $default['perf_consolidate_css_min'],
+			'perf_fragment_cache' => $payload['perf_fragment_cache'] ?? $default['perf_fragment_cache'],
+			'perf_fragment_cache_ttl' => $payload['perf_fragment_cache_ttl'] ?? $default['perf_fragment_cache_ttl'],
+			'perf_template_cache' => $payload['perf_template_cache'] ?? $default['perf_template_cache'],
+			'perf_template_cache_ttl' => $payload['perf_template_cache_ttl'] ?? $default['perf_template_cache_ttl'],
+			'perf_image_optimize_on_upload' => $payload['perf_image_optimize_on_upload'] ?? $default['perf_image_optimize_on_upload'],
+			'perf_image_level' => $payload['perf_image_level'] ?? $default['perf_image_level'],
+			'perf_image_webp' => $payload['perf_image_webp'] ?? $default['perf_image_webp'],
+			'perf_image_quarantine_autodelete' => $payload['perf_image_quarantine_autodelete'] ?? $default['perf_image_quarantine_autodelete'],
+			'perf_image_quarantine_days' => $payload['perf_image_quarantine_days'] ?? $default['perf_image_quarantine_days'],
+			'perf_image_require_filename' => $payload['perf_image_require_filename'] ?? $default['perf_image_require_filename'],
+			'perf_image_require_alt' => $payload['perf_image_require_alt'] ?? $default['perf_image_require_alt'],
+			// Marketing — query param passthrough
+			'param_passthrough_enabled' => $payload['param_passthrough_enabled'] ?? $default['param_passthrough_enabled'],
+			'param_passthrough_keys' => $payload['param_passthrough_keys'] ?? $default['param_passthrough_keys'],
+			'param_passthrough_match' => $payload['param_passthrough_match'] ?? $default['param_passthrough_match'],
+			'param_passthrough_class' => $payload['param_passthrough_class'] ?? $default['param_passthrough_class'],
+			'param_passthrough_keyword' => $payload['param_passthrough_keyword'] ?? $default['param_passthrough_keyword'],
+			'param_passthrough_persist' => $payload['param_passthrough_persist'] ?? $default['param_passthrough_persist'],
+			'param_passthrough_cookie_days' => $payload['param_passthrough_cookie_days'] ?? $default['param_passthrough_cookie_days'],
 			'enabled_coming_soon_page' => $payload['enabled_coming_soon_page'] ?? $default['enabled_coming_soon_page'],
 			'coming_soon_page' => $payload['coming_soon_page'] ?? $default['coming_soon_page'],
 			'enabled_maintenance_page' => $payload['enabled_maintenance_page'] ?? $default['enabled_maintenance_page'],
@@ -303,7 +469,8 @@ class Settings extends AbstractAjaxHandler {
 			if ( ! empty( $keyword ) ) {
 				$args['s'] = $keyword;
 			}
-			if ( ! current_user_can( 'manage_options' ) ) {
+			// Anyone who cannot edit other people's posts only picks from their own.
+			if ( ! current_user_can( 'edit_others_posts' ) ) {
 				$args['author'] = get_current_user_id();
 			}
 		}
@@ -611,6 +778,27 @@ class Settings extends AbstractAjaxHandler {
 			$settings = [];
 		}
 
+		// Only the handler's own stored sub-pages may be deleted from here.
+		// Walk the saved tree once to collect the (id, slug) pairs that
+		// belong to this dashboard, so a crafted id or slug targeting an
+		// unrelated post cannot route through this endpoint.
+		$allowed_ids   = [];
+		$allowed_slugs = [];
+		$collect       = function ( $items ) use ( &$collect, &$allowed_ids, &$allowed_slugs ) {
+			foreach ( (array) $items as $item ) {
+				if ( isset( $item['page_id'] ) ) {
+					$allowed_ids[] = (int) $item['page_id'];
+				}
+				if ( isset( $item['slug'] ) ) {
+					$allowed_slugs[] = (string) $item['slug'];
+				}
+				if ( ! empty( $item['children'] ) ) {
+					$collect( $item['children'] );
+				}
+			}
+		};
+		$collect( $settings );
+
 		$remove_id   = $payload['page_id'] ?? null;
 		$remove_slug = $payload['slug'] ?? null;
 
@@ -620,11 +808,24 @@ class Settings extends AbstractAjaxHandler {
 
 		// Step 1: Delete the post if ID is provided
 		if ( $remove_id ) {
-			wp_delete_post( (int) $remove_id, true );
+			$target = (int) $remove_id;
+			if ( ! in_array( $target, $allowed_ids, true ) ) {
+				wp_send_json_error( __( 'That page is not a frontend dashboard sub-page.', 'ablocks' ) );
+			}
+			if ( ! current_user_can( 'delete_post', $target ) ) {
+				wp_send_json_error( __( 'You are not allowed to delete that page.', 'ablocks' ) );
+			}
+			wp_delete_post( $target, true );
+			$remove_id = $target;
 		} elseif ( $remove_slug ) {
-			// If only slug is provided, try to find the page
+			if ( ! in_array( (string) $remove_slug, $allowed_slugs, true ) ) {
+				wp_send_json_error( __( 'That page is not a frontend dashboard sub-page.', 'ablocks' ) );
+			}
 			$page = get_page_by_path( $remove_slug, OBJECT, 'page' );
 			if ( $page ) {
+				if ( ! in_array( (int) $page->ID, $allowed_ids, true ) || ! current_user_can( 'delete_post', $page->ID ) ) {
+					wp_send_json_error( __( 'You are not allowed to delete that page.', 'ablocks' ) );
+				}
 				$remove_id = $page->ID;
 				wp_delete_post( $remove_id, true );
 			}

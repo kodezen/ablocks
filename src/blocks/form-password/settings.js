@@ -40,13 +40,17 @@ export default function Settings( props ) {
 	useEffect( () => {
 		setAttributes( {
 			label:
-				passwordType === 'password' ? 'Password' : 'Confirm Password',
+				passwordType === 'password'
+					? __( 'Password', 'ablocks' )
+					: __( 'Confirm Password', 'ablocks' ),
 		} );
 	}, [ passwordType ] );
 	useEffect( () => {
 		setAttributes( {
 			label:
-				passwordType === 'password' ? 'Password' : 'Confirm Password',
+				passwordType === 'password'
+					? __( 'Password', 'ablocks' )
+					: __( 'Confirm Password', 'ablocks' ),
 			name: name !== 'confirm_password' ? 'password' : 'confirm_password',
 			passwordType:
 				name === 'confirm_password' ? 'confirm_password' : 'password',
@@ -110,11 +114,14 @@ export default function Settings( props ) {
 									label={ __( 'Password Type', 'ablocks' ) }
 									options={ [
 										{
-											label: 'Password',
+											label: __( 'Password', 'ablocks' ),
 											value: 'password',
 										},
 										{
-											label: 'Confirm Password',
+											label: __(
+												'Confirm Password',
+												'ablocks'
+											),
 											value: 'confirm_password',
 										},
 									] }

@@ -64,8 +64,16 @@ class Typography extends ControlBaseAbstract {
 		];
 	}
 
-	public static function get_css( $attribute_value, $property = '', $device = '', $attribute_global_name = '' ) {
-		global $ablocks_fonts;
+	/**
+	 * @param mixed  $attribute_value       Stored typography object.
+	 * @param string $property              Unused legacy argument.
+	 * @param string $device                Device suffix.
+	 * @param string $attribute_global_name Global typography id, if any.
+	 * @param bool   $expand_font_stack     Whether to turn the stored family into
+	 *                                      a full stack. The atomic compiler must
+	 *                                      pass false — see below.
+	 */
+	public static function get_css( $attribute_value, $property = '', $device = '', $attribute_global_name = '', $expand_font_stack = true ) {
 		$global_value = [];
 		if ( $attribute_global_name ) {
 			$global_typography = wp_list_pluck( \Ablocks\Helper::get_settings( 'global_typography', [] ), 'value', 'id' );
@@ -84,27 +92,40 @@ class Typography extends ControlBaseAbstract {
 		$add_prop = function( $prop, $local_val, $local_unit, $global_key, $css_var_name ) use ( $attribute_global_name, $global_value, &$css ) {
 			if ( ! empty( $global_value[ $global_key ] ) ) {
 				$css[ $prop ] = "var(--ablocks-{$attribute_global_name}-{$css_var_name})";
-			} elseif ( ! empty( $local_val ) ) {
+			} elseif ( \ABlocks\Helper::has_responsive_value( $local_val ) ) {
+				// A stored 0 is a real value (matches the editor's addProp()).
 				$css[ $prop ] = $local_unit ? $local_val . $local_unit : $local_val;
 			}
 		};
 
-		// Font family (special: also track font weights for enqueue)
+		// Font family. Output the CSS value only — font *discovery* is no longer
+		// done at render time. The set of fonts a page uses is collected from
+		// saved block attributes (FontCollector) and emitted by core via
+		// theme.json (CoreFontRegistry). See docs/FONT-MANAGEMENT-PLAN.md.
+		//
+		// The stored attribute is a bare family name (that name doubles as the
+		// download key), so FontStack turns it into a real stack — quoted, with a
+		// metric-adjusted fallback face and a generic tail derived from the font's
+		// own category. There is no per-block fallback field: `fontFallback` is
+		// read only so a value set through a filter still wins.
 		if ( ! empty( $global_value['fontFamily'] ) ) {
 			$css['font-family'] = "var(--ablocks-{$attribute_global_name}-font-family)";
 		} elseif ( ! empty( $value['fontFamily'] ) ) {
-			$font_family = $value['fontFamily'];
-			$font_weight = ! empty( $value['weight'] ) ? $value['weight'] : '400';
-			$css['font-family'] = $font_family;
-
-			if ( isset( $ablocks_fonts[ $font_family ] ) ) {
-				if ( ! in_array( $font_weight, $ablocks_fonts[ $font_family ], true ) ) {
-					$ablocks_fonts[ $font_family ][] = $font_weight;
-				}
-			} else {
-				$ablocks_fonts[ $font_family ] = [ $font_weight ];
+			// A stored family becomes a full stack everywhere EXCEPT the atomic
+			// compiler, whose declarations are hashed in JS at save time and
+			// again here at render time and must agree byte for byte. A stack
+			// cannot take part in that: it depends on the metrics table, the
+			// `font_metric_fallback` setting and the `ablocks/font_stack`
+			// filter, none of which the editor can see.
+			$family = $expand_font_stack
+				? \ABlocks\Classes\FontStack::build(
+					$value['fontFamily'],
+					isset( $value['fontFallback'] ) ? $value['fontFallback'] : ''
+				)
+				: $value['fontFamily'];
+			if ( '' !== $family ) {
+				$css['font-family'] = $family;
 			}
-			update_option( ABLOCKS_FONTS_SETTINGS_NAME, wp_json_encode( $ablocks_fonts ) );
 		}
 
 		// Desktop-only styles
@@ -126,11 +147,44 @@ class Typography extends ControlBaseAbstract {
 		foreach ( $map as $prop => $css_prop ) {
 			$local_val  = $value[ $prop . $device ] ?? '';
 			$local_unit = $value[ $prop . 'Unit' . $device ] ?? '';
+			// A custom breakpoint has no unit default, so a value set there
+			// without touching the unit compiled unitless. Cascade like the
+			// editor's unit selector does, else px. Native devices unchanged.
+			if ( '' === $local_unit && ! in_array( $device, [ '', 'Tablet', 'Mobile' ], true ) ) {
+				$local_unit = \ABlocks\Helper::get_responsive_value( (array) $attribute_value, $prop . 'Unit', $device );
+				if ( ! $local_unit ) {
+					$local_unit = 'px';
+				}
+			}
 			$global_key = $prop . $device;
 
 			$css_var_name = $css_prop . ( $device ? '-' . strtolower( $device ) : '' );
 
 			$add_prop( $css_prop, $local_val, $local_unit, $global_key, $css_var_name );
+		}
+
+		/*
+		 * Columns, direction and text stroke. Appended after the original
+		 * members so anything saved before these existed compiles byte-for-byte
+		 * as it did — for atomic blocks the style class is a hash of this
+		 * output. Desktop-only, like weight/transform/style/decoration above,
+		 * and with no global-typography equivalent to fall back to. Mirrors the
+		 * tail of typographyPairs() in src/blocks/atomic-shared/styles.js.
+		 */
+		if ( empty( $device ) ) {
+			if ( isset( $value['columns'] ) && '' !== $value['columns'] ) {
+				$css['column-count'] = $value['columns'];
+			}
+			if ( ! empty( $value['direction'] ) ) {
+				$css['direction'] = $value['direction'];
+			}
+			if ( isset( $value['strokeWidth'] ) && '' !== $value['strokeWidth'] ) {
+				$stroke_unit = ! empty( $value['strokeWidthUnit'] ) ? $value['strokeWidthUnit'] : 'px';
+				$css['-webkit-text-stroke-width'] = $value['strokeWidth'] . $stroke_unit;
+			}
+			if ( ! empty( $value['strokeColor'] ) ) {
+				$css['-webkit-text-stroke-color'] = $value['strokeColor'];
+			}
 		}
 
 		return $css;

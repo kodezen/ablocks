@@ -27,10 +27,13 @@ export const addTab = (
 	insertBlock( tabItemBlock, tabHeaders.length, clientId );
 
 	setAttributes( {
-		tabHeaders: [ ...tabHeaders, `New Tab` ],
+		tabHeaders: [ ...tabHeaders, __( 'New Tab', 'ablocks' ) ],
 		tabSubTitles: [
 			...tabSubTitles,
-			`New Subtitle Content: This tab provides general information about our company`,
+			__(
+				'New Subtitle Content: This tab provides general information about our company',
+				'ablocks'
+			),
 		],
 		tabActive: tabHeaders.length,
 	} );

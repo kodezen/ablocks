@@ -16,12 +16,6 @@
 .ablocks-block--search-bar.minimal .ablocks-block--search-form{
   gap: 0px !important;
 }
-.ablocks-block--search-form.both{
-  gap: 16px;
-}
-.ablocks-block--search-form.text{
-  gap: 16px;
-}
 
 .ablocks-block--search-input {
   width: 100%;
@@ -47,11 +41,10 @@ input[type="text"].ablocks-block--search-input-collapse{
   transition: width 0.4s cubic-bezier(0.4,0,0.2,1), opacity 0.3s;
 }
 
-.ablocks-block--search-input.both{
-  border-radius: 8px !important;
-}
+/* Round only the outer corners so the input and button read as one bar. */
+.ablocks-block--search-input.both,
 .ablocks-block--search-input.text{
-  border-radius: 8px !important;
+  border-radius: 8px 0 0 8px !important;
 }
 .ablocks-block--search-bar.minimal .ablocks-block--search-input.searchbar-input-left{
   border: 1px solid #DDDDDF;
@@ -83,11 +76,11 @@ input[type="text"].ablocks-block--search-input-collapse{
   display: none;
   text-align: center;
 }
-.ablocks-block--search-button.both{
-  border-radius: 8px;
+.ablocks-block--search-button.both,
+.ablocks-block--search-button.text{
+  border-radius: 0 8px 8px 0;
 }
 .ablocks-block--search-button.text{
-  border-radius: 8px;
   padding: 15px 22px;
 }
 .ablocks-block--search-bar.minimal .ablocks-block--search-button.searchbar-submit-left {

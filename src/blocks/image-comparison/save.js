@@ -3,6 +3,7 @@ import React from 'react';
 import SaveContainer from '@Components/block-container/save2';
 import metadata from './block.json';
 import classNames from 'classnames';
+import { __ } from '@wordpress/i18n';
 import './style.css';
 
 const propTypes = {};
@@ -46,12 +47,12 @@ export default function Save( props ) {
 					<img
 						className="ablocks-image-comparison__before-image"
 						src={ beforeImage }
-						alt="Before"
+						alt={ __( 'Before', 'ablocks' ) }
 					/>
 					<img
 						className="ablocks-image-comparison__after-image"
 						src={ afterImage }
-						alt="After"
+						alt={ __( 'After', 'ablocks' ) }
 					/>
 					<div className="ablocks-image-comparison__slider-line"></div>
 					{ beforeImage && afterImage && showHandle && (
@@ -73,7 +74,10 @@ export default function Save( props ) {
 						</div>
 					) }
 					<input
-						aria-label="Image comparison slider"
+						aria-label={ __(
+							'Image comparison slider',
+							'ablocks'
+						) }
 						type="range"
 						className={ classNames(
 							'ablocks-image-comparison__slider',

@@ -21,8 +21,6 @@ import {
 	getEnrollInfoHoverCSS,
 } from './styling';
 
-import './editor.scss';
-
 export default function Edit( props ) {
 	const { isSelected, attributes, setAttributes, clientId } = props;
 	const { block_id } = attributes;
@@ -62,13 +60,19 @@ export default function Edit( props ) {
 			return '';
 		}
 
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-enroll-form .academy-widget-enroll__continue a,
 			{{WRAPPER}} .academy-widget-enroll__continue .academy-btn,
 			{{WRAPPER}} .academy-enroll-form-shortcode__continue a`,
 			getStartButtonCss( attributes ),
 			getStartButtonCss( attributes, 'Tablet' ),
-			getStartButtonCss( attributes, 'Mobile' )
+			getStartButtonCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getStartButtonCss( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-enroll-form .academy-widget-enroll__continue a:hover,
@@ -76,7 +80,8 @@ export default function Edit( props ) {
 			{{WRAPPER}} .academy-enroll-form-shortcode__continue a:hover`,
 			getStartButtonHoverCss( attributes ),
 			getStartButtonHoverCss( attributes, 'Tablet' ),
-			getStartButtonHoverCss( attributes, 'Mobile' )
+			getStartButtonHoverCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getStartButtonHoverCss( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
@@ -90,7 +95,8 @@ export default function Edit( props ) {
 			{{WRAPPER}} .academy-widget-enroll__complete-form .academy-btn`,
 			getEnrollButtonCss( attributes ),
 			getEnrollButtonCss( attributes, 'Tablet' ),
-			getEnrollButtonCss( attributes, 'Mobile' )
+			getEnrollButtonCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getEnrollButtonCss( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-enroll-form .academy-widget-enroll__enroll-form button:hover,
@@ -103,32 +109,37 @@ export default function Edit( props ) {
 			{{WRAPPER}} .academy-widget-enroll__complete-form .academy-btn:hover`,
 			getEnrollButtonHoverCss( attributes, '' ),
 			getEnrollButtonHoverCss( attributes, 'Tablet' ),
-			getEnrollButtonHoverCss( attributes, 'Mobile' )
+			getEnrollButtonHoverCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getEnrollButtonHoverCss( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-enroll-form-shortcode__prerequisite .academy-shortcode-prerequisites-message`,
 			getMassageTitleCSS( attributes ),
 			getMassageTitleCSS( attributes, 'Tablet' ),
-			getMassageTitleCSS( attributes, 'Mobile' )
+			getMassageTitleCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getMassageTitleCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-enroll-form-shortcode__prerequisite`,
 			getModalCSS( attributes ),
 			getModalCSS( attributes, 'Tablet' ),
-			getModalCSS( attributes, 'Mobile' )
+			getModalCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getModalCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-enroll-form-shortcode__prerequisite .academy-shortcode-prerequisites-lists a`,
 			getModalListCSS( attributes ),
 			getModalListCSS( attributes, 'Tablet' ),
-			getModalListCSS( attributes, 'Mobile' )
+			getModalListCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getModalListCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-widget-enroll__prerequisites .academy-prerequisites-lists li a:hover`,
 			getModalListHoverCSS( attributes, '' ),
 			getModalListHoverCSS( attributes, 'Tablet' ),
-			getModalListHoverCSS( attributes, 'Mobile' )
+			getModalListHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getModalListHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-enroll-form-shortcode__price,
@@ -137,31 +148,36 @@ export default function Edit( props ) {
 			{{WRAPPER}} .academy-widget-enroll__head .academy-course-price ins`,
 			getPriceCSS( attributes, '' ),
 			getPriceCSS( attributes, 'Tablet' ),
-			getPriceCSS( attributes, 'Mobile' )
+			getPriceCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getPriceCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-widget-enroll__head .title`,
 			getPriceTitleCSS( attributes, '' ),
 			getPriceTitleCSS( attributes, 'Tablet' ),
-			getPriceTitleCSS( attributes, 'Mobile' )
+			getPriceTitleCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getPriceTitleCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-widget-enroll__head .title:hover`,
 			getPriceTitleHoverCSS( attributes, '' ),
 			getPriceTitleHoverCSS( attributes, 'Tablet' ),
-			getPriceTitleHoverCSS( attributes, 'Mobile' )
+			getPriceTitleHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getPriceTitleHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-widget-enroll__enrolled-info`,
 			getEnrollInfoCSS( attributes, '' ),
 			getEnrollInfoCSS( attributes, 'Tablet' ),
-			getEnrollInfoCSS( attributes, 'Mobile' )
+			getEnrollInfoCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getEnrollInfoCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-widget-enroll__enrolled-info:hover`,
 			getEnrollInfoHoverCSS( attributes, '' ),
 			getEnrollInfoHoverCSS( attributes, 'Tablet' ),
-			getEnrollInfoHoverCSS( attributes, 'Mobile' )
+			getEnrollInfoHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getEnrollInfoHoverCSS( attributes, device ) )
 		);
 
 		// eslint-disable-next-line

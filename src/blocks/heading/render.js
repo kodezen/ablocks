@@ -55,6 +55,18 @@ export default function Render( props ) {
 
 	const animationInstance = useRef( null );
 	useEffect( () => {
+		// Fully tear down the previous instance, including its
+		// visibilitychange listener, so it can't resume alongside the new one.
+		const destroyAnimation = () => {
+			const instance = animationInstance.current;
+			if ( instance?.destroy ) {
+				instance.destroy();
+			} else if ( instance?.stopRotation ) {
+				instance.stopRotation();
+			}
+			animationInstance.current = null;
+		};
+
 		const element = getRenderDomElement( `.ablocks-block-${ block_id } ` );
 
 		if ( element ) {
@@ -62,10 +74,7 @@ export default function Render( props ) {
 				'.ablocks-animated-text'
 			);
 
-			if ( animationInstance.current?.stopRotation ) {
-				animationInstance.current.stopRotation();
-				animationInstance.current = null;
-			}
+			destroyAnimation();
 
 			if ( ! isAnimated || ! animatedText ) {
 				return () => {};
@@ -131,15 +140,7 @@ export default function Render( props ) {
 			}
 		}
 
-		return () => {
-			if (
-				animationInstance.current &&
-				animationInstance.current.stopRotation
-			) {
-				animationInstance.current.stopRotation();
-				animationInstance.current = null;
-			}
-		};
+		return destroyAnimation;
 	}, [
 		block_id,
 		isAnimated,
@@ -163,8 +164,21 @@ export default function Render( props ) {
 		'Animated\nText\nare\nAwesome'
 	);
 
+	// These effects keep the animation settings, and the text remembered for
+	// each animation type, in step when the user changes them. Each acts only
+	// when its inputs differ from the values it last acted on: the saved
+	// attributes already agree on mount, a write there marks an untouched post
+	// as edited, and React re-runs mount effects in development, which a guard
+	// that only skips the first run does not survive.
+	const lastIsAnimated = useRef( isAnimated );
+	const lastAnimation = useRef( { animationType, animationStyle } );
+
 	// set attributes to default values if isAnimated is toggled
 	useEffect( () => {
+		if ( lastIsAnimated.current === isAnimated ) {
+			return;
+		}
+		lastIsAnimated.current = isAnimated;
 		if ( ! isAnimated ) {
 			setAttributes( {
 				animationType: 'highlighted',
@@ -231,11 +245,24 @@ export default function Render( props ) {
 		// Set the animatedText based on the animationStyle and animationType
 		if ( animationType === 'highlighted' ) {
 			setHighlightAnimationStyle( animationStyle );
+		} else if ( animationType === 'rotating' ) {
+			setRotatingAnimationStyle( animationStyle );
+		}
+
+		const last = lastAnimation.current;
+		if (
+			last.animationType === animationType &&
+			last.animationStyle === animationStyle
+		) {
+			return;
+		}
+		lastAnimation.current = { animationType, animationStyle };
+
+		if ( animationType === 'highlighted' ) {
 			setAttributes( {
 				animatedText: singleLineAnimationText,
 			} );
 		} else if ( animationType === 'rotating' ) {
-			setRotatingAnimationStyle( animationStyle );
 			setAttributes( {
 				animatedText: multiLineAnimationText,
 			} );
@@ -292,7 +319,13 @@ export default function Render( props ) {
 				<ABlocksToolbarAlignment
 					attributeValue={ alignment }
 					setAttributes={ setAttributes }
-					options={ TOOLBAR_ALIGNMENT_OPTIONS }
+					options={
+						isAnimated
+							? TOOLBAR_ALIGNMENT_OPTIONS.filter(
+									( option ) => option.align !== 'justify'
+							  )
+							: TOOLBAR_ALIGNMENT_OPTIONS
+					}
 				/>
 			</BlockControls>
 			<RenderContainer
@@ -315,7 +348,10 @@ export default function Render( props ) {
 							onChange={ ( heading ) =>
 								setAttributes( { heading } )
 							}
-							placeholder={ 'Enter your heading..' }
+							placeholder={ __(
+								'Enter your heading..',
+								'ablocks'
+							) }
 							context={ context }
 						/>
 					</a>
@@ -403,7 +439,10 @@ export default function Render( props ) {
 								onChange={ ( heading ) =>
 									setAttributes( { heading } )
 								}
-								placeholder={ 'Enter your heading..' }
+								placeholder={ __(
+									'Enter your heading..',
+									'ablocks'
+								) }
 								context={ context }
 							/>
 						) }

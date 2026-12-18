@@ -5,13 +5,15 @@ import { useInnerBlocksProps } from '@wordpress/block-editor';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { createBlock } from '@wordpress/blocks';
 import CustomToolbar from './toolbar';
+import { isVerticalDirection } from './helper';
 
 import './style.css';
 import './styles.scss';
 
 export default function Render( props ) {
 	const { attributes, setAttributes, clientId } = props;
-	const { block_id, marqueeSlideLength } = attributes;
+	const { block_id, marqueeSlideLength, marqueeDirection } = attributes;
+	const isVertical = isVerticalDirection( marqueeDirection );
 	const dispatch = useDispatch();
 	const marqueeRef = useRef( null );
 
@@ -56,14 +58,15 @@ export default function Render( props ) {
 				).filter( ( child ) => child.tagName.toLowerCase() === 'div' );
 				const itemCount = validChildren.length;
 
-				if ( itemCount > 3 ) {
+				// Up/Down scroll vertically in their own height-limited viewport.
+				if ( itemCount > 3 && ! isVertical ) {
 					marqueeInnerChild.style.overflowX = 'scroll';
 				} else {
 					marqueeInnerChild.style.overflowX = '';
 				}
 			}
 		}
-	}, [ innerBlocks ] );
+	}, [ innerBlocks, isVertical ] );
 
 	return (
 		<React.Fragment>
@@ -76,6 +79,7 @@ export default function Render( props ) {
 				<div
 					{ ...innerBlocksProps }
 					className="ablocks-block-marquee"
+					data-direction={ marqueeDirection }
 					ref={ marqueeRef }
 				>
 					<div className="ablocks-block-marquee__children">

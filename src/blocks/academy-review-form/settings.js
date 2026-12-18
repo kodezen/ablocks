@@ -82,7 +82,7 @@ export default function Settings( props ) {
 		  } ) )
 		: [];
 	courseOptions.unshift( {
-		label: 'Select a Course',
+		label: __( 'Select a Course', 'ablocks' ),
 		value: 0,
 	} );
 
@@ -108,7 +108,7 @@ export default function Settings( props ) {
 					<ABlocksPanelBody
 						title={ __(
 							'Average Rating Section',
-							'academy-blocks'
+							'ablocks'
 						) }
 						initialOpen={ false }
 					>
@@ -147,7 +147,7 @@ export default function Settings( props ) {
 							style={
 								<>
 									<ControlLabel
-										label="Color"
+										label={ __( 'Color', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -262,7 +262,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -324,7 +324,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Section Padding"
+							label={ __( 'Section Padding', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -337,7 +337,7 @@ export default function Settings( props ) {
 						/>
 					</ABlocksPanelBody>
 					<ABlocksPanelBody
-						title={ __( 'From Section' ) }
+						title={ __( 'From Section', 'ablocks' ) }
 						initialOpen={ false }
 					>
 						<ContentStyleTabs
@@ -359,7 +359,7 @@ export default function Settings( props ) {
 							style={
 								<>
 									<ControlLabel
-										label="Color"
+										label={ __( 'Color', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -421,7 +421,7 @@ export default function Settings( props ) {
 						/>
 					</ABlocksPanelBody>
 					<ABlocksPanelBody
-						title={ __( 'From Style' ) }
+						title={ __( 'From Style', 'ablocks' ) }
 						initialOpen={ false }
 					>
 						<ABlocksTypography
@@ -434,7 +434,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -496,7 +496,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Border"
+							label={ __( 'Border', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -507,7 +507,7 @@ export default function Settings( props ) {
 						/>
 					</ABlocksPanelBody>
 					<ABlocksPanelBody
-						title={ __( 'Form Button Style' ) }
+						title={ __( 'Form Button Style', 'ablocks' ) }
 						initialOpen={ false }
 					>
 						<ABlocksTypography
@@ -520,7 +520,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -582,7 +582,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Padding"
+							label={ __( 'Padding', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>

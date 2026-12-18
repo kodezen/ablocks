@@ -1,5 +1,6 @@
 const replaceCSSVariablesWithFallback = ( cssText ) => {
-	return cssText.replace( /var\(\s*--[\w-]+,\s*([^\)]+)\)/g, '$1' );
+	// Figma variable names can hold escaped slashes (`--Spacing\/60`).
+	return cssText.replace( /var\(\s*--[^,()]+,\s*([^\)]+)\)/g, '$1' );
 };
 
 const parseShadow = ( cssText, type ) => {
@@ -39,7 +40,7 @@ const parseShadow = ( cssText, type ) => {
 
 	// Split the values of the shadow (horizontal, vertical, blur, color etc.)
 	const values = shadow.match(
-		/(-?\d+px)|rgba?\([^)]+\)|#[0-9A-Fa-f]{3,8}/g
+		/(-?\d+(?:px)?(?=\s|$))|rgba?\([^)]+\)|#[0-9A-Fa-f]{3,8}/g
 	);
 
 	if ( ! values ) {
@@ -83,7 +84,7 @@ const parseCssForTypography = ( value ) => {
 const parseMarginPadding = ( cssText, styleType ) => {
 	cssText = replaceCSSVariablesWithFallback( cssText );
 	const styleRegex = new RegExp(
-		`${ styleType }(?:-(top|right|bottom|left))?\\s*:\\s*(\\d+)(px|em|rem|%)?`,
+		`${ styleType }(?:-(top|right|bottom|left))?\\s*:\\s*(\\d*\\.?\\d+)(px|em|rem|%)?`,
 		'g'
 	);
 	const styleValues = { top: null, right: null, bottom: null, left: null };
@@ -106,7 +107,7 @@ const parseMarginPadding = ( cssText, styleType ) => {
 			shorthand = cssText
 				.match(
 					new RegExp(
-						`\\b${ styleType }\\s*:\\s*(\\d+)(px|em|rem|%)?(\\s+\\d+(px|em|rem|%)?){0,3}`
+						`\\b${ styleType }\\s*:\\s*(\\d*\\.?\\d+)(px|em|rem|%)?(\\s+\\d*\\.?\\d+(px|em|rem|%)?){0,3}`
 					)
 				)[ 0 ]
 				.replace( new RegExp( `${ styleType }\\s*:\\s*` ), '' )
@@ -117,7 +118,7 @@ const parseMarginPadding = ( cssText, styleType ) => {
 	}
 
 	if ( shorthand.length ) {
-		const values = shorthand.map( ( v ) => `${ parseInt( v ) }` );
+		const values = shorthand.map( ( v ) => `${ parseFloat( v ) }` );
 		switch ( values.length ) {
 			case 1:
 				styleValues.top =
@@ -309,6 +310,137 @@ const parseBorderRadius = ( cssText ) => {
 	}
 
 	// If no border-radius found, return empty result
+	return result;
+};
+
+const AUTO_LAYOUT_VALUES = {
+	'flex-direction': [ 'row', 'column', 'row-reverse', 'column-reverse' ],
+	'justify-content': [
+		'flex-start',
+		'center',
+		'flex-end',
+		'space-between',
+		'space-around',
+		'space-evenly',
+	],
+	'align-items': [ 'flex-start', 'center', 'flex-end', 'stretch' ],
+	'flex-wrap': [ 'wrap', 'nowrap' ],
+};
+
+const parseLength = ( value ) => {
+	const match = String( value || '' )
+		.trim()
+		.match( /^(\d*\.?\d+)(px|%|em|rem|vw|vh)?$/i );
+	if ( ! match ) {
+		return null;
+	}
+	return {
+		value: parseFloat( match[ 1 ] ),
+		unit: ( match[ 2 ] || 'px' ).toLowerCase(),
+	};
+};
+
+/**
+ * Read the declarations of the frame that was copied.
+ *
+ * Figma's "Copy as CSS" gives a bare declaration list, while Dev Mode's
+ * "all layers" export gives one rule per layer. Only the first rule belongs to
+ * the copied frame; the rest are its children, so they must not leak into it.
+ *
+ * @param {string} cssText Clipboard text.
+ * @return {Object} Lower-cased property => value, last declaration wins.
+ */
+const getFrameDeclarations = ( cssText ) => {
+	const text = replaceCSSVariablesWithFallback(
+		String( cssText || '' )
+	).replace( /\/\*[^*]*\*+([^/*][^*]*\*+)*\//g, '' );
+	const body = text.includes( '{' )
+		? text.split( '{' )[ 1 ].split( '}' )[ 0 ]
+		: text;
+
+	const declarations = {};
+	body.split( ';' ).forEach( ( line ) => {
+		const index = line.indexOf( ':' );
+		if ( index === -1 ) {
+			return;
+		}
+		const property = line.slice( 0, index ).trim().toLowerCase();
+		const value = line
+			.slice( index + 1 )
+			.trim()
+			.toLowerCase();
+		if ( property && value ) {
+			declarations[ property ] = value;
+		}
+	} );
+	return declarations;
+};
+
+/**
+ * Parse a Figma frame's CSS into Auto Layout, size constraints and padding.
+ *
+ * `ignoreAutoLayout` drops the Auto Layout (direction, alignment, wrap, gap)
+ * and the frame's fixed size, keeping only the padding, so the content can be
+ * brought in without Figma's layout overriding the container's own.
+ *
+ * @param {string}  cssText                  Clipboard text.
+ * @param {Object}  options                  Options.
+ * @param {boolean} options.ignoreAutoLayout Skip Auto Layout and constraints.
+ * @return {{layout: Object|null, size: Object|null, padding: Object|null, hasAutoLayout: boolean}} Parsed groups (null when absent or ignored), and whether the frame uses Auto Layout even when it was ignored.
+ */
+export const parseAutoLayout = (
+	cssText,
+	{ ignoreAutoLayout = false } = {}
+) => {
+	const declarations = getFrameDeclarations( cssText );
+	const hasAutoLayout = /^(inline-)?flex$/.test( declarations.display || '' );
+	const result = { layout: null, size: null, padding: null, hasAutoLayout };
+
+	const paddingText = Object.keys( declarations )
+		.filter( ( property ) =>
+			/^padding(-(top|right|bottom|left))?$/.test( property )
+		)
+		.map( ( property ) => `${ property }: ${ declarations[ property ] };` )
+		.join( ' ' );
+	const padding = parseMarginPadding( paddingText, 'padding' );
+	if ( padding?.unit ) {
+		result.padding = padding;
+	}
+
+	if ( ignoreAutoLayout ) {
+		return result;
+	}
+
+	if ( hasAutoLayout ) {
+		// CSS shorthand order is `gap: <row> <column>`.
+		const [ rowGap, columnGap = rowGap ] = ( declarations.gap || '' ).split(
+			/\s+/
+		);
+		// A flex frame with no direction is a row, which is CSS's default.
+		result.layout = {
+			'flex-direction': 'row',
+			rowGap: parseLength( declarations[ 'row-gap' ] || rowGap ),
+			columnGap: parseLength( declarations[ 'column-gap' ] || columnGap ),
+		};
+		Object.keys( AUTO_LAYOUT_VALUES ).forEach( ( property ) => {
+			if (
+				AUTO_LAYOUT_VALUES[ property ].includes(
+					declarations[ property ]
+				)
+			) {
+				result.layout[ property ] = declarations[ property ];
+			}
+		} );
+	}
+
+	const width = parseLength( declarations.width );
+	const minHeight = parseLength(
+		declarations.height || declarations[ 'min-height' ]
+	);
+	if ( width || minHeight ) {
+		result.size = { width, minHeight };
+	}
+
 	return result;
 };
 

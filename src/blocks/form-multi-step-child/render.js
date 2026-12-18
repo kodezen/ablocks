@@ -8,35 +8,30 @@ import {
 import { TOOLBAR_ALIGNMENT_OPTIONS } from './helper';
 import ABlocksToolbarAlignment from '@Toolbar/alignment';
 import metadata from './block.json';
+import { FORM_ALLOWED_BLOCKS } from '../form-builder/allowed-blocks';
+import { useSelect } from '@wordpress/data';
+import { useMultiStepEditor } from '../form-multi-step/editor-context';
 
 export default function Render( props ) {
-	const { attributes, setAttributes } = props;
+	const { attributes, setAttributes, clientId } = props;
 	const { block_id, alignment } = attributes;
-	// Separate inner blocks for form input and form textarea
-	const allowedBlocks = [
-		'ablocks/form-input',
-		'ablocks/form-password',
-		'ablocks/form-email',
-		'ablocks/form-textarea',
-		'ablocks/form-checkbox',
-		'ablocks/form-select',
-		'ablocks/form-radio',
-		'ablocks/heading',
-		'ablocks/paragraph',
-		'ablocks/icon',
-		'ablocks/image',
-		'ablocks/divider',
-		'ablocks/form-hidden',
-		'ablocks/form-rating',
-		'ablocks/form-datepicker',
-		'ablocks/form-upload',
-		'ablocks/form-timepicker',
-	];
+	// The parent Multi-Step block decides which step the canvas shows
+	// (editor-only state); hidden steps stay mounted, so nothing is lost.
+	const { activeStep } = useMultiStepEditor();
+	const stepIndex = useSelect(
+		( select ) => select( 'core/block-editor' ).getBlockIndex( clientId ),
+		[ clientId ]
+	);
 	const innerBlockProps = useInnerBlocksProps(
-		{ className: 'ablocks-form-multi-step-child' },
+		{
+			className:
+				stepIndex === activeStep
+					? 'ablocks-form-multi-step-child ablocks-form-multi-step-child--active'
+					: 'ablocks-form-multi-step-child',
+		},
 		{
 			renderAppender: InnerBlocks.ButtonBlockAppender,
-			allowedBlocks,
+			allowedBlocks: FORM_ALLOWED_BLOCKS,
 		}
 	);
 

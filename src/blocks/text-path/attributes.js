@@ -3,6 +3,7 @@ import { getAttribute as alignmentAttributes } from '@Controls/alignment/helper'
 import { getAttribute as getLinkAttributes } from '@Controls/link-control/helper';
 import { getAttribute as typographyAttributes } from '@Controls/typography/helper';
 import { getAttribute as textShadowAttributes } from '@Controls/textShadow/helper';
+import { __ } from '@wordpress/i18n';
 
 const attributes = {
 	block_id: {
@@ -15,7 +16,7 @@ const attributes = {
 	},
 	text: {
 		type: 'string',
-		default: 'Add Your Curvy Text Here',
+		default: __( 'Add Your Curvy Text Here', 'ablocks' ),
 	},
 	pathType: {
 		type: 'string',

@@ -134,6 +134,14 @@ $attributes = array_merge(
 		'defaultValue' => 30,
 	]),
 	Range::get_attribute( [
+		'attributeName' => 'iconGap',
+		'attributeObjectKey' => 'value',
+		'isResponsive' => true,
+		'hasUnit' => true,
+		'unitDefaultValue' => 'px',
+		'copyStyle' => true,
+	] ),
+	Range::get_attribute( [
 		'attributeName' => 'iconRotate',
 		'isResponsive' => false,
 		'defaultValue' => 0,

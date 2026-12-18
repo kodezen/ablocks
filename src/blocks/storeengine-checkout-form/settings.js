@@ -63,7 +63,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -104,7 +104,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -137,7 +137,7 @@ export default function Settings( props ) {
 						title={ __( 'Input Style', 'ablocks' ) }
 					>
 						<ControlLabel
-							label="Padding"
+							label={ __( 'Padding', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -150,7 +150,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Border"
+							label={ __( 'Border', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -162,7 +162,7 @@ export default function Settings( props ) {
 					</ABlocksPanelBody>
 					<ABlocksPanelBody
 						initialOpen={ false }
-						title={ __( 'Select Style', ' ablocks' ) }
+						title={ __( 'Select Style', 'ablocks' ) }
 					>
 						<ABlocksTypography
 							label={ __( 'Typography', 'ablocks' ) }
@@ -174,7 +174,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -221,7 +221,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Padding"
+							label={ __( 'Padding', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -233,7 +233,7 @@ export default function Settings( props ) {
 							setAttributes={ setAttributes }
 						/>
 						<ControlLabel
-							label="Border"
+							label={ __( 'Border', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -260,7 +260,7 @@ export default function Settings( props ) {
 
 					<ABlocksPanelBody
 						initialOpen={ false }
-						title={ __( 'Button Style', ' ablocks' ) }
+						title={ __( 'Button Style', 'ablocks' ) }
 					>
 						<ABlocksTypography
 							label={ __( 'Typography', 'ablocks' ) }
@@ -272,7 +272,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>

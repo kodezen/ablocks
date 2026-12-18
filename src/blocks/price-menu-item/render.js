@@ -4,19 +4,25 @@ import GetDeviceType from '@Utils/get-device-type';
 import RenderChildContainer from '@Components/block-container/childRender';
 import { useSelect } from '@wordpress/data';
 import RenderIcon from '@Controls/icon-upload/render-icon';
-import { useBlockProps, BlockControls } from '@wordpress/block-editor';
+import { BlockControls } from '@wordpress/block-editor';
 import AblocksRichText from '@Components/rich-text';
+import { getUsedPlacements, getSlotClassName } from './placement';
 const propTypes = {};
 
-const DividerComp = ( { allowDivider, dividerType } ) => {
+const DividerComp = ( { allowDivider, dividerType, slotClassName = '' } ) => {
+	const slotClass = slotClassName ? slotClassName + ' ' : '';
 	if ( allowDivider ) {
 		if ( dividerType === 'mask-style' ) {
 			return (
-				<div className=" ablocks-divider ablocks-price-menu-divider__pattern-mask "></div>
+				<div
+					className={ ` ablocks-divider ablocks-price-menu-divider__pattern-mask ${ slotClass }` }
+				></div>
 			);
 		}
 		return (
-			<div className=" ablocks-divider ablocks-price-menu-divider__pattern-css "></div>
+			<div
+				className={ ` ablocks-divider ablocks-price-menu-divider__pattern-css ${ slotClass }` }
+			></div>
 		);
 	}
 };
@@ -41,7 +47,6 @@ export default function Render( props ) {
 		color,
 		weight,
 	} = attributes;
-	const blockProps = useBlockProps();
 	const newDevice = GetDeviceType();
 
 	useEffect( () => {
@@ -70,6 +75,29 @@ export default function Render( props ) {
 		}
 	}, [ dividerPatternUrl ] );
 
+	// Mirrors save.js: one slot per placement used on some device.
+	const dividerSlots = getUsedPlacements( placeDivider );
+	const priceSlots = getUsedPlacements( placePrice );
+	const renderDivider = ( slot ) =>
+		dividerSlots.includes( slot ) ? (
+			<DividerComp
+				allowDivider={ allowDivider }
+				dividerType={ dividerType }
+				slotClassName={
+					dividerSlots.length > 1
+						? getSlotClassName( 'divider', slot )
+						: ''
+				}
+			/>
+		) : null;
+	const priceClassName = ( slot ) =>
+		priceSlots.length > 1
+			? `ablocks-price-menu-item-price ${ getSlotClassName(
+					'price',
+					slot
+			  ) }`
+			: 'ablocks-price-menu-item-price';
+
 	return (
 		<React.Fragment>
 			<BlockControls></BlockControls>
@@ -90,7 +118,6 @@ export default function Render( props ) {
 					<div className="ablocks-price-menu-item-details">
 						<div className="ablocks-price-menu-item-details-brief">
 							<AblocksRichText
-								{ ...blockProps }
 								tagName={ titleTag }
 								identifier={ 'title' }
 								value={ attributes.title }
@@ -103,38 +130,24 @@ export default function Render( props ) {
 									setAttributes( { title } )
 								}
 							/>
-							{ placeDivider === 'near title' ? (
-								<DividerComp
-									allowDivider={ allowDivider }
-									dividerType={ dividerType }
-								/>
-							) : null }
-							{ placePrice === 'right' ? (
+							{ renderDivider( 'near title' ) }
+							{ priceSlots.includes( 'right' ) ? (
 								<AblocksRichText
-									{ ...blockProps }
 									tagName={ priceTag }
 									identifier={ 'price' }
 									value={ attributes.price }
 									withoutInteractiveFormatting={ true }
 									placeholder={ attributes.price }
-									className={
-										'ablocks-price-menu-item-price'
-									}
+									className={ priceClassName( 'right' ) }
 									onChange={ ( price ) =>
 										setAttributes( { price } )
 									}
 								/>
 							) : null }
 						</div>
-						{ placeDivider === 'under title' ? (
-							<DividerComp
-								allowDivider={ allowDivider }
-								dividerType={ dividerType }
-							/>
-						) : null }
+						{ renderDivider( 'under title' ) }
 						{ allowDescription && (
 							<AblocksRichText
-								{ ...blockProps }
 								tagName={ descriptionTag }
 								identifier={ 'description' }
 								value={ attributes.description }
@@ -148,21 +161,15 @@ export default function Render( props ) {
 								}
 							/>
 						) }
-						{ placeDivider === 'under des' ? (
-							<DividerComp
-								allowDivider={ allowDivider }
-								dividerType={ dividerType }
-							/>
-						) : null }
-						{ placePrice === 'bottom' ? (
+						{ renderDivider( 'under des' ) }
+						{ priceSlots.includes( 'bottom' ) ? (
 							<AblocksRichText
-								{ ...blockProps }
 								tagName={ priceTag }
 								identifier={ 'price' }
 								value={ attributes.price }
 								withoutInteractiveFormatting={ true }
 								placeholder={ attributes.price }
-								className={ 'ablocks-price-menu-item-price' }
+								className={ priceClassName( 'bottom' ) }
 								onChange={ ( price ) =>
 									setAttributes( { price } )
 								}

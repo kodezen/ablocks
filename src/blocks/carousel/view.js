@@ -1,15 +1,18 @@
 import ablocksCarousel from './carousel';
-// Function to initialize ABlocksCounter for each .ablocks-block--counter element
+import initOnce from '@Utils/init-once';
+
+// Initialize each carousel once per element.
 function ABlocksCarouselInit() {
-	const counterElements = document.querySelectorAll(
-		'.ablocks-block--carousel'
+	initOnce(
+		document.querySelectorAll( '.ablocks-block--carousel' ),
+		( element ) => {
+			ablocksCarousel( element, true );
+		},
+		'ablocksCarouselInit'
 	);
-	counterElements.forEach( ( element ) => {
-		ablocksCarousel( element, true );
-	} );
 }
 
-// Initialize counters when the DOM is fully loaded
+// Initialize when the DOM is fully loaded
 document.addEventListener( 'DOMContentLoaded', () => {
 	ABlocksCarouselInit();
 } );

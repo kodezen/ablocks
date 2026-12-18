@@ -5,10 +5,11 @@ import metadata from './block.json';
 import { isEnabledBlock } from '@Utils/helper';
 import deprecatedSave from './deprecated/save';
 import deprecatedMetadata from './deprecated/block.json';
+import { __ } from '@wordpress/i18n';
 
 if ( isEnabledBlock( metadata.name ) ) {
 	registerBlockType( metadata.name, {
-		title: 'Image Scroll',
+		title: __( 'Image Scroll', 'ablocks' ),
 		attributes: metadata.attributes,
 		icon: <span className="ablocks-icon ablocks-icon--image-scroll"></span>,
 		edit: Edit,

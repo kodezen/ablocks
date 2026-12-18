@@ -15,14 +15,15 @@ class EmailTemplate extends AbstractAjaxHandler {
 		$this->actions = [
 			'get_templates'      => [
 				'callback' => [ $this, 'get_templates' ],
-				'capability' => 'manage_options',
+				'capability' => 'ablocks_manage_forms',
 				'fields' => [
 					'email_template_id' => 'string',
+					'isSubscription' => 'boolean',
 				]
 			],
 			'update_template'      => [
 				'callback' => [ $this, 'update_template' ],
-				'capability' => 'manage_options',
+				'capability' => 'ablocks_manage_forms',
 				'fields' => [
 					'from' => 'string',
 					'email_template_id' => 'string',
@@ -40,7 +41,7 @@ class EmailTemplate extends AbstractAjaxHandler {
 			],
 			'delete_template'      => [
 				'callback' => [ $this, 'delete_template' ],
-				'capability' => 'manage_options',
+				'capability' => 'ablocks_manage_forms',
 				'fields' => [
 					'email_template_id' => 'string',
 					'slug'     => 'string',
@@ -48,7 +49,7 @@ class EmailTemplate extends AbstractAjaxHandler {
 			],
 			'remove_templates'      => [
 				'callback' => [ $this, 'remove_templates' ],
-				'capability' => 'manage_options',
+				'capability' => 'ablocks_manage_forms',
 				'fields' => [
 					'email_template_id' => 'string',
 				]
@@ -58,10 +59,11 @@ class EmailTemplate extends AbstractAjaxHandler {
 
 	public function get_templates( array $payload ) : void {
 		$email_template_id = $payload['email_template_id'] ?? '';
+		$isSubscription = boolval( $payload['isSubscription'] ?? false );
 		try {
 			wp_send_json_success(
 				EmailTemplateModel::ins( $email_template_id )
-					->get_templates()
+					->get_templates( $isSubscription )
 			);
 		} catch ( Exception $e ) {
 			wp_send_json_error(
@@ -103,6 +105,12 @@ class EmailTemplate extends AbstractAjaxHandler {
 
 	public function remove_templates( array $payload ) : void {
 		$email_template_id = $payload['email_template_id'] ?? '';
+		// Keep the delete scoped to form-builder template options. Without
+		// this guard the client could name any site option and have it
+		// removed.
+		if ( ! EmailTemplateModel::is_valid_id( (string) $email_template_id ) ) {
+			wp_send_json_error( __( 'Invalid email template id.', 'ablocks' ) );
+		}
 		delete_option( $email_template_id );
 		wp_send_json_success( [
 			'message' => __( 'Templates deleted.', 'ablocks' )

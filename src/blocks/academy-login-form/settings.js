@@ -69,74 +69,74 @@ export default function Settings( props ) {
 							content={
 								<>
 									<ABlocksTextControl
-										label="Form Title"
+										label={ __( 'Form Title', 'ablocks' ) }
 										attributeValue={ form_title }
 										setAttributes={ setAttributes }
 										attributeName="form_title"
 									/>
 									<ABlocksTextControl
-										label="Username Label"
+										label={ __( 'Username Label', 'ablocks' ) }
 										attributeValue={ username_label }
 										setAttributes={ setAttributes }
 										attributeName="username_label"
 									/>
 									<ABlocksTextControl
-										label="Username Placeholder"
+										label={ __( 'Username Placeholder', 'ablocks' ) }
 										attributeValue={ username_placeholder }
 										setAttributes={ setAttributes }
 										attributeName="username_placeholder"
 									/>
 									<ABlocksTextControl
-										label="Password Label"
+										label={ __( 'Password Label', 'ablocks' ) }
 										attributeValue={ password_label }
 										setAttributes={ setAttributes }
 										attributeName="password_label"
 									/>
 									<ABlocksTextControl
-										label="Password Placeholder"
+										label={ __( 'Password Placeholder', 'ablocks' ) }
 										attributeValue={ password_placeholder }
 										setAttributes={ setAttributes }
 										attributeName="password_placeholder"
 									/>
 									<ABlocksTextControl
-										label="Remember Label"
+										label={ __( 'Remember Label', 'ablocks' ) }
 										attributeValue={ remember_label }
 										setAttributes={ setAttributes }
 										attributeName="remember_label"
 									/>
 									<ABlocksTextControl
-										label="Login Button Label"
+										label={ __( 'Login Button Label', 'ablocks' ) }
 										attributeValue={ login_button_label }
 										setAttributes={ setAttributes }
 										attributeName="login_button_label"
 									/>
 									<ABlocksTextControl
-										label="Reset Password Label"
+										label={ __( 'Reset Password Label', 'ablocks' ) }
 										attributeValue={ reset_password_label }
 										setAttributes={ setAttributes }
 										attributeName="reset_password_label"
 									/>
 									<ABlocksTextControl
-										label="Student Register Url"
+										label={ __( 'Student Register Url', 'ablocks' ) }
 										attributeValue={ student_register_url }
 										setAttributes={ setAttributes }
 										attributeName="student_register_url"
 									/>
 									<ABlocksTextControl
-										label="Login Redirect Url"
+										label={ __( 'Login Redirect Url', 'ablocks' ) }
 										attributeValue={ login_redirect_url }
 										setAttributes={ setAttributes }
 										attributeName="login_redirect_url"
 									/>
 									<ABlocksTextControl
-										label="Logout Redirect Url"
+										label={ __( 'Logout Redirect Url', 'ablocks' ) }
 										attributeValue={ logout_redirect_url }
 										setAttributes={ setAttributes }
 										attributeName="logout_redirect_url"
 									/>
 									<ABlocksToggleControl
 										isResponsive={ false }
-										label="Show Logged in Message"
+										label={ __( 'Show Logged in Message', 'ablocks' ) }
 										attributeValue={
 											show_logged_in_message
 										}
@@ -305,7 +305,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Padding"
+							label={ __( 'Padding', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -318,7 +318,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Border"
+							label={ __( 'Border', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>

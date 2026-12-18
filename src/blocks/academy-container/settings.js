@@ -51,17 +51,17 @@ export default function Settings( props ) {
 						setAttributes={ setAttributes }
 						options={ [
 							{
-								label: 'left',
+								label: __( 'left', 'ablocks' ),
 								value: 'left',
 								icon: 'arrow-left',
 							},
 							{
-								label: 'none',
+								label: __( 'none', 'ablocks' ),
 								value: 'none',
 								icon: 'wrap',
 							},
 							{
-								label: 'right',
+								label: __( 'right', 'ablocks' ),
 								value: 'right',
 								icon: 'arrow-right',
 							},

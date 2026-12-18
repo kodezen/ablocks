@@ -56,18 +56,27 @@ export default function Edit( props ) {
 			return '';
 		}
 
+		// Custom-breakpoint overrides (e.g. a 1024px device). Only the v2 generator
+		// emits them; the legacy one has no custom-breakpoint output.
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}',
 			getWrapperCSS( attributes ),
 			getWrapperCSS( attributes, 'Tablet' ),
-			getWrapperCSS( attributes, 'Mobile' )
+			getWrapperCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getWrapperCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-heading-text',
 			getHeadingTextCSS( attributes ),
 			getHeadingTextCSS( attributes, 'Tablet' ),
-			getHeadingTextCSS( attributes, 'Mobile' )
+			getHeadingTextCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getHeadingTextCSS( attributes, device ) )
 		);
 		const desktopHeadingatagStyles = getHeadingatagCSS( attributes );
 
@@ -81,20 +90,27 @@ export default function Edit( props ) {
 				'{{WRAPPER}} .ablocks-animated-text path',
 				getSvgPathCSS( attributes ),
 				getSvgPathCSS( attributes, 'Tablet' ),
-				getSvgPathCSS( attributes, 'Mobile' )
+				getSvgPathCSS( attributes, 'Mobile' ),
+				customStyles( ( device ) => getSvgPathCSS( attributes, device ) )
 			);
 
 			cssGenerator.addClassStyles(
 				'{{WRAPPER}} .ablocks-animated-text',
 				getHeadingGeneralCSS( attributes ),
 				getHeadingGeneralCSS( attributes, 'Tablet' ),
-				getHeadingGeneralCSS( attributes, 'Mobile' )
+				getHeadingGeneralCSS( attributes, 'Mobile' ),
+				customStyles( ( device ) =>
+					getHeadingGeneralCSS( attributes, device )
+				)
 			);
 			cssGenerator.addClassStyles(
 				'{{WRAPPER}} .ablocks-animated-text-wrapper',
 				getHeadingAnimatedCSS( attributes ),
 				getHeadingAnimatedCSS( attributes, 'Tablet' ),
-				getHeadingAnimatedCSS( attributes, 'Mobile' )
+				getHeadingAnimatedCSS( attributes, 'Mobile' ),
+				customStyles( ( device ) =>
+					getHeadingAnimatedCSS( attributes, device )
+				)
 			);
 		}
 

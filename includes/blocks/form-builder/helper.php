@@ -1,7 +1,6 @@
 <?php
 namespace ABlocks\Blocks\FormBuilder;
 
-
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }

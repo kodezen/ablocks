@@ -1,5 +1,5 @@
-import { makeRequest, ablocks_nonce } from './../view-helper';
-
+import FetchAPI from '@Utils/fetch-api';
+import { validateFields as validateFormFields } from './field-validation';
 class FormBuilder {
 	constructor( element ) {
 		this.form = element?.querySelector( 'form.ablocks-form-builder' );
@@ -9,15 +9,12 @@ class FormBuilder {
 			'.ablocks-form-builder__submit-button'
 		);
 		this.submitButton = this.form.querySelector( 'button[type="submit"]' );
-		this.submitButtonText = this.submitButton?.innerText;
-
+		this.submitButtonContent = this.submitButton?.innerHTML;
+		this.isSubmitting = false;
 		this.init();
 	}
 
 	init() {
-		this.form
-			.querySelector( 'input[name="security"]' )
-			.setAttribute( 'value', ablocks_nonce );
 		this.feedbackContainer = this.formParent.querySelector(
 			'.ablocks-block--form-builder__feedback-message'
 		);
@@ -27,32 +24,80 @@ class FormBuilder {
 	}
 	async handleSubmit( event ) {
 		event.preventDefault();
+		this.submitButton = this.form.querySelector( 'button[type="submit"]' );
+		this.submitButtonContent = this.submitButton?.innerHTML;
+		if ( ! this.submitButton ) {
+			return;
+		}
+		// 🚫 Prevent multiple submissions
+		if ( this.isSubmitting ) {
+			return;
+		}
+
+		this.isSubmitting = true;
+		this.submitButton.disabled = true;
+
 		const hasError = this.validateFields();
 
 		if ( ! hasError ) {
-			const multistepForm = this.form?.querySelector(
-				'.ablocks-block--form-multi-step'
-			);
-			if ( ! multistepForm ) {
-				this.setLoadingState( true );
-			}
-			const formData = new FormData( this.form );
-			const data = Object.fromEntries( formData );
-			this.collectCheckedOptionsText( formData );
-
 			try {
-				const response = await makeRequest( formData );
-				if ( response ) {
-					this.handleResponse( response );
+				this.setLoadingState( true );
+
+				const formData = new FormData( this.form );
+
+				this.collectCheckedOptionsText( formData );
+
+				const formType = formData
+					.get( 'action' )
+					.replace( 'ablocks/form_builder_', '' )
+					.replace( '_handler', '' );
+
+				formData.delete( 'security' );
+				formData.delete( 'action' );
+
+				const cleanedFormData = new FormData();
+				const fieldCounts = {};
+
+				for ( const [ key, value ] of formData.entries() ) {
+					if ( key.endsWith( '[]' ) ) {
+						const baseName = key.slice( 0, -2 );
+						const index = fieldCounts[ baseName ] || 0;
+
+						cleanedFormData.append(
+							`${ baseName }[${ index }]`,
+							value
+						);
+						fieldCounts[ baseName ] = index + 1;
+					} else if ( ! cleanedFormData.has( key ) ) {
+						cleanedFormData.append( key, value );
+					}
 				}
-			} catch ( error ) {
-				this.showFeedbackMessage(
-					'An error occurred. Please try again.',
-					'error'
+
+				const response = await FetchAPI.post(
+					window.ABlocksGlobal?.namespace +
+						`form-builder/${ formType }`,
+					cleanedFormData
 				);
+
+				this.handleResponse( response );
+			} catch ( error ) {
+				if ( error.response ) {
+					this.handleResponse( error.response );
+				} else {
+					this.showFeedbackMessage(
+						'An error occurred. Please try again.',
+						'error'
+					);
+				}
 			} finally {
 				this.setLoadingState( false );
+				this.isSubmitting = false;
+				this.submitButton.disabled = false;
 			}
+		} else {
+			// validation failed → unlock
+			this.isSubmitting = false;
+			this.submitButton.disabled = false;
 		}
 	}
 
@@ -86,81 +131,10 @@ class FormBuilder {
 	}
 
 	validateFields() {
-		let hasError = false;
-		const fields = this.form.querySelectorAll(
-			'.ablocks-form-builder__field'
+		const invalidFields = validateFormFields( this.form, ( message ) =>
+			this.showFeedbackMessage( message, 'error' )
 		);
-
-		fields.forEach( ( field ) => {
-			const isRequired = field.getAttribute( 'data-required' ) === 'true';
-			const input = field.querySelector( 'input, textarea' );
-			const select = field.querySelector( 'select' );
-			const checkbox = field.querySelector( 'input[type="checkbox"]' );
-			const radio = field.querySelector( 'input[type="radio"]' );
-			const isCheckboxGroup = field.querySelectorAll(
-				'.ablocks-form-builder__radio-option'
-			);
-			const radioButtonChecked = field.querySelector(
-				'input[type="radio"]:checked'
-			);
-			let isValid = true;
-			if ( isCheckboxGroup?.length >= 1 ) {
-				const minimumValue = parseInt(
-					field?.getAttribute( 'data-minimum-value' )
-				);
-				const maximumValue = parseInt(
-					field?.getAttribute( 'data-maximum-value' )
-				);
-				const checkedCount = Array.from( isCheckboxGroup ).filter(
-					( option ) => option.classList.contains( 'checked' )
-				).length;
-
-				if ( minimumValue > checkedCount && isRequired ) {
-					this.showFeedbackMessage(
-						`At Least Select ${ minimumValue } Value`,
-						'error'
-					);
-					isValid = false;
-				} else if ( maximumValue < checkedCount && isRequired ) {
-					isValid = false;
-					this.showFeedbackMessage(
-						`Never Select More Than ${ maximumValue } Value`,
-						'error'
-					);
-				} else if ( isRequired && checkedCount < 1 ) {
-					this.showFeedbackMessage(
-						`Checkbox Field Are Required`,
-						'error'
-					);
-					isValid = false;
-				}
-			}
-
-			// Field validation
-			if ( isRequired ) {
-				if (
-					checkbox &&
-					isCheckboxGroup.length === 0 &&
-					! checkbox.checked
-				) {
-					// Only validate single checkbox, not checkbox groups
-					isValid = false;
-				} else if ( radio && ! radioButtonChecked ) {
-					isValid = false;
-				} else if ( input && input.value.trim() === '' ) {
-					isValid = false;
-				} else if ( select && select.value === '' ) {
-					isValid = false;
-				}
-			}
-
-			field.classList.toggle( 'error-msg', ! isValid );
-			if ( ! isValid ) {
-				hasError = true;
-			}
-		} );
-
-		return hasError;
+		return invalidFields.length > 0;
 	}
 
 	// Collect text of checked options for checkboxes and radio buttons
@@ -208,19 +182,26 @@ class FormBuilder {
 		} );
 	}
 	setLoadingState( isLoading ) {
-		// Store the button height before making changes
-		if ( ! this.originalButtonHeight && this.submitButton ) {
-			this.originalButtonHeight = this.submitButton.offsetHeight;
+		if ( ! this.submitButton ) {
+			return;
 		}
-
 		if ( isLoading ) {
-			this.submitButton.innerText = ''; // Clear the text
+			// Emptying the button would collapse it to its padding, so pin
+			// the size it has now. Measured on every submit (not cached once)
+			// so a resize or another breakpoint between submits is respected.
+			this.submitButton.style.width = `${ this.submitButton.offsetWidth }px`;
+			this.submitButton.style.height = `${ this.submitButton.offsetHeight }px`;
+			this.submitButton.disabled = true;
+			this.submitButton.innerHTML = ''; // Clear the text and icon
 			this.submitButton.classList.add( 'loading' );
-			this.submitButton.style.height = `${ this.originalButtonHeight }px`; // Set the height explicitly
+			this.submitButton.setAttribute( 'aria-busy', 'true' );
 		} else {
-			this.submitButton.innerText = this.submitButtonText; // Restore original text
+			this.submitButton.disabled = false;
+			this.submitButton.style.width = '';
+			this.submitButton.style.height = '';
+			this.submitButton.innerHTML = this.submitButtonContent; // Restore the text and icon
 			this.submitButton.classList.remove( 'loading' );
-			this.submitButton.style.height = ''; // Remove the height style to allow auto height adjustment
+			this.submitButton.removeAttribute( 'aria-busy' );
 		}
 	}
 

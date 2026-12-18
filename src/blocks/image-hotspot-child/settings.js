@@ -130,7 +130,7 @@ export default function Settings( props ) {
 
 					<Separator Margin="30px" />
 					<ControlLabel
-						label="Border"
+						label={ __( 'Border', 'ablocks' ) }
 						isResponsive={ false }
 						isHeader={ true }
 					/>

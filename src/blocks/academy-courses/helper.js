@@ -23,6 +23,32 @@ export const course_column_options = [
 	},
 ];
 
+export const course_layout_options = [
+	{
+		label: __( 'Grid', 'ablocks' ),
+		value: 'grid',
+	},
+	{
+		label: __( 'List', 'ablocks' ),
+		value: 'list',
+	},
+];
+
+export const result_count_options = [
+	{
+		label: __( 'None', 'ablocks' ),
+		value: 'none',
+	},
+	{
+		label: __( 'Total courses', 'ablocks' ),
+		value: 'total',
+	},
+	{
+		label: __( 'Showing X–Y of Z courses', 'ablocks' ),
+		value: 'range',
+	},
+];
+
 export const course_difficulty_level_options = [
 	{
 		label: __( 'Beginner', 'ablocks' ),

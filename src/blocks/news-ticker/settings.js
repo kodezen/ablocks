@@ -516,7 +516,8 @@ export default function Settings( props ) {
 																					)
 																				}
 																				placeholder={ __(
-																					'Enter your text'
+																					'Enter your text',
+																					'ablocks'
 																				) }
 																			/>
 
@@ -563,7 +564,7 @@ export default function Settings( props ) {
 								</DragDropContext>
 
 								<Button
-									label="Add item"
+									label={ __( 'Add item', 'ablocks' ) }
 									onClick={ addNewListItem }
 									className="ablocks-add-list-item-button"
 								></Button>

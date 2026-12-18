@@ -1,45 +1,47 @@
+import { __ } from '@wordpress/i18n';
+
 export const imageSizes = [
-	{ label: 'Thumbnail', value: 'thumbnail' },
-	{ label: 'Medium', value: 'medium' },
-	{ label: 'Large', value: 'large' },
-	{ label: 'Full', value: 'full' },
-	{ label: 'Custom', value: 'custom' },
+	{ label: __( 'Thumbnail', 'ablocks' ), value: 'thumbnail' },
+	{ label: __( 'Medium', 'ablocks' ), value: 'medium' },
+	{ label: __( 'Large', 'ablocks' ), value: 'large' },
+	{ label: __( 'Full', 'ablocks' ), value: 'full' },
+	{ label: __( 'Custom', 'ablocks' ), value: 'custom' },
 ];
 
 export const imageCaptions = [
-	{ label: 'None', value: 'none' },
-	{ label: 'Custom', value: 'custom' },
+	{ label: __( 'None', 'ablocks' ), value: 'none' },
+	{ label: __( 'Custom', 'ablocks' ), value: 'custom' },
 ];
 
 export const imageLinkOptions = [
-	{ label: 'None', value: 'none' },
-	{ label: 'Custom URL', value: 'custom' },
+	{ label: __( 'None', 'ablocks' ), value: 'none' },
+	{ label: __( 'Custom URL', 'ablocks' ), value: 'custom' },
 ];
 
 export const imageObjectFit = [
-	{ label: 'Default', value: 'default' },
-	{ label: 'Fill', value: 'fill' },
-	{ label: 'Cover', value: 'cover' },
-	{ label: 'Contain', value: 'contain' },
+	{ label: __( 'Default', 'ablocks' ), value: 'default' },
+	{ label: __( 'Fill', 'ablocks' ), value: 'fill' },
+	{ label: __( 'Cover', 'ablocks' ), value: 'cover' },
+	{ label: __( 'Contain', 'ablocks' ), value: 'contain' },
 ];
 
 export const onImageHoverOptions = [
-	{ label: 'Static', value: 'static' },
-	{ label: 'Zoom in', value: 'zoomin' },
-	{ label: 'Slide', value: 'slide' },
-	{ label: 'Gray scale', value: 'grayscale' },
-	{ label: 'Blur', value: 'blur' },
+	{ label: __( 'Static', 'ablocks' ), value: 'static' },
+	{ label: __( 'Zoom in', 'ablocks' ), value: 'zoomin' },
+	{ label: __( 'Slide', 'ablocks' ), value: 'slide' },
+	{ label: __( 'Gray scale', 'ablocks' ), value: 'grayscale' },
+	{ label: __( 'Blur', 'ablocks' ), value: 'blur' },
 ];
 
 export const aspectRatioOptions = [
-	{ label: 'Original', value: 'original' },
-	{ label: 'Square - 1:1', value: '1/1' },
-	{ label: 'Standard - 4:3', value: '4/3' },
-	{ label: 'Portrait - 3:4', value: '3/4' },
-	{ label: 'Classic - 3:2', value: '3/2' },
-	{ label: 'Classic Portrait - 2:3', value: '2/3' },
-	{ label: 'Wide - 16:9', value: '16/9' },
-	{ label: 'Tall - 9:16', value: '9/16' },
+	{ label: __( 'Original', 'ablocks' ), value: 'original' },
+	{ label: __( 'Square - 1:1', 'ablocks' ), value: '1/1' },
+	{ label: __( 'Standard - 4:3', 'ablocks' ), value: '4/3' },
+	{ label: __( 'Portrait - 3:4', 'ablocks' ), value: '3/4' },
+	{ label: __( 'Classic - 3:2', 'ablocks' ), value: '3/2' },
+	{ label: __( 'Classic Portrait - 2:3', 'ablocks' ), value: '2/3' },
+	{ label: __( 'Wide - 16:9', 'ablocks' ), value: '16/9' },
+	{ label: __( 'Tall - 9:16', 'ablocks' ), value: '9/16' },
 ];
 
 export const imageAlignmentOptions = [

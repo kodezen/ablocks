@@ -3,12 +3,13 @@ import Edit from './edit';
 import Save from './save';
 import metadata from './block.json';
 import { isEnabledBlock, plugin_root_url } from '@Utils/helper';
+import { __ } from '@wordpress/i18n';
 if (
 	isEnabledBlock( metadata.name, metadata.parent[ 0 ], 'academy_lms' ) ||
 	isEnabledBlock( metadata.name, metadata.parent[ 0 ], 'quizpress' )
 ) {
 	registerBlockType( metadata.name, {
-		title: 'Certificate Text',
+		title: __( 'Certificate Text', 'ablocks' ),
 		attributes: metadata.attributes,
 		icon: (
 			<img

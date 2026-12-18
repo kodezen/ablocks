@@ -3,7 +3,7 @@
   "apiVersion": 3,
   "name": "ablocks/academy-course-curriculums",
   "version": "0.1.0",
-  "title": "Academy Course Curriculum",
+  "title": "Course Curriculum",
   "category": "academy",
   "description": "Showcase Academy LMS courses attractively.",
   "keywords": [
@@ -759,6 +759,10 @@
     "_hide_on_mobile": {
       "type": "boolean",
       "default": false
+    },
+    "_hide_on_custom": {
+      "type": "object",
+      "default": []
     },
     "_custom_css": {
       "type": "string",

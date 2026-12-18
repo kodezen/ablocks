@@ -1,14 +1,16 @@
 import ABlocksCountDown from './countDown';
+import initOnce from '@Utils/init-once';
 
-function initializeCounters() {
-	const countDownElements = document.querySelectorAll(
-		'.ablocks-block--countdown'
+function initializeCountdown() {
+	initOnce(
+		document.querySelectorAll( '.ablocks-block--countdown' ),
+		( element ) => {
+			ABlocksCountDown( element, true );
+		},
+		'ablocksCountdownInit'
 	);
-	countDownElements.forEach( ( element ) => {
-		ABlocksCountDown( element, true );
-	} );
 }
 
 document.addEventListener( 'DOMContentLoaded', () => {
-	initializeCounters();
+	initializeCountdown();
 } );

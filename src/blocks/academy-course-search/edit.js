@@ -12,8 +12,6 @@ import {
 	getSearchBoxHoverCss,
 } from './styling';
 
-import './editor.scss';
-
 export default function Edit( props ) {
 	const { isSelected, attributes, setAttributes, clientId } = props;
 	const { block_id } = attributes;
@@ -52,31 +50,40 @@ export default function Edit( props ) {
 			return '';
 		}
 
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .academy-search-form-wrap .academy-search-form__field-input',
 			getSearchBoxCss( attributes ),
 			getSearchBoxCss( attributes, 'Tablet' ),
-			getSearchBoxCss( attributes, 'Mobile' )
+			getSearchBoxCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getSearchBoxCss( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .academy-search-form-wrap .academy-search-form__field-input:hover',
 			getSearchBoxHoverCss( attributes ),
 			getSearchBoxHoverCss( attributes, 'Tablet' ),
-			getSearchBoxHoverCss( attributes, 'Mobile' )
+			getSearchBoxHoverCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getSearchBoxHoverCss( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .academy-search-form-wrap .academy-search-form__field-input::placeholder',
 			getSearchBoxPlaceholderCss( attributes ),
 			getSearchBoxPlaceholderCss( attributes, 'Tablet' ),
-			getSearchBoxPlaceholderCss( attributes, 'Mobile' )
+			getSearchBoxPlaceholderCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getSearchBoxPlaceholderCss( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .academy-search-form-wrap .academy-search-form__field-icon span',
 			getSearchBoxIconCss( attributes ),
 			getSearchBoxIconCss( attributes, 'Tablet' ),
-			getSearchBoxIconCss( attributes, 'Mobile' )
+			getSearchBoxIconCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getSearchBoxIconCss( attributes, device ) )
 		);
 
 		// eslint-disable-next-line

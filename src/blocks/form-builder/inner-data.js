@@ -1,4 +1,4 @@
-import { select } from '@wordpress/data';
+import { CONTAINER_BLOCK } from './allowed-blocks';
 
 const Form_Field_blocks = [
 	'ablocks/form-input',
@@ -13,7 +13,18 @@ const Form_Field_blocks = [
 	'ablocks/form-datepicker',
 	'ablocks/form-upload',
 	'ablocks/form-timepicker',
+	'ablocks/form-repeater',
 ];
+
+// A Container only lays blocks out: to the form, what is inside it (at any
+// depth) counts as the form's own. Server twin: Query::flatten_containers().
+export function flattenContainers( blocks = [] ) {
+	return blocks.flatMap( ( block ) =>
+		block.name === CONTAINER_BLOCK
+			? flattenContainers( block.innerBlocks )
+			: [ block ]
+	);
+}
 
 // Helper function to extract all nested names recursively
 export function getAllNestedNames( block ) {

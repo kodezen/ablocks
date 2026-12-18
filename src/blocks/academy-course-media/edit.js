@@ -3,7 +3,7 @@ import Settings from './settings';
 import CSSGenerator from '@Utils/css-generator';
 import CSSGenerator2 from '@Utils/css-generator2';
 import Render from './render';
-import './editor.scss';
+
 import { getFeaturedImageCSS, getFeaturedImageContainerCSS } from './styling';
 
 export default function Edit( props ) {
@@ -32,19 +32,26 @@ export default function Edit( props ) {
 			return '';
 		}
 
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-default-featured-image,
 			{{WRAPPER}} .plyr--video`,
 			getFeaturedImageCSS( attributes ),
 			getFeaturedImageCSS( attributes, 'Tablet' ),
-			getFeaturedImageCSS( attributes, 'Mobile' )
+			getFeaturedImageCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getFeaturedImageCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}}.ablocks-block--academy-course-media:not(.ablocks-block-container),
 			{{WRAPPER}}.ablocks-block--academy-course-media .ablocks-block-container `,
 			getFeaturedImageContainerCSS( attributes ),
 			getFeaturedImageContainerCSS( attributes, 'Tablet' ),
-			getFeaturedImageContainerCSS( attributes, 'Mobile' )
+			getFeaturedImageContainerCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getFeaturedImageContainerCSS( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

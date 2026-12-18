@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import metadata from './block.json';
 import RenderContainer from '@Components/block-container/render2';
-import { InnerBlocks, useBlockProps } from '@wordpress/block-editor';
+import { InnerBlocks } from '@wordpress/block-editor';
 import RenderIcon from '@Controls/icon-upload/render-icon';
 import { __ } from '@wordpress/i18n';
 import AblocksRichText from '@Components/rich-text';
@@ -28,7 +28,6 @@ export default function Render( props ) {
 			},
 		],
 	];
-	const blockProps = useBlockProps();
 
 	return (
 		<React.Fragment>
@@ -44,7 +43,6 @@ export default function Render( props ) {
 					<>
 						<div className="ablocks-notice-header">
 							<AblocksRichText
-								{ ...blockProps }
 								tagName={ headingTag }
 								value={ attributes.heading }
 								withoutInteractiveFormatting

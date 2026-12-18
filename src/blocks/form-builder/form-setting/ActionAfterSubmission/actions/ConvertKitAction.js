@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { __ } from '@wordpress/i18n';
 import { emailOptions, sendFormData, getDefaultData } from '../../../helper';
 import FormFieldWithAction from '../../Components/FormFieldWithAction';
 
@@ -41,17 +42,17 @@ export default function ConvertKitAction( { attributes, setAttributes } ) {
 		if ( checkEmail.length !== 0 ) {
 			setAttributes( {
 				mapEmailOptions: [
-					{ label: 'None', value: 'default' },
-					{ label: 'Email', value: 'email' },
+					{ label: __( 'None', 'ablocks' ), value: 'default' },
+					{ label: __( 'Email', 'ablocks' ), value: 'email' },
 				],
 			} );
 		}
 		if ( Array.isArray( childDetails ) && childDetails.length !== 0 ) {
 			const newChildDetails = childDetails.map( ( child ) => ( {
-				label: child.name?.toUpperCase() || 'Default Label', // Default if name is missing
+				label: child.name?.toUpperCase() || __( 'Default Label', 'ablocks' ), // Default if name is missing
 				value: child.name || 'default-value', // Default value if name is missing
 			} ) );
-			newChildDetails.push( { label: 'None', value: 'default' } );
+			newChildDetails.push( { label: __( 'None', 'ablocks' ), value: 'default' } );
 			setAttributes( {
 				mapOtherOptions: [ ...newChildDetails ],
 			} );
@@ -60,7 +61,7 @@ export default function ConvertKitAction( { attributes, setAttributes } ) {
 	return (
 		<div className="ablock-form-builder-actions-wrapper">
 			<FormFieldWithAction
-				label="Api Key"
+				label={ __( 'Api Key', 'ablocks' ) }
 				type="select"
 				value={ convertkitOption }
 				onChange={ ( e ) =>
@@ -72,7 +73,7 @@ export default function ConvertKitAction( { attributes, setAttributes } ) {
 			/>
 			{ convertkitOption === 'custom' && (
 				<FormFieldWithAction
-					label="Custom Api Key"
+					label={ __( 'Custom Api Key', 'ablocks' ) }
 					type="text"
 					value={ convertkitApiKey }
 					onChange={ ( e ) =>
@@ -85,7 +86,7 @@ export default function ConvertKitAction( { attributes, setAttributes } ) {
 			{ ( convertkitOption === 'default' || convertkitApiKey !== '' ) && (
 				<>
 					<FormFieldWithAction
-						label="List"
+						label={ __( 'List', 'ablocks' ) }
 						type="select"
 						value={ convertkitFormId }
 						onChange={ ( e ) =>
@@ -101,11 +102,11 @@ export default function ConvertKitAction( { attributes, setAttributes } ) {
 						convertkitValidateApi === true && (
 							<>
 								<h4 className="convertkit-section__label">
-									Field Map
+									{ __( 'Field Map', 'ablocks' ) }
 								</h4>
 								<hr className="convertkit-section__divider" />
 								<FormFieldWithAction
-									label="Email"
+									label={ __( 'Email', 'ablocks' ) }
 									type="select"
 									value={ convertkitEmailSelects }
 									onChange={ ( e ) =>
@@ -119,7 +120,7 @@ export default function ConvertKitAction( { attributes, setAttributes } ) {
 									setAttributes={ setAttributes }
 								/>
 								<FormFieldWithAction
-									label="First Name"
+									label={ __( 'First Name', 'ablocks' ) }
 									type="select"
 									value={ convertkitFirstNameSelects }
 									onChange={ ( e ) =>
@@ -133,7 +134,7 @@ export default function ConvertKitAction( { attributes, setAttributes } ) {
 									setAttributes={ setAttributes }
 								/>
 								<FormFieldWithAction
-									label="Tags"
+									label={ __( 'Tags', 'ablocks' ) }
 									type="select"
 									selectMultiple={ true }
 									value={ convertkitTagsSelects || [] }

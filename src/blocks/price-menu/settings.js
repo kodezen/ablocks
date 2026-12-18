@@ -26,6 +26,17 @@ import './style.css';
 const propTypes = {};
 
 import { dividerPatternUrlOptions } from './data';
+import GetDeviceType from '@Utils/get-device-type';
+import {
+	getPlacementControlValue,
+	setPlacement,
+	priceAlignmentOptions,
+	getPriceAlignmentChange,
+} from '../price-menu-item/placement';
+import {
+	getDividerWidthUnit,
+	getDividerWidthControlDefault,
+} from '../price-menu-item/styling';
 
 import {
 	columnGap as columnGapDefaultAttributeValue,
@@ -33,6 +44,7 @@ import {
 	weight as weightDefaultValueAttribute,
 	size as sizeDefaultValueAttribute,
 	gap as gapDefaultValueAttribute,
+	titlePriceGap as titlePriceGapDefaultValueAttribute,
 } from './attributes';
 
 const directions = [
@@ -49,7 +61,6 @@ const directions = [
 export default function Settings( props ) {
 	const { attributes, setAttributes } = props;
 	const {
-		device,
 		alignment,
 		columnGap,
 		itemsDirection,
@@ -84,8 +95,10 @@ export default function Settings( props ) {
 		priceTypography,
 		priceTextShadow,
 		priceTextStroke,
+		priceAlignment,
+		titlePriceGap,
 	} = attributes;
-	const {} = attributes;
+	const deviceType = GetDeviceType();
 
 	const dividerFind = dividerPatternUrlOptions?.find(
 		( divider ) => divider.value === dividerPatternUrl
@@ -235,24 +248,48 @@ export default function Settings( props ) {
 											gapDefaultValueAttribute
 										}
 									/>
+									<ABlocksRangeControl
+										label={ __(
+											'Title & price gap',
+											'ablocks'
+										) }
+										isResponsive={ true }
+										hasUnit={ true }
+										unitOptions={ [
+											{ value: 'px', label: 'px' },
+											{ value: '%', label: '%' },
+											{ value: 'rem', label: 'rem' },
+											{ value: 'em', label: 'em' },
+										] }
+										attributeName="titlePriceGap"
+										attributeObjectKey="value"
+										attributeValue={ titlePriceGap }
+										setAttributes={ setAttributes }
+										isInline={ false }
+										min={ 0 }
+										max={ 200 }
+										attributeDefaultValue={
+											titlePriceGapDefaultValueAttribute
+										}
+									/>
 									<Separator />
 									<ABlocksToggleControl
 										isResponsive={ false }
-										label="Allow icon"
+										label={ __( 'Allow icon', 'ablocks' ) }
 										attributeValue={ allowIcon }
 										setAttributes={ setAttributes }
 										attributeName="allowIcon"
 									/>
 									<ABlocksToggleControl
 										isResponsive={ false }
-										label="Allow description"
+										label={ __( 'Allow description', 'ablocks' ) }
 										attributeValue={ allowDescription }
 										setAttributes={ setAttributes }
 										attributeName="allowDescription"
 									/>
 									<ABlocksToggleControl
 										isResponsive={ false }
-										label="Allow divider"
+										label={ __( 'Allow divider', 'ablocks' ) }
 										attributeValue={ allowDivider }
 										setAttributes={ setAttributes }
 										attributeName="allowDivider"
@@ -264,24 +301,37 @@ export default function Settings( props ) {
 										) }
 										options={ [
 											{
-												label: 'near title',
+												label: __( 'near title', 'ablocks' ),
 												type: 'css-style',
 												value: 'near title',
 											},
 											{
-												label: `under price`,
+												label: __( 'under price', 'ablocks' ),
 												type: 'css-style',
 												value: 'under title',
 											},
 											{
-												label: 'under description',
+												label: __( 'under description', 'ablocks' ),
 												type: 'css-style',
 												value: 'under des',
 											},
 										] }
 										attributeName="placeDivider"
-										attributeValue={ placeDivider }
-										setAttributes={ setAttributes }
+										attributeObjectKey="value"
+										isResponsive={ true }
+										attributeValue={ getPlacementControlValue(
+											placeDivider,
+											deviceType
+										) }
+										onChangeHandler={ ( value, key ) =>
+											setAttributes( {
+												placeDivider: setPlacement(
+													placeDivider,
+													key,
+													value
+												),
+											} )
+										}
 									/>
 									<ABlocksSelectControl
 										label={ __( 'Place price', 'ablocks' ) }
@@ -292,14 +342,27 @@ export default function Settings( props ) {
 												value: 'right',
 											},
 											{
-												label: 'bottom',
+												label: __( 'bottom', 'ablocks' ),
 												type: 'css-style',
 												value: 'bottom',
 											},
 										] }
 										attributeName="placePrice"
-										attributeValue={ placePrice }
-										setAttributes={ setAttributes }
+										attributeObjectKey="value"
+										isResponsive={ true }
+										attributeValue={ getPlacementControlValue(
+											placePrice,
+											deviceType
+										) }
+										onChangeHandler={ ( value, key ) =>
+											setAttributes( {
+												placePrice: setPlacement(
+													placePrice,
+													key,
+													value
+												),
+											} )
+										}
 									/>
 								</>
 							}
@@ -371,7 +434,7 @@ export default function Settings( props ) {
 									/>
 									<Separator />
 									<ControlLabel
-										label="Border"
+										label={ __( 'Border', 'ablocks' ) }
 										isResponsive={ false }
 									/>
 									<ABlocksBorderControl
@@ -543,20 +606,22 @@ export default function Settings( props ) {
 											attributeObjectKey="value"
 											attributeValue={ width }
 											setAttributes={ setAttributes }
-											hasUnit={ false }
+											hasUnit={ true }
+											unitOptions={ [
+												{ value: '%', label: '%' },
+												{ value: 'px', label: 'px' },
+											] }
+											unitDefaultValue={ getDividerWidthUnit(
+												attributes
+											) }
 											step={ 1 }
 											min={ 1 }
-											max={
-												allowDescription ||
-												( device === 'Mobile' &&
-													allowDescription === false )
-													? 100
-													: 500
-											}
+											max={ 1000 }
 											isInline={ false }
-											attributeDefaultValue={
-												widthDefaultValueAttribute
-											}
+											attributeDefaultValue={ getDividerWidthControlDefault(
+												widthDefaultValueAttribute,
+												attributes
+											) }
 										/>
 									</>
 								}
@@ -590,6 +655,21 @@ export default function Settings( props ) {
 										attributeName="priceTag"
 										attributeValue={ priceTag }
 										setAttributes={ setAttributes }
+									/>
+									<ABlocksAlignmentControl
+										label={ __( 'Alignment', 'ablocks' ) }
+										options={ priceAlignmentOptions }
+										attributeName="priceAlignment"
+										attributeValue={ priceAlignment }
+										onChangeHandler={ ( value, key ) =>
+											setAttributes(
+												getPriceAlignmentChange(
+													priceAlignment,
+													key,
+													value
+												)
+											)
+										}
 									/>
 								</>
 							}

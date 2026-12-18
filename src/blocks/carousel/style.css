@@ -117,3 +117,10 @@
   .ablocks-carousel-navigation__buttons .swiper-button-lock{
     display: block !important;
   }
+/* Image arrow icon: sized like the SVG arrows (1em from the navigation Size). */
+.ablocks-carousel-navigation__buttons .ablocks-carousel-navigation__button img.ablocks-image-icon {
+    display: block;
+    width: 1em;
+    height: 1em;
+    object-fit: contain;
+}

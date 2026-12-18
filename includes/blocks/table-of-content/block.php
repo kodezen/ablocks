@@ -29,39 +29,47 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}}  .ablocks-toc__header-title',
 			$this->get_toc_title_css( $attributes ),
 			$this->get_toc_title_css( $attributes, 'Tablet' ),
-			$this->get_toc_title_css( $attributes, 'Mobile' )
+			$this->get_toc_title_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_toc_title_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}}  .ablocks-toc__header',
 			$this->get_toc_header_css( $attributes ),
 			$this->get_toc_header_css( $attributes, 'Tablet' ),
-			$this->get_toc_header_css( $attributes, 'Mobile' )
+			$this->get_toc_header_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_toc_header_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}}  .ablocks-toc-body',
 			$this->get_toc_body_css( $attributes ),
 			$this->get_toc_body_css( $attributes, 'Tablet' ),
-			$this->get_toc_body_css( $attributes, 'Mobile' )
+			$this->get_toc_body_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_toc_body_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}}  .ablocks-toc__header-toggle-icon .ablocks-toc__show',
 			$this->get_toc_header_icon_css( $attributes ),
 			$this->get_toc_header_icon_css( $attributes, 'Tablet' ),
-			$this->get_toc_header_icon_css( $attributes, 'Mobile' )
+			$this->get_toc_header_icon_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_toc_header_icon_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}}  .ablocks-toc__header-toggle-icon .ablocks-toc__show:hover',
 			$this->get_toc_header_icon_hover_css( $attributes ),
 			$this->get_toc_header_icon_hover_css( $attributes, 'Tablet' ),
-			$this->get_toc_header_icon_hover_css( $attributes, 'Mobile' )
+			$this->get_toc_header_icon_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_toc_header_icon_hover_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}}  .ablocks-block-container .ablocks-toc-list,
 		    {{WRAPPER}}  .ablocks-block-container .ablocks-toc-list li a',
 			$this->get_list_item_css( $attributes ),
 			$this->get_list_item_css( $attributes, 'Tablet' ),
-			$this->get_list_item_css( $attributes, 'Mobile' )
+			$this->get_list_item_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_list_item_css( $attributes, $device ); } )
 		);
+		$this->add_list_border_styles( $css_generator, $attributes );
+		$this->add_see_more_styles( $css_generator, $attributes );
 
 		return $css_generator->generate_css();
 	}
@@ -72,59 +80,226 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}}  .ablocks-toc__header-title',
 			$this->get_toc_title_css( $attributes ),
 			$this->get_toc_title_css( $attributes, 'Tablet' ),
-			$this->get_toc_title_css( $attributes, 'Mobile' )
+			$this->get_toc_title_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_toc_title_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}}  .ablocks-toc__header',
 			$this->get_toc_header_css( $attributes ),
 			$this->get_toc_header_css( $attributes, 'Tablet' ),
-			$this->get_toc_header_css( $attributes, 'Mobile' )
+			$this->get_toc_header_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_toc_header_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}}  .ablocks-toc-body',
 			$this->get_toc_body_css( $attributes ),
 			$this->get_toc_body_css( $attributes, 'Tablet' ),
-			$this->get_toc_body_css( $attributes, 'Mobile' )
+			$this->get_toc_body_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_toc_body_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}}  .ablocks-toc__header-toggle-icon .ablocks-toc__show',
 			$this->get_toc_header_icon_css( $attributes ),
 			$this->get_toc_header_icon_css( $attributes, 'Tablet' ),
-			$this->get_toc_header_icon_css( $attributes, 'Mobile' )
+			$this->get_toc_header_icon_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_toc_header_icon_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}}  .ablocks-toc__header-toggle-icon .ablocks-toc__show:hover',
 			$this->get_toc_header_icon_hover_css( $attributes ),
 			$this->get_toc_header_icon_hover_css( $attributes, 'Tablet' ),
-			$this->get_toc_header_icon_hover_css( $attributes, 'Mobile' )
+			$this->get_toc_header_icon_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_toc_header_icon_hover_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}}  .ablocks-toc-body .ablocks-toc-list',
 			$this->get_marker_list_style_css( $attributes ),
 			$this->get_marker_list_style_css( $attributes, 'Tablet' ),
-			$this->get_marker_list_style_css( $attributes, 'Mobile' )
+			$this->get_marker_list_style_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_marker_list_style_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-toc-list,
 		    {{WRAPPER}} .ablocks-toc-list li a',
 			$this->get_list_item_css( $attributes ),
 			$this->get_list_item_css( $attributes, 'Tablet' ),
-			$this->get_list_item_css( $attributes, 'Mobile' )
+			$this->get_list_item_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_list_item_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-toc-body .ablocks-toc-list li a',
 			$this->get_list_item_gap_css( $attributes ),
 			$this->get_list_item_gap_css( $attributes, 'Tablet' ),
-			$this->get_list_item_gap_css( $attributes, 'Mobile' )
+			$this->get_list_item_gap_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_list_item_gap_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} a.ablocks-toc-item-link.active',
 			$this->get_active_list_item_css( $attributes ),
 			$this->get_active_list_item_css( $attributes, 'Tablet' ),
-			$this->get_active_list_item_css( $attributes, 'Mobile' )
+			$this->get_active_list_item_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_active_list_item_css( $attributes, $device ); } )
 		);
+		$this->add_list_border_styles( $css_generator, $attributes );
+		$this->add_see_more_styles( $css_generator, $attributes );
 
 		return $css_generator->generate_css();
+	}
+
+	private function add_list_border_styles( $css_generator, $attributes ) {
+		$css_generator->add_class_styles(
+			'{{WRAPPER}} .ablocks-toc-list a.ablocks-toc-item-link',
+			$this->get_list_border_css( $attributes ),
+			$this->get_list_border_css( $attributes, 'Tablet' ),
+			$this->get_list_border_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_list_border_css( $attributes, $device ); } )
+		);
+		$css_generator->add_class_styles(
+			'{{WRAPPER}} .ablocks-toc-list a.ablocks-toc-item-link:hover',
+			$this->get_list_border_hover_css( $attributes ),
+			$this->get_list_border_hover_css( $attributes, 'Tablet' ),
+			$this->get_list_border_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_list_border_hover_css( $attributes, $device ); } )
+		);
+		$css_generator->add_class_styles(
+			'{{WRAPPER}} .ablocks-toc-list a.ablocks-toc-item-link.active',
+			$this->get_active_list_border_css( $attributes ),
+			$this->get_active_list_border_css( $attributes, 'Tablet' ),
+			$this->get_active_list_border_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_active_list_border_css( $attributes, $device ); } )
+		);
+	}
+
+	private function has_list_border( $attributes ) {
+		$style = $attributes['listBorder']['borderStyle'] ?? '';
+		return ! empty( $style ) && ! in_array( $style, [ 'default', 'none' ], true );
+	}
+
+	public function get_list_border_css( $attributes, $device = '' ) {
+		$css = Border::get_css( $attributes['listBorder'] ?? [], '', $device );
+		if ( ! $device && $this->has_list_border( $attributes ) ) {
+			$css['display'] = 'block';
+		}
+		return $css;
+	}
+
+	public function get_list_border_hover_css( $attributes, $device = '' ) {
+		return Border::get_hover_css( $attributes['listBorder'] ?? [], '', $device );
+	}
+
+	public function get_active_list_border_css( $attributes, $device = '' ) {
+		if ( $device || ! $this->has_list_border( $attributes ) || empty( $attributes['activeColor'] ) ) {
+			return [];
+		}
+		return [ 'border-color' => Color::get_css( $attributes['activeColor'] ) ];
+	}
+
+	/**
+	 * See More button. Every value is opt-in: with nothing set the button keeps
+	 * the inherited link look from style.css, so existing blocks are unchanged.
+	 * Mirrors getTocSeeMoreCss / getTocSeeMoreHoverCss in styling.js.
+	 */
+	private function add_see_more_styles( $css_generator, $attributes ) {
+		$css_generator->add_class_styles(
+			'{{WRAPPER}} .ablocks-toc__see-more',
+			$this->get_see_more_css( $attributes ),
+			$this->get_see_more_css( $attributes, 'Tablet' ),
+			$this->get_see_more_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_see_more_css( $attributes, $device ); } )
+		);
+		$css_generator->add_class_styles(
+			'{{WRAPPER}} .ablocks-toc__see-more:hover',
+			$this->get_see_more_hover_css( $attributes ),
+			$this->get_see_more_hover_css( $attributes, 'Tablet' ),
+			$this->get_see_more_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_see_more_hover_css( $attributes, $device ); } )
+		);
+	}
+
+	private function get_see_more_device_chain( $device ) {
+		if ( '' === $device ) {
+			return [ '' ];
+		}
+		if ( 'Mobile' === $device ) {
+			return [ 'Mobile', 'Tablet', '' ];
+		}
+		return [ $device, '' ];
+	}
+
+	// Alignment for a device, inherited from the larger devices when unset.
+	private function get_see_more_alignment( $alignment, $device ) {
+		foreach ( $this->get_see_more_device_chain( $device ) as $d ) {
+			$value = is_array( $alignment ) ? ( $alignment[ 'value' . $d ] ?? '' ) : '';
+			if ( is_string( $value ) && '' !== $value && 'default' !== $value ) {
+				return $value;
+			}
+		}
+		return '';
+	}
+
+	// The author's own margin on one side for a device, inherited like the CSS.
+	private function get_see_more_margin_side( $margin, $side, $device ) {
+		$margin = is_array( $margin ) ? $margin : [];
+		foreach ( $this->get_see_more_device_chain( $device ) as $d ) {
+			$linked = $margin[ 'isLinked' . $d ] ?? true;
+			$value = $linked ? ( $margin[ 'common' . $d ] ?? '' ) : ( $margin[ $side . $d ] ?? '' );
+			if ( '' !== $value && null !== $value ) {
+				$unit = ! empty( $margin[ 'unit' . $d ] ) ? $margin[ 'unit' . $d ] : ( ! empty( $margin['unit'] ) ? $margin['unit'] : 'px' );
+				return $value . $unit;
+			}
+		}
+		return '0';
+	}
+
+	private function get_see_more_alignment_css( $attributes, $device ) {
+		$align = $this->get_see_more_alignment( $attributes['seeMoreAlignment'] ?? [], $device );
+		if ( ! in_array( $align, [ 'left', 'center', 'right', 'justify' ], true ) ) {
+			return [];
+		}
+		$margin = $attributes['seeMoreMargin'] ?? [];
+		$left = $this->get_see_more_margin_side( $margin, 'left', $device );
+		$right = $this->get_see_more_margin_side( $margin, 'right', $device );
+		if ( 'justify' === $align ) {
+			return [
+				'display' => 'block',
+				'width' => '100%',
+				'box-sizing' => 'border-box',
+				'margin-left' => $left,
+				'margin-right' => $right,
+			];
+		}
+		return [
+			'display' => 'block',
+			'width' => 'fit-content',
+			'margin-left' => 'left' === $align ? $left : 'auto',
+			'margin-right' => 'right' === $align ? $right : 'auto',
+		];
+	}
+
+	public function get_see_more_css( $attributes, $device = '' ) {
+		$typography_global = ! empty( $attributes['seeMoreTypographyGlobal'] ) ? $attributes['seeMoreTypographyGlobal'] : '';
+		return array_merge(
+			[
+				'color' => Color::get_css( $attributes['seeMoreColor'] ?? '' ),
+				'background' => Color::get_css( $attributes['seeMoreBG'] ?? '' ),
+			],
+			! empty( $attributes['seeMoreTypography'] ) ? Typography::get_css( $attributes['seeMoreTypography'], '', $device, $typography_global ) : [],
+			Border::get_css( $attributes['seeMoreBorder'] ?? [], '', $device ),
+			Dimensions::get_css( $attributes['seeMorePadding'] ?? [], 'padding', $device ),
+			Dimensions::get_css( $attributes['seeMoreMargin'] ?? [], 'margin', $device ),
+			// After the margin: aligning sets the free side(s) to auto.
+			$this->get_see_more_alignment_css( $attributes, $device )
+		);
+	}
+
+	public function get_see_more_hover_css( $attributes, $device = '' ) {
+		return array_merge(
+			[
+				'color' => Color::get_css( $attributes['seeMoreHoverColor'] ?? '' ),
+				'background' => Color::get_css( $attributes['seeMoreHoverBG'] ?? '' ),
+			],
+			Border::get_hover_css( $attributes['seeMoreBorder'] ?? [], '', $device )
+		);
 	}
 
 	public function build_css( $attributes ) {
@@ -275,19 +450,6 @@ class Block extends BlockBaseAbstract {
 		preg_match_all( '/<h([1-6])[^>]*>(.*?)<\/h\1>/', $post_content, $matches, PREG_SET_ORDER );
 		$toc = '';
 
-		// Build TOC header
-		if ( (bool) $attributes['hideTitle'] === true ) :
-			$toc = '<div class="ablocks-toc__header">';
-			$toc .= '<span class="ablocks-toc__header-title">' . esc_html( $attributes['tocTableTitle'] ) . '</span>';
-			if ( $attributes['collapSible'] ) :
-				$toc .= '<div class="ablocks-toc__header-toggle-icon">';
-				$toc .= '<span class="ablocks-toc__show">' . Helper::render_svg_icon_using_attr( $close_icon_attributes ) . '</span>';
-				$toc .= '<span class="ablocks-toc__hide">' . Helper::render_svg_icon_using_attr( $open_icon_attributes ) . '</span>';
-				$toc .= '</div>';
-			endif;
-			$toc .= '</div>';
-		endif;
-
 		$headings = [];
 		$unique_anchors = [];
 
@@ -323,12 +485,44 @@ class Block extends BlockBaseAbstract {
 			}
 		}//end foreach
 
+		$toc_list = $this->generate_toc_list( $attributes, $headings );
+		$has_toc  = $toc_list !== '';
+
+		// Build TOC header
+		if ( (bool) $attributes['hideTitle'] === true ) :
+			$toc .= '<div class="ablocks-toc__header">';
+			$toc .= $has_toc ? '<span class="ablocks-toc__header-title">' . esc_html( $attributes['tocTableTitle'] ) . '</span>' : '';
+			if ( $attributes['collapSible'] ) :
+				$toc .= '<div class="ablocks-toc__header-toggle-icon">';
+				$toc .= '<span class="ablocks-toc__show">' . Helper::render_svg_icon_using_attr( $close_icon_attributes ) . '</span>';
+				$toc .= '<span class="ablocks-toc__hide">' . Helper::render_svg_icon_using_attr( $open_icon_attributes ) . '</span>';
+				$toc .= '</div>';
+			endif;
+			$toc .= '</div>';
+		endif;
+
 		// Build TOC body
-		$toc .= '<div class="ablocks-toc-body">';
-		$toc .= $this->generate_toc_list( $attributes, $headings );
+		$visible_items = $this->get_see_more_visible_items( $attributes );
+		$has_see_more  = $visible_items > 0 && count( $headings ) > $visible_items;
+		$toc .= '<div class="ablocks-toc-body' . ( $has_see_more ? ' ablocks-toc-body--see-more' : '' ) . '">';
+		$toc .= $toc_list;
+		if ( $has_see_more ) {
+			$toc .= sprintf(
+				'<button type="button" class="ablocks-toc__see-more" aria-expanded="false" data-see-more="%1$s" data-see-less="%2$s">%1$s</button>',
+				esc_attr__( 'See More', 'ablocks' ),
+				esc_attr__( 'See Less', 'ablocks' )
+			);
+		}
 		$toc .= '</div>';
 
 		return $toc;
+	}
+
+	private function get_see_more_visible_items( $attributes ) {
+		if ( empty( $attributes['seeMore'] ) ) {
+			return 0;
+		}
+		return max( 1, (int) ( $attributes['seeMoreVisibleItems'] ?? 5 ) );
 	}
 
 	private function generate_toc_list( $attributes, $headings ) {
@@ -340,6 +534,8 @@ class Block extends BlockBaseAbstract {
 		$marker_view = 'ol';
 		$current_level = 0;
 		$open_lists = [];
+		$visible_items = $this->get_see_more_visible_items( $attributes );
+		$item_count = 0;
 		foreach ( $headings as $index => $heading ) {
 			if ( ! isset( $heading['level'], $heading['heading'], $heading['anchor'] ) ) {
 				continue;
@@ -373,7 +569,9 @@ class Block extends BlockBaseAbstract {
 			}
 
 			// Add list item
-			$toc .= '<li class="ablocks-toc-item">';
+			$is_extra = $visible_items > 0 && $item_count >= $visible_items;
+			$toc .= '<li class="ablocks-toc-item' . ( $is_extra ? ' ablocks-toc-item--more' : '' ) . '">';
+			$item_count++;
 			$toc .= '<a class="ablocks-toc-item-link" href="#' . esc_attr( $heading['anchor'] ) . '">' . esc_html( $heading['heading'] ) . '</a>';
 		}//end foreach
 

@@ -12,7 +12,13 @@ export default function Render( props ) {
 	const { insertBlock } = ! wp.blockEditor
 		? dispatch( 'core/editor' )
 		: dispatch( 'core/block-editor' );
-	const { block_id, sideBarMenuDevice } = attributes;
+	const {
+		block_id,
+		sideBarMenuDevice,
+		subMenuTrigger,
+		mobileMenuPosition,
+		enableTabletHamburger,
+	} = attributes;
 	const template = [
 		[ 'ablocks/menu-item', { label: 'Home' } ],
 		[ 'ablocks/menu-item', { label: 'About' } ],
@@ -60,6 +66,15 @@ export default function Render( props ) {
 				attributes={ attributes }
 				blockProps={ {
 					'data-menu-device': sideBarMenuDevice,
+					...( subMenuTrigger === 'click'
+						? { 'data-submenu-trigger': 'click' }
+						: {} ),
+					...( mobileMenuPosition === 'overlay-header'
+						? { 'data-mobile-menu-position': 'overlay-header' }
+						: {} ),
+					...( enableTabletHamburger
+						? { 'data-tablet-hamburger': 'true' }
+						: {} ),
 				} }
 			>
 				<div className="ablocks-menu__trigger-wrapper">
@@ -77,6 +92,9 @@ export default function Render( props ) {
 				</div>
 				<nav
 					className={ `ablocks-menu ablocks-menu-${ sideBarMenuDevice }` }
+					{ ...( enableTabletHamburger
+						? { 'data-tablet-hamburger': 'true' }
+						: {} ) }
 				>
 					<ul className="ablocks-main-menu" { ...innerBlocksProps }>
 						{ children }

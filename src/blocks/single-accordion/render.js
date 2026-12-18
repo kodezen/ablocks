@@ -34,19 +34,37 @@ export default function Render( props ) {
 		rightCloseIconClass,
 	} = parentAttributes || {};
 
-	const blockIndex =
-		dataSelect( 'core/block-editor' ).getBlockIndex( clientId );
+	const rootClientId =
+		dataSelect( 'core/block-editor' ).getBlockRootClientId( clientId );
+	const blockIndex = dataSelect( 'core/block-editor' ).getBlockIndex(
+		clientId,
+		rootClientId
+	);
 	const parentAttributesLength = parentAttributes
 		? Object.keys( parentAttributes ).length
 		: 0;
 	const parentIcon =
 		parentAttributesLength > 7 ? parentAttributes : attributes;
 	useEffect( () => {
-		if ( blockIndex !== accordionId ) {
-			setAttributes( {
-				accordionId: blockIndex,
-				accordionTitle: `Accordion Title ${ blockIndex + 1 }`,
-			} );
+		const attributesToUpdate = {};
+
+		// Keep accordionId in sync with the item's real position, but never
+		// trust an unresolved (-1) index.
+		if ( blockIndex !== -1 && blockIndex !== accordionId ) {
+			attributesToUpdate.accordionId = blockIndex;
+		}
+
+		// Only ever generate a title when one is genuinely missing - never
+		// overwrite a title the user has already typed.
+		if ( ! accordionTitle ) {
+			const titleIndex = blockIndex !== -1 ? blockIndex : accordionId;
+			attributesToUpdate.accordionTitle = `Accordion Title ${
+				titleIndex + 1
+			}`;
+		}
+
+		if ( Object.keys( attributesToUpdate ).length > 0 ) {
+			setAttributes( attributesToUpdate );
 		}
 	}, [ blockIndex ] );
 	const leftActiveIconChecked =
@@ -94,7 +112,6 @@ export default function Render( props ) {
 							</div>
 						) }
 						<AblocksRichText
-							{ ...blockProps }
 							tagName={ headingTag }
 							identifier={ 'accordionTitle' }
 							value={ attributes.accordionTitle }

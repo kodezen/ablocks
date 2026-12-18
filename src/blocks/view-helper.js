@@ -24,7 +24,10 @@ export const {
 export async function makeRequest( payload = {}, isRaw = false ) {
 	const isFormData = payload instanceof FormData;
 	const form_data = isFormData ? payload : new FormData();
-	form_data.append( 'security', ablocks_nonce );
+	form_data.append(
+		'security',
+		window.ABlocksGlobal?.ablocks_nonce ?? ablocks_nonce
+	);
 	if ( ! isFormData ) {
 		Object.entries( payload ).forEach( ( [ key, value ] ) => {
 			if ( value instanceof File || value instanceof Blob ) {

@@ -12,7 +12,6 @@ use ABlocks\Ajax\Settings;
 use ABlocks\Ajax\Dashboard;
 use ABlocks\Ajax\DemoImport;
 use ABlocks\Ajax\DynamicContent;
-use ABlocks\Ajax\SearchBlock;
 use ABlocks\Ajax\FormBuilder;
 use ABlocks\Ajax\Entry;
 use ABlocks\Ajax\StripePaymentAjax;
@@ -31,7 +30,6 @@ class Ajax {
 		( new Dashboard() )->dispatch_actions();
 		( new Settings() )->dispatch_actions();
 		( new DynamicContent() )->dispatch_actions();
-		( new SearchBlock() )->dispatch_actions();
 		( new FormBuilder() )->dispatch_actions();
 		( new Entry() )->dispatch_actions();
 		( new StripePaymentAjax() )->dispatch_actions();
@@ -39,7 +37,7 @@ class Ajax {
 		( new EmailTemplate() )->dispatch_actions();
 	}
 	public function get_academy_terms() {
-		check_ajax_referer( 'ablocks-editor-nonce', 'security' );
+		check_ajax_referer( 'ablocks_nonce', 'security' );
 
 		if ( ! current_user_can( 'edit_posts' ) ) {
 			die();
@@ -56,12 +54,20 @@ class Ajax {
 
 	public function get_storeengine_terms() {
 		check_ajax_referer( 'ablocks_nonce', 'security' );
-				$cats = Helper::get_terms_list( 'storeengine_product_category' );
+
+		// The nonce alone only proves the request came from an aBlocks screen,
+		// not that this user may read the catalogue — and every logged-in user
+		// is handed that nonce. Matches get_academy_terms() above.
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			die();
+		}
+
+		$cats = Helper::get_terms_list( 'storeengine_product_category' );
 		$tags = Helper::get_terms_list( 'storeengine_product_tag' );
 
 		wp_send_json_success(array(
 			'categories' => $cats,
 			'tags'       => $tags,
 		), 200);
-	} 
+	}
 }

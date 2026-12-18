@@ -6,7 +6,7 @@
 
 .ablocks-list__item-content {
 	display: flex;
-	align-items: center;
+	align-items: flex-start;
 	gap: 8px;
 	text-decoration: none !important;
 }
@@ -32,10 +32,29 @@
 	width: 100%;
 	height: 100%;
 	background-color: #000000;
+	/*
+	 * The marker is a fixed-size shape, not text, so it doesn't grow with the
+	 * item's line-height like the text span does. Nudge it down to sit centred
+	 * on the first line only (not the full, possibly multi-line, block) so
+	 * wrapped items keep the marker pinned to their top line.
+	 */
+	margin-top: calc((1lh - 10px) / 2);
 }
 
 .ablocks-list__item-disc {
 	border-radius: 100%;
+}
+
+/*
+ * The number marker is text, not one of the fixed 10px shapes above, so it
+ * sizes itself and takes the marker colour on `color`. Tabular figures keep the
+ * text of every item on the same left edge once the list passes 9.
+ */
+.ablocks-list__item-number {
+	flex: 0 0 auto;
+	font-variant-numeric: tabular-nums;
+	line-height: inherit;
+	white-space: nowrap;
 }
 
 .ablocks-block--list .ablocks-svg-icon {

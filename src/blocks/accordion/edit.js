@@ -18,6 +18,11 @@ import {
 	getPanelActiveCSS,
 	getContentCSS,
 	getContentHoverCSS,
+	ACCORDION_ICONS,
+	getSingleIconWrapperCSS,
+	getSingleIconWrapperHoverCSS,
+	getSingleIconElementCSS,
+	getSingleIconElementHoverCSS,
 } from './styling';
 
 export default function Edit( props ) {
@@ -63,58 +68,93 @@ export default function Edit( props ) {
 			return '';
 		}
 
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block--single-accordion',
 			getItemCSS( attributes ),
 			getItemCSS( attributes, 'Tablet' ),
-			getItemCSS( attributes, 'Mobile' )
+			getItemCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getItemCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block--single-accordion:hover',
 			getItemHoverCSS( attributes ),
 			getItemHoverCSS( attributes, 'Tablet' ),
-			getItemHoverCSS( attributes, 'Mobile' )
+			getItemHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getItemHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block--single-accordion__heading .ablocks-block-accordion-title',
 			getTitleCSS( attributes ),
 			getTitleCSS( attributes, 'Tablet' ),
-			getTitleCSS( attributes, 'Mobile' )
+			getTitleCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getTitleCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block--single-accordion__heading:hover .ablocks-block-accordion-title',
 			getTitleHoverCSS( attributes ),
 			getTitleHoverCSS( attributes, 'Tablet' ),
-			getTitleHoverCSS( attributes, 'Mobile' )
+			getTitleHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getTitleHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block--single-accordion-is-selected .ablocks-block-accordion-title',
 			getTitleActiveCSS( attributes ),
 			getTitleActiveCSS( attributes, 'Tablet' ),
-			getTitleActiveCSS( attributes, 'Mobile' )
+			getTitleActiveCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getTitleActiveCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block--single-accordion__heading',
 			getPanelCSS( attributes ),
 			getPanelCSS( attributes, 'Tablet' ),
-			getPanelCSS( attributes, 'Mobile' )
+			getPanelCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getPanelCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block--single-accordion__heading:hover',
 			getPanelHoverCSS( attributes ),
 			getPanelHoverCSS( attributes, 'Tablet' ),
-			getPanelHoverCSS( attributes, 'Mobile' )
+			getPanelHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getPanelHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block--single-accordion-is-selected .ablocks-block--single-accordion__heading',
 			getPanelActiveCSS( attributes ),
 			getPanelActiveCSS( attributes, 'Tablet' ),
-			getPanelActiveCSS( attributes, 'Mobile' )
+			getPanelActiveCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getPanelActiveCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block--single-accordion__heading svg.ablocks-svg-icon',
 			getIconCSS( attributes )
 		);
+		// Before the shared hover rule, which ties with these and should still
+		// apply to an icon that has a color of its own but no hover color.
+		ACCORDION_ICONS.forEach( ( { prefix, selector } ) => {
+			cssGenerator.addClassStyles(
+				`{{WRAPPER}} ${ selector } .ablocks-icon-wrap`,
+				getSingleIconWrapperCSS( attributes, prefix ),
+				getSingleIconWrapperCSS( attributes, prefix, 'Tablet' ),
+				getSingleIconWrapperCSS( attributes, prefix, 'Mobile' ),
+				customStyles( ( device ) =>
+					getSingleIconWrapperCSS( attributes, prefix, device )
+				)
+			);
+			cssGenerator.addClassStyles(
+				`{{WRAPPER}} ${ selector } svg.ablocks-svg-icon`,
+				getSingleIconElementCSS( attributes, prefix ),
+				getSingleIconElementCSS( attributes, prefix, 'Tablet' ),
+				getSingleIconElementCSS( attributes, prefix, 'Mobile' ),
+				customStyles( ( device ) =>
+					getSingleIconElementCSS( attributes, prefix, device )
+				)
+			);
+		} );
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block--single-accordion__heading:hover svg.ablocks-svg-icon',
 			getIconHoverCSS( attributes )
@@ -123,17 +163,39 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .ablocks-block--single-accordion-is-selected  svg.ablocks-svg-icon',
 			getIconActiveCSS( attributes )
 		);
+		ACCORDION_ICONS.forEach( ( { prefix, selector } ) => {
+			cssGenerator.addClassStyles(
+				`{{WRAPPER}} .ablocks-block--single-accordion__heading:hover ${ selector } .ablocks-icon-wrap`,
+				getSingleIconWrapperHoverCSS( attributes, prefix ),
+				getSingleIconWrapperHoverCSS( attributes, prefix, 'Tablet' ),
+				getSingleIconWrapperHoverCSS( attributes, prefix, 'Mobile' ),
+				customStyles( ( device ) =>
+					getSingleIconWrapperHoverCSS( attributes, prefix, device )
+				)
+			);
+			cssGenerator.addClassStyles(
+				`{{WRAPPER}} .ablocks-block--single-accordion__heading:hover ${ selector } svg.ablocks-svg-icon`,
+				getSingleIconElementHoverCSS( attributes, prefix ),
+				getSingleIconElementHoverCSS( attributes, prefix, 'Tablet' ),
+				getSingleIconElementHoverCSS( attributes, prefix, 'Mobile' ),
+				customStyles( ( device ) =>
+					getSingleIconElementHoverCSS( attributes, prefix, device )
+				)
+			);
+		} );
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block--single-accordion__body-content',
 			getContentCSS( attributes ),
 			getContentCSS( attributes, 'Tablet' ),
-			getContentCSS( attributes, 'Mobile' )
+			getContentCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getContentCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block--single-accordion__body-content:hover',
 			getContentHoverCSS( attributes ),
 			getContentHoverCSS( attributes, 'Tablet' ),
-			getContentHoverCSS( attributes, 'Mobile' )
+			getContentHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getContentHoverCSS( attributes, device ) )
 		);
 
 		// eslint-disable-next-line

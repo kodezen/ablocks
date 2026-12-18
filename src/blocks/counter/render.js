@@ -83,7 +83,7 @@ export default function Render( props ) {
 			onChange={ ( counterTitleVal ) =>
 				setAttributes( { counterTitle: counterTitleVal } )
 			}
-			placeholder={ __( 'Enter your title…' ) }
+			placeholder={ __( 'Enter your title…', 'ablocks' ) }
 		/>
 	);
 	const media = isShowIcon && (

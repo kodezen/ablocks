@@ -1,10 +1,6 @@
 import globalAttributes from '@Global/AdvancedSettings/attributes';
 import { getAttribute as typographyAttributes } from '@Controls/typography/helper';
-import { getAttribute as getRangeAttributes } from '@Controls/range/helper';
 import { getAttribute as getDimensionsAttributes } from '@Controls/dimensions/helper';
-import { getAttribute as getBorderAttributes } from '@Controls/border/helper';
-import { getAttribute as getBoxShadowAttributes } from '@Controls/box-shadow/helper';
-import { getAttribute as alignmentAttributes } from '@Controls/alignment/helper';
 
 // export const button_width = getRangeAttributes( {
 // 	attributeName: 'button_width',
@@ -51,6 +47,12 @@ const attributes = {
 		default: '#fff',
 	},
 	...typographyAttributes( 'countTypography', true ),
+	...getDimensionsAttributes( 'padding', true, {
+		top: '0',
+		right: '20',
+		bottom: '0',
+		left: '20',
+	} ),
 	...globalAttributes,
 };
 export default attributes;

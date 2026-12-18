@@ -56,6 +56,12 @@ export const getCountDownItemsCSS = ( attributes, device = '' ) => {
 			device,
 		} ),
 	};
+	// Keep the flex context in the generated block CSS, not only in the
+	// static stylesheet. Mirrors get_countdown_items_css() in
+	// includes/blocks/countdown/block.php.
+	if ( device === '' ) {
+		countDownItemsCSS.display = 'flex';
+	}
 	if ( attributes?.orient?.[ 'value' + device ] ) {
 		countDownItemsCSS[ 'flex-direction' ] =
 			attributes.orient[ 'value' + device ];
@@ -93,12 +99,8 @@ export const getCountDownItemCSS = ( attributes, device = '' ) => {
 	const boxPaddingUnit = parseArgs( attributes?.padding, {
 		unit: 'px',
 	} );
-	const deviceKey =
-		device === 'Tablet'
-			? 'valueTablet'
-			: device === 'Mobile'
-			? 'valueMobile'
-			: 'value';
+	// Any device suffix, custom breakpoints included (as PHP does).
+	const deviceKey = 'value' + device;
 
 	const direction = orient?.[ deviceKey ] ?? orient?.value;
 
@@ -118,6 +120,13 @@ export const getCountDownItemCSS = ( attributes, device = '' ) => {
 		widthCSS = {
 			width: '130px',
 		};
+	}
+	// A fixed width is also the flex item's minimum size, so wider content
+	// (label left/right, large digits) overflowed into the separators and
+	// the next item. Never let a box get narrower than its own content.
+	// Mirrors get_countdown_item_css() in includes/blocks/countdown/block.php.
+	if ( device === '' ) {
+		widthCSS[ 'min-width' ] = 'min-content';
 	}
 
 	const countDownItemCSS = {

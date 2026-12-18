@@ -216,7 +216,7 @@ export default function Settings( props ) {
 												}
 											/>
 											<ControlLabel
-												label="Border"
+												label={ __( 'Border', 'ablocks' ) }
 												isResponsive={ false }
 												isHeader={ true }
 											/>

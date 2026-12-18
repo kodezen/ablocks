@@ -14,6 +14,14 @@ const attributes = {
 			},
 		],
 	},
+	submitButtonText: {
+		type: 'string',
+		default: 'Submit',
+	},
+	submitButtonSize: {
+		type: 'string',
+		default: 'default',
+	},
 	...globalAttributes,
 };
 export default attributes;

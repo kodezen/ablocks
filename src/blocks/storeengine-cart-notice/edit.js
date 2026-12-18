@@ -54,28 +54,32 @@ export default function Edit( props ) {
 			`{{WRAPPER}} .storeengine-notice--info`,
 			getNoticeCSS( attributes ),
 			getNoticeCSS( attributes, 'Tablet' ),
-			getNoticeCSS( attributes, 'Mobile' )
+			getNoticeCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getNoticeCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-notice .storeengine-notice--message p,
 			{{WRAPPER}} .storeengine-notice .storeengine-notice--message i`,
 			getNoticeMassageCSS( attributes ),
 			getNoticeMassageCSS( attributes, 'Tablet' ),
-			getNoticeMassageCSS( attributes, 'Mobile' )
+			getNoticeMassageCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getNoticeMassageCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-notice a,
 			{{WRAPPER}} .storeengine-notice button`,
 			getNoticeLinkCSS( attributes ),
 			getNoticeLinkCSS( attributes, 'Tablet' ),
-			getNoticeLinkCSS( attributes, 'Mobile' )
+			getNoticeLinkCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getNoticeLinkCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}}.ablocks-block--storeengine-cart-notice:not(.ablocks-block-container),
 			{{WRAPPER}}.ablocks-block--storeengine-cart-notice .ablocks-block-container`,
 			getNoticeWrapperCSS( attributes ),
 			getNoticeWrapperCSS( attributes, 'Tablet' ),
-			getNoticeWrapperCSS( attributes, 'Mobile' )
+			getNoticeWrapperCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getNoticeWrapperCSS( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

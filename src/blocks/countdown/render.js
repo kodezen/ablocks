@@ -34,6 +34,11 @@ export default function Render( props ) {
 		showMinute,
 		showSecond,
 		showLabels,
+		evergreen,
+		evergreenDays,
+		evergreenHours,
+		evergreenMinutes,
+		evergreenRestart,
 	} = attributes;
 	// dynamic content issue solve here
 	const {
@@ -73,16 +78,30 @@ export default function Render( props ) {
 		showHour,
 		showMinute,
 		showSecond,
+		evergreen,
+		evergreenDays,
+		evergreenHours,
+		evergreenMinutes,
+		evergreenRestart,
 	] );
 
-	const targetTimeDate = new Date( targetTime ).getTime();
-	const currentTime = Date.now();
-	const timeDifference = targetTimeDate - currentTime;
+	// Compute display values: use evergreen duration for editor preview, targetTime for fixed
+	let timeDifference;                                                                                                
+	if ( evergreen ) {
+		timeDifference =
+			( ( evergreenDays || 0 ) * 24 * 60 * 60 +
+				( evergreenHours || 0 ) * 60 * 60 +
+				( evergreenMinutes || 0 ) * 60 ) *
+			1000;
+	} else {
+		timeDifference = new Date( targetTime ).getTime() - Date.now();
+	}
 
-	const second = Math.floor( ( timeDifference / 1000 ) % 60 );
-	const minute = Math.floor( ( timeDifference / ( 1000 * 60 ) ) % 60 );
-	const hour = Math.floor( ( timeDifference / ( 1000 * 60 * 60 ) ) % 24 );
-	const day = Math.floor( timeDifference / ( 1000 * 60 * 60 * 24 ) );
+	const second = Math.max( Math.floor( ( timeDifference / 1000 ) % 60 ), 0 );
+	const minute = Math.max( Math.floor( ( timeDifference / ( 1000 * 60 ) ) % 60 ), 0 );
+	const hour = Math.max( Math.floor( ( timeDifference / ( 1000 * 60 * 60 ) ) % 24 ), 0 );
+	const day = Math.max( Math.floor( timeDifference / ( 1000 * 60 * 60 * 24 ) ), 0 );
+
 	const hasNextVisibleUnit = ( currentUnit ) => {
 		switch ( currentUnit ) {
 			case 'day':
@@ -112,6 +131,13 @@ export default function Render( props ) {
 					'data-action': action,
 					'data-action-message': actionMessage,
 					'data-action-redirect-url': actionRedirectURL,
+					'data-evergreen': evergreen ? 'true' : 'false',
+					'data-evergreen-days': evergreenDays || 0,
+					'data-evergreen-hours': evergreenHours || 0,
+					'data-evergreen-minutes': evergreenMinutes || 0,
+					'data-evergreen-restart': evergreenRestart ? 'true' : 'false',
+					'data-block-id': block_id,
+					'data-evergreen-version': `${ evergreenDays }-${ evergreenHours }-${ evergreenMinutes }`,
 				} }
 			>
 				{ showDay && (

@@ -1,18 +1,20 @@
+import initOnce from '@Utils/init-once';
+
 function initialPaypalButton() {
-	const paypalButtons = document.querySelectorAll(
-		'.ablocks-paypal-button__form'
+	initOnce(
+		document.querySelectorAll( '.ablocks-paypal-button__form' ),
+		( form ) => {
+			const errorMessage = form.getAttribute( 'data-ablocks__error-msg' ); // Get the error message from data attribute
+
+			form.addEventListener( 'submit', ( event ) => {
+				if ( ! validateForm( form ) ) {
+					event.preventDefault(); // Prevent form submission
+					displayErrorMessage( form, errorMessage );
+				}
+			} );
+		},
+		'ablocksPaypalInit'
 	);
-
-	paypalButtons.forEach( ( form ) => {
-		const errorMessage = form.getAttribute( 'data-ablocks__error-msg' ); // Get the error message from data attribute
-
-		form.addEventListener( 'submit', ( event ) => {
-			if ( ! validateForm( form ) ) {
-				event.preventDefault(); // Prevent form submission
-				displayErrorMessage( form, errorMessage );
-			}
-		} );
-	} );
 }
 
 // Validation logic
@@ -44,7 +46,7 @@ function displayErrorMessage( form, errorMessage ) {
 	errorElement.style.display = 'block';
 }
 
-// Initialize on DOMContentLoaded
+// Initialize on DOMContentLoaded (guarded so the submit handler binds once).
 document.addEventListener( 'DOMContentLoaded', () => {
 	initialPaypalButton();
 } );

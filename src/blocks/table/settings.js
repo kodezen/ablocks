@@ -57,11 +57,17 @@ export default function Settings( props ) {
 											) }
 											options={ [
 												{
-													label: 'Collapse',
+													label: __(
+														'Collapse',
+														'ablocks'
+													),
 													value: 'collapse',
 												},
 												{
-													label: 'Separate',
+													label: __(
+														'Separate',
+														'ablocks'
+													),
 													value: 'separate',
 												},
 											] }
@@ -74,7 +80,7 @@ export default function Settings( props ) {
 								style={
 									<>
 										<ControlLabel
-											label="Border"
+											label={ __( 'Border', 'ablocks' ) }
 											isResponsive={ false }
 											isHeader={ true }
 										/>
@@ -84,7 +90,7 @@ export default function Settings( props ) {
 												attributes?.border
 											}
 											setAttributes={ setAttributes }
-											hasBorderRadius={ false }
+											hasBorderRadius={ borderCollapse === 'separate' }
 										/>
 									</>
 								}

@@ -1,9 +1,15 @@
-import React, { useMemo, useEffect } from 'react';
+import React, { useMemo, useEffect, Suspense } from 'react';
+import { __ } from '@wordpress/i18n';
 import Settings from './settings';
-import Render from './render';
 import CSSGenerator from '@Utils/css-generator';
 import CSSGenerator2 from '@Utils/css-generator2';
 import { getMapSizeCSS } from './styling';
+
+// Leaflet + react-leaflet are large and only needed for this one block. The
+// render module has no translatable strings, so it's safe to load as a chunk.
+const Render = React.lazy( () =>
+	import( /* webpackChunkName: "ablocks-leaflet" */ './render' )
+);
 
 export default function Edit( props ) {
 	const { isSelected, attributes, setAttributes, clientId } = props;
@@ -46,11 +52,17 @@ export default function Edit( props ) {
 			return '';
 		}
 
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block-map-base-editor',
 			getMapSizeCSS( attributes ),
 			getMapSizeCSS( attributes, 'Tablet' ),
-			getMapSizeCSS( attributes, 'Mobile' )
+			getMapSizeCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getMapSizeCSS( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();
@@ -60,7 +72,9 @@ export default function Edit( props ) {
 		<>
 			<style>{ generatedCSS }</style>
 			{ isSelected && <Settings { ...props } /> }
-			<Render { ...props } />
+			<Suspense fallback={ <div>{ __( 'Loading map…', 'ablocks' ) }</div> }>
+				<Render { ...props } />
+			</Suspense>
 		</>
 	);
 }

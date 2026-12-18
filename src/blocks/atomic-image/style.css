@@ -1,0 +1,107 @@
+/* max-width: 100% is the classic responsive-image guard — plain, not
+   !important. See the note in atomic-div/style.css for what importance here
+   cost: it out-ranked the theme's own content-width cap and made every atomic
+   block full-bleed. Losing to that cap is the correct outcome for an image; an
+   explicit width that must not overflow is handled by the compiler, which
+   emits max-width alongside the width itself. */
+/* min-width: 0 matches the same guard on .ablocks-atomic-div and
+   .ablocks-atomic-text: as a flex/grid item this block's default
+   `min-width: auto` floors it at its own content/explicit-width size,
+   which can push it (and the row) past the container even though
+   max-width: 100% is already set. Zero lets it shrink to fit. */
+.ablocks-atomic-image { display: block; max-width: 100%; height: auto; min-width: 0; }
+
+/* Honour the theme's content-size cap on images inside a constrained layout.
+   Core emits `img[decoding="async"] { max-width: 100% }` (specificity 0,1,1),
+   which out-ranks the theme's own cap `.is-layout-constrained > :where(...)
+   { max-width: var(--content-size) }` because `:where()` carries no
+   specificity — so a plain image inside the post content stretches to the
+   container's width (minus global padding) instead of matching the text. This
+   rule has specificity (0,3,2) and only applies when the user has not asked
+   for a wider alignment, so an explicit `alignwide` / `alignfull` / float
+   still breaks out as expected. */
+.is-layout-constrained > img.ablocks-atomic-image:not(.alignwide):not(.alignfull):not(.alignleft):not(.alignright) {
+	max-width: var(--wp--style--global--content-size, 100%);
+}
+
+/* Toolbar alignments: only `aligncenter`, `alignleft` and `alignright` need
+   anything from us. Core's own layout CSS handles `alignwide` and `alignfull`
+   inside a constrained layout — including the negative-margin break-out that
+   makes alignfull reach the viewport edge — and setting an explicit width on
+   either here cancels that break-out. For the floats and the centered case
+   the block's root is an <img> (no wrapping figure), so these three rules
+   substitute for the figure's own margin / float styles. */
+.ablocks-atomic-image.aligncenter {
+	margin-inline: auto;
+}
+.ablocks-atomic-image.alignleft {
+	float: left;
+	margin-inline-end: 1em;
+}
+.ablocks-atomic-image.alignright {
+	float: right;
+	margin-inline-start: 1em;
+}
+
+/* Alignfull on an <img> inside a `has-global-padding` container.
+   Core already supplies the negative inline margins that pull the image out
+   past the container's padding, so the LEFT edge reaches the viewport. The
+   RIGHT edge stops short because `img[decoding="async"] { max-width: 100% }`
+   (specificity 0,1,1) still caps the image at the container's content width —
+   making alignfull render as a left-aligned image sitting inside the padding
+   on the right. Lifting the cap to the container width plus both global
+   paddings is exactly the viewport width, matching the negative margins core
+   already applied. */
+.has-global-padding > img.ablocks-atomic-image.alignfull,
+.has-global-padding > .ablocks-atomic-image__link > img.ablocks-atomic-image.alignfull {
+	max-width: calc(
+		100% + var(--wp--style--root--padding-left, 0px)
+		+ var(--wp--style--root--padding-right, 0px)
+	);
+	width: calc(
+		100% + var(--wp--style--root--padding-left, 0px)
+		+ var(--wp--style--root--padding-right, 0px)
+	);
+}
+
+.ablocks-atomic-image__link { display: inline-block; line-height: 0; }
+
+/* Per-breakpoint images: the frontend wraps the <img> in a <picture> (see
+   includes/blocks/atomic-image/block.php). `display: contents` keeps the <img>
+   the layout box — a flex/grid item, the thing the atomic styles size — and
+   the zero-specificity inherit hands it whatever margins the layout gave the
+   picture as a direct child (block gap, constrained auto-centering, the
+   alignfull break-out), while any margin the block or a global class sets on
+   the <img> itself still wins. */
+.ablocks-atomic-image__picture { display: contents; }
+:where(.ablocks-atomic-image__picture) > img { margin: inherit; }
+.is-layout-constrained > .ablocks-atomic-image__picture > img.ablocks-atomic-image:not(.alignwide):not(.alignfull):not(.alignleft):not(.alignright) {
+	max-width: var(--wp--style--global--content-size, 100%);
+}
+.is-layout-constrained > .ablocks-atomic-image__picture > img.ablocks-atomic-image.alignwide {
+	max-width: var(--wp--style--global--wide-size, 100%);
+}
+.has-global-padding > .ablocks-atomic-image__picture > img.ablocks-atomic-image.alignfull,
+.has-global-padding > .ablocks-atomic-image__link > .ablocks-atomic-image__picture > img.ablocks-atomic-image.alignfull {
+	max-width: calc(
+		100% + var(--wp--style--root--padding-left, 0px)
+		+ var(--wp--style--root--padding-right, 0px)
+	);
+	width: calc(
+		100% + var(--wp--style--root--padding-left, 0px)
+		+ var(--wp--style--root--padding-right, 0px)
+	);
+}
+
+/* Restores the block-gap two top-level Atomic blocks lose on a classic
+   theme's front end (the editor canvas always shows it via its own
+   `.is-layout-flow` wrapper). See the full note in atomic-div/style.css,
+   whose copy of this rule this mirrors exactly, including the guards that
+   keep it from ever doubling up spacing a Flex/Grid row's own `gap` or
+   WordPress's own block-gap mechanism already provides. */
+:where(.ablocks-atomic-div, .ablocks-atomic-flex, .ablocks-atomic-grid, .ablocks-atomic-text, .ablocks-atomic-image, .ablocks-atomic-svg)
++ :where(.ablocks-atomic-div, .ablocks-atomic-flex, .ablocks-atomic-grid, .ablocks-atomic-text, .ablocks-atomic-image, .ablocks-atomic-svg):not(
+	:is(.ablocks-atomic-div, .ablocks-atomic-flex, .ablocks-atomic-grid, .ablocks-block--container, .is-layout-flow, .is-layout-constrained) > *
+) {
+	margin-top: var(--wp--style--block-gap);
+}

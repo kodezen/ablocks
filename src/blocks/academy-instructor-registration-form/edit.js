@@ -16,8 +16,6 @@ import {
 	getInputFieldHoverCss,
 } from './styling';
 
-import './editor.scss';
-
 export default function Edit( props ) {
 	const { isSelected, attributes, setAttributes, clientId } = props;
 	const { input_label_color, block_id } = attributes;
@@ -58,58 +56,71 @@ export default function Edit( props ) {
 			return '';
 		}
 
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .academy-reg-form--instructor .academy-form-group label',
 			getInputLabelCss( attributes ),
 			getInputLabelCss( attributes, 'Tablet' ),
-			getInputLabelCss( attributes, 'Mobile' )
+			getInputLabelCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getInputLabelCss( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .academy-reg-form--instructor .academy-form-group input',
 			getInputFieldCss( attributes ),
 			getInputFieldCss( attributes, 'Tablet' ),
-			getInputFieldCss( attributes, 'Mobile' )
+			getInputFieldCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getInputFieldCss( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .academy-reg-form--instructor .academy-form-group input:hover',
 			getInputFieldHoverCss( attributes ),
 			getInputFieldHoverCss( attributes, 'Tablet' ),
-			getInputFieldHoverCss( attributes, 'Mobile' )
+			getInputFieldHoverCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getInputFieldHoverCss( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .academy-reg-form--instructor .academy-form-group input::placeholder',
 			getInputFieldPlaceholderCss( attributes ),
 			getInputFieldPlaceholderCss( attributes, 'Tablet' ),
-			getInputFieldPlaceholderCss( attributes, 'Mobile' )
+			getInputFieldPlaceholderCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getInputFieldPlaceholderCss( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-reg-form--instructor .academy-form-group button`,
 			getFormButtonCss( attributes ),
 			getFormButtonCss( attributes, 'Tablet' ),
-			getFormButtonCss( attributes, 'Mobile' )
+			getFormButtonCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getFormButtonCss( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .academy-reg-form--instructor .academy-form-group button:hover',
 			getFormButtonHoverCss( attributes ),
 			getFormButtonHoverCss( attributes, 'Tablet' ),
-			getFormButtonHoverCss( attributes, 'Mobile' )
+			getFormButtonHoverCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getFormButtonHoverCss( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .academy-reg-form',
 			getFormCss( attributes ),
 			getFormCss( attributes, 'Tablet' ),
-			getFormCss( attributes, 'Mobile' )
+			getFormCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getFormCss( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .academy-reg-form:hover',
 			getFormHoverCss( attributes ),
 			getFormHoverCss( attributes, 'Tablet' ),
-			getFormHoverCss( attributes, 'Mobile' )
+			getFormHoverCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getFormHoverCss( attributes, device ) )
 		);
 
 		// eslint-disable-next-line

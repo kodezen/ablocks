@@ -3,7 +3,7 @@ import { __ } from '@wordpress/i18n';
 export const variations = [
 	{
 		name: 'custom',
-		title: 'Custom Blank Form',
+		title: __( 'Custom Blank Form', 'ablocks' ),
 		icon: (
 			<img
 				src={
@@ -23,7 +23,7 @@ export const variations = [
 	},
 	{
 		name: 'contact',
-		title: 'Simple Contact Form',
+		title: __( 'Simple Contact Form', 'ablocks' ),
 		icon: (
 			<img
 				src={
@@ -84,7 +84,7 @@ export const variations = [
 	},
 	{
 		name: 'registration',
-		title: 'Registration Form',
+		title: __( 'Registration Form', 'ablocks' ),
 		icon: (
 			<img
 				src={
@@ -159,7 +159,7 @@ export const variations = [
 	},
 	{
 		name: 'login',
-		title: 'Login Form',
+		title: __( 'Login Form', 'ablocks' ),
 		icon: (
 			<img
 				src={
@@ -207,7 +207,7 @@ export const variations = [
 	},
 	{
 		name: 'subscription',
-		title: 'Subscription Form',
+		title: __( 'Subscription Form', 'ablocks' ),
 		icon: (
 			<img
 				src={
@@ -240,7 +240,7 @@ export const variations = [
 	},
 	{
 		name: 'multi-step',
-		title: 'Multi Step Form',
+		title: __( 'Multi Step Form', 'ablocks' ),
 		icon: (
 			<img
 				src={
@@ -253,6 +253,7 @@ export const variations = [
 		attributes: {
 			formType: 'multistep',
 			buttonText: 'Subscription',
+			buttonSize: 'small',
 			formActions: [ 'email', 'submission' ],
 			submissionMetaData: [ 'userIp', 'userAgent' ],
 		},
@@ -261,7 +262,7 @@ export const variations = [
 	},
 	{
 		name: 'forget_password',
-		title: 'Forget Password Form',
+		title: __( 'Forget Password Form', 'ablocks' ),
 		icon: (
 			<img
 				src={

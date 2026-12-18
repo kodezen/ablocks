@@ -3,9 +3,10 @@ import Edit from './edit';
 import Save from './save';
 import metadata from './block.json';
 import { isEnabledBlock } from '@Utils/helper';
+import { __ } from '@wordpress/i18n';
 if ( isEnabledBlock( metadata.name ) ) {
 	registerBlockType( metadata.name, {
-		title: 'Lottie Animation',
+		title: __( 'Lottie Animation', 'ablocks' ),
 		attributes: metadata.attributes,
 		edit: Edit,
 		save: Save,

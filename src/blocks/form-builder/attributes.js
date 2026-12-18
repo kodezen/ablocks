@@ -6,6 +6,17 @@ import { getAttribute as getDimensionsAttributes } from '@Controls/dimensions/he
 import { getAttribute as alignmentAttributes } from '@Controls/alignment/helper';
 import { getAttribute as getLinkAttributes } from '@Controls/link-control/helper';
 import { getAttribute as buttonGroupAttributes } from '@Components/button-group/helper';
+import { getAttribute as iconPickerAttributes } from '@Controls/icon-upload/helper';
+
+export const buttonIconSpace = getRangeAttributes( {
+	attributeName: 'buttonIconSpace',
+	attributeObjectKey: 'value',
+	isResponsive: true,
+	defaultValue: 10,
+	hasUnit: true,
+	unitDefaultValue: 'px',
+	copyStyle: true,
+} );
 
 export const labelSpacing = getRangeAttributes( {
 	attributeName: 'labelSpacing',
@@ -68,6 +79,18 @@ const attributes = {
 		default: '',
 	},
 	showLabels: {
+		type: 'boolean',
+		default: true,
+	},
+	showLabels: {
+		type: 'boolean',
+		default: true,
+	},
+	subscriberToUser: {
+		type: 'boolean',
+		default: false,
+	},
+	adminNotify: {
 		type: 'boolean',
 		default: true,
 	},
@@ -164,6 +187,22 @@ const attributes = {
 		type: 'string',
 		default: 'Submit Here',
 	},
+	buttonShowIcon: {
+		type: 'boolean',
+		default: false,
+		copyStyle: true,
+	},
+	buttonIconPosition: {
+		type: 'string',
+		default: 'left',
+		copyStyle: true,
+	},
+	...buttonIconSpace,
+	...iconPickerAttributes( 'buttonIcon', {
+		size: 16,
+		color: '',
+		hasNoSelectorOrSource: true,
+	} ),
 	//email One settings
 	emailOneTo: {
 		type: 'string',
@@ -549,7 +588,7 @@ const attributes = {
 	...getTypographyAttributes( 'helperTextTypography', true ),
 	...alignmentAttributes( 'labelAlignment', true, { value: 'left' } ),
 	...alignmentAttributes( 'inputAlignment', true, { value: 'left' } ),
-	...alignmentAttributes( 'buttonAlignment', true, { value: '' } ),
+	...alignmentAttributes( 'buttonAlignment', true, { value: 'center' } ),
 	...alignmentAttributes( 'buttonTextAlignment', true, { value: 'center' } ),
 	...alignmentAttributes( 'navigatorAlignment', true, { value: 'left' } ),
 	...alignmentAttributes( 'successErrorAlignment', true, {

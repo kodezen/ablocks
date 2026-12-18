@@ -12,6 +12,7 @@ import ABlocksRangeControl from '@Controls/range';
 import usePostTypes from '@Utils/use-post-types';
 import ABlocksNumberControl from '@Controls/number';
 import Select from 'react-select';
+import { getSelectI18nProps } from '@Utils/select-i18n';
 import Separator from '@Components/separator';
 import InspectorTabs from '@Components/inspector-tabs';
 import ControlLabel from '@Components/control-label';
@@ -26,7 +27,7 @@ const MAX_OFFSET = 100;
 export const OffsetControl = ( { offset, onChange } ) => {
 	return (
 		<ABlocksNumberControl
-			label={ __( 'Offset' ) }
+			label={ __( 'Offset', 'ablocks' ) }
 			attributeValue={ offset }
 			onChangeHandler={ ( newOffset ) => {
 				if (
@@ -101,13 +102,16 @@ export default function Settings( props ) {
 
 	const htmlElementMessages = {
 		main: __(
-			'The <main> element should be used for the primary content of your document only.'
+			'The <main> element should be used for the primary content of your document only.',
+			'ablocks'
 		),
 		section: __(
-			"The <section> element should represent a standalone portion of the document that can't be better represented by another element."
+			"The <section> element should represent a standalone portion of the document that can't be better represented by another element.",
+			'ablocks'
 		),
 		aside: __(
-			"The <aside> element should represent a portion of a document whose content is only indirectly related to the document's main content."
+			"The <aside> element should represent a portion of a document whose content is only indirectly related to the document's main content.",
+			'ablocks'
 		),
 	};
 
@@ -184,7 +188,7 @@ export default function Settings( props ) {
 					setAttributes={ setAttributes }
 				>
 					<ABlocksPanelBody
-						title={ __( 'Loop Builder', 'academy-blocks' ) }
+						title={ __( 'Loop Builder', 'ablocks' ) }
 						initialOpen={ true }
 					>
 						<ABlocksButtonGroupControl
@@ -212,182 +216,181 @@ export default function Settings( props ) {
 								} );
 							} }
 						/>
-						{ ! query?.inherit && (
-							<>
+					</ABlocksPanelBody>
+					{ ! query?.inherit && (
+						<>
+							<ABlocksPanelBody
+								title={ __( 'Query', 'ablocks' ) }
+								initialOpen={ true }
+							>
+								<ABlocksSelectControl
+									label={ __( 'Post Types', 'ablocks' ) }
+									isResponsive={ false }
+									options={ postTypesSelectOptions }
+									attributeValue={ postType }
+									onChangeHandler={ ( postTypeValue ) => {
+										setAttributes( {
+											query: {
+												...query,
+												postType: postTypeValue,
+											},
+										} );
+									} }
+								/>
+
+								<ABlocksSelectControl
+									label={ __( 'Order By', 'ablocks' ) }
+									options={ [
+										{
+											label: __(
+												'Newest to oldest',
+												'ablocks'
+											),
+											value: 'date/desc',
+										},
+										{
+											label: __(
+												'Oldest to newest',
+												'ablocks'
+											),
+											value: 'date/asc',
+										},
+										{
+											label: __( 'A → Z', 'ablocks' ),
+											value: 'title/asc',
+										},
+										{
+											label: __( 'Z → A', 'ablocks' ),
+											value: 'title/desc',
+										},
+									] }
+									attributeValue={ `${ orderBy }/${ order }` }
+									onChangeHandler={ ( attributeValue ) => {
+										const [ newOrderBy, newOrder ] =
+											attributeValue.split( '/' );
+										setAttributes( {
+											query: {
+												...query,
+												orderBy: newOrderBy,
+												order: newOrder,
+											},
+										} );
+									} }
+								/>
+
+								<Separator />
+								<ControlLabel
+									label={ __( 'Display', 'ablocks' ) }
+									isResponsive={ false }
+									isHeader={ true }
+								/>
+								<ABlocksNumberControl
+									label={ __( 'Posts Per Page', 'ablocks' ) }
+									attributeValue={ perPage }
+									onChangeHandler={ ( value ) => {
+										setAttributes( {
+											query: {
+												...query,
+												perPage: value,
+											},
+										} );
+									} }
+								/>
+
+								<OffsetControl
+									offset={ offset }
+									onChange={ ( newOffset ) => {
+										setAttributes( {
+											query: {
+												...query,
+												offset: newOffset,
+											},
+										} );
+									} }
+								/>
+							</ABlocksPanelBody>
+							{ hasTaxonomy && (
 								<ABlocksPanelBody
-									title={ __( 'Query', 'academy-blocks' ) }
+									title={ __(
+										'Taxonomy Filter',
+										'ablocks'
+									) }
 									initialOpen={ true }
 								>
-									<ABlocksSelectControl
-										label={ __( 'Post Types', 'ablocks' ) }
-										isResponsive={ false }
-										options={ postTypesSelectOptions }
-										attributeValue={ postType }
-										onChangeHandler={ ( postTypeValue ) => {
-											setAttributes( {
-												query: {
-													...query,
-													postType: postTypeValue,
-												},
-											} );
-										} }
-									/>
-
-									<ABlocksSelectControl
-										label={ __( 'Order By' ) }
-										options={ [
-											{
-												label: __( 'Newest to oldest' ),
-												value: 'date/desc',
-											},
-											{
-												label: __( 'Oldest to newest' ),
-												value: 'date/asc',
-											},
-											{
-												label: __( 'A → Z' ),
-												value: 'title/asc',
-											},
-											{
-												label: __( 'Z → A' ),
-												value: 'title/desc',
-											},
-										] }
-										attributeValue={ `${ orderBy }/${ order }` }
-										onChangeHandler={ (
-											attributeValue
-										) => {
-											const [ newOrderBy, newOrder ] =
-												attributeValue.split( '/' );
-											setAttributes( {
-												query: {
-													...query,
-													orderBy: newOrderBy,
-													order: newOrder,
-												},
-											} );
-										} }
-									/>
-
-									<Separator />
-									<ControlLabel
-										label="Display"
-										isResponsive={ false }
-										isHeader={ true }
-									/>
-									<ABlocksNumberControl
-										label={ __(
-											'Posts Per Page',
-											'ablocks'
-										) }
-										attributeValue={ perPage }
-										onChangeHandler={ ( value ) => {
-											setAttributes( {
-												query: {
-													...query,
-													perPage: value,
-												},
-											} );
-										} }
-									/>
-
-									<OffsetControl
-										offset={ offset }
-										onChange={ ( newOffset ) => {
-											setAttributes( {
-												query: {
-													...query,
-													offset: newOffset,
-												},
-											} );
-										} }
-									/>
-								</ABlocksPanelBody>
-								{ hasTaxonomy && (
-									<ABlocksPanelBody
-										title={ __(
-											'Taxonomy Filter',
-											'academy-blocks'
-										) }
-										initialOpen={ true }
-									>
-										{ hasTaxonomy &&
-											taxonomies.map( ( item, index ) => {
-												const taxonomySlug = item.slug;
-												return (
-													<div
-														key={ index }
-														className="ablcks-taxonomies-select"
-													>
-														<label className="ablocks-taxonomies-label">
-															{
-																item?.labels
-																	?.name
-															}
-														</label>
-														<Select
-															className="ablocks-terms-select"
-															classNamePrefix="select"
-															isLoading={
-																loadingStates[
-																	taxonomySlug
-																]
-															}
-															isClearable={ true }
-															isMulti={ true }
-															options={
-																termLists[
-																	taxonomySlug
-																] || []
-															}
-															value={
-																termLists[
-																	taxonomySlug
-																]
-																	? termLists[
-																			taxonomySlug
-																	  ].filter(
+									{ hasTaxonomy &&
+										taxonomies.map( ( item, index ) => {
+											const taxonomySlug = item.slug;
+											return (
+												<div
+													key={ index }
+													className="ablcks-taxonomies-select"
+												>
+													<label className="ablocks-taxonomies-label">
+														{ item?.labels?.name }
+													</label>
+													<Select
+														{ ...getSelectI18nProps() }
+														className="ablocks-terms-select"
+														classNamePrefix="select"
+														isLoading={
+															loadingStates[
+																taxonomySlug
+															]
+														}
+														isClearable={ true }
+														isMulti={ true }
+														options={
+															termLists[
+																taxonomySlug
+															] || []
+														}
+														value={
+															termLists[
+																taxonomySlug
+															]
+																? termLists[
+																		taxonomySlug
+																  ].filter(
+																		(
+																			term
+																		) =>
 																			(
-																				term
-																			) =>
-																				(
-																					query
-																						?.taxQuery?.[
-																						taxonomySlug
-																					] ||
-																					[]
-																				).includes(
-																					term.value
-																				)
-																	  )
-																	: null
-															}
-															onChange={ (
+																				query
+																					?.taxQuery?.[
+																					taxonomySlug
+																				] ||
+																				[]
+																			).includes(
+																				term.value
+																			)
+																  )
+																: null
+														}
+														onChange={ (
+															selected
+														) =>
+															handleChange(
+																taxonomySlug,
 																selected
-															) =>
-																handleChange(
-																	taxonomySlug,
-																	selected
-																)
-															}
-															onMenuOpen={ () =>
-																fetchTerms(
-																	taxonomySlug
-																)
-															}
-															placeholder="Select terms..."
-															closeMenuOnSelect={
-																false
-															}
-														/>
-													</div>
-												);
-											} ) }
-									</ABlocksPanelBody>
-								) }
-							</>
-						) }
-					</ABlocksPanelBody>
+															)
+														}
+														onMenuOpen={ () =>
+															fetchTerms(
+																taxonomySlug
+															)
+														}
+														placeholder={ __( 'Select terms…', 'ablocks' ) }
+														closeMenuOnSelect={
+															false
+														}
+													/>
+												</div>
+											);
+										} ) }
+								</ABlocksPanelBody>
+							) }
+						</>
+					) }
 				</InspectorTabs>
 			</InspectorControls>
 
@@ -395,9 +398,12 @@ export default function Settings( props ) {
 				<SelectControl
 					__nextHasNoMarginBottom
 					__next40pxDefaultSize
-					label={ __( 'HTML element' ) }
+					label={ __( 'HTML element', 'ablocks' ) }
 					options={ [
-						{ label: __( 'Default (<div>)' ), value: 'div' },
+						{
+							label: __( 'Default (<div>)', 'ablocks' ),
+							value: 'div',
+						},
 						{ label: '<main>', value: 'main' },
 						{ label: '<section>', value: 'section' },
 						{ label: '<aside>', value: 'aside' },

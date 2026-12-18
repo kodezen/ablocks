@@ -161,8 +161,9 @@ export default function Settings( props ) {
 							/>
 							<ABlocksRangeControl
 								label={ __( 'Rows', 'ablocks' ) }
-								min={ 0 }
+								min={ 1 }
 								max={ 100 }
+								step={ 1 }
 								isInline={ false }
 								isResponsive={ false }
 								attributeName={ 'textAreaRow' }

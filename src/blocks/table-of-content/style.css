@@ -16,7 +16,7 @@
     padding: 0px;
 }
 .ablocks-toc-item .ablocks-toc-list{
-    padding-left: 40px;
+    padding-left: 30px;
 }
 .ablocks-toc__header {
     font-weight: bold;
@@ -49,6 +49,24 @@ div.ablocks-toc-body.ablocks-toc__collapse {
 
 .ablocks-toc__hide{
     display: none;
+}
+
+.ablocks-toc-body--see-more:not(.is-expanded) .ablocks-toc-item--more {
+	display: none;
+}
+
+.ablocks-toc__see-more {
+	display: inline-block;
+	margin-top: 10px;
+	padding: 0;
+	border: 0;
+	background: none;
+	box-shadow: none;
+	color: inherit;
+	font: inherit;
+	text-decoration: underline;
+	cursor: pointer;
+	transition: color 0.2s ease-in-out, background-color 0.2s ease-in-out, border-color 0.2s ease-in-out;
 }
 
 .ablocks-toc-item-link {

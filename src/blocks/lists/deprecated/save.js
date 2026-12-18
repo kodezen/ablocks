@@ -1,7 +1,7 @@
 import React from 'react';
 import SaveContainer from '@Components/block-container/save';
 import metadata from './block.json';
-import SaveContent from '../SaveContent';
+import SaveContent from './SaveContentV1';
 
 const propTypes = {};
 

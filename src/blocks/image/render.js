@@ -10,7 +10,7 @@ import RenderContainer from '@Components/block-container/render2';
 import Toolbar from './toolbar';
 import './editor.scss';
 import { useDynamicData } from '@Utils/hooks/use-dynamic-data';
-
+import { useDispatch } from '@wordpress/data';
 const propTypes = {};
 
 export default function Render( props ) {
@@ -19,6 +19,8 @@ export default function Render( props ) {
 	const {
 		block_id,
 		imgUrl,
+		imgUrlTablet,
+		imgUrlMobile,
 		imgId,
 		imgIdTablet,
 		imgIdMobile,
@@ -29,6 +31,7 @@ export default function Render( props ) {
 	} = attributes;
 	const deviceType = getDeviceType();
 	const addCaptionRef = useRef( null );
+	const { createErrorNotice } = useDispatch( 'core/notices' );
 
 	const {
 		isDynamicEnabled: isDynamicImgTitleEnabled,
@@ -158,16 +161,42 @@ export default function Render( props ) {
 							'ablocks'
 						),
 					} }
-					onSelect={ ( mediaValue ) =>
-						onSelectImage(
-							mediaValue,
-							attributes,
-							setAttributes,
-							deviceType
-						)
-					}
+					onSelect={ ( mediaValue ) => {
+						if ( mediaValue && mediaValue.url ) {
+							onSelectImage(
+								mediaValue,
+								attributes,
+								setAttributes,
+								deviceType
+							);
+						} else {
+							setAttributes( {
+								imgUrl: '',
+								imgUrlTablet: '',
+								imgUrlMobile: '',
+							} );
+						}
+					} }
 					onSelectURL={ ( url ) => onSelectURL( url ) }
 					accept="image/*"
+					onError={ ( error ) => {
+						setAttributes( {
+							imgUrl: '',
+							imgUrlTablet: '',
+							imgUrlMobile: '',
+						} );
+						createErrorNotice(
+							error.message ||
+								__(
+									'This file type is not supported.',
+									'ablocks'
+								),
+							{
+								type: 'snackbar',
+								isDismissible: true,
+							}
+						);
+					} }
 					allowedTypes={ [ 'image' ] }
 					value={ { url: imgUrl } }
 					mediaPreview={ mediaPreview }

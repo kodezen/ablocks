@@ -59,6 +59,11 @@ export default function Edit( props ) {
 		if ( cssGenerator === null ) {
 			return '';
 		}
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}.ablocks-block--table table',
 			getTableCSS( attributes )
@@ -67,13 +72,15 @@ export default function Edit( props ) {
 			'{{WRAPPER}}.ablocks-block--table table, {{WRAPPER}}.ablocks-block--table-header .ablocks-block--table-cell , {{WRAPPER}}.ablocks-block--table .ablocks-block--table-cell',
 			getTableBorder( attributes ),
 			getTableBorder( attributes, 'Tablet' ),
-			getTableBorder( attributes, 'Mobile' )
+			getTableBorder( attributes, 'Mobile' ),
+			customStyles( ( device ) => getTableBorder( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}.ablocks-block--table table:hover, {{WRAPPER}}.ablocks-block--table-header .ablocks-block--table-cell:hover, {{WRAPPER}}.ablocks-block--table .ablocks-block--table-cell:hover',
 			getTableBorderHover( attributes ),
 			getTableBorderHover( attributes, 'Tablet' ),
-			getTableBorderHover( attributes, 'Mobile' )
+			getTableBorderHover( attributes, 'Mobile' ),
+			customStyles( ( device ) => getTableBorderHover( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(

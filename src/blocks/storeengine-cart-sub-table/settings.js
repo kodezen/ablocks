@@ -75,7 +75,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -131,7 +131,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>

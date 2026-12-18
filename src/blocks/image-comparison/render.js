@@ -240,7 +240,7 @@ export default function Render( props ) {
 									<img
 										className="ablocks-image-comparison__before-image"
 										src={ beforeImage }
-										alt="Before"
+										alt={ __( 'Before', 'ablocks' ) }
 									/>
 								) : (
 									<MediaPlaceholder
@@ -274,7 +274,7 @@ export default function Render( props ) {
 									<img
 										className="ablocks-image-comparison__after-image"
 										src={ afterImage }
-										alt="After"
+										alt={ __( 'After', 'ablocks' ) }
 									/>
 								) : (
 									<MediaPlaceholder
@@ -327,7 +327,10 @@ export default function Render( props ) {
 						{ /* input */ }
 						{ beforeImage && afterImage && (
 							<input
-								aria-label="Image comparison slider"
+								aria-label={ __(
+									'Image comparison slider',
+									'ablocks'
+								) }
 								type="range"
 								className={ classNames(
 									'ablocks-image-comparison__slider',

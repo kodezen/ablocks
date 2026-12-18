@@ -17,6 +17,14 @@ import {
 	getContainerShapeBottomSvgCSS,
 } from './styling';
 import { VariationPicker } from './variationPicker';
+
+// A Container inside one of these is part of its parent's layout, never a
+// full-width page section.
+const NESTING_BLOCKS = [ 'ablocks/container', 'ablocks/form-builder' ];
+
+// Still, one added straight to a form or a form step starts from a layout.
+const FORM_PARENTS = [ 'ablocks/form-builder', 'ablocks/form-multi-step-child' ];
+
 export default function Edit( props ) {
 	const { isSelected, attributes, setAttributes, clientId } = props;
 	const { isRootContainer, containerWidthType, block_id } = attributes;
@@ -33,16 +41,21 @@ export default function Edit( props ) {
 		}
 	}, [ block_id, clientId ] );
 
-	const { hasChildBlocks, containerParents } = useSelect( ( select ) => {
+	const { hasChildBlocks, containerParents, isFormChild } = useSelect( ( select ) => {
 		const coreBlockEditor = select( 'core/block-editor' );
 		return {
 			hasChildBlocks:
 				coreBlockEditor?.getBlockOrder( clientId ).length > 0,
 			containerParents: coreBlockEditor?.getBlockParentsByBlockName(
 				clientId,
-				'ablocks/container'
+				NESTING_BLOCKS
 			),
 			parentBlockId: coreBlockEditor?.getBlockParents( clientId )[ 0 ],
+			isFormChild: FORM_PARENTS.includes(
+				coreBlockEditor?.getBlockName(
+					coreBlockEditor?.getBlockRootClientId( clientId )
+				)
+			),
 		};
 	} );
 
@@ -83,54 +96,67 @@ export default function Edit( props ) {
 		if ( cssGenerator === null ) {
 			return '';
 		}
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}.ablocks-block--container',
 			getMainWrapperCss( attributes ),
 			getMainWrapperCss( attributes, 'Tablet' ),
-			getMainWrapperCss( attributes, 'Mobile' )
+			getMainWrapperCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getMainWrapperCss( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} > .ablocks-block-container',
 			getBlockContainerCSS( attributes ),
 			getBlockContainerCSS( attributes, 'Tablet' ),
-			getBlockContainerCSS( attributes, 'Mobile' )
+			getBlockContainerCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getBlockContainerCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} > .ablocks-block-container > .block-editor-inner-blocks > .block-editor-block-list__layout',
 			getInnerBlocksClosestParentCss( attributes ),
 			getInnerBlocksClosestParentCss( attributes, 'Tablet' ),
-			getInnerBlocksClosestParentCss( attributes, 'Mobile' )
+			getInnerBlocksClosestParentCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getInnerBlocksClosestParentCss( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} > .ablocks-block-container > .block-editor-inner-blocks > .block-editor-block-list__layout > :not(.block-list-appender,.ablocks-block--container).wp-block',
 			getRowColumnDisplayCss( attributes ),
 			getRowColumnDisplayCss( attributes, 'Tablet' ),
-			getRowColumnDisplayCss( attributes, 'Mobile' )
+			getRowColumnDisplayCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getRowColumnDisplayCss( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} > .ablocks-block-container >.ablocks-container-shape-top',
 			getContainerShapeTopCSS( attributes ),
 			getContainerShapeTopCSS( attributes, 'Tablet' ),
-			getContainerShapeTopCSS( attributes, 'Mobile' )
+			getContainerShapeTopCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getContainerShapeTopCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} > .ablocks-block-container >.ablocks-container-shape-bottom',
 			getContainerShapeBottomCSS( attributes ),
 			getContainerShapeBottomCSS( attributes, 'Tablet' ),
-			getContainerShapeBottomCSS( attributes, 'Mobile' )
+			getContainerShapeBottomCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getContainerShapeBottomCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} >  .ablocks-block-container > .ablocks-container-shape-top > svg',
 			getContainerShapeTopSvgCSS( attributes ),
 			getContainerShapeTopSvgCSS( attributes, 'Tablet' ),
-			getContainerShapeTopSvgCSS( attributes, 'Mobile' )
+			getContainerShapeTopSvgCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getContainerShapeTopSvgCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} >  .ablocks-block-container > .ablocks-container-shape-bottom > svg',
 			getContainerShapeBottomSvgCSS( attributes ),
 			getContainerShapeBottomSvgCSS( attributes, 'Tablet' ),
-			getContainerShapeBottomSvgCSS( attributes, 'Mobile' )
+			getContainerShapeBottomSvgCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getContainerShapeBottomSvgCSS( attributes, device ) )
 		);
 
 		// eslint-disable-next-line
@@ -148,7 +174,7 @@ export default function Edit( props ) {
 
 	if (
 		! attributes.variationSelected &&
-		containerParents?.length === 0 &&
+		( containerParents?.length === 0 || isFormChild ) &&
 		! hasChildBlocks
 	) {
 		return <VariationPicker { ...props } />;

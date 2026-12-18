@@ -169,7 +169,7 @@ export default function Settings( props ) {
 									/>
 
 									<ControlLabel
-										label="Box shadow"
+										label={ __( 'Box shadow', 'ablocks' ) }
 										isHeader={ true }
 										isResponsive={ false }
 									/>
@@ -180,7 +180,7 @@ export default function Settings( props ) {
 										setAttributes={ setAttributes }
 									/>
 									<ControlLabel
-										label="Border"
+										label={ __( 'Border', 'ablocks' ) }
 										isHeader={ true }
 										isResponsive={ false }
 									/>

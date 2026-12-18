@@ -5,9 +5,10 @@ import metadata from './block.json';
 import deprecatedSave from './deprecated/save';
 import deprecatedMetadata from './deprecated/block.json';
 import { isEnabledBlock } from '@Utils/helper';
+import { __ } from '@wordpress/i18n';
 if ( isEnabledBlock( metadata.name, metadata.parent[ 0 ] ) ) {
 	registerBlockType( metadata.name, {
-		title: 'Toggle child',
+		title: __( 'Toggle child', 'ablocks' ),
 		attributes: metadata.attributes,
 		edit: Edit,
 		save: Save,

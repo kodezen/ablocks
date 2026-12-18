@@ -76,14 +76,39 @@ export const getHeadingGeneralCSS = ( attributes, device = '' ) => {
 		...getTextShadowCSS( attributes?.textShadow ),
 	};
 };
+/**
+ * Word gap around the animated part. The saved markup places the starting
+ * text, the animated wrapper and the ending text next to each other without
+ * whitespace, so "Heading" + "Text" rendered as "HeadingText" on the
+ * frontend. A gap is added only on a side that has text which doesn't
+ * already end/start with a space. Mirrors get_animated_text_gap_css() in
+ * includes/blocks/heading/block.php.
+ *
+ * @param {Object} attributes Block attributes.
+ * @return {Object} CSS margins.
+ */
+export const getAnimatedTextGapCSS = ( attributes ) => {
+	const css = {};
+	const starting = attributes?.startingText || '';
+	const ending = attributes?.endingText || '';
+	if ( starting.trim() && ! /\s$/.test( starting ) ) {
+		css[ 'margin-left' ] = '0.25em';
+	}
+	if ( ending.trim() && ! /^\s/.test( ending ) ) {
+		css[ 'margin-right' ] = '0.25em';
+	}
+	return css;
+};
+
 export const getHeadingAnimatedCSS = ( attributes, device = '' ) => {
-	const typographyValue = parseArgs( attributes.animatedTypography, {
-		weight: '400',
-	} );
+	// No default weight here: the animated text inherits the heading
+	// typography, matching the frontend CSS built in block.php.
+	const typographyValue = attributes.animatedTypography || {};
 	const stockUnitValue = parseArgs( attributes.animatedTextStroke, {
 		strokeWidthUnit: 'px',
 	} );
 	return {
+		...( device === '' ? getAnimatedTextGapCSS( attributes ) : {} ),
 		color: getTextColorCSS( attributes?.animatedTextColor ),
 		...getTypographyCSS( typographyValue, device ),
 		...getTextStrokeCSS( stockUnitValue, device ),

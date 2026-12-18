@@ -12,6 +12,7 @@ import stripes from '../../../assets/images/divider-shapes/stripes.svg';
 import tress from '../../../assets/images/divider-shapes/trees.svg';
 import tribal from '../../../assets/images/divider-shapes/tribal.svg';
 import x from '../../../assets/images/divider-shapes/x.svg';
+import { __ } from '@wordpress/i18n';
 export const dividerPatternUrlOptions = [
 	{
 		label: 'dashed',
@@ -100,13 +101,13 @@ export const dividerPatternUrlOptions = [
 ];
 
 export const dividerElementOptions = [
-	{ label: 'None', value: 'none' },
-	{ label: 'Text', value: 'text' },
-	{ label: 'Icon', value: 'icon' },
+	{ label: __( 'None', 'ablocks' ), value: 'none' },
+	{ label: __( 'Text', 'ablocks' ), value: 'text' },
+	{ label: __( 'Icon', 'ablocks' ), value: 'icon' },
 ];
 
 export const iconTypeOption = [
-	{ value: 'default', label: 'Default' },
-	{ value: 'stacked', label: 'Stacked' },
-	{ value: 'framed', label: 'Framed' },
+	{ value: 'default', label: __( 'Default', 'ablocks' ) },
+	{ value: 'stacked', label: __( 'Stacked', 'ablocks' ) },
+	{ value: 'framed', label: __( 'Framed', 'ablocks' ) },
 ];

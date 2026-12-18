@@ -51,31 +51,40 @@ export default function Edit( props ) {
 		if ( cssGenerator === null ) {
 			return '';
 		}
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}.ablocks-block--text-path .ablocks-block-container',
 			getTextPathContainerCSS( attributes ),
 			getTextPathContainerCSS( attributes, 'Tablet' ),
-			getTextPathContainerCSS( attributes, 'Mobile' )
+			getTextPathContainerCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getTextPathContainerCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-text-path-text',
 			getTextCSS( attributes ),
 			getTextCSS( attributes, 'Tablet' ),
-			getTextCSS( attributes, 'Mobile' )
+			getTextCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getTextCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-text-path-text:hover',
 			getTextHoverCSS( attributes ),
 			getTextHoverCSS( attributes, 'Tablet' ),
-			getTextHoverCSS( attributes, 'Mobile' )
+			getTextHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getTextHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-path-text-path',
 			getTextPathCSS( attributes, '' ),
 			getTextPathCSS( attributes, 'Tablet' ),
-			getTextPathCSS( attributes, 'Mobile' )
+			getTextPathCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getTextPathCSS( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

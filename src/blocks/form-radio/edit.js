@@ -24,21 +24,24 @@ export default function Edit( props ) {
 		`.ablocks-block--child-${ block_id }`,
 		getInputBlockMainWrapper( attributes ),
 		getInputBlockMainWrapper( attributes, 'Tablet' ),
-		getInputBlockMainWrapper( attributes, 'Mobile' )
+		getInputBlockMainWrapper( attributes, 'Mobile' ),
+		cssGenerator.customDeviceMap( ( device ) => getInputBlockMainWrapper( attributes, device ) )
 	);
 	if ( isSelected ) {
 		cssGenerator.addClassStyles(
 			`.ablocks-block--child-${ block_id }`,
 			getInputBlockMainSelected( attributes ),
 			getInputBlockMainSelected( attributes, 'Tablet' ),
-			getInputBlockMainSelected( attributes, 'Mobile' )
+			getInputBlockMainSelected( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getInputBlockMainSelected( attributes, device ) )
 		);
 	}
 	cssGenerator.addClassStyles(
 		'{{WRAPPER}} .ablocks-form-builder__radio-option',
 		getRadioDynamicWidthCSS( attributes ),
 		getRadioDynamicWidthCSS( attributes, 'Tablet' ),
-		getRadioDynamicWidthCSS( attributes, 'Mobile' )
+		getRadioDynamicWidthCSS( attributes, 'Mobile' ),
+		cssGenerator.customDeviceMap( ( device ) => getRadioDynamicWidthCSS( attributes, device ) )
 	);
 	// Generate CSS using the styling.js file
 	const generatedCSS = cssGenerator.generateCSS();

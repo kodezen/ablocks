@@ -1,5 +1,6 @@
 import React from 'react';
 import Select from 'react-select';
+import { getSelectI18nProps } from '@Utils/select-i18n';
 
 const FieldSelectMapper = ( {
 	name,
@@ -32,6 +33,7 @@ const FieldSelectMapper = ( {
 			</div>
 			<div>
 				<Select
+					{ ...getSelectI18nProps() }
 					id={ `select-${ selectValue }` }
 					value={ options.find(
 						( option ) => option.value === value

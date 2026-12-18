@@ -73,7 +73,39 @@
   left: 0;
   list-style: none;
   margin: 0;
-  padding: 0;
+  box-sizing: border-box;
+  /* Panel padding (from the block's Padding control) plus, for a full-width
+     panel, the gutters that keep its content within Content Width. */
+  padding:
+    var(--ablocks-mega-menu-padding-top, 0px)
+    calc(var(--ablocks-mega-menu-gutter-right, var(--ablocks-mega-menu-content-right, 0px)) + var(--ablocks-mega-menu-padding-right, 0px))
+    var(--ablocks-mega-menu-padding-bottom, 0px)
+    calc(var(--ablocks-mega-menu-gutter-left, var(--ablocks-mega-menu-content-left, 0px)) + var(--ablocks-mega-menu-padding-left, 0px));
+}
+
+/* These belong to one panel: a mega menu nested inside another one's content
+   must not inherit them. Zero specificity, so the block's own CSS wins. */
+:where(.ablocks-menu-child-mega) {
+  --ablocks-mega-menu-left: initial;
+  --ablocks-mega-menu-width: initial;
+  --ablocks-mega-menu-inner-width: initial;
+  --ablocks-mega-menu-content-left: initial;
+  --ablocks-mega-menu-content-right: initial;
+  --ablocks-mega-menu-gutter-left: initial;
+  --ablocks-mega-menu-gutter-right: initial;
+  --ablocks-mega-menu-padding-top: initial;
+  --ablocks-mega-menu-padding-right: initial;
+  --ablocks-mega-menu-padding-bottom: initial;
+  --ablocks-mega-menu-padding-left: initial;
+}
+
+/* Full-width mega menu: full-width.js measures the offset to the window edge
+   into these properties. Until it does (and wherever the panel is not
+   absolutely positioned) it keeps the default placement above. */
+.ablocks-menu-child-mega.ablocks-menu-child-mega--full-width {
+  left: var(--ablocks-mega-menu-left, 0);
+  width: var(--ablocks-mega-menu-width, 100%);
+  max-width: none;
 }
 
 :not(.block-editor-block-list__block).ablocks-block--menu .ablocks-menu-item > .ablocks-menu-child-sub {
@@ -83,7 +115,10 @@
   transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s 0.2s;
 }
 
-:not(.block-editor-block-list__block).ablocks-block--menu .ablocks-menu-item:hover > .ablocks-menu-child-sub {
+/* Hover mode (default). Excluded when the menu opts into click mode so a stray
+   hover can't open the panel there. Menus saved before this feature have no
+   data-submenu-trigger attribute and keep hovering. */
+:not(.block-editor-block-list__block).ablocks-block--menu:not([data-submenu-trigger="click"]) .ablocks-menu-item:hover > .ablocks-menu-child-sub {
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
@@ -97,18 +132,34 @@
   transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s 0.2s;
 }
 
-:not(.block-editor-block-list__block).ablocks-block--menu .ablocks-menu-item:hover > .ablocks-menu-child-mega {
+:not(.block-editor-block-list__block).ablocks-block--menu:not([data-submenu-trigger="click"]) .ablocks-menu-item:hover > .ablocks-menu-child-mega {
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
   transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s;
 }
 
-:not(.block-editor-block-list__block).ablocks-block--menu .ablocks-menu-item:not(:hover) > .ablocks-menu-child-mega {
+:not(.block-editor-block-list__block).ablocks-block--menu:not([data-submenu-trigger="click"]) .ablocks-menu-item:not(:hover) > .ablocks-menu-child-mega {
   opacity: 0;
   visibility: hidden;
   transform: translateY(-10px);
   transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s 0.2s;
+}
+
+/* Click mode. The sub-menu / mega-menu opens when JS adds .ablocks-submenu-open
+   to the item (see nav.js). */
+:not(.block-editor-block-list__block).ablocks-block--menu[data-submenu-trigger="click"] .ablocks-menu-item.ablocks-submenu-open > .ablocks-menu-child-sub,
+:not(.block-editor-block-list__block).ablocks-block--menu[data-submenu-trigger="click"] .ablocks-menu-item.ablocks-submenu-open > .ablocks-menu-child-mega {
+  opacity: 1;
+  visibility: visible;
+  display: block;
+  transform: translateY(0);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s;
+}
+
+/* Click mode: the dropdown icon follows the open state, not hover. */
+:not(.block-editor-block-list__block).ablocks-block--menu[data-submenu-trigger="click"] .ablocks-menu-item.ablocks-submenu-open > .ablocks-menu-item__dropdown-icon svg {
+  transform: rotate(-180deg);
 }
 .ablocks-menu-item>.ablocks-menu-child-sub .ablocks-menu-item .ablocks-menu-child-sub {
   top: 0;
@@ -169,20 +220,24 @@
 /* hamburger style */
 /* only show submenu & megamenu on hover on tablet device */
 @media (min-width: 800px) {
- .ablocks-menu-tablet .ablocks-menu-item:hover>.ablocks-menu-child-sub,
- .ablocks-menu-tablet .ablocks-menu-item:hover>.ablocks-menu-child-mega {
+ .ablocks-block--menu:not([data-submenu-trigger="click"]) .ablocks-menu-tablet .ablocks-menu-item:hover>.ablocks-menu-child-sub,
+ .ablocks-block--menu:not([data-submenu-trigger="click"]) .ablocks-menu-tablet .ablocks-menu-item:hover>.ablocks-menu-child-mega {
     display: block;
+  }
+  /* The mega menu keeps its own padding: it carries the panel padding and the
+     full-width gutters (see .ablocks-menu-child-mega). */
+ .ablocks-block--menu:not([data-submenu-trigger="click"]) .ablocks-menu-tablet .ablocks-menu-item:hover>.ablocks-menu-child-sub {
     padding-left: 0px;
   }
   .ablocks-menu--outside,
   .ablocks-menu-tablet--active{
     display: none;
   }
-  :not(.block-editor-block-list__block).ablocks-block--menu .ablocks-menu-tablet .ablocks-menu-item:hover > .ablocks-menu-item__dropdown-icon svg {
+  :not(.block-editor-block-list__block).ablocks-block--menu:not([data-submenu-trigger="click"]) .ablocks-menu-tablet .ablocks-menu-item:hover > .ablocks-menu-item__dropdown-icon svg {
     transform:  rotate(-180deg);
     transition: .2s;
   }
-  :not(.block-editor-block-list__block).ablocks-block--menu .ablocks-menu-tablet .ablocks-menu-child-sub > .ablocks-menu-item:hover .ablocks-menu-item__dropdown-icon svg {
+  :not(.block-editor-block-list__block).ablocks-block--menu:not([data-submenu-trigger="click"]) .ablocks-menu-tablet .ablocks-menu-child-sub > .ablocks-menu-item:hover .ablocks-menu-item__dropdown-icon svg {
     transform: rotate(-90deg);
     transition: .2s;
   }
@@ -191,20 +246,24 @@
 /* only show submenu & megamenu on hover on tablet device */
 @media (min-width: 480px) {
  
-  .ablocks-menu-mobile .ablocks-menu-item:hover>.ablocks-menu-child-sub,
-  .ablocks-menu-mobile .ablocks-menu-item:hover>.ablocks-menu-child-mega {
-     padding-left: 0px;
+  .ablocks-block--menu:not([data-submenu-trigger="click"]) .ablocks-menu-mobile .ablocks-menu-item:hover>.ablocks-menu-child-sub,
+  .ablocks-block--menu:not([data-submenu-trigger="click"]) .ablocks-menu-mobile .ablocks-menu-item:hover>.ablocks-menu-child-mega {
      display: block;
+   }
+  /* The mega menu keeps its own padding: it carries the panel padding and the
+     full-width gutters (see .ablocks-menu-child-mega). */
+  .ablocks-block--menu:not([data-submenu-trigger="click"]) .ablocks-menu-mobile .ablocks-menu-item:hover>.ablocks-menu-child-sub {
+     padding-left: 0px;
    }
    .ablocks-menu--outside,
    .ablocks-menu-mobile--active{
      display: none;
    }
-   :not(.block-editor-block-list__block).ablocks-block--menu .ablocks-menu-mobile .ablocks-menu-item:hover > .ablocks-menu-item__dropdown-icon svg {
+   :not(.block-editor-block-list__block).ablocks-block--menu:not([data-submenu-trigger="click"]) .ablocks-menu-mobile .ablocks-menu-item:hover > .ablocks-menu-item__dropdown-icon svg {
     transform:  rotate(-180deg);
     transition: .2s;
    }
-   :not(.block-editor-block-list__block).ablocks-block--menu .ablocks-menu-mobile  .ablocks-menu-child-sub > .ablocks-menu-item:hover .ablocks-menu-item__dropdown-icon svg {
+   :not(.block-editor-block-list__block).ablocks-block--menu:not([data-submenu-trigger="click"]) .ablocks-menu-mobile  .ablocks-menu-child-sub > .ablocks-menu-item:hover .ablocks-menu-item__dropdown-icon svg {
     transform: rotate(-90deg);
     transition: .2s;
   }
@@ -220,6 +279,13 @@
 @media (max-width: 480px) {
   .ablocks-block--menu {
     position: static !important;
+  }
+  /* The <nav> is hidden here, so the wrapper collapses around the hamburger
+     trigger: its own background must not paint behind the trigger / close
+     button. The opened panel is a clone of the <nav>, which carries the same
+     ablocks-block-<id> class, so it still receives the configured background. */
+  .ablocks-block.ablocks-block--menu[data-menu-device="mobile"] {
+    background: none;
   }
   .ablocks-menu-mobile {
     transition: transform 0.3s ease;
@@ -279,6 +345,11 @@
   .ablocks-block--menu {
     position: static !important;
   }
+  /* See the (max-width: 480px) block: keep the wrapper background off the
+     hamburger trigger; the opened panel keeps the configured background. */
+  .ablocks-block.ablocks-block--menu[data-menu-device="tablet"] {
+    background: none;
+  }
   .ablocks-menu-tablet {
     transition: transform 0.3s ease;
     display: none;
@@ -309,6 +380,10 @@
   .ablocks-sub-menu--active > .ablocks-menu-child-sub,
   .ablocks-sub-menu--active > .ablocks-menu-child-mega {
     display: block;
+  }
+  /* The mega menu keeps its own padding: it carries the panel padding and the
+     full-width gutters (see .ablocks-menu-child-mega). */
+  .ablocks-sub-menu--active > .ablocks-menu-child-sub {
     padding-left: 0px;
   }
 
@@ -320,7 +395,94 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-   
+
+  }
+}
+/* Tablet Hamburger Menu (opt-in via the "Enable Tablet Hamburger Menu"
+   setting). Scoped to [data-tablet-hamburger="true"] and bounded to
+   768px-1024px so it only affects blocks with the setting on, and only in
+   this range: mobile (<=480px) and desktop (>=1025px) are governed by the
+   rules above/below, unchanged. Mirrors the mobile hamburger rules for
+   whichever nav variant (.ablocks-menu-mobile or .ablocks-menu-tablet) the
+   "Hamburger Menu Device" setting renders.
+
+   The marker attribute is applied both to the block wrapper (for the
+   trigger icon and wrapper position, which never move) and to the <nav>
+   element itself: opening the menu clones that <nav> and re-parents the
+   clone onto <body> (see nav.js toggleMenu) so it no longer has the
+   wrapper as an ancestor - only an attribute on the <nav> itself survives
+   that move, via cloneNode(). Rules that target the <nav> or its
+   descendants key off the <nav>'s own attribute for that reason. */
+@media (min-width: 768px) and (max-width: 1024px) {
+  [data-tablet-hamburger="true"].ablocks-block--menu {
+    position: static !important;
+  }
+  /* See the (max-width: 480px) block: keep the wrapper background off the
+     hamburger trigger; the opened panel keeps the configured background. */
+  .ablocks-block.ablocks-block--menu[data-tablet-hamburger="true"] {
+    background: none;
+  }
+  [data-tablet-hamburger="true"] .ablocks-menu-mobile__trigger,
+  [data-tablet-hamburger="true"] .ablocks-menu-tablet__trigger {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .ablocks-menu-mobile[data-tablet-hamburger="true"] .ablocks-menu-item > .ablocks-menu-child-sub,
+  .ablocks-menu-mobile[data-tablet-hamburger="true"] .ablocks-menu-item > .ablocks-menu-child-mega,
+  .ablocks-menu-tablet[data-tablet-hamburger="true"] .ablocks-menu-item > .ablocks-menu-child-sub,
+  .ablocks-menu-tablet[data-tablet-hamburger="true"] .ablocks-menu-item > .ablocks-menu-child-mega {
+    display: none;
+  }
+  .ablocks-menu-mobile[data-tablet-hamburger="true"],
+  .ablocks-menu-tablet[data-tablet-hamburger="true"] {
+    transition: transform 0.3s ease;
+    display: none;
+  }
+  .ablocks-menu-mobile--active[data-tablet-hamburger="true"] .ablocks-menu-item > .ablocks-menu-child-sub,
+  .ablocks-menu-tablet--active[data-tablet-hamburger="true"] .ablocks-menu-item > .ablocks-menu-child-sub {
+    position: static !important;
+    width: 100% !important;
+  }
+  .ablocks-menu-mobile--active[data-tablet-hamburger="true"],
+  .ablocks-menu-tablet--active[data-tablet-hamburger="true"] {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 100%;
+    width: 100%;
+    z-index: 99;
+  }
+  /* White is only a fallback. :where() keeps its specificity at zero so the
+     background configured on the block (ablocks-block-<id>) wins here, as it
+     already does in the mobile panel. */
+  :where(.ablocks-menu-mobile--active[data-tablet-hamburger="true"],
+  .ablocks-menu-tablet--active[data-tablet-hamburger="true"]) {
+    background-color: white;
+  }
+  .ablocks-menu-mobile[data-tablet-hamburger="true"] .ablocks-menu-item,
+  .ablocks-menu-tablet[data-tablet-hamburger="true"] .ablocks-menu-item {
+    display: flex !important;
+    position: static !important;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .ablocks-menu-mobile[data-tablet-hamburger="true"] .ablocks-sub-menu--active > .ablocks-menu-child-sub,
+  .ablocks-menu-mobile[data-tablet-hamburger="true"] .ablocks-sub-menu--active > .ablocks-menu-child-mega,
+  .ablocks-menu-tablet[data-tablet-hamburger="true"] .ablocks-sub-menu--active > .ablocks-menu-child-sub,
+  .ablocks-menu-tablet[data-tablet-hamburger="true"] .ablocks-sub-menu--active > .ablocks-menu-child-mega {
+    display: block;
+  }
+  /* The mega menu keeps its own padding: it carries the panel padding and the
+     full-width gutters (see .ablocks-menu-child-mega). */
+  .ablocks-menu-mobile[data-tablet-hamburger="true"] .ablocks-sub-menu--active > .ablocks-menu-child-sub,
+  .ablocks-menu-tablet[data-tablet-hamburger="true"] .ablocks-sub-menu--active > .ablocks-menu-child-sub {
+    padding-left: 0px;
+  }
+  .ablocks-menu-mobile[data-tablet-hamburger="true"] .ablocks-sub-menu--active > .ablocks-menu-item__dropdown-icon svg,
+  .ablocks-menu-tablet[data-tablet-hamburger="true"] .ablocks-sub-menu--active > .ablocks-menu-item__dropdown-icon svg {
+    transform: rotate(180deg);
   }
 }
 /* megamenu css  */
@@ -376,6 +538,16 @@
 .ablocks-menu-item-toolbar-dropdown-icon .ablocks-tooltip:hover .ablocks-tooltip__text {
   padding: 15px;
 }
+/* Optional per-item icon inside the link (sized/colored per item by its own CSS) */
+.ablocks-menu-item > .ablocks-menu-item__link--has-icon {
+  display: inline-flex;
+  align-items: center;
+  column-gap: 8px;
+}
+.ablocks-menu-item__link--has-icon > .ablocks-icon-wrap {
+  font-size: 16px;
+  flex-shrink: 0;
+}
 .ablocks-menu-item__dropdown-icon {
   font-size: 16px;
   display: flex;
@@ -386,5 +558,5 @@
 .ablocks-menu-item__dropdown-icon svg {
   width: 1em;
   height: 1em;
- 
+  transition: transform 0.25s ease;
 }

@@ -69,7 +69,7 @@ export default function Settings( props ) {
 										attributeValue={ homeBreadcrumbs }
 										setAttributes={ setAttributes }
 										isInline={ false }
-										placeholder={ __( 'Home' ) }
+										placeholder={ __( 'Home', 'ablocks' ) }
 										disableDynamicContent={ false }
 									/>
 									<ABlocksAlignmentControl
@@ -79,17 +79,17 @@ export default function Settings( props ) {
 										setAttributes={ setAttributes }
 										options={ [
 											{
-												label: 'Start',
+												label: __( 'Start', 'ablocks' ),
 												value: 'start',
 												icon: 'arrow-left',
 											},
 											{
-												label: 'Center',
+												label: __( 'Center', 'ablocks' ),
 												value: 'center',
 												icon: 'wrap',
 											},
 											{
-												label: 'End',
+												label: __( 'End', 'ablocks' ),
 												value: 'end',
 												icon: 'arrow-right',
 											},
@@ -105,6 +105,16 @@ export default function Settings( props ) {
 										attributeValue={ beforeTextImage }
 										setAttributes={ setAttributes }
 										attributeName="beforeTextImage"
+									/>
+									<ABlocksToggleControl
+										isResponsive={ false }
+										label={ __(
+											'Enable FAQ Schema (SEO)',
+											'ablocks'
+										) }
+										attributeValue={ attributes?.enableFaqSchema }
+										setAttributes={ setAttributes }
+										attributeName="enableFaqSchema"
 									/>
 								</>
 							}
@@ -156,7 +166,7 @@ export default function Settings( props ) {
 										isGradient={ true }
 										attributeName="breadcrumbItemBackground"
 										attributeValue={
-											beforeBreadcrumbBackgroundcolor
+											breadcrumbItemBackground
 										}
 										setAttributes={ setAttributes }
 									/>
@@ -222,7 +232,7 @@ export default function Settings( props ) {
 							attributeValue={ SeparatorChange }
 							setAttributes={ setAttributes }
 							isInline={ false }
-							placeholder={ __( '>' ) }
+							placeholder={ __( '>', 'ablocks' ) }
 							disableDynamicContent={ true }
 						/>
 						<ABlocksColorControl
@@ -265,15 +275,15 @@ export default function Settings( props ) {
 											setAttributes={ setAttributes }
 											options={ [
 												{
-													label: 'Select option',
+													label: __( 'Select option', 'ablocks' ),
 													value: '',
 												},
 												{
-													label: 'Text',
+													label: __( 'Text', 'ablocks' ),
 													value: 'text',
 												},
 												{
-													label: 'Image',
+													label: __( 'Image', 'ablocks' ),
 													value: 'image',
 												},
 											] }
@@ -315,7 +325,10 @@ export default function Settings( props ) {
 												}
 												setAttributes={ setAttributes }
 												isInline={ false }
-												placeholder={ __( 'Home' ) }
+												placeholder={ __(
+													'Home',
+													'ablocks'
+												) }
 												disableDynamicContent={ false }
 											/>
 										) }

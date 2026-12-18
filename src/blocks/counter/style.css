@@ -16,7 +16,7 @@
 .ablocks-block--counter--number .ablocks-block-container {
     display: flex;
     align-items: center;
-    width: 100%;
+    /* width: 100%; */
 }
 
 /* circle counter design */
@@ -24,7 +24,7 @@
 .ablocks-block--counter--circle .ablocks-block-container {
 	display: flex;
     flex-direction: column;
-    width: 100%;
+    /* width: 100%; */
 }
 
 .ablocks-block--counter--circle 
@@ -81,7 +81,6 @@
 }
 
 .ablocks-block--counter--bar {
-    width: 100%;
     box-sizing: border-box;
     overflow: hidden;
 }

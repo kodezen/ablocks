@@ -89,14 +89,32 @@ export default function Settings( props ) {
 									<ABlocksSelectControl
 										label={ __( 'Source', 'ablocks' ) }
 										options={ [
-											{ label: 'None', value: 'none' },
-											{ label: 'Vimeo', value: 'vimeo' },
 											{
-												label: 'Youtube',
+												label: __(
+													'None',
+													'ablocks'
+												),
+												value: 'none',
+											},
+											{
+												label: __(
+													'Vimeo',
+													'ablocks'
+												),
+												value: 'vimeo',
+											},
+											{
+												label: __(
+													'Youtube',
+													'ablocks'
+												),
 												value: 'youtube',
 											},
 											{
-												label: 'Self hosted',
+												label: __(
+													'Self hosted',
+													'ablocks'
+												),
 												value: 'selfHosted',
 											},
 										] }
@@ -244,7 +262,10 @@ export default function Settings( props ) {
 									<Separator />
 
 									<ControlLabel
-										label="Video options"
+										label={ __(
+											'Video options',
+											'ablocks'
+										) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -330,15 +351,24 @@ export default function Settings( props ) {
 														) }
 														options={ [
 															{
-																label: 'Metadata',
+																label: __(
+																	'Metadata',
+																	'ablocks'
+																),
 																value: 'metadata',
 															},
 															{
-																label: 'Auto',
+																label: __(
+																	'Auto',
+																	'ablocks'
+																),
 																value: 'auto',
 															},
 															{
-																label: 'None',
+																label: __(
+																	'None',
+																	'ablocks'
+																),
 																value: 'none',
 															},
 														] }
@@ -353,16 +383,19 @@ export default function Settings( props ) {
 													/>
 
 													<div className="ablocks-control-field-description">
-														Preload attribute lets
-														you specify how the
-														video should be loaded
-														when the page loads.{ ' ' }
+														{ __(
+															'Preload attribute lets you specify how the video should be loaded when the page loads.',
+															'ablocks'
+														) }{ ' ' }
 														<a
 															target="_blank"
 															href="https://developer.mozilla.org/en-US/docs/Web/HTML/Element/video#attr-preload"
 															rel="noreferrer"
 														>
-															Learn more
+															{ __(
+																'Learn more',
+																'ablocks'
+															) }
 														</a>
 													</div>
 												</>

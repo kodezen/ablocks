@@ -55,6 +55,14 @@ $attributes = [
 		'type' => 'number',
 		'default' => 1.5,
 	),
+	'pinIconColor' => array(
+		'type' => 'string',
+		'default' => '#ffffff',
+	),
+	'pinIconSize' => array(
+		'type' => 'number',
+		'default' => 60,
+	),
 	'lists' => array(
 		'type' => 'array',
 		'default' => array(
@@ -63,6 +71,10 @@ $attributes = [
 				'text' => 'Your title here 0',
 				'xAxis' => 35,
 				'yAxis' => 32,
+			    'xAxisTab' => 30,
+				'yAxisTab' => 28,
+				'xAxisMob' => 22,
+				'yAxisMob' => 16,
 				'isOpen' => false,
 				'pinColor' => '',
 				'pinColorEffect' => '',

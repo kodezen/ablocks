@@ -39,8 +39,12 @@ const attributes = {
 	},
 	// flex direction start
 	alignment: {
-		type: 'string',
-		default: 'left',
+		type: 'object',
+		default: {
+			value: 'left',
+			valueTablet: '',
+			valueMobile: '',
+		},
 		copyStyle: true,
 	},
 	...getDimensionsAttributes( 'padding', true ),
@@ -53,7 +57,7 @@ const attributes = {
 	},
 	menuItemTextColorH: {
 		type: 'string',
-		default: '#000000',
+		default: '',
 		copyStyle: true,
 	},
 	menuItemBackground: {
@@ -78,6 +82,27 @@ const attributes = {
 	sideBarMenuDevice: {
 		type: 'string',
 		default: 'mobile',
+	},
+	// Extends the hamburger menu into the 768px-1024px tablet range when
+	// enabled; the existing desktop menu still starts at 1025px. Off by
+	// default so existing menus keep their current mobile-only hamburger.
+	enableTabletHamburger: {
+		type: 'boolean',
+		default: false,
+	},
+	// How the desktop sub-menu / mega-menu opens: 'hover' (default, unchanged
+	// behaviour) or 'click'. Mobile behaviour is not affected by this.
+	subMenuTrigger: {
+		type: 'string',
+		default: 'hover',
+	},
+	// Where the detached mobile/tablet hamburger panel is anchored:
+	// 'below-header' (default) anchors to the block's parent row so the panel
+	// doesn't overlap taller siblings (e.g. a logo); 'overlay-header' restores
+	// the old compact placement anchored to the trigger button itself.
+	mobileMenuPosition: {
+		type: 'string',
+		default: 'below-header',
 	},
 	...hamburgerWidth,
 	...hamburgerHeight,
@@ -137,6 +162,17 @@ const attributes = {
 	subMenuItemTransition: {
 		type: 'number',
 		default: 0,
+		copyStyle: true,
+	},
+	//menu active style
+	menuActveColor: {
+		type: 'string',
+		default: '',
+		copyStyle: true,
+	},
+	menuActveColorBg: {
+		type: 'string',
+		default: '',
 		copyStyle: true,
 	},
 

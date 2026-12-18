@@ -1,0 +1,156 @@
+.ablocks-form-builder__mailchimp.ablocks-form-builder__mailchimp--panel {
+	max-width: 100%;
+	margin: 0;
+	padding: 0;
+	background: transparent;
+	border-radius: 0;
+	box-shadow: none;
+
+	.ablocks-form-builder__mailchimp__panel {
+		background: #ffffff;
+		border-radius: 8px;
+		overflow: visible;
+	}
+
+	.ablocks-form-builder__mailchimp__panel-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 14px 16px;
+		border: 0;
+		border-bottom: 1px solid #e5e7eb;
+		width: 100%;
+		background: #ffffff;
+		cursor: pointer;
+		text-align: left;
+
+		&.is-collapsed {
+			border-bottom: 0;
+		}
+	}
+
+	.ablocks-form-builder__mailchimp__panel-title {
+		margin: 0;
+		font-size: 14px;
+		font-weight: 600;
+		color: #111827;
+	}
+
+	.ablocks-form-builder__mailchimp__panel-chevron {
+		width: 18px;
+		height: 18px;
+		position: relative;
+
+		&::before {
+			content: '';
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			width: 8px;
+			height: 8px;
+			border-right: 2px solid #6b7280;
+			border-bottom: 2px solid #6b7280;
+			transform: translate(-50%, -60%) rotate(45deg);
+		}
+	}
+
+	.ablocks-form-builder__mailchimp__panel-header.is-collapsed
+		.ablocks-form-builder__mailchimp__panel-chevron::before {
+		transform: translate(-50%, -40%) rotate(-135deg);
+	}
+
+	.ablocks-form-builder__mailchimp__panel-body {
+		padding: 16px;
+
+		&[hidden] {
+			display: none;
+		}
+	}
+
+	.ablocks-form-builder__mailchimp__option-list {
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+	}
+
+	.ablocks-form-builder__mailchimp__option {
+		display: flex;
+		align-items: flex-start;
+		gap: 10px;
+		width: 100%;
+		padding: 0;
+		border: none;
+		background: transparent;
+		cursor: pointer;
+	}
+
+	.ablocks-form-builder__mailchimp__option-radio {
+		margin-top: 2px;
+		width: 18px;
+		height: 18px;
+		padding: 0;
+		box-sizing: border-box;
+		border: 2px solid #e5e7eb;
+		border-radius: 999px;
+		background: #ffffff;
+		background-image: none;
+		box-shadow: none;
+		appearance: none;
+		-webkit-appearance: none;
+		display: inline-block;
+		cursor: pointer;
+
+		&::before,
+		&::after {
+			content: none !important;
+			display: none !important;
+		}
+
+		&:checked {
+			border-color: #111827;
+			border-width: 5px;
+		}
+
+		&:focus-visible {
+			outline: none;
+		}
+	}
+
+	.ablocks-form-builder__mailchimp__option-title {
+		font-size: 13px;
+		font-weight: 600;
+		color: #111827;
+	}
+
+	.ablocks-form-builder__mailchimp__option-desc {
+		font-size: 12px;
+		color: #6b7280;
+		margin-top: 2px;
+	}
+
+	.ablocks-form-builder__mailchimp__api-card {
+		margin-top: 14px;
+		background: #f3f4f6;
+		border-radius: 10px;
+		padding: 14px;
+	}
+
+	.ablocks-form-builder__mailchimp__api-card
+		.ablocks-form-builder-form-group {
+		margin: 0;
+	}
+
+	.ablocks-form-builder__mailchimp__api-card
+		.ablocks-form-builder-form-label {
+		font-size: 12px;
+		font-weight: 600;
+		color: #374151;
+		margin-bottom: 8px;
+	}
+
+	.ablocks-form-builder__mailchimp__audience
+		.ablocks-component-control-label__label {
+		font-size: 12px !important;
+		color: #374151 !important;
+	}
+}

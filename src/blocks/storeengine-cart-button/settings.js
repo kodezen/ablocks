@@ -60,6 +60,7 @@ export default function Settings( props ) {
 		boxPadding,
 		elementGap,
 		boxBorder,
+		button_display,
 	} = attributes;
 
 	const priceDisplayOptions = [
@@ -81,6 +82,17 @@ export default function Settings( props ) {
 		},
 	];
 
+	const buttonDisplayOptions = [
+		{
+			label: __( 'Visible', 'ablocks' ),
+			value: 'yes',
+		},
+		{
+			label: __( 'Hide', 'ablocks' ),
+			value: 'no',
+		},
+	];
+
 	const product = useSelect( ( select ) => {
 		return select( 'core' ).getEntityRecords(
 			'postType',
@@ -98,7 +110,7 @@ export default function Settings( props ) {
 		  } ) )
 		: [];
 	prductOption.unshift( {
-		label: 'Select a Product',
+		label: __( 'Select a Product', 'ablocks' ),
 		value: 0,
 	} );
 	const deviceType = GetDeviceType();
@@ -130,9 +142,16 @@ export default function Settings( props ) {
 							attributeName={ 'price_display' }
 							setAttributes={ setAttributes }
 						/>
+						<ABlocksSelectControl
+							options={ buttonDisplayOptions }
+							label={ __( 'Button Display', 'ablocks' ) }
+							attributeValue={ button_display }
+							attributeName={ 'button_display' }
+							setAttributes={ setAttributes }
+						/>
 
 						<ABlocksTextControl
-							label="Button Label"
+							label={ __( 'Button Label', 'ablocks' ) }
 							attributeValue={ label }
 							setAttributes={ setAttributes }
 							attributeName="label"
@@ -140,7 +159,7 @@ export default function Settings( props ) {
 
 						<ABlocksToggleControl
 							isResponsive={ false }
-							label="Direct Checkout"
+							label={ __( 'Direct Checkout', 'ablocks' ) }
 							attributeValue={ direct_checkout }
 							setAttributes={ ( newAttributes ) => {
 								setAttributes( newAttributes );
@@ -225,7 +244,7 @@ export default function Settings( props ) {
 
 									{ /* Colors */ }
 									<ControlLabel
-										label="Color"
+										label={ __( 'Color', 'ablocks' ) }
 										isHeader={ true }
 										isResponsive={ false }
 									/>
@@ -321,7 +340,7 @@ export default function Settings( props ) {
 									{ /* Box Shadow */ }
 									<Separator />
 									<ControlLabel
-										label="Box Shadow"
+										label={ __( 'Box Shadow', 'ablocks' ) }
 										isHeader={ true }
 										isResponsive={ false }
 									/>

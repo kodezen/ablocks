@@ -53,18 +53,25 @@ export default function Edit( props ) {
 			return '';
 		}
 
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block-progress-circle',
 			getWrapperCSS( attributes ),
 			getWrapperCSS( attributes, 'Tablet' ),
-			getWrapperCSS( attributes, 'Mobile' )
+			getWrapperCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getWrapperCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block-progress__text',
 			getContentCSS( attributes ),
 			getContentCSS( attributes, 'Tablet' ),
-			getContentCSS( attributes, 'Mobile' )
+			getContentCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getContentCSS( attributes, device ) )
 		);
 
 		// bar css
@@ -72,14 +79,16 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .ablocks-block-progress-bar-track ',
 			getProgressBarTrackCSS( attributes ),
 			getProgressBarTrackCSS( attributes, 'Tablet' ),
-			getProgressBarTrackCSS( attributes, 'Mobile' )
+			getProgressBarTrackCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getProgressBarTrackCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block-progress-bar-track:hover',
 			getProgressBarHoverCSS( attributes ),
 			getProgressBarHoverCSS( attributes, 'Tablet' ),
-			getProgressBarHoverCSS( attributes, 'Mobile' )
+			getProgressBarHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getProgressBarHoverCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(

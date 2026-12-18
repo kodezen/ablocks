@@ -13,8 +13,12 @@ export default function Content( {
 } ) {
 	const { markerType, emoji, listIcons, lists } = attributes;
 	const listLinkData = list?.link || {};
-	const { linkTarget, noFollow, keyValue } = listLinkData;
+	const { linkTarget, href = '', noFollow, keyValue } = listLinkData;
 	let anchorTagAttributes = {};
+
+	if ( href ) {
+		anchorTagAttributes.href = href;
+	}
 
 	if ( linkTarget ) {
 		anchorTagAttributes.target = '_blank';
@@ -33,6 +37,8 @@ export default function Content( {
 		};
 	}
 
+	const WrapperTag = href ? 'a' : 'div';
+
 	const changeListHandler = ( id, controlValue, attributeObjectKey ) => {
 		const updatedLists = lists.map( ( item ) => {
 			if ( item.id === id ) {
@@ -44,8 +50,8 @@ export default function Content( {
 	};
 
 	return (
-		<a
-			{ ...anchorTagAttributes }
+		<WrapperTag
+			{ ...( href ? anchorTagAttributes : {} ) }
 			key={ list?.id }
 			className="ablocks-list__item-content"
 		>
@@ -77,9 +83,9 @@ export default function Content( {
 					style={ {
 						color: getTextColorCSS( list?.textColor ),
 					} }
-					placeholder={ __( 'Enter Your Text' ) }
+					placeholder={ __( 'Enter Your Text', 'ablocks' ) }
 				/>
 			) }
-		</a>
+		</WrapperTag>
 	);
 }

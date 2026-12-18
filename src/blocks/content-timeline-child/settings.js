@@ -7,15 +7,22 @@ import { InspectorControls } from '@wordpress/block-editor';
 import InspectorTabs from '@Components/inspector-tabs';
 import ABlocksPanelBody from '@Components/panel-body';
 import ABlocksIconUploader from '@Controls/icon-upload';
+import ABlocksIconStyleSettings from '@Controls/icon-upload/settings';
+import ABlocksRangeControl from '@Controls/range';
+import ABlocksColorControl from '@Controls/color';
 import ABlocksToggleControl from '@Controls/toggleButton';
-import GetDeviceType from '@Utils/get-device-type';
+import { individualIconSize as individualIconSizeDefaultAttributeValue } from './attributes';
 const propTypes = {};
 const defaultProps = {};
 
 export default function Settings( props ) {
 	const { attributes, setAttributes } = props;
 	const { text_date, changeChildIcon } = attributes;
-	const deviceType = GetDeviceType();
+	// The date field is needed while the date shows on any device.
+	const isDateShownOnAnyDevice =
+		attributes.showDate !== false ||
+		attributes.showDateTablet !== false ||
+		attributes.showDateMobile !== false;
 
 	return (
 		<React.Fragment>
@@ -51,7 +58,7 @@ export default function Settings( props ) {
 						title={ __( 'Content Timeline Child', 'ablocks' ) }
 						initialOpen={ true }
 					>
-						{ attributes[ `showDate${ deviceType }` ] === true && (
+						{ isDateShownOnAnyDevice && (
 							<ABlocksTextControl
 								label={ __( 'Date (mm/dd/yyyy)', 'ablocks' ) }
 								attributeName="text_date"
@@ -68,14 +75,58 @@ export default function Settings( props ) {
 							attributeName="changeChildIcon"
 						/>
 						{ changeChildIcon && (
-							<ABlocksIconUploader
-								label={ __( 'Icon', 'ablocks' ) }
-								attributes={ attributes }
-								setAttributes={ setAttributes }
-								legacySupport={ true }
-							/>
+							<>
+								<ABlocksIconUploader
+									label={ __( 'Icon', 'ablocks' ) }
+									attributes={ attributes }
+									setAttributes={ setAttributes }
+									legacySupport={ true }
+									imageSupport={ true }
+									viewSupport={ true }
+									recolorSupport={ true }
+								/>
+								<ABlocksRangeControl
+									label={ __( 'Icon Size', 'ablocks' ) }
+									min={ 0 }
+									max={ 100 }
+									step={ 1 }
+									isInline={ false }
+									isResponsive={ true }
+									hasUnit={ true }
+									attributeName="individualIconSize"
+									attributeValue={
+										attributes?.individualIconSize
+									}
+									setAttributes={ setAttributes }
+									attributeDefaultValue={
+										individualIconSizeDefaultAttributeValue
+									}
+								/>
+							</>
 						) }
 					</ABlocksPanelBody>
+					{ changeChildIcon && (
+						<ABlocksPanelBody
+							title={ __( 'Icon Style', 'ablocks' ) }
+							initialOpen={ false }
+						>
+							{ /* An empty colour inherits the timeline's Icon Color. */ }
+							<ABlocksColorControl
+								label={ __( 'Icon Color', 'ablocks' ) }
+								attributeName="individualIconColor"
+								attributeValue={
+									attributes?.individualIconColor
+								}
+								setAttributes={ setAttributes }
+							/>
+							<ABlocksIconStyleSettings
+								attributes={ attributes }
+								setAttributes={ setAttributes }
+								isHoverColor={ true }
+								primaryColorSupport={ false }
+							/>
+						</ABlocksPanelBody>
+					) }
 				</InspectorTabs>
 			</InspectorControls>
 		</React.Fragment>

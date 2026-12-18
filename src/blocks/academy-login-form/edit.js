@@ -18,8 +18,6 @@ import {
 	formTitleHoverCss,
 } from './styling';
 
-import './editor.scss';
-
 export default function Edit( props ) {
 	const { isSelected, attributes, setAttributes, clientId } = props;
 	const { block_id, input_field_label_color } = attributes;
@@ -59,31 +57,40 @@ export default function Edit( props ) {
 			return '';
 		}
 
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .academy-login-form-wrapper .academy-login-form .academy-form-group button',
 			getLoginFormButtonCss( attributes ),
 			getLoginFormButtonCss( attributes, 'Tablet' ),
-			getLoginFormButtonCss( attributes, 'Mobile' )
+			getLoginFormButtonCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getLoginFormButtonCss( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .academy-login-form-wrapper .academy-login-form .academy-form-group button:hover',
 			getLoginButtonHoverCss( attributes ),
 			getLoginButtonHoverCss( attributes, 'Tablet' ),
-			getLoginButtonHoverCss( attributes, 'Mobile' )
+			getLoginButtonHoverCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getLoginButtonHoverCss( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-login-form-wrapper .academy-login-form-info,
 			{{WRAPPER}} .academy-login-form-wrapper .academy-login-form-info a`,
 			getFormFooterTitleCss( attributes ),
 			getFormFooterTitleCss( attributes, 'Tablet' ),
-			getFormFooterTitleCss( attributes, 'Mobile' )
+			getFormFooterTitleCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getFormFooterTitleCss( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-login-form-wrapper .academy-login-form-heading `,
 			getFormTitleCss( attributes ),
 			getFormTitleCss( attributes, 'Tablet' ),
-			getFormTitleCss( attributes, 'Mobile' )
+			getFormTitleCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getFormTitleCss( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-login-form-wrapper .academy-login-form-heading:hover`,
@@ -95,7 +102,8 @@ export default function Edit( props ) {
 			{{WRAPPER}} .academy-login-form-wrapper .academy-login-form .academy-form-group .academy-form-group__inner a`,
 			inputFieldLabelCss( attributes ),
 			inputFieldLabelCss( attributes, 'Tablet' ),
-			inputFieldLabelCss( attributes, 'Mobile' )
+			inputFieldLabelCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => inputFieldLabelCss( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
@@ -104,34 +112,39 @@ export default function Edit( props ) {
 			{{WRAPPER}} .academy-login-form-wrapper .academy-login-form .academy-form-group .academy-form-group__inner a:hover`,
 			inputFieldLabelHoverCss( attributes ),
 			inputFieldLabelHoverCss( attributes, 'Tablet' ),
-			inputFieldLabelHoverCss( attributes, 'Mobile' )
+			inputFieldLabelHoverCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => inputFieldLabelHoverCss( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-login-form-wrapper`,
 			getFormCardCss( attributes ),
 			getFormCardCss( attributes, 'Tablet' ),
-			getFormCardCss( attributes, 'Tablet' )
+			getFormCardCss( attributes, 'Tablet' ),
+			customStyles( ( device ) => getFormCardCss( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-login-form-wrapper .academy-login-form .academy-form-group input`,
 			getInputFieldCss( attributes ),
 			getInputFieldCss( attributes, 'Tablet' ),
-			getInputFieldCss( attributes, 'Tablet' )
+			getInputFieldCss( attributes, 'Tablet' ),
+			customStyles( ( device ) => getInputFieldCss( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-login-form-wrapper .academy-login-form .academy-form-group input::placeholder`,
 			getInputFieldPlaceholderCss( attributes ),
 			getInputFieldPlaceholderCss( attributes, 'Tablet' ),
-			getInputFieldPlaceholderCss( attributes, 'Tablet' )
+			getInputFieldPlaceholderCss( attributes, 'Tablet' ),
+			customStyles( ( device ) => getInputFieldPlaceholderCss( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-login-form-wrapper:hover`,
 			getFormCardHoverCss( attributes ),
 			getFormCardHoverCss( attributes, 'Tablet' ),
-			getFormCardHoverCss( attributes, 'Tablet' )
+			getFormCardHoverCss( attributes, 'Tablet' ),
+			customStyles( ( device ) => getFormCardHoverCss( attributes, device ) )
 		);
 
 		// eslint-disable-next-line

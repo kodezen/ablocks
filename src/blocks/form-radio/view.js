@@ -1,12 +1,15 @@
 import ablocksInput from './input';
-// Function to initialize ablocksInput for each .ablocks-block--input element
+import initOnce from '@Utils/init-once';
+
+// Initialize ablocksInput for each radio field, once per element.
 function initializeInput() {
-	const inputElements = document.querySelectorAll(
-		'.ablocks-form-builder__radio-field'
+	initOnce(
+		document.querySelectorAll( '.ablocks-form-builder__radio-field' ),
+		( element ) => {
+			ablocksInput( element );
+		},
+		'ablocksRadioFieldInit'
 	);
-	inputElements.forEach( ( element ) => {
-		ablocksInput( element );
-	} );
 }
 
 // Initialize Input when the DOM is fully loaded

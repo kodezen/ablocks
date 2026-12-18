@@ -16,17 +16,27 @@ import ABlocksSelectControl from '@Controls/select';
 import ABlocksTextareaControl from '@Controls/textarea';
 import ABlocksTextControl from '@Controls/text';
 import ABlocksRangeControl from '@Controls/range';
+import ABlocksAlignmentControl from '@Controls/alignment';
+import GetDeviceType from '@Utils/get-device-type';
+import { resolveResponsive } from '@Utils/helper';
 
 //colors
 import ABlocksColorControl from '@Controls/color';
 const propTypes = {};
 
 import { dividerPatternUrlOptions } from './data';
+import {
+	getPlacementControlValue,
+	setPlacement,
+	priceAlignmentOptions,
+	getPriceAlignmentChange,
+} from './placement';
+import { getDividerWidthUnit, getDividerWidthControlDefault } from './styling';
 
 export const iconTypeOption = [
-	{ value: 'default', label: 'Default' },
-	{ value: 'stacked', label: 'Stacked' },
-	{ value: 'framed', label: 'Framed' },
+	{ value: 'default', label: __( 'Default', 'ablocks' ) },
+	{ value: 'stacked', label: __( 'Stacked', 'ablocks' ) },
+	{ value: 'framed', label: __( 'Framed', 'ablocks' ) },
 ];
 
 import {
@@ -37,7 +47,6 @@ import {
 export default function Settings( props ) {
 	const { attributes, setAttributes } = props;
 	const {
-		device,
 		itemsDirection,
 		allowIcon,
 		allowDescription,
@@ -67,7 +76,16 @@ export default function Settings( props ) {
 		priceTypography,
 		priceTextShadow,
 		priceTextStroke,
+		priceAlignment,
 	} = attributes;
+	const deviceType = GetDeviceType();
+	// Resolved with inheritance, so custom breakpoints (no own value) still
+	// show the placement controls.
+	const isRowDirection =
+		resolveResponsive(
+			deviceType,
+			( suffix ) => itemsDirection?.[ 'value' + suffix ]
+		) === 'row';
 
 	const dividerFind = dividerPatternUrlOptions?.find(
 		( divider ) => divider.value === dividerPatternUrl
@@ -190,7 +208,7 @@ export default function Settings( props ) {
 										attributeName="title"
 										attributeValue={ title }
 										setAttributes={ setAttributes }
-										placeholder={ __( 'Enter your title' ) }
+										placeholder={ __( 'Enter your title', 'ablocks' ) }
 									/>
 									<ABlocksSelectControl
 										label={ __( 'HTML Tag', 'ablocks' ) }
@@ -254,7 +272,8 @@ export default function Settings( props ) {
 												attributeValue={ description }
 												setAttributes={ setAttributes }
 												placeholder={ __(
-													'Enter your description'
+													'Enter your description',
+													'ablocks'
 												) }
 											/>
 											<ABlocksSelectControl
@@ -360,8 +379,7 @@ export default function Settings( props ) {
 											} }
 										/>
 
-										{ itemsDirection[ 'value' + device ] ===
-										'row' ? (
+										{ isRowDirection ? (
 											<ABlocksSelectControl
 												label={ __(
 													'Place divider',
@@ -369,19 +387,36 @@ export default function Settings( props ) {
 												) }
 												options={ [
 													{
-														label: 'near title',
+														label: __( 'near title', 'ablocks' ),
 														type: 'css-style',
 														value: 'near title',
 													},
 													{
-														label: 'under title',
+														label: __( 'under title', 'ablocks' ),
 														type: 'css-style',
 														value: 'under title',
 													},
 												] }
 												attributeName="placeDivider"
-												attributeValue={ placeDivider }
-												setAttributes={ setAttributes }
+												attributeObjectKey="value"
+												isResponsive={ true }
+												attributeValue={ getPlacementControlValue(
+													placeDivider,
+													deviceType
+												) }
+												onChangeHandler={ (
+													value,
+													key
+												) =>
+													setAttributes( {
+														placeDivider:
+															setPlacement(
+																placeDivider,
+																key,
+																value
+															),
+													} )
+												}
 											/>
 										) : null }
 
@@ -391,20 +426,22 @@ export default function Settings( props ) {
 											attributeObjectKey="value"
 											attributeValue={ width }
 											setAttributes={ setAttributes }
-											hasUnit={ false }
+											hasUnit={ true }
+											unitOptions={ [
+												{ value: '%', label: '%' },
+												{ value: 'px', label: 'px' },
+											] }
+											unitDefaultValue={ getDividerWidthUnit(
+												attributes
+											) }
 											step={ 1 }
 											min={ 1 }
-											max={
-												allowDescription ||
-												( device === 'Mobile' &&
-													allowDescription === false )
-													? 100
-													: 500
-											}
+											max={ 1000 }
 											isInline={ false }
-											attributeDefaultValue={
-												widthDefaultValueAttribute
-											}
+											attributeDefaultValue={ getDividerWidthControlDefault(
+												widthDefaultValueAttribute,
+												attributes
+											) }
 										/>
 									</>
 								}
@@ -436,10 +473,9 @@ export default function Settings( props ) {
 										attributeName="price"
 										attributeValue={ price }
 										setAttributes={ setAttributes }
-										placeholder={ __( 'Enter your price' ) }
+										placeholder={ __( 'Enter your price', 'ablocks' ) }
 									/>
-									{ itemsDirection[ 'value' + device ] ===
-									'row' ? (
+									{ isRowDirection ? (
 										<ABlocksSelectControl
 											label={ __(
 												'Place price',
@@ -447,21 +483,49 @@ export default function Settings( props ) {
 											) }
 											options={ [
 												{
-													label: 'right',
+													label: __( 'right', 'ablocks' ),
 													type: 'css-style',
 													value: 'right',
 												},
 												{
-													label: 'bottom',
+													label: __( 'bottom', 'ablocks' ),
 													type: 'css-style',
 													value: 'bottom',
 												},
 											] }
 											attributeName="placePrice"
-											attributeValue={ placePrice }
-											setAttributes={ setAttributes }
+											attributeObjectKey="value"
+											isResponsive={ true }
+											attributeValue={ getPlacementControlValue(
+												placePrice,
+												deviceType
+											) }
+											onChangeHandler={ ( value, key ) =>
+												setAttributes( {
+													placePrice: setPlacement(
+														placePrice,
+														key,
+														value
+													),
+												} )
+											}
 										/>
 									) : null }
+									<ABlocksAlignmentControl
+										label={ __( 'Alignment', 'ablocks' ) }
+										options={ priceAlignmentOptions }
+										attributeName="priceAlignment"
+										attributeValue={ priceAlignment }
+										onChangeHandler={ ( value, key ) =>
+											setAttributes(
+												getPriceAlignmentChange(
+													priceAlignment,
+													key,
+													value
+												)
+											)
+										}
+									/>
 									<ABlocksSelectControl
 										label={ __( 'HTML Tag', 'ablocks' ) }
 										options={ HTMLTagLists }

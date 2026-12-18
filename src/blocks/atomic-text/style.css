@@ -1,0 +1,118 @@
+/* Atomic Text block — the single tag carries every style, so keep base minimal.
+   Interaction @keyframes are generated per-block (see animations.js / block.php).
+
+   No `max-width` here. It used to carry `max-width: 100% !important`, to stop
+   an explicit width overflowing a narrower parent. The declaration did that,
+   but !important beats a plain one whatever its specificity, so it also
+   cancelled the LAYOUT system's content-width cap — `.is-root-container >
+   :where(…)` in the editor, the theme's `.is-layout-constrained > :where(…)`
+   on the front end — for every atomic block, width or no width. Measured: a
+   root atomic block at 1300px in the editor and 1580px published, beside a
+   core paragraph at 645px. The guard now rides with the width it protects, in
+   the compiler: see stateToPairs() in atomic-shared/styles.js and its PHP
+   mirror AtomicStyles::state_declarations().
+
+   min-width and overflow-wrap are the same pair the atomic containers carry, and
+   text needs them at least as much: placed directly in a flex row this element
+   IS the flex item, and `min-width: auto` floors a flex item at its own
+   min-content width — one long unbroken word and the item refused to shrink,
+   pushing the row wider than its parent. Zero lets it shrink; break-word then
+   breaks that word instead of painting it outside the box (it breaks only words
+   that cannot fit a line of their own, so ordinary prose still wraps at spaces).
+   Both lose to the Min width control and to any wrapping an author sets, which
+   compile at 0-2-0 against this rule's 0-1-0. */
+/* line-height: the Typography control's Line height field only ever compiles
+   a declaration when an author sets one (atomic-shared/styles.js and its PHP
+   mirror both skip it while unset), so an untouched block fell through to
+   whatever `normal`/inherited line-height the active theme gives a bare <p>
+   — commonly a prose-tuned 1.6-1.8, which reads as an oversized gap between
+   two wrapped lines on a block meant for short, Elementor-style text nodes
+   rather than long-form copy. 1.4 is a compact-but-readable baseline, not an
+   override: it is unitless (scales with whatever font-size applies) and
+   sits on this file's own single-class selector, which any configured Line
+   height value already beats — see the `.ablocks-atomic-text a` note below
+   for the identical specificity argument. */
+.ablocks-atomic-text {
+	margin-inline: 0;
+	margin-block-end: 0;
+	min-width: 0;
+	overflow-wrap: break-word;
+	line-height: 1.4;
+}
+
+/* The top margin is reset in two strengths, split by whether WordPress's
+   layout system owns the gap above this block.
+
+   It used to be part of a plain `margin: 0` above, at 0-1-0 — the same
+   specificity as WordPress's `:root :where(.is-layout-flow,
+   .is-layout-constrained) > * { margin-block-start: <block gap> }`. A tie is
+   settled by print order, and the two contexts print in opposite orders: the
+   editor canvas injects the layout rule after this stylesheet, so the gap
+   won; the front end prints the per-post combined stylesheet (which carries
+   a copy of this file) after global-styles, so `0` won. Measured on a block
+   theme: 19.2px between two Atomic Text blocks in the editor, 0px published —
+   hand-made or pasted from Google Docs alike, while a core paragraph beside
+   them kept its gap in both.
+
+   So inside a layout container the reset drops to 0-0-0: it still beats the
+   browser's own `p`/`h*` margins, but loses to WordPress's gap, first-child
+   and per-container `.wp-container-*` rules in any print order. Everywhere
+   else — inside an Atomic Div/Flex/Grid, or a classic theme's content, where
+   WordPress emits no gap rule at all — it keeps its old 0-1-0 strength
+   (`:where()` adds none), so nothing there changes.
+
+   Only the top margin is handed over. WordPress sets the bottom one to 0
+   itself and a constrained layout forces the sides to `auto !important`, so
+   keeping those at 0-1-0 above costs nothing and still keeps a theme's bare
+   `p { margin-bottom }` off this block. Both rules must stay above the
+   block-gap rule at the end of this file, which relies on coming later. */
+.ablocks-atomic-text:where(:not(:is(.is-layout-flow, .is-layout-constrained) > *)) {
+	margin-block-start: 0;
+}
+
+:where(:is(.is-layout-flow, .is-layout-constrained) > .ablocks-atomic-text) {
+	margin-block-start: 0;
+}
+
+/* The editor's underline on a link created here comes from Gutenberg's own
+   editor-canvas styles, not from ablocks — nothing here ever gave the
+   block's own links a front-end decoration, so the front end showed
+   whatever the active theme does with a bare <a> (commonly none). Scoped to
+   this block's own links only; an explicit Typography "Line decoration"
+   compiles into the block's own generated rule (atomic-shared/styles.js),
+   which is at least as specific and loads after this stylesheet, so it
+   still wins over this default. */
+.ablocks-atomic-text a {
+	text-decoration: underline;
+}
+
+/* An empty text block has no content to give it a height. Every atomic
+   container already floors itself the same way when :empty (see
+   atomic-div/style.css) — a leaf with no text collapses to the same invisible
+   0px box for the same reason, and it is the more common case: a Div holding
+   nothing but an as-yet-unwritten Atomic Text renders as if it holds nothing
+   at all, front end and editor alike, because the Div itself is not :empty
+   (it has this element as a child) and so never hits its own floor either.
+   1em rather than a fixed px, unlike the containers: this element's own size
+   is normally driven by its type scale, and a floor that ignores that would
+   look wrong on an h1 and oversized on a small span. */
+.ablocks-atomic-text:empty {
+	min-height: 1em;
+}
+
+/* Restores the block-gap two top-level Atomic blocks lose on a classic
+   theme's front end (the editor canvas always shows it via its own
+   `.is-layout-flow` wrapper). See the full note in atomic-div/style.css,
+   whose copy of this rule this mirrors exactly, including the guards that
+   keep it from ever doubling up spacing a Flex/Grid row's own `gap` or
+   WordPress's own block-gap mechanism already provides. The `margin-top`
+   here needs to win over this file's own top-margin reset above (the
+   non-layout one, the only one this rule can ever meet) — same specificity,
+   so it wins purely by coming later in this same stylesheet; keep this rule
+   below that one. */
+:where(.ablocks-atomic-div, .ablocks-atomic-flex, .ablocks-atomic-grid, .ablocks-atomic-text, .ablocks-atomic-image, .ablocks-atomic-svg)
++ :where(.ablocks-atomic-div, .ablocks-atomic-flex, .ablocks-atomic-grid, .ablocks-atomic-text, .ablocks-atomic-image, .ablocks-atomic-svg):not(
+	:is(.ablocks-atomic-div, .ablocks-atomic-flex, .ablocks-atomic-grid, .ablocks-block--container, .is-layout-flow, .is-layout-constrained) > *
+) {
+	margin-top: var(--wp--style--block-gap);
+}

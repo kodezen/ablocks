@@ -1,0 +1,53 @@
+/* Atomic Divider — one <hr>, drawn as its top border only.
+
+   Every rule here is 0-1-0, below the block's compiled rule and its editor
+   preview (both 0-2-0), so the line style, thickness, colour, width and
+   margins the author sets always win. A theme's bare `hr { … }` (0-0-1) and
+   the browser's inset 1px border are both replaced, so the line looks the
+   same in every theme. */
+.ablocks-atomic-divider {
+	box-sizing: border-box;
+	display: block;
+	width: 100%;
+	max-width: 100%;
+	min-width: 0;
+	height: 0;
+	margin-inline: 0;
+	margin-block-end: 0;
+	padding: 0;
+	overflow: visible;
+	border: 0;
+	border-top: 1px solid currentcolor;
+	background: none;
+	color: inherit;
+	opacity: 1;
+}
+
+/* The top margin in two strengths, the same split Atomic Text makes (see the
+   note in atomic-text/style.css): inside a WordPress layout container the
+   reset drops to 0-0-0 so the layout's block gap wins in the editor and on
+   the front end alike; everywhere else it keeps 0-1-0 to beat a theme's own
+   `hr` margin. */
+.ablocks-atomic-divider:where(:not(:is(.is-layout-flow, .is-layout-constrained) > *)) {
+	margin-block-start: 0;
+}
+
+:where(:is(.is-layout-flow, .is-layout-constrained) > .ablocks-atomic-divider) {
+	margin-block-start: 0;
+}
+
+/* A 1px line is a hard target to click in the canvas. Editor-only: the
+   front end never carries the block-list class. */
+.block-editor-block-list__block.ablocks-atomic-divider {
+	outline-offset: 6px;
+}
+
+/* The block-gap two top-level Atomic blocks lose on a classic theme's front
+   end, for this block as the second of the pair — see atomic-div/style.css.
+   Kept below the top-margin reset above, which it must override. */
+:where(.ablocks-atomic-div, .ablocks-atomic-flex, .ablocks-atomic-grid, .ablocks-atomic-text, .ablocks-atomic-image, .ablocks-atomic-svg, .ablocks-atomic-button, .ablocks-atomic-divider, .ablocks-atomic-player, .ablocks-atomic-list)
++ :where(.ablocks-atomic-divider):not(
+	:is(.ablocks-atomic-div, .ablocks-atomic-flex, .ablocks-atomic-grid, .ablocks-block--container, .is-layout-flow, .is-layout-constrained) > *
+) {
+	margin-top: var(--wp--style--block-gap);
+}

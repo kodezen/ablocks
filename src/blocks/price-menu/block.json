@@ -85,7 +85,10 @@
             "default": "#595959"
         },
         "placeDivider": {
-            "type": "string",
+            "type": [
+                "string",
+                "object"
+            ],
             "default": "near title"
         },
         "dividerPatternUrl": {
@@ -101,7 +104,10 @@
             "default": "#000000"
         },
         "placePrice": {
-            "type": "string",
+            "type": [
+                "string",
+                "object"
+            ],
             "default": "right"
         },
         "priceTag": {
@@ -111,6 +117,10 @@
         "priceColor": {
             "type": "string",
             "default": "#595959"
+        },
+        "priceAlignmentCustom": {
+            "type": "boolean",
+            "default": false
         },
         "titleTypographyGlobal": {
             "type": "string",
@@ -319,11 +329,23 @@
             "type": "string",
             "default": ""
         },
+        "iconImageRecolor": {
+            "type": "boolean",
+            "default": false
+        },
         "iconColor": {
             "type": "string",
             "default": "#69727d"
         },
         "iconBgColor": {
+            "type": "string",
+            "default": ""
+        },
+        "iconHoverColor": {
+            "type": "string",
+            "default": ""
+        },
+        "iconHoverBgColor": {
             "type": "string",
             "default": ""
         },
@@ -674,8 +696,11 @@
             "type": "object",
             "default": {
                 "value": 100,
-                "valueTablet": 100,
-                "valueMobile": 100
+                "valueTablet": "",
+                "valueMobile": "",
+                "valueUnit": "",
+                "valueUnitTablet": "",
+                "valueUnitMobile": ""
             }
         },
         "weight": {
@@ -692,6 +717,17 @@
                 "value": 10,
                 "valueTablet": 1,
                 "valueMobile": 3,
+                "valueUnit": "px",
+                "valueUnitTablet": "",
+                "valueUnitMobile": ""
+            }
+        },
+        "titlePriceGap": {
+            "type": "object",
+            "default": {
+                "value": "",
+                "valueTablet": "",
+                "valueMobile": "",
                 "valueUnit": "px",
                 "valueUnitTablet": "",
                 "valueUnitMobile": ""
@@ -1120,7 +1156,7 @@
                 "xPosition": "",
                 "xPositionTablet": "0",
                 "xPositionMobile": "0",
-                "yPositionUnit": "0",
+                "yPositionUnit": "px",
                 "yPositionUnitTablet": "px",
                 "yPositionUnitMobile": "px",
                 "yPosition": "0",
@@ -1197,6 +1233,10 @@
         "_hide_on_mobile": {
             "type": "boolean",
             "default": false
+        },
+        "_hide_on_custom": {
+            "type": "object",
+            "default": []
         },
         "_custom_css": {
             "type": "string",

@@ -2,10 +2,21 @@ import { __experimentalBlockVariationPicker as BlockVariationPicker } from '@wor
 import { useDispatch } from '@wordpress/data';
 import { createBlocksFromInnerBlocksTemplate } from '@wordpress/blocks';
 import { __ } from '@wordpress/i18n';
+import { applyFilters } from '@wordpress/hooks';
 import { variations } from './variations';
 
 export const VariationPicker = ( props ) => {
 	const { clientId, setAttributes, defaultVariation } = props;
+	/**
+	 * Lets add-ons (e.g. aBlocks Pro) offer extra form types. Applied at
+	 * render time so it does not depend on script load order.
+	 *
+	 * @param {Array} variations Form type variations.
+	 */
+	const formVariations = applyFilters(
+		'ablocks.formBuilder.variations',
+		variations
+	);
 	const { replaceInnerBlocks } = useDispatch( 'core/block-editor' );
 	const blockVariationPickerOnSelect = (
 		nextVariation = defaultVariation
@@ -40,7 +51,7 @@ export const VariationPicker = ( props ) => {
 
 			<BlockVariationPicker
 				label={ __( 'Please Select a Form Type', 'ablocks' ) }
-				variations={ variations }
+				variations={ formVariations }
 				onSelect={ ( nextVariation ) =>
 					blockVariationPickerOnSelect( nextVariation )
 				}

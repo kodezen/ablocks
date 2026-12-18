@@ -7,6 +7,8 @@ import {
 	useInnerBlocksProps,
 } from '@wordpress/block-editor';
 import classNames from 'classnames';
+import RenderIcon from '@Controls/icon-upload/render-icon';
+import { hasHotspotIcon } from './helper';
 import metadata from './block.json';
 import { useSelect } from '@wordpress/data';
 import { getRenderDomElement } from '@Utils/helper';
@@ -108,7 +110,10 @@ export default function Render( props ) {
 					<>
 						<img
 							className="ablocks-image-hotspot__bg-image"
-							alt="ablocks image-hotspot background"
+							alt={ __(
+								'ablocks image-hotspot background',
+								'ablocks'
+							) }
 							src={
 								attributes.imageSizes[
 									attributes.selectedImageSize
@@ -137,10 +142,18 @@ export default function Render( props ) {
 									key={ list.id }
 									className={ classNames(
 										'ablocks-image-hotspot__pin',
-										`ablocks-image-hotspot-list-${ list.id }`
+										`ablocks-image-hotspot-list-${ list.id }`,
+										{
+											'ablocks-image-hotspot__pin--has-icon':
+												hasHotspotIcon( list.icon ),
+										}
 									) }
 									{ ...eventHandlers }
-								></div>
+								>
+									{ hasHotspotIcon( list.icon ) && (
+										<RenderIcon attributes={ list.icon } />
+									) }
+								</div>
 							);
 						} ) }
 

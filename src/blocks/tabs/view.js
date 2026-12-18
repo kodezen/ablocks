@@ -1,10 +1,14 @@
 import ABlocksTabs from './tabs';
+import initOnce from '@Utils/init-once';
 
 function initializeTabs() {
-	const tabsElements = document.querySelectorAll( '.ablocks-block-tabs' );
-	tabsElements.forEach( ( element ) => {
-		new ABlocksTabs( element, false );
-	} );
+	initOnce(
+		document.querySelectorAll( '.ablocks-block-tabs' ),
+		( element ) => {
+			new ABlocksTabs( element, false );
+		},
+		'ablocksTabsInit'
+	);
 }
 document.addEventListener( 'DOMContentLoaded', () => {
 	initializeTabs();

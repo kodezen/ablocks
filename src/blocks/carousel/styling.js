@@ -28,7 +28,70 @@ export const getCarouselCSS = ( attributes, device = '' ) => {
 	if ( verticalAlign[ 'value' + device ] ) {
 		carouselCSS[ 'align-items' ] = verticalAlign[ 'value' + device ];
 	}
+	// Room below the track for the offset active slide (wrapper is content-box).
+	const offset = getActiveSlideOffset( attributes, device );
+	if ( offset ) {
+		carouselCSS[ 'padding-bottom' ] = offset;
+	}
 	return carouselCSS;
+};
+
+/**
+ * Active-slide offset for a device ('' when unused). Only centered Slide
+ * carousels use it; an explicit 0 is kept so it can override a wider device.
+ *
+ * @param {Object} attributes Block attributes.
+ * @param {string} device     Device suffix.
+ * @return {string} CSS length or ''.
+ */
+export const getActiveSlideOffset = ( attributes, device = '' ) => {
+	if ( attributes.effect !== 'slide' || ! attributes.centeredSlides ) {
+		return '';
+	}
+	return (
+		getRangeCSS( {
+			attributeValue: attributes.activeSlideOffset,
+			attributeObjectKey: 'value',
+			isResponsive: true,
+			hasUnit: true,
+			unitDefaultValue: 'px',
+			property: 'offset',
+			device,
+		} ).offset || ''
+	);
+};
+
+export const getSlideCSS = ( attributes, device = '' ) =>
+	getActiveSlideOffset( attributes, device )
+		? { transition: 'transform 0.4s ease' }
+		: {};
+
+export const getActiveSlideCSS = ( attributes, device = '' ) => {
+	const offset = getActiveSlideOffset( attributes, device );
+	return offset ? { transform: `translateY(${ offset })` } : {};
+};
+
+// Pill-shaped active bullet: own width, height stays the Active Size.
+const getPaginationActiveWidthCSS = ( attributes, device = '' ) => {
+	if ( attributes.paginationType !== 'default' ) {
+		return {};
+	}
+	const { width } = getRangeCSS( {
+		attributeValue: attributes.paginationActiveWidth,
+		attributeObjectKey: 'value',
+		isResponsive: true,
+		hasUnit: true,
+		unitDefaultValue: 'px',
+		property: 'width',
+		device,
+	} );
+	return width
+		? {
+				width,
+				'border-radius': '9999px',
+				transition: 'width 0.3s ease',
+		  }
+		: {};
 };
 
 export const getNavigationButtonCSS = ( attributes, device = '' ) => {
@@ -406,6 +469,7 @@ export const getPaginationActiveCSS = ( attributes, device = '' ) => {
 					device,
 			  } ) ),
 		...getBorderCSS( borderUnit, device ),
+		...getPaginationActiveWidthCSS( attributes, device ),
 	};
 };
 export const getPaginationActiveHoverCSS = ( attributes, device = '' ) => {
@@ -476,6 +540,7 @@ export const getPaginationActiveHoverCSS = ( attributes, device = '' ) => {
 					device,
 			  } ) ),
 		...getBorderHoverCSS( borderHoverUnit, device ),
+		...getPaginationActiveWidthCSS( attributes, device ),
 	};
 };
 

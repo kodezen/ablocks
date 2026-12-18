@@ -60,8 +60,8 @@ export default function Settings( props ) {
 		closePosition,
 	} = attributes;
 
-	const widthUnit = panelWidth?.valueUnit || 'px';
-	const heightUnit = panelHeight?.valueUnit || 'px';
+	const widthUnit = panelWidth?.valueUnit || '%';
+	const heightUnit = panelHeight?.valueUnit || '%';
 
 	const handleShowOnMouseOutChange = ( value ) => {
 		setAttributes( {
@@ -86,11 +86,11 @@ export default function Settings( props ) {
 							isResponsive={ false }
 							options={ [
 								{
-									label: 'Open Panel',
+									label: __( 'Open Panel', 'ablocks' ),
 									value: 'open',
 								},
 								{
-									label: 'Close Panel',
+									label: __( 'Close Panel', 'ablocks' ),
 									value: 'close',
 								},
 							] }
@@ -147,7 +147,7 @@ export default function Settings( props ) {
 										/>
 
 										<ControlLabel
-											label="Position"
+											label={ __( 'Position', 'ablocks' ) }
 											isResponsive={ false }
 											isHeader={ true }
 										/>
@@ -254,7 +254,7 @@ export default function Settings( props ) {
 									/>
 									<Separator />
 									<ControlLabel
-										label="Background"
+										label={ __( 'Background', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -266,7 +266,7 @@ export default function Settings( props ) {
 									/>
 									<Separator />
 									<ControlLabel
-										label="Border"
+										label={ __( 'Border', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -277,7 +277,7 @@ export default function Settings( props ) {
 									/>
 									<Separator />
 									<ControlLabel
-										label="Shadow"
+										label={ __( 'Shadow', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -401,7 +401,7 @@ export default function Settings( props ) {
 								content={
 									<>
 										<ControlLabel
-											label="Position"
+											label={ __( 'Position', 'ablocks' ) }
 											isResponsive={ false }
 											isHeader={ true }
 										/>
@@ -411,11 +411,11 @@ export default function Settings( props ) {
 											isResponsive={ false }
 											options={ [
 												{
-													label: 'Top Left',
+													label: __( 'Top Left', 'ablocks' ),
 													value: 'left',
 												},
 												{
-													label: 'Top Right',
+													label: __( 'Top Right', 'ablocks' ),
 													value: 'right',
 												},
 											] }
@@ -428,11 +428,11 @@ export default function Settings( props ) {
 										/>
 
 										<ABlocksRangeControl
-											label={ `${
+											label={
 												'right' === closePosition
-													? 'Left'
-													: 'Right'
-											} Offset` }
+													? __( 'Left Offset', 'ablocks' )
+													: __( 'Right Offset', 'ablocks' )
+											}
 											attributeName="closeBtnSide"
 											attributeValue={ closeBtnSide }
 											setAttributes={ setAttributes }

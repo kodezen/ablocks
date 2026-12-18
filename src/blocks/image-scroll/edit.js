@@ -40,13 +40,15 @@ export default function Edit( props ) {
 			'{{WRAPPER}}',
 			getWrapperCSS( attributes ),
 			getWrapperCSS( attributes, 'Tablet' ),
-			getWrapperCSS( attributes, 'Mobile' )
+			getWrapperCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getWrapperCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}:hover',
 			getWrapperHoverCSS( attributes ),
 			getWrapperHoverCSS( attributes, 'Tablet' ),
-			getWrapperHoverCSS( attributes, 'Mobile' )
+			getWrapperHoverCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getWrapperHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`
@@ -54,14 +56,16 @@ export default function Edit( props ) {
 			`,
 			getScrollCSS( attributes ),
 			getScrollCSS( attributes, 'Tablet' ),
-			getScrollCSS( attributes, 'Mobile' )
+			getScrollCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getScrollCSS( attributes, device ) )
 		);
 		if ( imgUrl ) {
 			cssGenerator.addClassStyles(
 				'{{WRAPPER}} .ablocks-block-container',
 				getScrollOptionCSS( attributes ),
 				getScrollOptionCSS( attributes, 'Tablet' ),
-				getScrollOptionCSS( attributes, 'Mobile' )
+				getScrollOptionCSS( attributes, 'Mobile' ),
+				cssGenerator.customDeviceMap( ( device ) => getScrollOptionCSS( attributes, device ) )
 			);
 		}
 		cssGenerator.addClassStyles(
@@ -77,14 +81,16 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .ablocks-block-container',
 			getImageContainerCSS( attributes ),
 			getImageContainerCSS( attributes, 'Tablet' ),
-			getImageContainerCSS( attributes, 'Mobile' )
+			getImageContainerCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getImageContainerCSS( attributes, device ) )
 		);
 		if ( imgUrl ) {
 			cssGenerator.addClassStyles(
 				'{{WRAPPER}} .ablocks-block-container .ablocks-image-figure',
 				getImageFigureCSS( attributes ),
 				getImageFigureCSS( attributes, 'Tablet' ),
-				getImageFigureCSS( attributes, 'Mobile' )
+				getImageFigureCSS( attributes, 'Mobile' ),
+				cssGenerator.customDeviceMap( ( device ) => getImageFigureCSS( attributes, device ) )
 			);
 		}
 		// Image css
@@ -92,7 +98,8 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .ablocks-block-container .ablocks-image-figure img',
 			getImageCSS( attributes ),
 			getImageCSS( attributes, 'Tablet' ),
-			getImageCSS( attributes, 'Mobile' )
+			getImageCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getImageCSS( attributes, device ) )
 		);
 
 		// Image hover css
@@ -100,14 +107,16 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .ablocks-block-container .ablocks-image-figure img:hover',
 			getImageHoverCSS( attributes ),
 			getImageHoverCSS( attributes, 'Tablet' ),
-			getImageHoverCSS( attributes, 'Mobile' )
+			getImageHoverCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getImageHoverCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-icon-wrap',
 			getIconWrapperCSS( attributes ),
 			getIconWrapperCSS( attributes, 'Tablet' ),
-			getIconWrapperCSS( attributes, 'Mobile' )
+			getIconWrapperCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getIconWrapperCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}.ablocks-block--image-scroll:hover  .ablocks-icon-wrap',

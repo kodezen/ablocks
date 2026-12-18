@@ -3,6 +3,9 @@ import SaveContainer from '@Components/block-container/save2';
 import metadata from './block.json';
 import { InnerBlocks } from '@wordpress/block-editor';
 import classNames from 'classnames';
+import RenderIcon from '@Controls/icon-upload/render-icon';
+import { hasHotspotIcon } from './helper';
+import { __ } from '@wordpress/i18n';
 
 const propTypes = {};
 const defaultProps = {};
@@ -21,7 +24,7 @@ export default function Save( props ) {
 				{ /* Background image */ }
 				<img
 					className="ablocks-image-hotspot__bg-image"
-					alt="Background"
+					alt={ __( 'Background', 'ablocks' ) }
 					src={
 						attributes.imageSizes[ attributes.selectedImageSize ]
 							?.url ||
@@ -37,13 +40,21 @@ export default function Save( props ) {
 						key={ list.id }
 						className={ classNames(
 							'ablocks-image-hotspot__pin',
-							`ablocks-image-hotspot-list-${ list.id }`
+							`ablocks-image-hotspot-list-${ list.id }`,
+							{
+								'ablocks-image-hotspot__pin--has-icon':
+									hasHotspotIcon( list.icon ),
+							}
 						) }
 						data-tooltip-index={ list.id }
-						data-xaxis={ list.xAxis }
-						data-yaxis={ list.yAxis }
+						data-xaxis={ JSON.stringify( { desktop: list.xAxis, tablet: list.xAxisTab, mobile: list.xAxisMob } ) }
+						data-yaxis={ JSON.stringify( { desktop: list.yAxis, tablet: list.yAxisTab, mobile: list.yAxisMob } ) }
 						data-trigger={ contentTrigger }
-					></div>
+					>
+						{ hasHotspotIcon( list.icon ) && (
+							<RenderIcon attributes={ list.icon } />
+						) }
+					</div>
 				) ) }
 
 				{ /* Tooltip content container */ }

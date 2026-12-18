@@ -111,6 +111,29 @@ export const getPostTitleHoverCountCSS = ( attributes, device = '' ) => {
 	};
 };
 
+export const getPostCountActiveCSS = ( attributes ) => {
+	const css = {};
+	if ( attributes?.postCountActiveBgColor ) {
+		css.background = attributes.postCountActiveBgColor;
+	}
+	if ( attributes?.postCountActiveBorderColor ) {
+		css[ 'border-color' ] = attributes.postCountActiveBorderColor;
+	}
+	return css;
+};
+
+export const getCollapseIconCSS = ( attributes ) => {
+	const css = {};
+	if ( attributes?.collapseIconSize ) {
+		css.width = `${ attributes.collapseIconSize }px`;
+		css.height = `${ attributes.collapseIconSize }px`;
+	}
+	if ( attributes?.collapseIconColor ) {
+		css.fill = attributes.collapseIconColor;
+	}
+	return css;
+};
+
 export const getCardCSS = ( attributes, device = '' ) => {
 	const css = {};
 	if ( attributes?.cardBgColor ) {

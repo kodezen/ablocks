@@ -26,21 +26,24 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}} .storeengine-products--grid .storeengine-products__body .storeengine-row .storeengine-product',
 			$this->get_products_card_css( $attributes ),
 			$this->get_products_card_css( $attributes, 'Tablet' ),
-			$this->get_products_card_css( $attributes, 'Mobile' )
+			$this->get_products_card_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_products_card_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .storeengine-products--grid .storeengine-products__body .storeengine-row .storeengine-product:hover',
 			$this->get_products_card_hover_css( $attributes ),
 			$this->get_products_card_hover_css( $attributes, 'Tablet' ),
-			$this->get_products_card_hover_css( $attributes, 'Mobile' )
+			$this->get_products_card_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_products_card_hover_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .storeengine-products--grid .storeengine-row .storeengine-product .storeengine-product__body .storeengine-product__title, 
             {{WRAPPER}} .storeengine-products--grid .storeengine-row .storeengine-product .storeengine-product__body .storeengine-product__title a',
 			$this->get_products_card_title_css( $attributes ),
 			$this->get_products_card_title_css( $attributes, 'Tablet' ),
-			$this->get_products_card_title_css( $attributes, 'Mobile' )
+			$this->get_products_card_title_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_products_card_title_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .storeengine-products--grid .storeengine-row .storeengine-product .storeengine-product__body .storeengine-product__title:hover, 
@@ -48,23 +51,26 @@ class Block extends BlockBaseAbstract {
 			$this->get_products_card_title_hover_css( $attributes ),
 		);
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .storeengine-product ins .storeengine-price',
+			'{{WRAPPER}} .storeengine-ajax__amount .storeengine-product__simple-price',
 			$this->get_products_price_css( $attributes ),
 			$this->get_products_price_css( $attributes, 'Tablet' ),
-			$this->get_products_price_css( $attributes, 'Mobile' )
+			$this->get_products_price_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_products_price_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .storeengine-add-to-cart-buttons .storeengine-btn',
 			$this->get_products_cart_button_css( $attributes ),
 			$this->get_products_cart_button_css( $attributes, 'Tablet' ),
-			$this->get_products_cart_button_css( $attributes, 'Mobile' )
+			$this->get_products_cart_button_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_products_cart_button_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .storeengine-add-to-cart-buttons .storeengine-btn:hover',
 			$this->get_products_cart_button_hover_css( $attributes ),
 			$this->get_products_cart_button_hover_css( $attributes, 'Tablet' ),
-			$this->get_products_cart_button_hover_css( $attributes, 'Mobile' )
+			$this->get_products_cart_button_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_products_cart_button_hover_css( $attributes, $device ); } )
 		);
 		return $css_generator->generate_css();
 
@@ -102,17 +108,31 @@ class Block extends BlockBaseAbstract {
 	}
 
 	public function get_products_price_css( $attributes, $device = '' ) {
+		$alignment_css = [];
+
+		if ( ! empty( $attributes['priceTextAlign'][ 'value' . $device ] ) ) {
+			$alignment_css['justify-content'] = $attributes['priceTextAlign'][ 'value' . $device ];
+		}
+
 		$typographyGlobal = ( isset( $attributes['price_typographyGlobal'] ) ? $attributes['price_typographyGlobal'] : '' );
 		$products_price_typography_css = ! empty( $attributes['price_typography'] ) ? Typography::get_css( $attributes['price_typography'], '', $device, $typographyGlobal ) : array();
 		return array_merge(
+			$alignment_css,
 			[ 'color' => Color::get_css( isset( $attributes['price_color'] ) ? $attributes['price_color'] : '' ) ],
 			$products_price_typography_css
 		);
 	}
 	public function get_products_card_title_css( $attributes, $device = '' ) {
+		$alignment_css = [];
+
+		if ( ! empty( $attributes['titleTextAlign'][ 'value' . $device ] ) ) {
+			$alignment_css['text-align'] = $attributes['titleTextAlign'][ 'value' . $device ];
+		}
+
 		$typographyGlobal = ( isset( $attributes['title_typographyGlobal'] ) ? $attributes['title_typographyGlobal'] : '' );
 		$course_title_typography_css = ! empty( $attributes['title_typography'] ) ? Typography::get_css( $attributes['title_typography'], '', $device, $typographyGlobal ) : array();
 		return array_merge(
+			$alignment_css,
 			[ 'color' => Color::get_css( isset( $attributes['title_color'] ) ? $attributes['title_color'] : '' ) ],
 			$course_title_typography_css
 		);
@@ -121,10 +141,12 @@ class Block extends BlockBaseAbstract {
 	public function get_products_cart_button_css( $attributes, $device = '' ) {
 		$typographyGlobal = ( isset( $attributes['cart_button_typographyGlobal'] ) ? $attributes['cart_button_typographyGlobal'] : '' );
 		$typography_value = ! empty( $attributes['cart_button_typography'] ) ? Typography::get_css( $attributes['cart_button_typography'], '', $device, $typographyGlobal ) : array();
+		$products_border_css = ! empty( $attributes['cart_border'] ) ? Border::get_css( $attributes['cart_border'], '', $device ) : array();
 		return array_merge(
 			[ 'color' => Color::get_css( isset( $attributes['cart_button_text_color'] ) ? $attributes['cart_button_text_color'] : '' ) ],
 			[ 'background' => Color::get_css( isset( $attributes['cart_button_color'] ) ? $attributes['cart_button_color'] : '' ) ],
 			$typography_value,
+			$products_border_css,
 			Range::get_css([
 				'attributeValue' => $attributes['buttonWidth'],
 				'attribute_object_key' => 'value',
@@ -139,7 +161,10 @@ class Block extends BlockBaseAbstract {
 	}
 
 	public function get_products_cart_button_hover_css( $attributes, $device = '' ) {
+		$products_border_hover_css = ! empty( $attributes['cart_border'] ) ? Border::get_hover_css( $attributes['cart_border'], '', $device ) : array();
+
 		return array_merge(
+			$products_border_hover_css,
 			[ 'color' => Color::get_css( isset( $attributes['cart_button_text_hover_color'] ) ? $attributes['cart_button_text_hover_color'] : '' ) ],
 			[ 'background' => Color::get_css( isset( $attributes['cart_button_hover_color'] ) ? $attributes['cart_button_hover_color'] : '' ) ],
 		);

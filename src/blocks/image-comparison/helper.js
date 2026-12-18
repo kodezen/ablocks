@@ -1,16 +1,18 @@
+import { __ } from '@wordpress/i18n';
+
 export const sliderOrientationOptions = [
-	{ label: 'Horizontal', value: 'horizontal' },
-	{ label: 'Vertical', value: 'vertical' },
+	{ label: __( 'Horizontal', 'ablocks' ), value: 'horizontal' },
+	{ label: __( 'Vertical', 'ablocks' ), value: 'vertical' },
 ];
 
 export const labelHorizontalPositionOptions = [
-	{ label: 'Middle', value: 45 },
-	{ label: 'Top', value: 10 },
-	{ label: 'Bottom', value: 90 },
+	{ label: __( 'Middle', 'ablocks' ), value: 45 },
+	{ label: __( 'Top', 'ablocks' ), value: 10 },
+	{ label: __( 'Bottom', 'ablocks' ), value: 90 },
 ];
 
 export const labelVerticalPositionOptions = [
-	{ label: 'Center', value: 45 },
-	{ label: 'Left', value: 5 },
-	{ label: 'Right', value: 95 },
+	{ label: __( 'Center', 'ablocks' ), value: 45 },
+	{ label: __( 'Left', 'ablocks' ), value: 5 },
+	{ label: __( 'Right', 'ablocks' ), value: 95 },
 ];

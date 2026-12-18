@@ -26,6 +26,17 @@ export const iconSize = getRangeAttributes( {
 	copyStyle: true,
 } );
 
+// Individual mode (Change Icon): this item's own icon size. Empty inherits the
+// timeline's Icon Size.
+export const individualIconSize = getRangeAttributes( {
+	attributeName: 'individualIconSize',
+	attributeObjectKey: 'value',
+	isResponsive: true,
+	defaultValue: '',
+	hasUnit: true,
+	unitDefaultValue: 'px',
+} );
+
 export const thickness = getRangeAttributes( {
 	attributeName: 'thickness',
 	isResponsive: false,
@@ -131,6 +142,18 @@ const attributes = {
 		default: '#eee',
 		copyStyle: true,
 	},
+	// Individual mode colours; empty inherits the timeline's colours.
+	individualIconColor: {
+		type: 'string',
+		default: '',
+		copyStyle: true,
+	},
+	individualIconBackgroundColor: {
+		type: 'string',
+		default: '',
+		copyStyle: true,
+	},
+	...individualIconSize,
 	...iconBackgroundSize,
 	...itemGap,
 	...thickness,

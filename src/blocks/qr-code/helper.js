@@ -9,22 +9,22 @@ import { __ } from '@wordpress/i18n';
 export const TOOLBAR_ALIGNMENT_OPTIONS = [
 	{
 		icon: alignLeft,
-		title: __( 'Align text left' ),
+		title: __( 'Align text left', 'ablocks' ),
 		align: 'left',
 	},
 	{
 		icon: alignCenter,
-		title: __( 'Align text center' ),
+		title: __( 'Align text center', 'ablocks' ),
 		align: 'center',
 	},
 	{
 		icon: alignRight,
-		title: __( 'Align text right' ),
+		title: __( 'Align text right', 'ablocks' ),
 		align: 'right',
 	},
 	{
 		icon: alignJustify,
-		title: __( 'Align text justify' ),
+		title: __( 'Align text justify', 'ablocks' ),
 		align: 'justify',
 	},
 ];

@@ -102,6 +102,34 @@ export const gap = getRangeAttributes( {
 	copyStyle: true,
 } );
 
+export const slidesPerGroup = getRangeAttributes( {
+	attributeName: 'slidesPerGroup',
+	attributeObjectKey: 'value',
+	isResponsive: true,
+	defaultValue: 1,
+	defaultValueMobile: 1,
+	defaultValueTablet: 1,
+	copyStyle: true,
+} );
+export const activeSlideOffset = getRangeAttributes( {
+	attributeName: 'activeSlideOffset',
+	attributeObjectKey: 'value',
+	isResponsive: true,
+	hasUnit: true,
+	unitDefaultValue: 'px',
+	defaultValue: '',
+	copyStyle: true,
+} );
+export const paginationActiveWidth = getRangeAttributes( {
+	attributeName: 'paginationActiveWidth',
+	attributeObjectKey: 'value',
+	isResponsive: true,
+	hasUnit: true,
+	unitDefaultValue: 'px',
+	defaultValue: '',
+	copyStyle: true,
+} );
+
 export const navigationIconPositionY = getRangeAttributes( {
 	attributeName: 'navigationIconPositionY',
 	defaultValue: 50,
@@ -167,6 +195,13 @@ const attributes = {
 	},
 	...slidesPerView,
 	...gap,
+	...slidesPerGroup,
+	...activeSlideOffset,
+	centeredSlides: {
+		type: 'boolean',
+		default: false,
+		copyStyle: true,
+	},
 	isLoop: {
 		type: 'boolean',
 		default: false,
@@ -219,6 +254,7 @@ const attributes = {
 	...paginationHoverSize,
 	...paginationActiveSize,
 	...paginationActiveHoverSize,
+	...paginationActiveWidth,
 	navigation: {
 		type: 'boolean',
 		default: true,

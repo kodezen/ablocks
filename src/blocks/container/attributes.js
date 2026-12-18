@@ -141,6 +141,11 @@ const attributes = {
 		type: 'boolean',
 		default: false,
 	},
+	// Figma paste: skip the frame's Auto Layout and size constraints.
+	ignoreAutoLayout: {
+		type: 'boolean',
+		default: false,
+	},
 	...containerWidth,
 	...containerContentWidth,
 	...minimumHeight,

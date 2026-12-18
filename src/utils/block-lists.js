@@ -11,7 +11,7 @@ export const coreBlockLists = [
 	{
 		icon: 'block-container',
 		name: 'container',
-		label: __( 'Container', 'ablocks' ),
+		label: __('Container', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: false,
 		status: status.publish,
@@ -19,7 +19,7 @@ export const coreBlockLists = [
 	{
 		icon: 'block-heading',
 		name: 'heading',
-		label: __( 'Heading', 'ablocks' ),
+		label: __('Heading', 'ablocks'),
 		liveDemoUrl: 'https://ablocks.pro/heading/',
 		allowInactive: false,
 		status: status.publish,
@@ -27,7 +27,15 @@ export const coreBlockLists = [
 	{
 		icon: 'block-paragraph',
 		name: 'paragraph',
-		label: __( 'Paragraph', 'ablocks' ),
+		label: __('Paragraph', 'ablocks'),
+		liveDemoUrl: '#',
+		allowInactive: false,
+		status: status.publish,
+	},
+	{
+		icon: 'block-paragraph',
+		name: 'atomic-text',
+		label: __('Atomic Text', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: false,
 		status: status.publish,
@@ -35,7 +43,7 @@ export const coreBlockLists = [
 	{
 		icon: 'block-icon',
 		name: 'icon',
-		label: __( 'Icon', 'ablocks' ),
+		label: __('Icon', 'ablocks'),
 		liveDemoUrl: 'https://ablocks.pro/icon/',
 		allowInactive: false,
 		status: status.publish,
@@ -43,7 +51,7 @@ export const coreBlockLists = [
 	{
 		icon: 'block-button',
 		name: 'button',
-		label: __( 'Button', 'ablocks' ),
+		label: __('Button', 'ablocks'),
 		liveDemoUrl: 'https://ablocks.pro/button/',
 		allowInactive: false,
 		status: status.publish,
@@ -51,7 +59,7 @@ export const coreBlockLists = [
 	{
 		icon: 'block-button',
 		name: 'dual-button',
-		label: __( 'Dual Button', 'ablocks' ),
+		label: __('Dual Button', 'ablocks'),
 		liveDemoUrl: 'https://ablocks.pro/ablocks.pro/dual-button/',
 		allowInactive: true,
 		status: status.publish,
@@ -59,7 +67,7 @@ export const coreBlockLists = [
 	{
 		icon: 'block-image',
 		name: 'image',
-		label: __( 'Image', 'ablocks' ),
+		label: __('Image', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: false,
 		status: status.publish,
@@ -67,7 +75,7 @@ export const coreBlockLists = [
 	{
 		icon: 'block-spacer',
 		name: 'spacer',
-		label: __( 'spacer', 'ablocks' ),
+		label: __('spacer', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -75,7 +83,7 @@ export const coreBlockLists = [
 	{
 		icon: 'block-star',
 		name: 'star-ratings',
-		label: __( 'Star Ratings', 'ablocks' ),
+		label: __('Star Ratings', 'ablocks'),
 		liveDemoUrl: 'https://ablocks.pro/star-ratings/',
 		allowInactive: true,
 		status: status.publish,
@@ -83,7 +91,7 @@ export const coreBlockLists = [
 	{
 		icon: 'block-divider',
 		name: 'divider',
-		label: __( 'Divider', 'ablocks' ),
+		label: __('Divider', 'ablocks'),
 		liveDemoUrl: 'https://ablocks.pro/divider/',
 		allowInactive: true,
 		status: status.publish,
@@ -91,7 +99,7 @@ export const coreBlockLists = [
 	{
 		icon: 'block-counter',
 		name: 'counter',
-		label: __( 'Counter', 'ablocks' ),
+		label: __('Counter', 'ablocks'),
 		liveDemoUrl: 'https://ablocks.pro/counter/',
 		allowInactive: true,
 		status: status.publish,
@@ -99,7 +107,7 @@ export const coreBlockLists = [
 	{
 		icon: 'block-countdown',
 		name: 'countdown',
-		label: __( 'Countdown', 'ablocks' ),
+		label: __('Countdown', 'ablocks'),
 		liveDemoUrl: 'https://ablocks.pro/countdown/',
 		allowInactive: true,
 		status: status.publish,
@@ -107,7 +115,7 @@ export const coreBlockLists = [
 	{
 		icon: 'modal',
 		name: 'modal',
-		label: __( 'Modal', 'ablocks' ),
+		label: __('Modal', 'ablocks'),
 		liveDemoUrl: 'https://ablocks.pro/modal/',
 		allowInactive: true,
 		status: status.publish,
@@ -115,7 +123,7 @@ export const coreBlockLists = [
 	{
 		icon: 'block-video',
 		name: 'video',
-		label: __( 'Video', 'ablocks' ),
+		label: __('Video', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -123,7 +131,7 @@ export const coreBlockLists = [
 	{
 		icon: 'block-list',
 		name: 'lists',
-		label: __( 'List', 'ablocks' ),
+		label: __('List', 'ablocks'),
 		liveDemoUrl: 'https://ablocks.pro/list/',
 		allowInactive: true,
 		status: status.publish,
@@ -131,7 +139,7 @@ export const coreBlockLists = [
 	{
 		icon: 'block-list',
 		name: 'advance-lists',
-		label: __( 'Advance lists', 'ablocks' ),
+		label: __('Advance lists', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -139,7 +147,7 @@ export const coreBlockLists = [
 	{
 		icon: 'block-toggle',
 		name: 'toggle',
-		label: __( 'Toggle', 'ablocks' ),
+		label: __('Toggle', 'ablocks'),
 		liveDemoUrl: 'https://ablocks.pro/ablocks.pro/toggle/',
 		allowInactive: true,
 		status: status.publish,
@@ -147,7 +155,7 @@ export const coreBlockLists = [
 	{
 		icon: 'block-accordion',
 		name: 'accordion',
-		label: __( 'Accordion', 'ablocks' ),
+		label: __('Accordion', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -155,7 +163,7 @@ export const coreBlockLists = [
 	{
 		icon: 'block-tab',
 		name: 'tabs',
-		label: __( 'Tabs', 'ablocks' ),
+		label: __('Tabs', 'ablocks'),
 		liveDemoUrl: 'https://ablocks.pro/tabs/',
 		allowInactive: true,
 		status: status.publish,
@@ -163,7 +171,7 @@ export const coreBlockLists = [
 	{
 		icon: 'map',
 		name: 'map',
-		label: __( 'Map', 'ablocks' ),
+		label: __('Map', 'ablocks'),
 		liveDemoUrl: 'https://ablocks.pro/map-blocks/',
 		allowInactive: true,
 		status: status.publish,
@@ -171,7 +179,7 @@ export const coreBlockLists = [
 	{
 		icon: 'block-flipbox',
 		name: 'flip-box',
-		label: __( 'Flip Box', 'ablocks' ),
+		label: __('Flip Box', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -179,7 +187,7 @@ export const coreBlockLists = [
 	{
 		icon: 'table-of-content',
 		name: 'table-of-content',
-		label: __( 'Table Of Contents', 'ablocks' ),
+		label: __('Table Of Contents', 'ablocks'),
 		liveDemoUrl: 'https://ablocks.pro/table-of-contents/',
 		allowInactive: true,
 		status: status.publish,
@@ -187,7 +195,7 @@ export const coreBlockLists = [
 	{
 		icon: 'social-share',
 		name: 'social-shares',
-		label: __( 'Social Share', 'ablocks' ),
+		label: __('Social Share', 'ablocks'),
 		liveDemoUrl: 'https://ablocks.pro/social-shares/',
 		allowInactive: true,
 		status: status.publish,
@@ -195,7 +203,7 @@ export const coreBlockLists = [
 	{
 		icon: 'image-comparison',
 		name: 'image-comparison',
-		label: __( 'Image Comparison', 'ablocks' ),
+		label: __('Image Comparison', 'ablocks'),
 		liveDemoUrl: 'https://ablocks.pro/image-comparison/',
 		allowInactive: true,
 		status: status.publish,
@@ -203,7 +211,7 @@ export const coreBlockLists = [
 	{
 		icon: 'search',
 		name: 'search',
-		label: __( 'Search', 'ablocks' ),
+		label: __('Search', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -211,7 +219,7 @@ export const coreBlockLists = [
 	{
 		icon: 'notification',
 		name: 'notice',
-		label: __( 'Notification', 'ablocks' ),
+		label: __('Notification', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -219,7 +227,7 @@ export const coreBlockLists = [
 	{
 		icon: 'block-carousel',
 		name: 'carousel',
-		label: __( 'Carousel', 'ablocks' ),
+		label: __('Carousel', 'ablocks'),
 		liveDemoUrl: 'https://ablocks.pro/carousel/',
 		allowInactive: true,
 		status: status.publish,
@@ -227,7 +235,7 @@ export const coreBlockLists = [
 	{
 		icon: 'table',
 		name: 'table',
-		label: __( 'Table', 'ablocks' ),
+		label: __('Table', 'ablocks'),
 		liveDemoUrl: 'https://ablocks.pro/table-3/',
 		allowInactive: true,
 		status: status.publish,
@@ -235,7 +243,7 @@ export const coreBlockLists = [
 	{
 		icon: 'block-icon',
 		name: 'svg-draw',
-		label: __( 'SVG Draw', 'ablocks' ),
+		label: __('SVG Draw', 'ablocks'),
 		liveDemoUrl: 'https://ablocks.pro/svg-draw/',
 		allowInactive: true,
 		status: status.publish,
@@ -243,7 +251,7 @@ export const coreBlockLists = [
 	{
 		icon: 'chart',
 		name: 'chart',
-		label: __( 'Chart', 'ablocks' ),
+		label: __('Chart', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -251,7 +259,7 @@ export const coreBlockLists = [
 	{
 		icon: 'info-box',
 		name: 'info-box',
-		label: __( 'Info Box', 'ablocks' ),
+		label: __('Info Box', 'ablocks'),
 		liveDemoUrl: 'https://ablocks.pro/info-box/',
 		allowInactive: true,
 		status: status.publish,
@@ -259,7 +267,7 @@ export const coreBlockLists = [
 	{
 		icon: 'block-timeline',
 		name: 'content-timeline',
-		label: __( 'Content Timeline', 'ablocks' ),
+		label: __('Content Timeline', 'ablocks'),
 		liveDemoUrl: 'https://ablocks.pro/content-timeline/',
 		allowInactive: true,
 		status: status.publish,
@@ -267,7 +275,7 @@ export const coreBlockLists = [
 	{
 		icon: 'block-coupon',
 		name: 'coupon',
-		label: __( 'Coupon', 'ablocks' ),
+		label: __('Coupon', 'ablocks'),
 		liveDemoUrl: 'https://ablocks.pro/coupon/',
 		allowInactive: true,
 		status: status.publish,
@@ -275,22 +283,32 @@ export const coreBlockLists = [
 	{
 		icon: 'menu',
 		name: 'menu',
-		label: __( 'Menu', 'ablocks' ),
+		label: __('Menu', 'ablocks'),
 		liveDemoUrl: 'https://ablocks.pro/navigation-menu/',
 		allowInactive: true,
+		status: status.publish,
 	},
 	{
 		icon: `price-menu`,
 		name: 'price-menu',
-		label: __( 'Price Menu', 'ablocks' ),
+		label: __('Price Menu', 'ablocks'),
 		liveDemoUrl: 'https://ablocks.pro/menu-price/',
 		allowInactive: true,
 		status: status.publish,
 	},
 	{
+		icon: 'chart',
+		name: 'savings-calculator',
+		label: __('Savings Calculator', 'ablocks'),
+		liveDemoUrl: '#',
+		allowInactive: true,
+		status: status.publish,
+		isPro: true,
+	},
+	{
 		icon: `filterable-card`,
 		name: 'filterable-card',
-		label: __( 'Filterable Cards', 'ablocks' ),
+		label: __('Filterable Cards', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -298,7 +316,7 @@ export const coreBlockLists = [
 	{
 		icon: 'loop-builder',
 		name: 'loop-builder',
-		label: __( 'Loop Builder', 'ablocks' ),
+		label: __('Loop Builder', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -306,7 +324,7 @@ export const coreBlockLists = [
 	{
 		icon: 'form-builder',
 		name: 'form-builder',
-		label: __( 'Form Builder', 'ablocks' ),
+		label: __('Form Builder', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -314,7 +332,7 @@ export const coreBlockLists = [
 	{
 		icon: 'progress-bar',
 		name: 'progress-tracker',
-		label: __( 'Progress Tracker', 'ablocks' ),
+		label: __('Progress Tracker', 'ablocks'),
 		liveDemoUrl: 'https://ablocks.pro/progress-tracker/',
 		allowInactive: true,
 		status: status.publish,
@@ -322,7 +340,7 @@ export const coreBlockLists = [
 	{
 		icon: 'log-out',
 		name: 'logout',
-		label: __( 'Logout', 'ablocks' ),
+		label: __('Logout', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -330,7 +348,7 @@ export const coreBlockLists = [
 	{
 		icon: 'image-hotspot',
 		name: 'image-hotspot',
-		label: __( 'Image Hotspot', 'ablocks' ),
+		label: __('Image Hotspot', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -338,7 +356,7 @@ export const coreBlockLists = [
 	{
 		icon: 'image-scroll',
 		name: 'image-scroll',
-		label: __( 'Image Scroll', 'ablocks' ),
+		label: __('Image Scroll', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -346,7 +364,7 @@ export const coreBlockLists = [
 	{
 		icon: 'image',
 		name: 'featured-image',
-		label: __( 'Featured Image', 'ablocks' ),
+		label: __('Featured Image', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -354,7 +372,7 @@ export const coreBlockLists = [
 	{
 		icon: 'paypal',
 		name: 'paypal-button',
-		label: __( 'Paypal Button', 'ablocks' ),
+		label: __('Paypal Button', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -362,7 +380,7 @@ export const coreBlockLists = [
 	{
 		icon: 'news-ticker',
 		name: 'news-ticker',
-		label: __( 'News Ticker', 'ablocks' ),
+		label: __('News Ticker', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -370,7 +388,7 @@ export const coreBlockLists = [
 	{
 		icon: 'stripe',
 		name: 'stripe-button',
-		label: __( 'Stripe Button', 'ablocks' ),
+		label: __('Stripe Button', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -378,7 +396,7 @@ export const coreBlockLists = [
 	{
 		icon: 'code-highlight',
 		name: 'code-highlighter',
-		label: __( 'Code Highlighter', 'ablocks' ),
+		label: __('Code Highlighter', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -387,7 +405,7 @@ export const coreBlockLists = [
 	{
 		icon: 'in-dev',
 		name: 'group-image-effect',
-		label: __( 'Group Image Effect', 'ablocks' ),
+		label: __('Group Image Effect', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -396,7 +414,7 @@ export const coreBlockLists = [
 	{
 		icon: 'stacked-cards',
 		name: 'stacked-cards',
-		label: __( 'Stacked Cards', 'ablocks' ),
+		label: __('Stacked Cards', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -405,7 +423,7 @@ export const coreBlockLists = [
 	{
 		icon: 'frontend-dashboard',
 		name: 'frontend-dashboard',
-		label: __( 'Frontend Dashboard', 'ablocks' ),
+		label: __('Frontend Dashboard', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -413,7 +431,7 @@ export const coreBlockLists = [
 	{
 		icon: 'marquee',
 		name: 'marquee',
-		label: __( 'Marquee Block', 'ablocks' ),
+		label: __('Marquee Block', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -421,7 +439,7 @@ export const coreBlockLists = [
 	{
 		icon: 'text-path',
 		name: 'text-path',
-		label: __( 'Text Path', 'ablocks' ),
+		label: __('Text Path', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -429,7 +447,7 @@ export const coreBlockLists = [
 	{
 		icon: 'player',
 		name: 'player',
-		label: __( 'player', 'ablocks' ),
+		label: __('player', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -437,7 +455,7 @@ export const coreBlockLists = [
 	{
 		icon: 'lottie-animation',
 		name: 'lottie-animation',
-		label: __( 'Lottie Animation', 'ablocks' ),
+		label: __('Lottie Animation', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -445,7 +463,7 @@ export const coreBlockLists = [
 	{
 		icon: 'taxonomy-listing',
 		name: 'taxonomy-listing',
-		label: __( 'Taxonomy Listing', 'ablocks' ),
+		label: __('Taxonomy Listing', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -453,7 +471,7 @@ export const coreBlockLists = [
 	{
 		icon: 'qr-code',
 		name: 'qr-code',
-		label: __( 'QR Code', 'ablocks' ),
+		label: __('QR Code', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -461,7 +479,7 @@ export const coreBlockLists = [
 	{
 		icon: 'back-to-top',
 		name: 'scroll-to-top',
-		label: __( 'Scroll To Top', 'ablocks' ),
+		label: __('Scroll To Top', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -469,7 +487,15 @@ export const coreBlockLists = [
 	{
 		icon: 'angle-right',
 		name: 'breadcrumb',
-		label: __( 'Breadcrumb', 'ablocks' ),
+		label: __('Breadcrumb', 'ablocks'),
+		liveDemoUrl: '#',
+		allowInactive: true,
+		status: status.publish,
+	},
+	{
+		icon: '<span class="interactive-circle',
+		name: 'interactive-circle-infographic',
+		label: __( 'interactive-circle-infographic', 'ablocks' ),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -477,7 +503,7 @@ export const coreBlockLists = [
 	{
 		icon: 'dynamic-text',
 		name: 'dynamic-text',
-		label: __( 'Dynamic Text', 'ablocks' ),
+		label: __('Dynamic Text', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -488,7 +514,7 @@ export const academyLMSBlockLists = [
 	{
 		icon: 'academy-lms',
 		name: 'academy-courses',
-		label: __( 'Course Grid', 'ablocks' ),
+		label: __('Course Grid', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -496,7 +522,7 @@ export const academyLMSBlockLists = [
 	{
 		icon: 'academy-lms',
 		name: 'academy-login-form',
-		label: __( 'Login Form', 'ablocks' ),
+		label: __('Login Form', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -504,7 +530,7 @@ export const academyLMSBlockLists = [
 	{
 		icon: 'academy-lms',
 		name: 'academy-enroll-form',
-		label: __( 'Enroll Form', 'ablocks' ),
+		label: __('Enroll Form', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -512,7 +538,7 @@ export const academyLMSBlockLists = [
 	{
 		icon: 'academy-lms',
 		name: 'academy-student-registration-form',
-		label: __( 'Student Reg. Form', 'ablocks' ),
+		label: __('Student Reg. Form', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -520,7 +546,7 @@ export const academyLMSBlockLists = [
 	{
 		icon: 'academy-lms',
 		name: 'academy-instructor-registration-form',
-		label: __( 'Instructor Reg. Form', 'ablocks' ),
+		label: __('Instructor Reg. Form', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -528,7 +554,7 @@ export const academyLMSBlockLists = [
 	{
 		icon: 'academy-lms',
 		name: 'academy-course-search',
-		label: __( 'Course Search', 'ablocks' ),
+		label: __('Course Search', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -536,7 +562,7 @@ export const academyLMSBlockLists = [
 	{
 		icon: 'academy-lms',
 		name: 'academy-pdf',
-		label: __( 'PDF Embed', 'ablocks' ),
+		label: __('PDF Embed', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -544,7 +570,7 @@ export const academyLMSBlockLists = [
 	{
 		icon: 'academy-lms',
 		name: 'academy-password-reset-form',
-		label: __( 'Password Reset Form', 'ablocks' ),
+		label: __('Password Reset Form', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -552,7 +578,7 @@ export const academyLMSBlockLists = [
 	{
 		icon: 'academy-lms',
 		name: 'academy-certificate',
-		label: __( 'Certificate Builder', 'ablocks' ),
+		label: __('Certificate Builder', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -560,7 +586,7 @@ export const academyLMSBlockLists = [
 	{
 		icon: 'academy-lms',
 		name: 'academy-course-media',
-		label: __( 'Academy Course Media', 'ablocks' ),
+		label: __('Course Media', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -568,7 +594,7 @@ export const academyLMSBlockLists = [
 	{
 		icon: 'academy-lms',
 		name: 'academy-course-curriculums',
-		label: __( 'Academy Course Curriculums', 'ablocks' ),
+		label: __('Course Curriculums', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -576,7 +602,7 @@ export const academyLMSBlockLists = [
 	{
 		icon: 'academy-lms',
 		name: 'academy-course-reviews',
-		label: __( 'Academy Course Reviews', 'ablocks' ),
+		label: __('Course Reviews', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -584,7 +610,7 @@ export const academyLMSBlockLists = [
 	{
 		icon: 'academy-lms',
 		name: 'academy-review-form',
-		label: __( 'Academy Reviews Form', 'ablocks' ),
+		label: __('Reviews Form', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -592,7 +618,7 @@ export const academyLMSBlockLists = [
 	{
 		icon: 'academy-lms',
 		name: 'academy-review-list',
-		label: __( 'Academy Reviews List', 'ablocks' ),
+		label: __('Reviews List', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -600,7 +626,7 @@ export const academyLMSBlockLists = [
 	{
 		icon: 'academy-lms',
 		name: 'academy-addition-info',
-		label: __( 'Academy Addition Info', 'ablocks' ),
+		label: __('Addition Info', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -608,7 +634,7 @@ export const academyLMSBlockLists = [
 	{
 		icon: 'academy-lms',
 		name: 'academy-course-instructor',
-		label: __( 'Academy Course Instructor', 'ablocks' ),
+		label: __('Course Instructor', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -616,7 +642,7 @@ export const academyLMSBlockLists = [
 	{
 		icon: 'academy-lms',
 		name: 'academy-course-description',
-		label: __( 'Academy Course Description', 'ablocks' ),
+		label: __('Course Description', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -624,7 +650,7 @@ export const academyLMSBlockLists = [
 	{
 		icon: 'academy-lms',
 		name: 'academy-enroll-content',
-		label: __( 'Academy Enroll Content', 'ablocks' ),
+		label: __('Enroll Content', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -635,7 +661,7 @@ export const storeEngineBlockLists = [
 	{
 		icon: 'storeengine',
 		name: 'storeengine-products',
-		label: __( 'StoreEngine Products', 'ablocks' ),
+		label: __('Products', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -643,7 +669,7 @@ export const storeEngineBlockLists = [
 	{
 		icon: 'storeengine',
 		name: 'storeengine-cart-list',
-		label: __( 'StoreEngine Cart List', 'ablocks' ),
+		label: __('Cart List', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -651,7 +677,7 @@ export const storeEngineBlockLists = [
 	{
 		icon: 'storeengine',
 		name: 'storeengine-login-form',
-		label: __( 'StoreEngine Login Form', 'ablocks' ),
+		label: __('Login Form', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -659,7 +685,7 @@ export const storeEngineBlockLists = [
 	{
 		icon: 'storeengine',
 		name: 'storeengine-coupon-form',
-		label: __( 'StoreEngine Coupon Form', 'ablocks' ),
+		label: __('Coupon Form', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -667,7 +693,7 @@ export const storeEngineBlockLists = [
 	{
 		icon: 'storeengine',
 		name: 'storeengine-product-filter',
-		label: __( 'StoreEngine Product Filter', 'ablocks' ),
+		label: __('Product Filter', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -675,7 +701,7 @@ export const storeEngineBlockLists = [
 	{
 		icon: 'storeengine',
 		name: 'storeengine-checkout-form',
-		label: __( 'StoreEngine Checkout From', 'ablocks' ),
+		label: __('Checkout Form', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -683,7 +709,7 @@ export const storeEngineBlockLists = [
 	{
 		icon: 'storeengine',
 		name: 'storeengine-continue-button',
-		label: __( 'StoreEngine Continue Button', 'ablocks' ),
+		label: __('Continue Shopping button', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -691,7 +717,7 @@ export const storeEngineBlockLists = [
 	{
 		icon: 'storeengine',
 		name: 'storeengine-order-details',
-		label: __( 'StoreEngine Order Derails', 'ablocks' ),
+		label: __('Order Details', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -699,7 +725,7 @@ export const storeEngineBlockLists = [
 	{
 		icon: 'storeengine',
 		name: 'storeengine-checkout-button',
-		label: __( 'StoreEngine Checkout Button', 'ablocks' ),
+		label: __('Checkout Button', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -707,7 +733,7 @@ export const storeEngineBlockLists = [
 	{
 		icon: 'storeengine',
 		name: 'storeengine-cart-sub-table',
-		label: __( 'StoreEngine Cart Sub Table', 'ablocks' ),
+		label: __('Cart Sub Table', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -715,7 +741,7 @@ export const storeEngineBlockLists = [
 	{
 		icon: 'storeengine',
 		name: 'storeengine-cart-button',
-		label: __( 'StoreEngine Add To Cart', 'ablocks' ),
+		label: __('Add To Cart', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -723,7 +749,7 @@ export const storeEngineBlockLists = [
 	{
 		icon: 'storeengine',
 		name: 'storeengine-order-info',
-		label: __( 'StoreEngine Order Info', 'ablocks' ),
+		label: __('Order Info', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -731,7 +757,7 @@ export const storeEngineBlockLists = [
 	{
 		icon: 'storeengine',
 		name: 'storeengine-billing-info',
-		label: __( 'StoreEngine Billing Info', 'ablocks' ),
+		label: __('Billing Info', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -739,7 +765,7 @@ export const storeEngineBlockLists = [
 	{
 		icon: 'storeengine',
 		name: 'storeengine-shipping-info',
-		label: __( 'StoreEngine Shipping Info', 'ablocks' ),
+		label: __('Shipping Info', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -747,7 +773,7 @@ export const storeEngineBlockLists = [
 	{
 		icon: 'storeengine',
 		name: 'storeengine-mini-cart',
-		label: __( 'StoreEngine Mini Cart Button', 'ablocks' ),
+		label: __('Mini Cart Button', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -755,7 +781,7 @@ export const storeEngineBlockLists = [
 	{
 		icon: 'storeengine',
 		name: 'storeengine-product-gallery',
-		label: __( 'StoreEngine Product Gallery', 'ablocks' ),
+		label: __('Product Gallery', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -763,7 +789,7 @@ export const storeEngineBlockLists = [
 	{
 		icon: 'storeengine',
 		name: 'storeengine-product-summary',
-		label: __( 'StoreEngine Product Summary', 'ablocks' ),
+		label: __('Product Summary', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -771,7 +797,7 @@ export const storeEngineBlockLists = [
 	{
 		icon: 'storeengine',
 		name: 'storeengine-product-description',
-		label: __( 'StoreEngine Product Description', 'ablocks' ),
+		label: __('Product Description', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -779,7 +805,7 @@ export const storeEngineBlockLists = [
 	{
 		icon: 'storeengine',
 		name: 'storeengine-product-review',
-		label: __( 'StoreEngine Product Review', 'ablocks' ),
+		label: __('Product Review', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,
@@ -787,7 +813,145 @@ export const storeEngineBlockLists = [
 	{
 		icon: 'storeengine',
 		name: 'storeengine-cart-notice',
-		label: __( 'StoreEngine Cart Notice', 'ablocks' ),
+		label: __('Cart Notice', 'ablocks'),
+		liveDemoUrl: '#',
+		allowInactive: true,
+		status: status.publish,
+	},
+	{
+		icon: 'storeengine',
+		name: 'storeengine-funnel-checkout',
+		label: __('Funnel Checkout', 'ablocks'),
+		liveDemoUrl: '#',
+		allowInactive: true,
+		status: status.publish,
+	},
+	{
+		icon: 'storeengine',
+		name: 'storeengine-funnel-offer',
+		label: __('Funnel Offer', 'ablocks'),
+		liveDemoUrl: '#',
+		allowInactive: true,
+		status: status.publish,
+	},
+	{
+		icon: 'storeengine',
+		name: 'storeengine-funnel-accept',
+		label: __('Funnel Accept', 'ablocks'),
+		liveDemoUrl: '#',
+		allowInactive: true,
+		status: status.publish,
+	},
+	{
+		icon: 'storeengine',
+		name: 'storeengine-funnel-decline',
+		label: __('Funnel Decline', 'ablocks'),
+		liveDemoUrl: '#',
+		allowInactive: true,
+		status: status.publish,
+	}
+];
+export const ecmBlockLists = [
+	{
+		icon: 'ecm-Icon',
+		name: 'ecm-bookmark-button',
+		label: __('Bookmark Button', 'ablocks'),
+		liveDemoUrl: '#',
+		allowInactive: true,
+		status: status.publish,
+	},
+	{
+		icon: 'ecm-Icon',
+		name: 'ecm-bookmark-badge',
+		label: __('Bookmark Badge', 'ablocks'),
+		liveDemoUrl: '#',
+		allowInactive: true,
+		status: status.publish,
+	},
+	{
+		icon: 'ecm-Icon',
+		name: 'ecm-bookmark-list',
+		label: __('Bookmark List', 'ablocks'),
+		liveDemoUrl: '#',
+		allowInactive: true,
+		status: status.publish,
+	},
+	{
+		icon: 'ecm-Icon',
+		name: 'ecm-bookmark-count',
+		label: __('Bookmark Count', 'ablocks'),
+		liveDemoUrl: '#',
+		allowInactive: true,
+		status: status.publish,
+	},
+	{
+		icon: 'ecm-Icon',
+		name: 'ecm-reaction-list',
+		label: __('Reaction list', 'ablocks'),
+		liveDemoUrl: '#',
+		allowInactive: true,
+		status: status.publish,
+	},
+		{
+		icon: 'ecm-Icon',
+		name: 'ecm-reaction',
+		label: __('Reaction', 'ablocks'),
+		liveDemoUrl: '#',
+		allowInactive: true,
+		status: status.publish,
+	},
+	{
+		icon: 'ecm-Icon',
+		name: 'ecm-upvote',
+		label: __('Upvote', 'ablocks'),
+		liveDemoUrl: '#',
+		allowInactive: true,
+		status: status.publish,
+	},
+	{
+		icon: 'ecm-Icon',
+		name: 'ecm-upvote-count',
+		label: __('Upvote Count', 'ablocks'),
+		liveDemoUrl: '#',
+		allowInactive: true,
+		status: status.publish,
+	},
+	{
+		icon: 'ecm-Icon',
+		name: 'ecm-upvote-list',
+		label: __('Upvote List', 'ablocks'),
+		liveDemoUrl: '#',
+		allowInactive: true,
+		status: status.publish,
+	},
+	{
+		icon: 'ecm-Icon',
+		name: 'ecm-claim-button',
+		label: __('Claim Button', 'ablocks'),
+		liveDemoUrl: '#',
+		allowInactive: true,
+		status: status.publish,
+	},
+	{
+		icon: 'ecm-Icon',
+		name: 'ecm-claim-badge',
+		label: __('Claim Badge', 'ablocks'),
+		liveDemoUrl: '#',
+		allowInactive: true,
+		status: status.publish,
+	},
+	{
+		icon: 'ecm-Icon',
+		name: 'ecm-claim-list',
+		label: __('Claim List', 'ablocks'),
+		liveDemoUrl: '#',
+		allowInactive: true,
+		status: status.publish,
+	},
+	{
+		icon: 'ecm-Icon',
+		name: 'ecm-claim-count',
+		label: __('Claim Count', 'ablocks'),
 		liveDemoUrl: '#',
 		allowInactive: true,
 		status: status.publish,

@@ -14,8 +14,6 @@ import {
 	getInstructorCSS,
 } from './styling';
 
-import './editor.scss';
-
 export default function Edit( props ) {
 	const { isSelected, attributes, setAttributes, clientId } = props;
 	const { block_id } = attributes;
@@ -42,11 +40,17 @@ export default function Edit( props ) {
 		if ( ! cssGenerator ) {
 			return '';
 		}
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-single-course__content-item--instructors .course-single-instructor .instructor-info__thumbnail img`,
 			getAvatarImageCSS( attributes, '' ),
 			getAvatarImageCSS( attributes, 'Tablet' ),
-			getAvatarImageCSS( attributes, 'Mobile' )
+			getAvatarImageCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getAvatarImageCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
@@ -54,32 +58,37 @@ export default function Edit( props ) {
 			{{WRAPPER}} .academy-single-course__content-item--instructors .course-single-instructor .instructor-info__content .instructor-title`,
 			getTitleCSS( attributes, '' ),
 			getTitleCSS( attributes, 'Tablet' ),
-			getTitleCSS( attributes, 'Mobile' )
+			getTitleCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getTitleCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-single-course__content-item--instructors .course-single-instructor .instructor-review__title:hover,
 			{{WRAPPER}} .academy-single-course__content-item--instructors .course-single-instructor .instructor-info__content .instructor-title:hover`,
 			getTitleHoverCSS( attributes, '' ),
 			getTitleHoverCSS( attributes, 'Tablet' ),
-			getTitleHoverCSS( attributes, 'Mobile' )
+			getTitleHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getTitleHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-single-course__content-item--instructors .course-single-instructor .instructor-review__rating span`,
 			getReviewTextCSS( attributes, '' ),
 			getReviewTextCSS( attributes, 'Tablet' ),
-			getReviewTextCSS( attributes, 'Mobile' )
+			getReviewTextCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getReviewTextCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-single-course__content-item--instructors .course-single-instructor .instructor-review__rating .academy-group-star .academy-icon:before`,
 			getReviewIconCSS( attributes, '' ),
 			getReviewIconCSS( attributes, 'Tablet' ),
-			getReviewIconCSS( attributes, 'Mobile' )
+			getReviewIconCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getReviewIconCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-single-course__content-item--instructors .course-single-instructor .instructor-info__content .instructor-name a`,
 			getInstructorCSS( attributes, '' ),
 			getInstructorCSS( attributes, 'Tablet' ),
-			getInstructorCSS( attributes, 'Mobile' )
+			getInstructorCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getInstructorCSS( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

@@ -4,9 +4,10 @@ import Save from './save';
 import metadata from './block.json';
 import deprecatedSave from './deprecated/save';
 import deprecatedMetadata from './deprecated/block.json';
+import { __ } from '@wordpress/i18n';
 
 registerBlockType( metadata.name, {
-	title: 'Text Path',
+	title: __( 'Text Path', 'ablocks' ),
 	icon: <span className="ablocks-icon ablocks-icon--text-path"></span>,
 	attributes: metadata.attributes,
 	edit: Edit,

@@ -8,6 +8,7 @@ import {
 import { parseArgs } from '@Utils/helper';
 import { getCSS as getRangeCSS } from '@Controls/range/helper';
 import { getCSS as getTextColorCSS } from '@Controls/color/helper';
+import { getElementCSS as getIconElementCSS } from '@Controls/icon-upload/helper';
 
 export const getRowColumnDisplayCss = ( attributes, device = '' ) => {
 	const css = {};
@@ -277,6 +278,35 @@ export const getSubmitButtonHoverCSS = ( attributes, device = '' ) => {
 	};
 	return buttonHoverCSS;
 };
+export const getSubmitButtonIconLayoutCSS = ( attributes, device = '' ) => {
+	return {
+		...getRangeCSS( {
+			attributeValue: attributes?.buttonIconSpace,
+			attributeObjectKey: 'value',
+			isResponsive: true,
+			hasUnit: true,
+			defaultValue: 10,
+			unitDefaultValue: 'px',
+			property: 'column-gap',
+			device,
+		} ),
+		// text-align has no effect once the button is a flex container.
+		...getAlignmentCSS(
+			attributes?.buttonTextAlignment,
+			'justify-content',
+			device
+		),
+	};
+};
+
+export const getSubmitButtonIconCSS = ( attributes, device = '' ) => {
+	return {
+		...getIconElementCSS( attributes, device, 'buttonIcon' ),
+		// Follows the button text color until an icon color is chosen.
+		fill: getTextColorCSS( attributes?.buttonIconColor ) || 'currentColor',
+	};
+};
+
 export const getIconPositionCSS = ( attributes, device ) => {
 	const { inputIconPosition } = attributes;
 	return {

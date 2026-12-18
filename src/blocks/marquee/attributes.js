@@ -11,6 +11,16 @@ export const gap = getRangeAttributes( {
 	copyStyle: true,
 } );
 
+export const marqueeHeight = getRangeAttributes( {
+	attributeName: 'marqueeHeight',
+	attributeObjectKey: 'value',
+	isResponsive: true,
+	hasUnit: true,
+	unitDefaultValue: 'px',
+	defaultValue: 200,
+	copyStyle: true,
+} );
+
 const attributes = {
 	block_id: {
 		type: 'string',
@@ -49,6 +59,7 @@ const attributes = {
 		default: true,
 	},
 	...gap,
+	...marqueeHeight,
 	...globalAttributes,
 };
 export default attributes;

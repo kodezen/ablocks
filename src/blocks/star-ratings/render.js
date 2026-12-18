@@ -8,6 +8,7 @@ import ABlocksToolbarAlignment from '@Toolbar/alignment';
 import AblocksRichText from '@Components/rich-text';
 import { BlockControls } from '@wordpress/block-editor';
 import { getCSS as getTextColorCSS } from '@Controls/color/helper';
+import { __ } from '@wordpress/i18n';
 export default function Render( props ) {
 	const { attributes, setAttributes } = props;
 	const { block_id, scale, rating, showCount, showRatingNumber, alignment } =
@@ -78,7 +79,7 @@ export default function Render( props ) {
 							onChange={ ( rating ) =>
 								setAttributes( { rating } )
 							}
-							placeholder={ 'Enter your rating..' }
+							placeholder={ __( 'Enter your rating..', 'ablocks' ) }
 						/>
 						{ showCount ? `/${ scale }` : '' }
 					</span>

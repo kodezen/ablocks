@@ -30,6 +30,16 @@ import {
 } from './helper';
 
 import { highlightStrokeWidth as highlightStrokeWidthDefaultAttributeValue } from './attributes';
+import { alignmentOptions } from '@Controls/alignment/helper';
+
+// Animated headings are real headings, and their inline animated part can't
+// be justified, so both lists are narrower than in the static heading mode.
+const ANIMATED_HEADING_TAG_OPTIONS = HTMLTagLists.filter( ( option ) =>
+	/^h[1-6]$/.test( option.value )
+);
+const ANIMATED_ALIGNMENT_OPTIONS = alignmentOptions.filter(
+	( option ) => option.value !== 'justify'
+);
 
 export default function Settings( props ) {
 	const { attributes, setAttributes, context } = props;
@@ -84,7 +94,10 @@ export default function Settings( props ) {
 								<>
 									<ABlocksToggleControl
 										isResponsive={ false }
-										label="Animated Heading"
+										label={ __(
+											'Animated Heading',
+											'ablocks'
+										) }
 										attributeValue={ isAnimated }
 										setAttributes={ setAttributes }
 										attributeName="isAnimated"
@@ -124,6 +137,34 @@ export default function Settings( props ) {
 												setAttributes={ setAttributes }
 											/>
 
+											<ABlocksSelectControl
+												label={ __(
+													'HTML Tag',
+													'ablocks'
+												) }
+												isResponsive={ false }
+												options={
+													ANIMATED_HEADING_TAG_OPTIONS
+												}
+												attributeName="headingTag"
+												attributeValue={ headingTag }
+												setAttributes={ setAttributes }
+											/>
+
+											<ABlocksAlignmentControl
+												label={ __(
+													'Alignment',
+													'ablocks'
+												) }
+												options={
+													ANIMATED_ALIGNMENT_OPTIONS
+												}
+												attributeName="alignment"
+												attributeValue={ alignment }
+												setAttributes={ setAttributes }
+												isInline={ false }
+											/>
+
 											<Separator />
 
 											<ABlocksTextControl
@@ -135,7 +176,8 @@ export default function Settings( props ) {
 												attributeValue={ startingText }
 												setAttributes={ setAttributes }
 												placeholder={ __(
-													'Enter your starting text'
+													'Enter your starting text',
+													'ablocks'
 												) }
 												isInline={ false }
 												disableDynamicContent={ true }
@@ -156,7 +198,8 @@ export default function Settings( props ) {
 														setAttributes
 													}
 													placeholder={ __(
-														'Enter your animated text'
+														'Enter your animated text',
+														'ablocks'
 													) }
 													isInline={ false }
 													disableDynamicContent={
@@ -177,7 +220,8 @@ export default function Settings( props ) {
 														setAttributes
 													}
 													placeholder={ __(
-														'Enter your animated text'
+														'Enter your animated text',
+														'ablocks'
 													) }
 												/>
 											) }
@@ -191,7 +235,8 @@ export default function Settings( props ) {
 												attributeValue={ endingText }
 												setAttributes={ setAttributes }
 												placeholder={ __(
-													'Enter your ending text'
+													'Enter your ending text',
+													'ablocks'
 												) }
 												isInline={ false }
 												disableDynamicContent={ true }
@@ -213,7 +258,10 @@ export default function Settings( props ) {
 
 											<ABlocksToggleControl
 												isResponsive={ false }
-												label="Infinite Loop"
+												label={ __(
+													'Infinite Loop',
+													'ablocks'
+												) }
 												attributeValue={
 													isInfiniteLoop
 												}
@@ -232,7 +280,8 @@ export default function Settings( props ) {
 												attributeValue={ heading }
 												setAttributes={ setAttributes }
 												placeholder={ __(
-													'Enter your title'
+													'Enter your title',
+													'ablocks'
 												) }
 												context={ context }
 											/>
@@ -294,8 +343,32 @@ export default function Settings( props ) {
 											setAttributes={ setAttributes }
 										/>
 
-										{ animationType == 'highlighted' ? (
+										<ABlocksTypography
+											label={ __(
+												'Typography',
+												'ablocks'
+											) }
+											attributeName="typography"
+											attributeValue={ typography }
+											setAttributes={ setAttributes }
+											isResponsive={ true }
+											attributes={ attributes }
+										/>
+
+										<ABlocksTextShadow
+											label={ __(
+												'Text Shadow',
+												'ablocks'
+											) }
+											attributeName="textShadow"
+											attributeValue={ textShadow }
+											setAttributes={ setAttributes }
+											isResponsive={ false }
+										/>
+
+										{ animationType === 'highlighted' && (
 											<>
+												<Separator />
 												<ABlocksColorControl
 													label={ __(
 														'Stroke Color',
@@ -339,38 +412,6 @@ export default function Settings( props ) {
 														highlightStrokeWidthDefaultAttributeValue
 													}
 													autoSyncRange={ false }
-												/>
-											</>
-										) : (
-											<>
-												<ABlocksTypography
-													label={ __(
-														'Typography',
-														'ablocks'
-													) }
-													attributeName="typography"
-													attributeValue={
-														typography
-													}
-													setAttributes={
-														setAttributes
-													}
-													isResponsive={ true }
-												/>
-
-												<ABlocksTextShadow
-													label={ __(
-														'Text Shadow',
-														'ablocks'
-													) }
-													attributeName="textShadow"
-													attributeValue={
-														textShadow
-													}
-													setAttributes={
-														setAttributes
-													}
-													isResponsive={ false }
 												/>
 											</>
 										) }

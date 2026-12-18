@@ -10,6 +10,15 @@ import { getCSS as getTextStrokeCSS } from '@Controls/textStroke/helper';
 import { getCSS as getTextColorCSS } from '@Controls/color/helper';
 import { parseArgs } from '@Utils/helper';
 import { getCSS as getRangeCSS } from '@Controls/range/helper';
+import {
+	get_divider_width_css as getItemDividerWidthCSS,
+	isPercentTitlePriceGap,
+	hasPercentTitlePriceGap,
+} from '../price-menu-item/styling';
+export {
+	get_item_width_css,
+	get_price_row_css,
+} from '../price-menu-item/styling';
 export const get_item_css = ( attributes, device = '' ) => {
 	const css = {};
 	if ( attributes.transition ) {
@@ -99,19 +108,47 @@ export const get_details_brief_css = ( attributes, device = '' ) => {
 		}
 	}
 
-	return {
-		...css,
-		...getRangeCSS( {
-			attributeValue: attributes?.gap,
-			attributeObjectKey: 'value',
-			isResponsive: true,
-			property: 'gap',
-			defaultValue: 10,
-			hasUnit: true,
-			unitDefaultValue: 'px',
-			device,
-		} ),
-	};
+	const { gap } = getRangeCSS( {
+		attributeValue: attributes?.gap,
+		attributeObjectKey: 'value',
+		isResponsive: true,
+		property: 'gap',
+		defaultValue: 10,
+		hasUnit: true,
+		unitDefaultValue: 'px',
+		device,
+	} );
+	// Title & price gap; unset falls back to the gap above. Longhands only: a
+	// `gap` shorthand at a narrower breakpoint would reset an inherited
+	// column-gap that the generator dedupes away.
+	const { 'column-gap': titlePriceGap } = getRangeCSS( {
+		attributeValue: attributes?.titlePriceGap,
+		attributeObjectKey: 'value',
+		isResponsive: true,
+		property: 'column-gap',
+		hasUnit: true,
+		unitDefaultValue: 'px',
+		device,
+	} );
+	if ( gap ) {
+		css[ 'row-gap' ] = gap;
+	}
+	// A % gap is rigid and would crush the title once it outgrows the free
+	// space, so it becomes shrinkable spacers (style.css) that yield first.
+	if ( isPercentTitlePriceGap( attributes, device ) ) {
+		css[ 'column-gap' ] = '0px';
+		css[ '--ablocks-pm-tp-gap' ] = titlePriceGap;
+		css[ '--ablocks-pm-tp-spacer' ] = 'block';
+		return css;
+	}
+	if ( titlePriceGap || gap ) {
+		css[ 'column-gap' ] = titlePriceGap || gap;
+	}
+	if ( device && hasPercentTitlePriceGap( attributes ) ) {
+		css[ '--ablocks-pm-tp-spacer' ] = 'none';
+	}
+
+	return css;
 };
 
 export const get_all_menu_css = ( attributes, device = '' ) => {
@@ -216,19 +253,17 @@ export const get_divider_css = ( attributes, device = '' ) => {
 
 	return {
 		...css,
-		...getRangeCSS( {
-			attributeValue: attributes.width,
-			attributeObjectKey: 'value',
-			isResponsive: true,
-			property: 'width',
-			defaultValue: 100,
-			hasUnit: false,
-			unitDefaultValue: attributes.allowDescription ? '%' : 'px',
-			device,
-		} ),
 		...moreRangeCSS(),
 	};
 };
+
+export const get_divider_width_css = ( attributes, device = '' ) =>
+	getItemDividerWidthCSS(
+		attributes,
+		device,
+		'--ablocks-pm-divider-width',
+		100
+	);
 
 export const get_price_text_css = ( attributes, device = '' ) => {
 	const typographyValue = parseArgs( attributes.priceTypography, {

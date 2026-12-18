@@ -3,6 +3,11 @@ document.addEventListener( 'DOMContentLoaded', function () {
 		'.ablocks-block--notice .ablocks-icon-wrap'
 	);
 	iconButtons.forEach( function ( iconButton, index ) {
+		// Guard so the click handler is not bound twice on a double init.
+		if ( iconButton.dataset.ablocksNoticeInit ) {
+			return;
+		}
+		iconButton.dataset.ablocksNoticeInit = '1';
 		const noticeDiv = iconButton.closest( '.ablocks-block--notice' );
 		const noticeContainer = iconButton.closest( '.ablocks-notice-header' );
 		const noticeClose = noticeContainer.getAttribute( 'data-notice-close' );

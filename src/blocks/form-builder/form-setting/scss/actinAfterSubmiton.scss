@@ -7,20 +7,41 @@
   transition: all 0.2s ease-in-out;
   max-width: 697px;
 
-  &:hover {
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
-  }
-
   &__action-types-section {
     display: flex;
     flex-direction: column;
     gap: 10px;
 
-    .ablocks-form-builder-action-after-submition__action-types-label {
-      font-weight: 600;
-      color: #2d3748;
-      font-size: 14px;
-      margin-bottom: 4px;
+    .ablocks-form-builder-action-after-submition__action-types-select {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+      margin: 0;
+
+      .ablocks-component-control-label {
+        font-weight: 600;
+        color: #2d3748;
+        font-size: 14px;
+        margin: 0 0 4px 0;
+      }
+
+      .ablocks-custom-select--container {
+        width: 100%;
+        border-color: #e5e7eb;
+        box-shadow: none;
+        outline: none;
+      }
+
+      .ablocks-custom-select--inner-content {
+        outline: none;
+        box-shadow: none;
+      }
+
+      .ablocks-custom-select--search-option {
+        outline: none !important;
+        box-shadow: none !important;
+      }
     }
 
   }

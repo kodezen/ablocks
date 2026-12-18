@@ -15,10 +15,13 @@ export const onSelectImage = (
 	);
 	const {
 		title,
+		alt,
 		imgUrl,
 		imgUrlTablet,
 		imgUrlMobile,
 		imgId: uploadedMediaImageId,
+		imgNaturalWidth,
+		imgNaturalHeight,
 	} = mediaAttributes;
 
 	const currentDesktopImgUrl = attributes?.imgUrl;
@@ -61,8 +64,14 @@ export const onSelectImage = (
 			imgURL.imgUrlMobile = imgUrlMobile || imgUrl;
 		}
 
+		// Capture the newly-selected image's intrinsic dimensions so the saved
+		// <img> emits real width/height attributes (save.js falls back to
+		// imgNaturalWidth/Height). Without this the browser can't reserve space
+		// before the image loads → Cumulative Layout Shift.
 		widthAndHeight = {
 			...attributes?.widthHeightWidget,
+			imgNaturalWidth,
+			imgNaturalHeight,
 		};
 	}
 
@@ -74,6 +83,12 @@ export const onSelectImage = (
 
 	if ( ! deviceType && ( imgIdTablet || imgIdMobile ) ) {
 		imgOtherAttributes.showNotice = true;
+	}
+
+	// Auto-fill alt text from the media library's alt (accessibility + SEO), but
+	// never overwrite an alt the user has already typed on this block.
+	if ( alt && ! attributes?.imgAltText ) {
+		imgOtherAttributes.imgAltText = alt;
 	}
 
 	setAttributes( {
@@ -88,7 +103,7 @@ export const onSelectImage = (
 };
 
 export const pickRelevantMediaFiles = ( image ) => {
-	const { id, url, width, height, title } = image;
+	const { id, url, width, height, title, alt } = image;
 	let imageSize;
 
 	if ( image?.sizes ) {
@@ -104,6 +119,7 @@ export const pickRelevantMediaFiles = ( image ) => {
 		// Common properties
 		imgId: id,
 		title,
+		alt: alt || '',
 		imgNaturalWidth: largeWidth || width,
 		imgNaturalHeight: largeHeight || height,
 		// Desktop properties

@@ -3,6 +3,7 @@ import { getAttribute as getBorderAttributes } from '@Controls/border/helper';
 import { getAttribute as iconPickerAttributes } from '@Controls/icon-upload/helper';
 import { getAttribute as getRangeAttributes } from '@Controls/range/helper';
 import { getAttribute as buttonGroupAttributes } from '@Components/button-group/helper';
+import { __ } from '@wordpress/i18n';
 
 export const inputIconSize = getRangeAttributes( {
 	attributeName: 'inputIconSize',
@@ -25,6 +26,7 @@ export const inputWidth = getRangeAttributes( {
 	unitDefaultValue: '%',
 	copyStyle: true,
 } );
+export const placeholderDefaultValue = __( 'name', 'ablocks' );
 const attributes = {
 	block_id: {
 		type: 'string',
@@ -41,7 +43,7 @@ const attributes = {
 	},
 	label: {
 		type: 'string',
-		default: 'Name',
+		default: __( 'Name', 'ablocks' ),
 	},
 	helperText: {
 		type: 'string',
@@ -53,7 +55,7 @@ const attributes = {
 	},
 	errorMsg: {
 		type: 'string',
-		default: 'This field is required',
+		default: __( 'This field is required', 'ablocks' ),
 	},
 	name: {
 		type: 'string',
@@ -61,7 +63,7 @@ const attributes = {
 	},
 	placeholder: {
 		type: 'string',
-		default: 'name',
+		default: placeholderDefaultValue,
 	},
 	inputType: {
 		type: 'string',

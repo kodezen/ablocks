@@ -41,7 +41,7 @@ const HeadingSettings = ( props ) => {
 							attributeName="heading"
 							attributeValue={ heading }
 							setAttributes={ setAttributes }
-							placeholder={ __( 'Enter your title' ) }
+							placeholder={ __( 'Enter your title', 'ablocks' ) }
 							context={ context }
 						/>
 						<Separator />

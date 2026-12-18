@@ -29,26 +29,30 @@ export default function Edit( props ) {
 			'{{WRAPPER}}.ablocks-block--menu-child-sub',
 			getWrapperCSS( attributes ),
 			getWrapperCSS( attributes, 'Tablet' ),
-			getWrapperCSS( attributes, 'Mobile' )
+			getWrapperCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getWrapperCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}.ablocks-block--menu-child-sub:hover',
 			getWrapperHoverCSS( attributes ),
 			getWrapperHoverCSS( attributes, 'Tablet' ),
-			getWrapperHoverCSS( attributes, 'Mobile' )
+			getWrapperHoverCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getWrapperHoverCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}.ablocks-block--menu-child-sub .ablocks-block--menu-item',
 			getMenuitemCSS( attributes ),
 			getMenuitemCSS( attributes, 'Tablet' ),
-			getMenuitemCSS( attributes, 'Mobile' )
+			getMenuitemCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getMenuitemCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}.ablocks-block--menu-child-sub .ablocks-block--menu-item:hover',
 			getMenuItemHoverCSS( attributes ),
 			getMenuItemHoverCSS( attributes, 'Tablet' ),
-			getMenuItemHoverCSS( attributes, 'Mobile' )
+			getMenuItemHoverCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getMenuItemHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} > .ablocks-menu-item > .ablocks-menu-item__link',

@@ -16,7 +16,7 @@ export default function WebhookAction( { attributes, setAttributes } ) {
 	return (
 		<div className="ablock-form-builder-actions-wrapper">
 			<FormFieldWithAction
-				label="Webhook URL"
+				label={ __( 'Webhook URL', 'ablocks' ) }
 				type="url"
 				value={ webhookLink.href || '' }
 				onChange={ ( e ) =>

@@ -106,6 +106,10 @@
 .ablocks-block--single-accordion-is-selected .ablocks-block--single-accordion__heading-collapse-icon-off {
     display: none;
 }
+.ablocks-block--single-accordion .ablocks-block--single-accordion__heading-collapse-icon-open,
+.ablocks-block--single-accordion .ablocks-block--single-accordion__heading-collapse-icon-off {
+    flex-shrink: 0;
+}
 /* for twenty twenty theme frontend default heading border bottom */
 .ablocks-block--single-accordion .ablocks-block--single-accordion__heading{
   outline-style: none !important;

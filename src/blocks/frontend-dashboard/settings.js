@@ -4,7 +4,7 @@ import { InspectorControls } from '@wordpress/block-editor';
 import { __ } from '@wordpress/i18n';
 import InspectorTabs from '@Components/inspector-tabs';
 import ABlocksSelectControl from '@Controls/select';
-import { settings as coreSettings } from '@Utils/Helper';
+import { settings as coreSettings } from '@Utils/helper';
 import { PanelBody } from '@wordpress/components';
 import ABlocksBorderControl from '@Controls/border';
 import ControlLabel from '@Components/control-label';
@@ -90,7 +90,12 @@ export default function Settings( props ) {
 								display: 'block',
 							} }
 						>
-							<i>These feature will only works in editor</i>
+							<i>
+								{ __(
+									'These feature will only works in editor',
+									'ablocks'
+								) }
+							</i>
 						</u>
 						<ABlocksSelectControl
 							options={ ChildPagesOptions() }
@@ -125,7 +130,7 @@ export default function Settings( props ) {
 							setAttributes={ setAttributes }
 						/>
 						<ControlLabel
-							label="Border"
+							label={ __( 'Border', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -162,7 +167,7 @@ export default function Settings( props ) {
 							setAttributes={ setAttributes }
 						/>
 						<ControlLabel
-							label="Border"
+							label={ __( 'Border', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -260,7 +265,7 @@ export default function Settings( props ) {
 							setAttributes={ setAttributes }
 						/>
 						<ControlLabel
-							label="Border"
+							label={ __( 'Border', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -289,7 +294,7 @@ export default function Settings( props ) {
 							setAttributes={ setAttributes }
 						/>
 						<ControlLabel
-							label="Border"
+							label={ __( 'Border', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>

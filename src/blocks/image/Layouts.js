@@ -91,7 +91,7 @@ export default function Layouts( props ) {
 		<figure className="ablocks-image-figure" ref={ ref }>
 			{ ( imgUrl || '' ).startsWith( 'ablocks_dc:' ) &&
 			! parsedImageUrl ? (
-				<h2>No Data</h2>
+				<h2>{ __( 'No Data', 'ablocks' ) }</h2>
 			) : (
 				layout
 			) }

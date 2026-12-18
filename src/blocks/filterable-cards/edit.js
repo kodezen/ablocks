@@ -59,35 +59,45 @@ export default function Edit( props ) {
 		if ( cssGenerator === null ) {
 			return '';
 		}
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .filterable-cards_filter , {{WRAPPER}} .filterable-cards-filter-wrap',
 			getFilterWrapCSS( attributes ),
 			getFilterWrapCSS( attributes, 'Tablet' ),
-			getFilterWrapCSS( attributes, 'Mobile' )
+			getFilterWrapCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getFilterWrapCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .filterable-cards_filter .filterable-filter-button',
 			getFilterCSS( attributes ),
 			getFilterCSS( attributes, 'Tablet' ),
-			getFilterCSS( attributes, 'Mobile' )
+			getFilterCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getFilterCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .filterable-cards_filter .filterable-filter-button:hover',
 			getFilterHoverCSS( attributes ),
 			getFilterHoverCSS( attributes, 'Tablet' ),
-			getFilterHoverCSS( attributes, 'Mobile' )
+			getFilterHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getFilterHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .filterable-cards_filter .filterable-search-toggle-btn ,{{WRAPPER}} .filterable-cards-filter-wrap .filterable-searchInput',
 			searchMenuCSS( attributes ),
 			searchMenuCSS( attributes, 'Tablet' ),
-			searchMenuCSS( attributes, 'Mobile' )
+			searchMenuCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => searchMenuCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .filterable-cards_filter .filterable-search-toggle-btn:hover , {{WRAPPER}} .filterable-cards-filter-wrap .filterable-searchInput',
 			searchMenuHoverCSS( attributes ),
 			searchMenuHoverCSS( attributes, 'Tablet' ),
-			searchMenuHoverCSS( attributes, 'Mobile' )
+			searchMenuHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => searchMenuHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .filterable-cards-filter-wrap .filterable-searchInput::placeholder ',
@@ -97,44 +107,51 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .filterable-cards_filter .filterable-filter-button.filterable-filter-button-active',
 			getFilterActiveClassCSS( attributes ),
 			getFilterActiveClassCSS( attributes, 'Tablet' ),
-			getFilterActiveClassCSS( attributes, 'Mobile' )
+			getFilterActiveClassCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getFilterActiveClassCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .filterable-cards_filter .filterable-filter-button.filterable-filter-button-active:hover',
 			getFilterActiveClassHoverCSS( attributes ),
 			getFilterActiveClassHoverCSS( attributes, 'Tablet' ),
-			getFilterActiveClassHoverCSS( attributes, 'Mobile' )
+			getFilterActiveClassHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getFilterActiveClassHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .filterable-cards-wrap',
 			filterableCardsWrapCSS( attributes ),
 			filterableCardsWrapCSS( attributes, 'Tablet' ),
-			filterableCardsWrapCSS( attributes, 'Mobile' )
+			filterableCardsWrapCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => filterableCardsWrapCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .filterable-cards-wrap > .ablocks-block--filterable-cards-item',
 			filterableItemCards( attributes ),
 			filterableItemCards( attributes, 'Tablet' ),
-			filterableItemCards( attributes, 'Mobile' )
+			filterableItemCards( attributes, 'Mobile' ),
+			customStyles( ( device ) => filterableItemCards( attributes, device ) )
 		);
 		//button style
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .filterable-cards-load-more-wrapper',
 			filterableCardMoreWrapper( attributes ),
 			filterableCardMoreWrapper( attributes, 'Tablet' ),
-			filterableCardMoreWrapper( attributes, 'Mobile' )
+			filterableCardMoreWrapper( attributes, 'Mobile' ),
+			customStyles( ( device ) => filterableCardMoreWrapper( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .filterable-cards-showMore-button',
 			filterableLoadMoreButton( attributes ),
 			filterableLoadMoreButton( attributes, 'Tablet' ),
-			filterableLoadMoreButton( attributes, 'Mobile' )
+			filterableLoadMoreButton( attributes, 'Mobile' ),
+			customStyles( ( device ) => filterableLoadMoreButton( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .filterable-cards-showMore-button:hover',
 			filterableLoadMoreButtonHover( attributes ),
 			filterableLoadMoreButtonHover( attributes, 'Tablet' ),
-			filterableLoadMoreButtonHover( attributes, 'Mobile' )
+			filterableLoadMoreButtonHover( attributes, 'Mobile' ),
+			customStyles( ( device ) => filterableLoadMoreButtonHover( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

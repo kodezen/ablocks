@@ -9,28 +9,28 @@ export const IncludeExcludeOptions = ( {
 	setAttributes,
 	storeEngineTerms,
 } ) => {
-	let idsLabel = 'products Ids';
+	let idsLabel = __( 'products Ids', 'ablocks' );
 	let idsAttributeName = 'products_ids';
 	let idsAttributeValue = attributes?.products_ids || '';
 
-	let catsLabel = 'products Categories';
+	let catsLabel = __( 'products Categories', 'ablocks' );
 	let catsAttributeName = 'products_categories';
 	let catsAttributeValue = attributes?.products_categories || '';
 
-	let tagsLabel = 'products Tags';
+	let tagsLabel = __( 'products Tags', 'ablocks' );
 	let tagsAttributeName = 'products_tags';
 	let tagsAttributeValue = attributes?.products_tags || '';
 
 	if ( type === 'exclude' ) {
-		idsLabel = 'Exclude products Ids';
+		idsLabel = __( 'Exclude products Ids', 'ablocks' );
 		idsAttributeName = 'products_exclude_ids';
 		idsAttributeValue = attributes?.products_exclude_ids || '';
 
-		catsLabel = 'Exclude products Categories';
+		catsLabel = __( 'Exclude products Categories', 'ablocks' );
 		catsAttributeName = 'products_exclude_categories';
 		catsAttributeValue = attributes?.products_exclude_categories || '';
 
-		tagsLabel = 'Exclude products Tags';
+		tagsLabel = __( 'Exclude products Tags', 'ablocks' );
 		tagsAttributeName = 'products_exclude_tags';
 		tagsAttributeValue = attributes?.products_exclude_tags || '';
 	}
@@ -49,10 +49,18 @@ export const IncludeExcludeOptions = ( {
 						[ idsAttributeName ]: value || undefined,
 					} )
 				}
-				placeholder={ __( "Enter products id's separated by comma" ) }
+				placeholder={ __(
+					"Enter products id's separated by comma",
+					'ablocks'
+				) }
 				disableDynamicContent={ true }
 			/>
-			<i>Enter products id&apos;s separated by comma</i>
+			<i>
+				{ __(
+					"Enter products id's separated by comma",
+					'ablocks'
+				) }
+			</i>
 
 			<ABlocksSelectControl
 				isMulti

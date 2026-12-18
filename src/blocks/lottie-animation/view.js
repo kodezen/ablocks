@@ -1,12 +1,14 @@
 import ABlocksLottie from './lottie';
+import initOnce from '@Utils/init-once';
 
 function initializeLottieAnimation() {
-	const lottieAnimation = document.querySelectorAll(
-		'.ablocks-lottie-container'
+	initOnce(
+		document.querySelectorAll( '.ablocks-lottie-container' ),
+		( element ) => {
+			new ABlocksLottie( element, true );
+		},
+		'ablocksLottieViewInit'
 	);
-	lottieAnimation.forEach( ( element ) => {
-		new ABlocksLottie( element, true );
-	} );
 }
 
 document.addEventListener( 'DOMContentLoaded', () => {

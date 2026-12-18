@@ -9,6 +9,31 @@ import {
 	getWrapperDeviceResponsiveCSS,
 	getWrapperDeviceResponsiveInnerCSS,
 } from '@Global/AdvancedSettings/styling';
+import { loadGoogleFontsInEditor, extractFontsFromAttributes } from '@Controls/typography/helper';
+import {
+	customDeviceMap,
+	customBreakpointBlocks,
+	customBreakpointHideCSS,
+} from '@Utils/css-custom-breakpoints';
+
+/**
+ * Mirror of \ABlocks\Helper::esc_css_selector(). The composed selector is
+ * emitted verbatim into inline <style> on the editor side as well, so the
+ * same sink-side guard against CVE-2026-40804 belongs here. See the docblock
+ * on the PHP helper for what each stripped character defends against.
+ */
+function escCssSelector( selector ) {
+	if ( typeof selector !== 'string' && typeof selector !== 'number' ) {
+		return '';
+	}
+	// Protect the `{{WRAPPER}}` placeholder so stripping braces doesn't
+	// destroy it. Same technique as \ABlocks\Helper::esc_css_selector().
+	const placeholder = '\u0000WRAPPER\u0000';
+	return String( selector )
+		.replaceAll( '{{WRAPPER}}', placeholder )
+		.replace( /[<{};\\`\r\n]/g, '' )
+		.replaceAll( placeholder, '{{WRAPPER}}' );
+}
 
 class CSSGenerator {
 	customCSS = '';
@@ -20,6 +45,16 @@ class CSSGenerator {
 		if ( attributes?._custom_css ) {
 			this.customCSS = attributes?._custom_css;
 		}
+		
+		// Load Google Fonts in editor
+		const fonts = extractFontsFromAttributes( attributes );
+		if ( Object.keys( fonts ).length > 0 ) {
+			const editorEl = document.querySelector( '.editor-styles-wrapper' );
+			if ( editorEl ) {
+				loadGoogleFontsInEditor( fonts, editorEl );
+			}
+		}
+		
 		// Alert - don't touch here
 		if ( attributes?._margin ) {
 			// check has advanced tab or not
@@ -27,7 +62,10 @@ class CSSGenerator {
 				'{{WRAPPER}}',
 				getWrapperCSS( attributes ),
 				getWrapperCSS( attributes, 'Tablet' ),
-				getWrapperCSS( attributes, 'Mobile' )
+				getWrapperCSS( attributes, 'Mobile' ),
+				this.customDeviceMap( ( device ) =>
+					getWrapperCSS( attributes, device )
+				)
 			);
 			this.addClassStyles(
 				'{{WRAPPER}}:hover',
@@ -66,7 +104,10 @@ class CSSGenerator {
 				'{{WRAPPER}} > .ablocks-block-container',
 				getContainerCSS( attributes ),
 				getContainerCSS( attributes, 'Tablet' ),
-				getContainerCSS( attributes, 'Mobile' )
+				getContainerCSS( attributes, 'Mobile' ),
+				this.customDeviceMap( ( device ) =>
+					getContainerCSS( attributes, device )
+				)
 			);
 			this.addClassStyles(
 				'{{WRAPPER}}.ablocks-hide-on-desktop .ablocks-block-container,{{WRAPPER}}.ablocks-hide-on-tablet .ablocks-block-container,{{WRAPPER}}.ablocks-hide-on-mobile .ablocks-block-container',
@@ -103,14 +144,22 @@ class CSSGenerator {
 		className,
 		desktopStyles,
 		tabletStyles = {},
-		mobileStyles = {}
+		mobileStyles = {},
+		responsiveStyles = {}
 	) {
 		this.classStyles.push( {
-			className,
+			className: escCssSelector( className ),
 			desktopStyles,
 			tabletStyles,
 			mobileStyles,
+			responsiveStyles,
 		} );
+	}
+
+	// Custom-breakpoint style map from a per-device builder (see
+	// css-custom-breakpoints.js).
+	customDeviceMap( builder ) {
+		return customDeviceMap( builder );
 	}
 	generateCSS() {
 		let cssString = this.classStyles
@@ -120,6 +169,7 @@ class CSSGenerator {
 					desktopStyles,
 					tabletStyles,
 					mobileStyles,
+					responsiveStyles,
 				} ) => {
 					const filteredTablet = this.filterResponsiveStyles(
 						desktopStyles,
@@ -158,19 +208,38 @@ class CSSGenerator {
 						);
 					}
 
-					if ( tabletRaw !== desktopRaw && tabletCSS ) {
-						cssBlocks.push(
-							`@media screen and (max-width: ${ this.getBreakpoint(
-								'tablet'
-							) }) { ${ selectorWithParent } { ${ tabletCSS } } }`
-						);
-					}
+					if (
+						! responsiveStyles ||
+						Object.keys( responsiveStyles ).length === 0
+					) {
+						// Standard path (no custom breakpoints) — unchanged.
+						if ( tabletRaw !== desktopRaw && tabletCSS ) {
+							cssBlocks.push(
+								`@media screen and (max-width: ${ this.getBreakpoint(
+									'tablet'
+								) }) { ${ selectorWithParent } { ${ tabletCSS } } }`
+							);
+						}
 
-					if ( mobileRaw !== tabletRaw && mobileCSS ) {
+						if ( mobileRaw !== tabletRaw && mobileCSS ) {
+							cssBlocks.push(
+								`@media screen and (max-width: ${ this.getBreakpoint(
+									'mobile'
+								) }) { ${ selectorWithParent } { ${ mobileCSS } } }`
+							);
+						}
+					} else {
+						// Custom breakpoints present: every breakpoint widest
+						// first, each deduped against what it inherits.
 						cssBlocks.push(
-							`@media screen and (max-width: ${ this.getBreakpoint(
-								'mobile'
-							) }) { ${ selectorWithParent } { ${ mobileCSS } } }`
+							...customBreakpointBlocks(
+								this,
+								selectorWithParent,
+								desktopStyles,
+								tabletStyles,
+								mobileStyles,
+								responsiveStyles
+							)
 						);
 					}
 
@@ -179,6 +248,12 @@ class CSSGenerator {
 			)
 			.join( '\n\n' );
 
+		if ( this.attributes?._margin ) {
+			cssString += customBreakpointHideCSS(
+				this.attributes._hide_on_custom,
+				this.parentClass
+			);
+		}
 		cssString += this.getCustomCSS();
 
 		return cssString.replace( /\s+/g, ' ' );
@@ -199,11 +274,16 @@ class CSSGenerator {
 	}
 
 	getBreakpoint( mediaQuery ) {
+		const bp =
+			( typeof window !== 'undefined' &&
+				window.ABlocksGlobal &&
+				window.ABlocksGlobal.breakpoints ) ||
+			{};
 		switch ( mediaQuery ) {
 			case 'tablet':
-				return '800px';
+				return `${ bp.tablet || 800 }px`;
 			case 'mobile':
-				return '480px';
+				return `${ bp.mobile || 480 }px`;
 			default:
 				return '1200px';
 		}

@@ -2,13 +2,13 @@
 Contributors: kodezen, academylms, tusharimran
 Tags: block, blocks, editor, gutenberg, gutenberg blocks
 Requires at least: 6.8
-Tested up to: 6.9
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.6.1
+Stable tag: 2.21.1
 License: GPLv3
 License URI: https://opensource.org/licenses/GPL-3.0
 
-aBlocks is a Gutenberg-based website builder with flexible blocks and powerful form solutions, allowing you to build any type of form effortlessly!
+aBlocks is a Gutenberg-based website builder with 100+ free flexible blocks and powerful form solutions, allowing you to build any type of form!
 
 == Description ==
 
@@ -280,34 +280,389 @@ Yes, each block in aBlocks offers extensive customization options. You can adjus
 
 == External Services ==
 
-This plugin uses third-party services for payments and map display.
+This plugin connects to the following third-party services. No identifying information about your site or its visitors is sent except as described below, and nothing is sent until the feature that depends on the service is used.
+
+= aBlocks Template Library =
+The plugin ships with a library of starter patterns, pages and templates. The browser's Templates panel fetches the list, categories and single-template JSON from the aBlocks template library when an administrator opens it, so new templates can appear without a plugin update.
+Data sent: the HTTP request only. The plugin does not add the site URL, site name, WordPress version, administrator email or any visitor information to these requests.
+When sent: only when an administrator opens the Templates panel, filters it, or imports a single template.
+Service: template-kits.com (https://template-kits.com/), operated by Kodezen.
+Terms: https://kodezen.com/terms-and-conditions/
+Privacy: https://kodezen.com/privacy-policy/
+
+= Google Fonts =
+The editor and, where the site uses Google-hosted fonts, the front end load font CSS and font files from Google Fonts. Sites that turn on "Load fonts locally" in the aBlocks settings fetch each Google-Fonts stylesheet once from the server to store the font files on the site, after which no further request reaches Google.
+Data sent: the visitor's IP address, the fonts being requested, and the usual browser headers the visitor's browser sends to any website.
+When sent: on each page that uses a Google font, and once per font family during the one-time local cache build.
+Service provider: Google LLC.
+Terms: https://policies.google.com/terms
+Privacy: https://policies.google.com/privacy
 
 = Stripe =
-Used to process payments through the Stripe Button block.  
+Used to process payments through the Stripe Button block.
 When a user submits a payment, the payment amount, currency, and payment token are sent to Stripe to complete the transaction.
-
-Service provider: Stripe, Inc.  
-Terms: https://stripe.com/legal  
-Privacy: https://stripe.com/privacy  
+Service provider: Stripe, Inc.
+Terms: https://stripe.com/legal
+Privacy: https://stripe.com/privacy
 
 = Map Services =
 The plugin uses Leaflet to display maps, loading tiles from the following providers:
 
-*OpenStreetMap:*  
-When maps are loaded, the user’s IP address and browser data may be sent to OpenStreetMap servers.  
-Terms: https://wiki.osmfoundation.org/wiki/Terms_of_Use  
-Privacy: https://wiki.osmfoundation.org/wiki/Privacy_Policy  
+*OpenStreetMap:*
+When maps are loaded, the user's IP address and browser data may be sent to OpenStreetMap servers.
+Terms: https://wiki.osmfoundation.org/wiki/Terms_of_Use
+Privacy: https://wiki.osmfoundation.org/wiki/Privacy_Policy
 
-*Google Maps:*  
-When maps are loaded, the user’s IP address and browser data may be sent to Google servers to load map tiles.  
-Terms: https://maps.google.com/help/terms_maps/  
+*Google Maps:*
+When maps are loaded, the user's IP address and browser data may be sent to Google servers to load map tiles.
+Terms: https://maps.google.com/help/terms_maps/
 Privacy: https://policies.google.com/privacy
+
+= Meta (Facebook) Pixel =
+If an administrator configures a Meta Pixel ID in the aBlocks Cookie Consent settings (Tags section), the plugin loads Meta's `fbevents.js` on the front end and sends a `PageView` event for each page a visitor loads. The plugin never sets this ID itself; it stays empty by default, and nothing is loaded from Meta unless the ID is filled in.
+Data sent: the visitor's IP address, the referring URL, the page URL, and the usual browser headers the visitor's browser sends to any website.
+When sent: on each front-end page view, only after a visitor has consented to the "marketing" cookie category (or on sites running in "notice" mode).
+Service provider: Meta Platforms, Inc.
+Terms: https://www.facebook.com/legal/terms
+Privacy: https://www.facebook.com/privacy/policy
+
+= Kodezen Store (deactivation feedback and optional usage data) =
+The plugin includes the StoreEngine SDK, which talks to store.kodezen.com in two cases only.
+1. Deactivation feedback: when an administrator deactivates the plugin, a dialog asks why. Only if they click "Submit & Deactivate" are the chosen reason, any message they typed, the site name and URL, their name and email, and the same environment details described below are sent. "Skip & Deactivate" sends nothing.
+2. Optional usage data: after a few days of use an admin notice asks whether to share usage data. It is off by default and nothing is sent unless an administrator clicks to allow it; it can be turned off again at any time. If allowed, it sends the site name and URL, the administrator's name and email, the server IP address, the WordPress, PHP, database and server versions, the active theme, and the lists of active and inactive plugins, about once a week.
+Service provider: Kodezen.
+Terms: https://kodezen.com/terms-and-conditions/
+Privacy: https://store.kodezen.com/privacy-policy/
+
+= Plyr (video player) =
+The Player block renders audio and video using the Plyr media library, bundled with the plugin. Plyr itself does not phone home for playback; however, when the block is pointed at a remote media URL (YouTube, Vimeo, or a direct media file hosted on another domain), the visitor's browser loads that media from the third-party host. The plugin does not enable Plyr's optional advertising (VAST/VPAID) feature; the ad-related URL that appears in the bundled Plyr source is only used by that feature.
+Data sent: the usual browser headers the visitor's browser sends to the media host.
+When sent: on each front-end page where a Player block uses a remote source.
+
+== Source Code ==
+
+aBlocks is open source. The compressed JavaScript and CSS under `assets/build/` is generated from the source in `src/` using npm and webpack, and the dependencies needed to rebuild it are listed in `package.json` and `composer.json` (both shipped with this plugin).
+
+The full, uncompressed source (including the original SCSS, JS and build configuration) is maintained on GitHub:
+
+https://github.com/kodezen/ablocks/
+
+To rebuild the production assets locally:
+
+    npm install
+    composer install
+    npm run build
+
+Third-party libraries bundled under `assets/library/` (Plyr, Leaflet, Swiper, Prism, FontAwesome, animate.css, Chart.js) are published, versioned builds of their respective upstream projects; the links in the Credits section point to each one.
 
 == Credits ==
 
 Our external packages use [Lottie](https://github.com/chenqingspring/react-lottie) and [Striptags](https://github.com/ericnorris/striptags) is distributed under the terms of the MIT. Additionally, we incorporate [FontAwesome v6](https://fontawesome.com/license/free) under the CC BY 4.0 License, and [dnd kit](https://github.com/clauderic/dnd-kit) licensed under the MIT License.
 
 == Changelog ==
+= 2.21.1 - 18/12/2026 =
+
+* Fixed – Cookie Consent custom script rules and consent records are available to every site, with no feature gating in the code.
+* Improved – Template library requests no longer send site-identifying details.
+* Improved – Documented all external services and the public source code location in the readme.
+* Improved – Hardened REST, AJAX and inline CSS output handling, and sanitized remote template data before caching.
+* Updated – Plyr library to the latest stable release.
+
+= 2.21.0 - 25/11/2026 =
+
+* Added – Markdown paste support to convert Markdown content into aBlocks blocks, including headings, lists, images, tables, dividers and code.
+* Added – Custom image icons and advanced color options for Tabs and Image Hotspot.
+* Improved – Atomic blocks now preserve and apply global class designs when copied and pasted.
+* Improved – Redesigned the form submission UI for a better user experience and improved the submitted data structure.
+* Fixed – Responsive Atomic blocks no longer show unnecessary block recovery errors.
+* Fixed – Atomic Div, Flex and Grid content overflow issues.
+* Fixed – Some editor and dashboard translation issues.
+* Security – Improved Global Classes permissions and CSS sanitization.
+
+= 2.20.0 - 04/11/2026 =
+* Added – Atomic Button block: renders as a link or a button, with a link toolbar, Button text and accessible label fields, responsive alignment and full state-based styling
+* Added – Atomic Divider block: a semantic divider with responsive line style, weight, color, length and alignment
+* Added – Atomic Player block: YouTube (click-to-load with privacy mode) and self-hosted video in one block, with playback options and start / end times
+* Added – Atomic List block: ordered and unordered lists edited inline, with numbering, marker styles, custom per-item markers and nested lists
+* Added – Atomic Image: a different image (or image size) can be set for each breakpoint, including custom breakpoints
+* Added – Custom breakpoints: "Hide On" visibility options for every registered custom breakpoint
+* Added – Typography: Inter Display (bundled with the plugin and loaded locally) and Geist fonts
+* Added – Form Builder: icon support for the Submit button
+* Added – Table of Contents: "See More" toggle with a configurable number of visible items, and a border control for the list
+* Added – Content Timeline: image icons, per-item icon color, background and size, and a gap control between the line and the content
+* Added – Taxonomy Listing: collapsible child terms with custom open / close icons, icon size and color, plus active background and border colors for the post count
+* Added – Counter: responsive Icon Gap control
+* Added – Marquee Child: width control with px and % units
+* Added – Accordion: separate color controls for each active and close icon
+* Improved – Linked Container: clicking anywhere on its nested content (e.g. an Info Box) now follows the container's link while nested buttons stay independently clickable
+* Improved – Logout block: the Log In link now uses the Login Page set in aBlocks Settings > Page Setup, falling back to the WordPress login screen
+* Improved – Form Builder: Select fields now match the styling of text inputs
+* Improved – Search block: the editor preview now matches the frontend button layout
+* Improved – Block quick action toolbar is more compact
+* Fixed – Atomic Image responsive layout issues
+* Fixed – Atomic Button, Divider, List and Player editor issues, including Atomic Button selectors and the Atomic List placeholder
+* Fixed – Accordion icon colors
+* Fixed – Content Timeline icon, spacing and styling issues
+* Fixed – Marquee gap issues and Image block width inside Marquee items
+* Fixed – Countdown labels no longer overflow into separators or neighbouring items
+* Fixed – Animated Heading spacing between the static text and the animated word
+* Fixed – Menu Advanced-tab padding, border, background and width no longer apply twice on the frontend
+* Fixed – Typography font weight list not updating correctly when switching fonts
+* Security – Template shortcode now only renders aBlocks templates and refuses password-protected posts
+* Security – Heading block: dynamic post title output is escaped and the HTML tag is restricted to an allowed list
+
+= 2.19.0 - 28/10/2026 =
+* Added – Course Grid block with course bundle count support
+* Improved – Dynamic Content picker layout, overflow and mobile placement
+* Improved – Global icon, popover and typography UI across block settings
+* Fixed – Import Template modal header hidden behind the WP admin bar
+* Fixed – Tab switching jitter inside block settings
+* Fixed – Color picker now reports the accurate selected color
+* Fixed – Auto-layout container ignore behaviour on nested blocks
+* Fixed – Atomic div link handling
+* Improved – Icon controller now supports custom color
+* Improved – Infobox now supports a link target
+
+= 2.18.0 - 20/10/2026 =
+* Fixed – Dynamic Content Security issues
+
+= 2.17.0 - 14/10/2026 =
+* Security – CSS generator: a sink-side sanitizer now strips `<`, `{`, `}`, `;`, `\`, backtick and newlines from every selector before it reaches an inline `<style>`, so a block author who forgets to sanitize an attribute reused in a selector cannot reintroduce a stored-XSS of the CVE-2026-40804 class. Legitimate selector syntax (`.`, `#`, `>`, `+`, `~`, `,`, `:`, `::`, `[attr=val]`) and the `{{WRAPPER}}` placeholder pass through unchanged
+* Security – ECM Bookmark Count, ECM Claim Count and ECM Upvote Count: `wrapper_class` is sanitized through `sanitize_html_class()` on both the server and the editor, so a value crafted to break out of the inline `<style>` is reduced to a safe class name and the block's default class is used when nothing valid remains
+* Security – Dynamic Content: the resolved value is escaped by context (attribute, URL, HTML, raw) at the output point so an author's formatting survives but injected markup cannot execute, and the registration role flow refuses roles outside the form owner's own capability set
+* Added – Google Docs paste: pictures referenced through `*.googleusercontent.com` are now fetched at their stored original size (`=s0`) instead of the display-size render that Docs inlines, and an `<img>` wrapped in a googleusercontent `<a href>` is preferred over the clipboard's downscaled `data:` URI — the WebP re-encode runs on the original bytes, so the quality setting under aBlocks → Settings → Editor Options → "Pasting from Google Docs" actually governs the output
+* Added – Atomic Image: a core-style alignment toolbar (None / Left / Center / Right / Wide / Full) powered by `supports.align`, and an alignfull image inside a container with global padding now reaches both viewport edges instead of stopping at the container's content width
+* Added – Cookie Consent: typography controls, built-in presets, and settings import / export, with the audit view surfacing newly-detected scripts
+* Improved – Atomic block panel: control labels, input padding and row rhythm now have breathing room — labels bumped to 12 px / weight 500, inputs get 32 px min-height with 6/8 px padding, URL and email inputs join the shared reset, and row gutter widens from 12 to 16 px
+* Improved – Atomic Image: images inside a constrained layout now honour the theme's content-size cap by default and only widen when the author explicitly picks Wide or Full, instead of filling the container minus global padding
+* Improved – Integration blocks: blocks that depend on StoreEngine, Academy, GemBooking or similar companions are force-disabled when the companion plugin is inactive, so the editor no longer shows blocks that would render nothing on the frontend
+* Fixed – Textdomain: the permission catalogue no longer triggers `_load_textdomain_just_in_time` before `init`, so WordPress 6.7+ stops reporting that aBlocks loads translations too early
+
+= 2.16.0 - 07/10/2026 =
+* Security – Price Menu Item: divider and price placement values are sanitized before they are used in the block's styles, fixing a stored XSS issue
+* Security – ECM Bookmark Count, ECM Claim Count and ECM Upvote Count: the Wrapper Class value is sanitized before it is used in the block's styles
+* Security – ECM Bookmark Count, ECM Claim Count and ECM Upvote Count: the editor sanitizes the Wrapper Class value the same way
+* Improved – Price Menu Item and ECM count blocks: existing placements and wrapper classes keep their class names and styling
+* Fixed – Price Menu Item and ECM count blocks: an invalid placement or wrapper class value no longer breaks the block's styles in the editor or on the frontend
+
+= 2.15.0 - 01/10/2026 =
+* Added – Marquee: a responsive Height setting (px, vh, em or rem) for the Up and Down directions, and the editor shows those directions as a scrollable column so the items stay editable
+* Improved – Atomic Text: inline Code formatting is available in the text toolbar
+* Improved – Atomic Text: a block holding only blank lines shows its "Type text…" placeholder in the editor instead of an empty outline
+* Improved – Logout: the Custom URL redirect can point to another domain. The logout link is signed, so the redirect target cannot be swapped for a different site, and an invalid URL falls back to the home page
+* Fixed – Marquee: the Up and Down directions scroll the way they are named, and a block saved with the older Right direction scrolls to the right again
+* Fixed – Marquee: the loop no longer jumps once images or web fonts finish loading, and a set loop count no longer stops the animation after half the loops
+* Fixed – Atomic Text: on block themes, the spacing between Atomic Text blocks on the frontend matches the editor and follows the theme's block gap. Existing pages pick up the fix without being re-saved
+* Fixed – Atomic Text: the toolbar alignment and Typography → Text align now control the same setting, so changing either one takes effect
+* Fixed – Google Docs paste: blank lines in the pasted document no longer become empty text blocks with extra spacing around them
+* Fixed – List: a custom Marker size is saved and applied, and can be set separately for tablet and mobile
+* Fixed – Modal: the block could fail to render in the editor unless it used the Popup position with a top offset
+* Fixed – Atomic blocks: the quick-actions bar stays on the block's top edge while the editor scrolls instead of jumping to the other side of it
+* Fixed – Settings: breakpoint changes made on the aBlocks settings page are saved, and custom breakpoints are stored the same way as from the editor
+
+= 2.14.0 - 24/09/2026 =
+* Added – Content Timeline: Top and Bottom content positions lay the items out in a horizontal row, with the connector line and scroll animation running between the markers and items stacking on small screens
+* Added – Image Hotspot: each hotspot can show an icon inside its pin, with Icon Color and Icon Size settings
+* Improved – Content Timeline: in the Top and Bottom layouts, Arrow Alignment reads Start, Center and End and places the arrow under the marker, including on small screens
+* Improved – Content Timeline: the connector line re-measures when items are added, removed or reordered, when the content changes size and when images finish loading
+* Improved – Heading: animated headings get their own HTML Tag (H1–H6), Alignment, Typography and Text Shadow settings in every animation type, and the animated text inherits the heading typography
+* Improved – Heading: the Typing, Slide Down and Swirl animations keep the heading the same size while they run, so the text around them no longer shifts or re-wraps, and the slide animations stay inside the phrase
+* Improved – Heading: typing holds the full phrase before the next one starts, the caret follows the last typed letter, and hidden padding letters no longer show as blank pauses
+* Improved – Tabs: the active tab's icon takes the title's active colour
+* Fixed – Heading: an animated heading could keep running twice after its settings changed in the editor or after switching browser tabs
+* Improved – Atomic Border: on tablet, mobile and custom breakpoints, Border width and Border radius show the value and unit inherited from wider breakpoints on every side and corner, instead of empty `0 PX` fields, and a value typed there keeps the inherited unit
+* Improved – Atomic Border: clearing a Border width or radius set on a breakpoint shows the inherited value again instead of `0`
+* Improved – Atomic Border: an inherited Border color shows a colour chip next to its code, and an inherited Border type shows as inherited, including the hint that a double border needs at least 3px
+* Fixed – Atomic Border: a breakpoint or hover/focus state that only changed the border width or colour turned an inherited dashed, dotted or double border into a solid one
+* Fixed – Atomic Border: the editor and the frontend now resolve the inherited border type the same way, including at custom breakpoints, and pages saved before this update pick up the corrected styles without being re-saved
+
+= 2.13.1 - 15/09/2026 =
+* Security – Loop Builder: the public loop request now limits how many posts one request can render (100 by default, filterable with `ablocks/loop_builder/max_posts_per_request`), and only accepts post types and taxonomies that are publicly viewable
+* Security – Search block: the public search request only searches publicly viewable post types and returns at most 20 results (filterable with `ablocks/search/max_results`)
+* Security – Template importer: plugin dependency names are shown as plain text instead of HTML
+* Improved – Built JavaScript files and bundled libraries no longer contain extremely long single lines, so they can be reviewed line by line
+
+= 2.13.0 - 15/09/2026 =
+* Added – Link Guard addon (off by default): links to scheduled, draft, private, trashed or deleted posts are unwrapped when the page renders, keeping their text, and come back as soon as the linked post is published
+* Added – Cookie Consent: third-party embeds such as video players and maps are blocked until the visitor consents, the same as scripts
+* Added – Cookie Consent: preferences open as a dialog that works with every banner layout, and visitors can close the banner without accepting
+* Added – Copy Styles and Paste Styles for atomic blocks: copy the look of any atomic block, including its global classes and animations, and paste it onto any other atomic block
+* Improved – Cookie Consent: the Banner settings are split into Layout, Content, Buttons, Preferences and Colours sub-tabs, and the live preview stays in view while you edit
+* Improved – Cookie Consent: the Tags tab checks whether another plugin actually places a tag before disabling its field, and sites behind a CDN or reverse proxy can say where the visitor's real IP address is
+* Improved – On tablet, mobile and custom breakpoints, settings show the values inherited from wider breakpoints, including every typography field, instead of empty fields
+* Improved – Children of an atomic Flex row share the row equally, a container narrower than its parent is centred, and an aBlocks Container inside a Div, Flex or Grid fills the row like an atomic container
+* Improved – Atomic SVG: Justify content and Align items position the icon, and a custom width keeps resizing it
+* Improved – Carousel: responsive navigation and pagination settings apply at custom breakpoints, and slides per view follows the site's breakpoint widths
+* Improved – Custom breakpoints show an icon in the device switcher, with their width on hover
+* Improved – Logout block custom URL controls
+* Improved – Updated the StoreEngine SDK to 1.5.7
+* Fixed – Editing a global class had no visible effect when the block kept its own value for the same setting, such as the direction or gap set by a layout preset
+* Fixed – Side-by-side atomic containers holding text overflowed the page instead of shrinking to fit
+* Fixed – Atomic blocks could break out of the theme's content width
+* Fixed – A linked atomic Div, Flex or Grid that contained other links broke the page layout on the frontend
+* Fixed – Flex wrap had no effect on atomic containers
+* Fixed – An empty Atomic Text collapsed on the frontend
+* Fixed – A value set on tablet was not inherited on mobile
+* Fixed – A container's drag handle covered the text inside it
+* Fixed – The mouse wheel did not scroll the page while the pointer was over a small atomic block such as an SVG icon
+* Fixed – Choosing a background overlay image opened an empty media library
+* Fixed – Pasting a sentence from Google Docs added a new block instead of pasting inline, and pasting a document into an empty Atomic Text left the empty block behind
+* Fixed – Atomic blocks pasted over an Atomic Text lost their styles and classes, and outdated style classes built up on copied blocks
+* Fixed – Carousel slides moved when selecting or dragging content inside a slide in the editor
+* Fixed – A value of 0 set on tablet or mobile fell back to the desktop value on the frontend
+* Fixed – Box shadows with a 0 offset did not render on the frontend, and a shadow on a container inside a Loop Template was clipped
+* Fixed – Loop Filter: button labels wrapped after clicking a filter, filters did nothing when the loop came from a synced pattern or template, and the reloaded results lost their styling
+* Fixed – Pages whose content is only a synced pattern loaded no aBlocks styles or scripts
+* Fixed – List item markers were not aligned with the first line of text
+* Fixed – Dynamic blocks showed "Error loading block" in the editor when another plugin added its own attributes to every block
+* Fixed – Opening a page with a Heading or atomic blocks marked it as edited before any change
+* Fixed – The plugin install link on the welcome page
+* Fixed – A console error when aBlocks Pro is active, and duplicate block IDs on the text of several blocks in the editor
+* Security – Loop Filter requests only return content the visitor is allowed to read
+
+= 2.12.0 - 03/09/2026 =
+* Added – Atomic blocks: a new family of primitives — Text, Div, Flex, Grid, Image and SVG — that render one semantic tag with no wrapper markup, share a single style system, and emit one small stylesheet per unique design instead of one per block
+* Added – Reusable global classes: name a set of styles once, apply it to any atomic block, and edit it in one place to update every block using it, with a class manager for renaming, duplicating and deleting across the site
+* Added – Interaction states: style Hover, Focus, Focus (keyboard) and Active on any atomic block or global class, and preview each state in the canvas while you edit it
+* Added – Custom responsive breakpoints: register your own breakpoints with min and max widths, switch the canvas to them from the block toolbar, and choose whether values cascade down to narrower screens or apply only within their own range
+* Added – Interactions for atomic blocks: several animations per block, each with its own trigger, easing, repeat and per-breakpoint settings, including scroll-linked animations that follow the scroll position
+* Added – Paste from Google Docs: a pasted document becomes aBlocks blocks — headings, paragraphs, lists and tables — and its images are imported into the media library as WebP, deduplicated and named after their alt text. Pastes from anywhere else are untouched
+* Added – Cookie Consent: a consent banner with per-category tag blocking, so scripts you register stay blocked until the visitor agrees, and every form submission records the consent that was in force when it was sent
+* Added – Roles and permissions: grant editing, advanced settings or dashboard access per role, so a content-only author gets a content-only editor
+* Improved – A page now loads only the global classes it actually uses, rather than the whole library
+* Improved – The atomic inspector follows the layout conventions authors already know: panels that hold saved settings are marked, repeatable lists drag to reorder, and units sit on the label row
+* Improved – Enable Tablet Hamburger Menu control for the navigation block
+* Improved – Updated the StoreEngine SDK to 1.5.6
+* Fixed – Global classes could be lost when several were saved at once: each save rewrote the whole library, so a slow request could land last and overwrite every class created while it was in flight. Saves are now serialized and applied atomically on the server
+* Fixed – Class edits made just before switching to another class, closing the tab or saving the post were silently dropped
+* Fixed – Creating, duplicating or converting a class waited for the server before the editor responded, so on a slow connection it looked as though nothing had happened — and a class could end up applied to a block without ever being saved
+* Fixed – Pasting content into an Atomic Text block could replace it with a plain paragraph, losing the block's styles and classes
+* Fixed – Nested atomic blocks rendered without their styles on the frontend of block themes
+* Fixed – A block's own styles silently overrode the global class being edited, with nothing on screen to say so; the Style tab now names the properties responsible and can clear them
+* Fixed – A global class applied to a block did not stay selected after a reload, so the next edit landed on the block's own styles instead of the class
+* Fixed – Duplicating a block did not carry its class styles across correctly
+* Fixed – Custom width was ignored on Div, Flex and Grid while min and max width worked
+* Fixed – A child Div did not fill the available width inside a row-direction Flex container
+* Fixed – Div and Flex containers set to the same width rendered at different sizes on the frontend
+* Fixed – A single Div or Flex block was hard to select with the sidebar closed
+* Fixed – Flex direction was set to row but the Row icon did not read as active
+* Fixed – The active class colour did not persist after clicking away
+* Fixed – Accordion title index IDs and the font selection UI
+* Security – Block attribute values are escaped before being written into a `<style>` element, so a crafted attribute cannot break out of its own rule
+
+= 2.11.1 - 14/08/2026 =
+* Fixed – Images with a custom width rendered too tall when "Serve responsive images" was on: adding a srcset triggers WordPress core's "sizes=auto", and an image with a width but no height had no aspect ratio, so the browser's contain-intrinsic-size fallback stretched it. The Performance Suite now always emits both width and height (deriving the missing one from the intrinsic ratio) before adding a srcset.
+
+= 2.11.0 - 12/08/2026 =
+* Added – Performance Suite full-page cache: rendered pages are saved to disk so repeat visits skip WordPress, block parsing and theme rendering, with scheduled cache maintenance and background warming from your sitemap
+* Added – Site Scanner: a scored, interactive audit that runs 22 checks across caching, images, fonts, assets, search visibility and server configuration, and for anything it flags tells you what was found, why it matters and how to fix it
+* Added – Image optimization tools: on-server compression in three levels (gentle/balanced/aggressive) with optional WebP, unused-media cleanup, content-based duplicate detection, and gates that require meaningful filenames and alt text (no external API or quota)
+* Added – Responsive images (srcset/sizes) and LCP image preload for faster largest-contentful-paint
+* Added – Critical-CSS inlining and async CSS loading, split by property so applying deferred styles never causes layout shift (CLS-safe)
+* Added – Design system lock: optionally disable one-off typography and color/gradient picks in the editor so blocks can only use your global presets and palette
+* Added – Cache controls in the admin toolbar (aBlocks Cache) for quick purging
+* Added – Template-resolution cache, fragment cache for FSE template parts and a shared object-cache backend to lower server load
+* Improved – Self-hosted fonts are emitted as real font stacks and loaded on every page type
+* Improved – Smaller generated CSS: editor-only rules are stripped from the frontend, styles are deduped in the build, and no-op transitions and invalid unit-only values are removed
+* Improved – Mobile touch-target sizing for more tappable controls
+* Improved – Performance settings reorganized into focused sub-tabs
+* Improved – New controls for the hamburger / mobile menu
+* Fixed – DeferJs breaking the storefront for logged-out visitors
+* Fixed – Container link and aspect-ratio issues
+* Fixed – Menu trigger and submenu click issues
+* Fixed – Link reference passthrough not passing correctly
+* Fixed – Global localize issues
+* Fixed – Editor-CSS stripping accidentally removing valid frontend rules
+
+= 2.10.0 - 05/07/2026 =
+* Improved – Fonts are now self-hosted and loaded per page for faster, privacy-friendly rendering (no external Google Fonts request when hosted locally, and no font-related database writes while rendering a page)
+* Improved – Faster block editor: Lottie, Map and Chart blocks and the Custom CSS editor now load on demand, reducing the editor bundle size
+* Improved – Smoother typing in block settings with debounced text inputs
+* Improved – Lower server load with cached global styles, dynamic content and parsed-block lookups, plus cached library asset reads during generation
+* Improved – Safer asset caching: editing a single page no longer clears every page's generated assets
+* Fixed – Chart block not rendering in the editor
+* Fixed – Dynamic content processing no longer runs on unrelated blocks
+* Fixed – Removed a leftover debug log from the fonts loader
+
+2.9.0 – 14/05/2026
+* Added - ECM shortcode blocks, Bookmark Button, Bookmark Badge, Bookmark Count, Bookmark List, Claim Button, Claim Badge, Claim Count, Claim List, Upvote, Upvote List, Upvote Count, Rection, Reaction List
+* Fixed – Security Issues
+* Fixed – Font Family issues
+* Fixed – Search block loading issues
+* Fixed – Hotspot block position responsive issues
+* Fixed – Content-timeline block date connector issues
+* Fixed – Table block hover color issues
+* Fixed – Info-Box block hover issues
+* Fixed – Form block CSS issues
+* Improved – Added link support for Advanced list block
+* Improved – Added link and width support for image scroll block
+* Improved – Added evergreen feature for countdown block
+
+= 2.8.1 - 23/04/2026 =
+* Added – Kodezen Store License support
+
+= 2.8.0 - 08/04/2026 =
+* Improved – Update form builder block UI
+* Improved – Breadcrumb block schema support (SEO)
+* Improved – Accordion block schema support (SEO)
+* Fixed – Form success message dynamic data issue 
+* Fixed – All content export fatal error
+* Fixed – Image scroll border radius issue in editor 
+* Fixed – Form submit button width issue and input style 
+* Fixed – Block extension enable disable active button color issues 
+* Added – Interactive Circle Infographic Block
+
+= 2.7.7 - 13/03/2026 =
+* Fixed - form duplicate api data saving issue
+* Fixed - counter alignment issue
+* Fixed - Menu child block duplicate assets loading issue
+* Fixed - child script loading issue
+
+= 2.7.6 - 08/03/2026 =
+* Fixed - Search Block, Loop Builder and Form Builder conflict with assets generation
+
+= 2.7.5 - 05/03/2026 =
+* Fixed - Search & Form Block Rest API validation issues
+
+= 2.7.4 - 04/03/2026 =
+* Fixed - v2.7.3 file missing issue solved 
+
+= 2.7.3 - 04/03/2026 =
+* Improvement - Free vs pro sections hide when active ablocks pro
+* Improvement - StoreEngine Cart Button Block show/hide option
+* Fixed - Table of content extra space removed
+* Fixed - Manrope font fallback
+* Fixed - Same page multiple from type not working issue
+* Fixed - Multi step form submit button issue
+* Fixed -  form submit button responsive issue
+* Fixed - submission data fetch issue
+* Fixed - Support korean language in textarea
+* Fixed - Cache plugin compatibility issues
+
+= 2.7.2 - 20/02/2026 =
+* Improvement - Added Icon block hover color and bg color feature
+* Improvement - Added Menu block Active style color
+* Improvement -  Added Bulk deactivated options for block
+* Improvement - Default Mail Sending Control option
+* Improvement -  Update Welcome Page
+* Fixed - Modal block width range issue
+* Fixed - info box border hover issue
+* Fixed -  Counter block  % width issue fix
+* Fixed -  ladvance list block icon hover css issue
+* Fixed - form submission trash data not deleted
+* Fixed -  icon attempt issue
+* Fixed -  Block theme demo import header footer issue
+* Fixed -  Image block wp-core error notice add
+* Fixed -  Taxonomy listing count issu
+
+= 2.7.1 - 19/01/2026 =
+* Fixed - Form Builder Email Sending issue 
+* Fixed - Theme Builder Settings Status Update issue
+* Fixed - StoreEngine Continue button block issue
+
+= 2.7.0 - 12/01/2026 =
+* Removed - GSAP integration from the free version; it is now included only in aBlocks Pro. (GSAP is not GPL-licensed, so including it in the free version would violate ORG rules.)
+* Fixed - Multiple security issues.
 
 = 2.6.1 - 25/12/2025 =
 * Fixed – PHPCS and Security Related all issues

@@ -59,7 +59,7 @@ export default function MarkerModal( {
 				isOpen={ isOpen }
 				style={ customStyles }
 				ariaHideApp={ false }
-				contentLabel="Marker Editor"
+				contentLabel={ __( 'Marker Editor', 'ablocks' ) }
 			>
 				<Button
 					className="ablocks-block-map-modal__close"
@@ -141,7 +141,7 @@ export default function MarkerModal( {
 								<ToggleControl
 									label={ __(
 										'Set As Default Position',
-										'wp-map-block'
+										'ablocks'
 									) }
 									checked={ centerIndex === index }
 									onChange={ ( option ) => {

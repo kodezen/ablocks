@@ -14,8 +14,6 @@ import {
 	getButtonIconCSS,
 } from './styling';
 
-import './editor.scss';
-
 export default function Edit( props ) {
 	const { isSelected, attributes, setAttributes, clientId } = props;
 	const { block_id } = attributes;
@@ -43,11 +41,17 @@ export default function Edit( props ) {
 			return '';
 		}
 
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-widget-enroll__content-lists`,
 			getContentCSS( attributes, '' ),
 			getContentCSS( attributes, 'Tablet' ),
-			getContentCSS( attributes, 'Mobile' )
+			getContentCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getContentCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-widget-enroll__content-lists li .academy-icon,
@@ -55,31 +59,36 @@ export default function Edit( props ) {
 			{{WRAPPER}} .academy-icon--video-lesson:before`,
 			getContentIconCSS( attributes, '' ),
 			getContentIconCSS( attributes, 'Tablet' ),
-			getContentIconCSS( attributes, 'Mobile' )
+			getContentIconCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getContentIconCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-widget-enroll__content-lists li`,
 			getContentListCSS( attributes, '' ),
 			getContentListCSS( attributes, 'Tablet' ),
-			getContentListCSS( attributes, 'Mobile' )
+			getContentListCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getContentListCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-widget-enroll__wishlist-and-share .academy-btn`,
 			getShareButtonListCSS( attributes, '' ),
 			getShareButtonListCSS( attributes, 'Tablet' ),
-			getShareButtonListCSS( attributes, 'Mobile' )
+			getShareButtonListCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getShareButtonListCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-widget-enroll__wishlist-and-share .academy-course__wishlist`,
 			getWishlistButtonCSS( attributes, '' ),
 			getWishlistButtonCSS( attributes, 'Tablet' ),
-			getWishlistButtonCSS( attributes, 'Mobile' )
+			getWishlistButtonCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getWishlistButtonCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-widget-enroll__wishlist-and-share .academy-btn i.academy-icon`,
 			getButtonIconCSS( attributes, '' ),
 			getButtonIconCSS( attributes, 'Tablet' ),
-			getButtonIconCSS( attributes, 'Mobile' )
+			getButtonIconCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getButtonIconCSS( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

@@ -20,8 +20,12 @@ $attributes = [
 		'default' => '',
 	),
 	'alignment' => [
-		'type' => 'string',
-		'default' => 'left'
+		'type' => 'object',
+		'default' => [
+			'value' => 'left',
+			'valueTablet' => '',
+			'valueMobile' => '',
+		],
 	],
 
 	'menuItemTextColor' => [
@@ -30,7 +34,7 @@ $attributes = [
 	],
 	'menuItemTextColorH' => [
 		'type' => 'string',
-		'default' => '#000000',
+		'default' => '',
 	],
 	'menuItemBackground' => [
 		'type' => 'string',
@@ -63,6 +67,18 @@ $attributes = [
 	'sideBarMenuDevice' => [
 		'type' => 'string',
 		'default' => 'mobile'
+	],
+	'enableTabletHamburger' => [
+		'type' => 'boolean',
+		'default' => false,
+	],
+	'mobileMenuPosition' => [
+		'type' => 'string',
+		'default' => 'below-header'
+	],
+	'subMenuTrigger' => [
+		'type' => 'string',
+		'default' => 'hover'
 	],
 	'menuResponsiveBackground' => [
 		'type' => 'string',
@@ -99,6 +115,14 @@ $attributes = [
 	'subMenuItemTransition' => [
 		'type' => 'number',
 		'default' => 0,
+	],
+	'menuActveColor' => [
+		'type'    => 'string',
+		'default' => '',
+	],
+	'menuActveColorBg' => [
+		'type'    => 'string',
+		'default' => '',
 	],
 
 ];

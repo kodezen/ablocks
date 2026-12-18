@@ -1,6 +1,8 @@
-document.addEventListener( 'DOMContentLoaded', () => {
-	const { ajax_url, ablocks_nonce } = window.ABlocksGlobal;
+import { __ } from '@wordpress/i18n';
+import FetchAPI from '@Utils/fetch-api';
+import initOnce from '@Utils/init-once';
 
+document.addEventListener( 'DOMContentLoaded', () => {
 	function initSearchBlock( searchForm ) {
 		const searchBtn = searchForm.querySelector(
 			'.ablocks-block--search-button'
@@ -70,9 +72,11 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		searchInput.addEventListener( 'input', debouncedAPICall );
 	}
 
-	document
-		.querySelectorAll( '.ablocks-block--search-form' )
-		.forEach( ( form ) => initSearchBlock( form ) );
+	initOnce(
+		document.querySelectorAll( '.ablocks-block--search-form' ),
+		( form ) => initSearchBlock( form ),
+		'ablocksSearchInit'
+	);
 
 	async function executeSearch(
 		searchForm,
@@ -99,35 +103,37 @@ document.addEventListener( 'DOMContentLoaded', () => {
 
 		toggleLoading( true, buttonContent, loadingSpinner );
 
-		const form_data = new FormData();
-		form_data.append( 'security', ablocks_nonce );
-		form_data.append( 'action', 'ablocks/search_block_ajax_action' );
-		form_data.append( 'searchQuery', searchQuery );
-		form_data.append( 'source', source );
-		form_data.append( 'current_page_id', current_page_id );
-
 		try {
-			const response = await fetch( ajax_url, {
-				method: 'POST',
-				body: form_data,
-			} );
-			const data = await response.json();
+			const response = await FetchAPI.get(
+				window.ABlocksGlobal?.namespace + 'search',
+				{
+					searchQuery,
+					source,
+					current_page_id,
+				}
+			);
 
-			if ( data.success ) {
-				searchResultContainer.innerHTML = data.data.html;
+			if ( response.data.html ) {
+				searchResultContainer.innerHTML = response.data.html;
 				searchResultContainer.classList.remove(
 					'ablocks-block--search-empty-result'
 				);
 			} else {
-				searchResultContainer.innerHTML =
-					'<p class="ablocks-block--search-result__list-no-data">No results available for your search</p>';
+				searchResultContainer.innerHTML = `<p class="ablocks-block--search-result__list-no-data">${ __(
+					'No results available for your search',
+					'ablocks'
+				) }</p>`;
+
 				searchResultContainer.classList.remove(
 					'ablocks-block--search-empty-result'
 				);
 			}
 		} catch ( error ) {
-			searchResultContainer.innerHTML =
-				'<p class="ablocks-block--search-result__list-no-data">An error occurred during search. Please try again.</p>';
+			searchResultContainer.innerHTML = `<p class="ablocks-block--search-result__list-no-data">${ __(
+				'An error occurred during search. Please try again.',
+				'ablocks'
+			) }</p>`;
+
 			searchResultContainer.classList.remove(
 				'ablocks-block--search-empty-result'
 			);
@@ -140,6 +146,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		if ( isLoading ) {
 			buttonContent.style.display = 'none';
 			loadingSpinner.style.display = 'flex';
+			loadingSpinner.style.justifyContent = 'center';
 		} else {
 			buttonContent.style.display = 'flex';
 			loadingSpinner.style.display = 'none';

@@ -2,7 +2,6 @@ import React from 'react';
 import metadata from './block.json';
 import RenderChildContainer from '@Components/block-container/childRender';
 import AblocksRichText from '@Components/rich-text';
-import { useBlockProps } from '@wordpress/block-editor';
 
 const propTypes = {};
 const defaultProps = {};
@@ -10,7 +9,6 @@ const defaultProps = {};
 export default function Render( props ) {
 	const { attributes, setAttributes, context } = props;
 	const { block_id, loadMoreButtonText, noMoreItemsText } = attributes;
-	const blockProps = useBlockProps();
 	return (
 		<React.Fragment>
 			<RenderChildContainer
@@ -23,7 +21,6 @@ export default function Render( props ) {
 				} }
 			>
 				<AblocksRichText
-					{ ...blockProps }
 					tagName={ 'span' }
 					identifier={ 'loadMoreButtonText' }
 					value={ attributes.loadMoreButtonText }

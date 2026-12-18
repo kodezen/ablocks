@@ -3,6 +3,7 @@ import SaveContainer from '@Components/block-container/save';
 import metadata from './block.json';
 import { InnerBlocks } from '@wordpress/block-editor';
 import classNames from 'classnames';
+import { __ } from '@wordpress/i18n';
 
 const propTypes = {};
 const defaultProps = {};
@@ -21,7 +22,7 @@ export default function Save( props ) {
 				{ /* Background image */ }
 				<img
 					className="ablocks-image-hotspot__bg-image"
-					alt="Background"
+					alt={ __( 'Background', 'ablocks' ) }
 					src={
 						attributes.imageSizes[ attributes.selectedImageSize ]
 							?.url ||

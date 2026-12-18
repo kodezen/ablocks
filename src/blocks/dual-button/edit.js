@@ -51,23 +51,31 @@ export default function Edit( props ) {
 			return '';
 		}
 
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .block-editor-inner-blocks .block-editor-block-list__layout',
 			getDualButtonCss( attributes ),
 			getDualButtonCss( attributes, 'Tablet' ),
-			getDualButtonCss( attributes, 'Mobile' )
+			getDualButtonCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getDualButtonCss( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block-container .ablocks-button',
 			getDualButtonCSS( attributes ),
 			getDualButtonCSS( attributes, 'Tablet' ),
-			getDualButtonCSS( attributes, 'Mobile' )
+			getDualButtonCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getDualButtonCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block-container .ablocks-button:hover',
 			getDualButtonHoverCSS( attributes, '' ),
 			getDualButtonHoverCSS( attributes, 'Tablet' ),
-			getDualButtonHoverCSS( attributes, 'Mobile' )
+			getDualButtonHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getDualButtonHoverCSS( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

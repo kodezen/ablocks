@@ -4,9 +4,10 @@ import metadata from './block.json';
 import './styles.scss';
 
 import { isEnabledBlock } from '@Utils/helper';
+import { __ } from '@wordpress/i18n';
 if ( isEnabledBlock( metadata.name ) ) {
 	registerBlockType( metadata.name, {
-		title: 'Map',
+		title: __( 'Map', 'ablocks' ),
 		attributes: metadata.attributes,
 		edit: Edit,
 		save: () => {

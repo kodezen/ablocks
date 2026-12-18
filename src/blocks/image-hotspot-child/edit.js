@@ -27,21 +27,24 @@ export default function Edit( props ) {
 			'{{WRAPPER}}',
 			getActiveContentParentCSS( attributes ),
 			getActiveContentParentCSS( attributes, 'Tablet' ),
-			getActiveContentParentCSS( attributes, 'Mobile' )
+			getActiveContentParentCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getActiveContentParentCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-image-hotspot__tooltip--active',
 			getActiveContentCSS( attributes ),
 			getActiveContentCSS( attributes, 'Tablet' ),
-			getActiveContentCSS( attributes, 'Mobile' )
+			getActiveContentCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getActiveContentCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-image-hotspot__tooltip--active:hover',
 			getActiveContentHoverCSS( attributes ),
 			getActiveContentHoverCSS( attributes, 'Tablet' ),
-			getActiveContentHoverCSS( attributes, 'Mobile' )
+			getActiveContentHoverCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getActiveContentHoverCSS( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

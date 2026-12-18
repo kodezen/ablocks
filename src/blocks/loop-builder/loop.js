@@ -1,4 +1,5 @@
-import { makeRequest } from '@Utils/helper';
+import { __ } from '@wordpress/i18n';
+import FetchAPI from '@Utils/fetch-api';
 
 class LoopBuilder {
 	constructor( element, options = {} ) {
@@ -15,9 +16,9 @@ class LoopBuilder {
 		);
 
 		this.noMoreText =
-			this.loadMoreButton?.dataset?.noItemText || 'No more items.';
+			this.loadMoreButton?.dataset?.noItemText || __( 'No more items.', 'ablocks' );
 		this.loadMoreText =
-			this.loadMoreButton?.dataset?.moreButtonText || 'Show More';
+			this.loadMoreButton?.dataset?.moreButtonText || __( 'Show More', 'ablocks' );
 
 		const activeFilter = element.querySelector(
 			'.ablocks-loop-term-filter--active'
@@ -77,22 +78,17 @@ class LoopBuilder {
 			return;
 		}
 
-		const clicked = e.currentTarget;
-		const originalText = clicked.innerText;
-		const s = getComputedStyle( clicked );
-		clicked.style.width =
-			clicked.offsetWidth -
-			parseFloat( s.paddingLeft ) -
-			parseFloat( s.paddingRight ) -
-			parseFloat( s.borderLeftWidth ) -
-			parseFloat( s.borderRightWidth ) +
-			'px';
+		this.isLoading = true;
 
-		clicked.style.height =
-			clicked.offsetHeight -
-			parseFloat( s.paddingTop ) -
-			parseFloat( s.paddingBottom ) +
-			'px';
+		const clicked = e.currentTarget;
+		const originalHTML = clicked.innerHTML;
+		// Hold the button's size while the spinner replaces its label. Pin the
+		// border box as-is: subtracting padding broke under border-box sizing
+		// and squeezed the label onto two lines.
+		const rect = clicked.getBoundingClientRect();
+		clicked.style.boxSizing = 'border-box';
+		clicked.style.width = rect.width + 'px';
+		clicked.style.height = rect.height + 'px';
 		clicked.innerHTML =
 			'<span class="ablocks-loop-loading-spinner"></span>';
 		this.filterButtons.forEach( ( btn ) =>
@@ -125,13 +121,17 @@ class LoopBuilder {
 		try {
 			await this.fetchContent( beforeItemsCount );
 		} finally {
-			clicked.innerText = originalText;
+			clicked.innerHTML = originalHTML;
+			clicked.style.removeProperty( 'box-sizing' );
+			clicked.style.removeProperty( 'width' );
+			clicked.style.removeProperty( 'height' );
+			this.isLoading = false;
 		}
 	};
 
 	loadingState() {
 		if ( this.loadMoreButton ) {
-			this.loadMoreButton.innerText = 'Loading...';
+			this.loadMoreButton.innerText = __( 'Loading…', 'ablocks' );
 			this.loadMoreButton.style.pointerEvents = 'none';
 			this.loadMoreButton.style.opacity = '0.6';
 		}
@@ -198,7 +198,6 @@ class LoopBuilder {
 
 	async fetchContent( beforeItems = 0 ) {
 		const payload = {
-			action: 'ablocks/loop_builder',
 			loop_builder_block_id: this.blockId,
 			loop_template_block_id: this.getBlockId(
 				this.element.parentElement?.querySelector(
@@ -206,16 +205,19 @@ class LoopBuilder {
 				)
 			),
 			taxonomy: this.taxonomy,
-			term_id: this.termId,
-			post_id: window.ablocks_current_post_id,
-			page: this.currentPage,
+			term_id: parseInt( this.termId ),
+			post_id: parseInt( window.ablocks_current_post_id ),
+			page: parseInt( this.currentPage ),
 			// added archive
-			is_archive: window.ablocks_is_archive,
+			is_archive: window?.ablocks_is_archive ? true : false,
 			archive_post_type: window.ablocks_archive_post_type,
 		};
 
 		try {
-			const res = await makeRequest( payload );
+			const res = await FetchAPI.get(
+				window.ABlocksGlobal?.namespace + 'loop-builder',
+				payload
+			);
 			const html = res?.data?.data?.html;
 
 			if ( html ) {

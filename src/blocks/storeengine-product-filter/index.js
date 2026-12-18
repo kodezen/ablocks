@@ -3,9 +3,10 @@ import Edit from './edit';
 import metadata from './block.json';
 import { plugin_root_url } from '@Utils/helper';
 import { isEnabledBlock } from '@Utils/helper';
+import { __ } from '@wordpress/i18n';
 if ( isEnabledBlock( metadata.name, '', 'storeengine' ) ) {
 	registerBlockType( metadata.name, {
-		title: 'StoreEngine Product Filter',
+		title: __( 'Product Filter', 'ablocks' ),
 		attributes: metadata.attributes,
 		icon: (
 			<img

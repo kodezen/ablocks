@@ -56,33 +56,38 @@ export default function Edit( props ) {
 			{{WRAPPER}} .storeengine-ajax-checkout-form__billing-address .storeengine-checkout-form-section-heading`,
 			getCheckoutFormCSS( attributes ),
 			getCheckoutFormCSS( attributes, 'Tablet' ),
-			getCheckoutFormCSS( attributes, 'Mobile' )
+			getCheckoutFormCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getCheckoutFormCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-form-group .storeengine-form__inner label,
 			{{WRAPPER}} .storeengine-ajax-checkout-form__contact-information .storeengine-form-field  .storeengine-form-field__inner label`,
 			getCheckoutFormLabelCSS( attributes ),
 			getCheckoutFormLabelCSS( attributes, 'Tablet' ),
-			getCheckoutFormLabelCSS( attributes, 'Mobile' )
+			getCheckoutFormLabelCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getCheckoutFormLabelCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-form-group .storeengine-form__inner input,
 			{{WRAPPER}} .storeengine-ajax-checkout-form input`,
 			getCheckoutFormInputCSS( attributes ),
 			getCheckoutFormInputCSS( attributes, 'Tablet' ),
-			getCheckoutFormInputCSS( attributes, 'Mobile' )
+			getCheckoutFormInputCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getCheckoutFormInputCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-form-group .storeengine-form__inner select`,
 			getCheckoutFormSelectCSS( attributes ),
 			getCheckoutFormSelectCSS( attributes, 'Tablet' ),
-			getCheckoutFormSelectCSS( attributes, 'Mobile' )
+			getCheckoutFormSelectCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getCheckoutFormSelectCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-ajax-checkout-form .storeengine-checkout__order-btn button`,
 			getCheckoutFormButtonCSS( attributes ),
 			getCheckoutFormButtonCSS( attributes, 'Tablet' ),
-			getCheckoutFormButtonCSS( attributes, 'Mobile' )
+			getCheckoutFormButtonCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getCheckoutFormButtonCSS( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

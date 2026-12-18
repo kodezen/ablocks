@@ -41,9 +41,10 @@
 .ablocks-block--advance-list-item > .ablocks-editor-block-control-wrap{
     display: none !important;
 }
-.ablocks-block--advance-list-item > .ablocks-block-container{
+.ablocks-block--advance-list-item > .ablocks-block-container > .ablocks-advance-list-item-link{
     display: grid;
     grid-template-columns: auto 1fr;
+    text-decoration: none;
     /* display: flex; 
     align-items: center;
     flex-wrap: wrap; */

@@ -26,6 +26,18 @@ const attributes = {
 		type: 'boolean',
 		default: true,
 	},
+	course_layout: {
+		type: 'string',
+		default: 'grid',
+	},
+	show_layout_switcher: {
+		type: 'boolean',
+		default: false,
+	},
+	result_count: {
+		type: 'string',
+		default: 'none',
+	},
 	difficulty_levels: {
 		type: 'array',
 		default: [],

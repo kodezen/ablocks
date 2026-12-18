@@ -25,7 +25,8 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}} .academy-courses--grid .academy-course .academy-course__meta--categroy a',
 			$this->get_course_card_category_css( $attributes ),
 			$this->get_course_card_category_css( $attributes, 'Tablet' ),
-			$this->get_course_card_category_css( $attributes, 'Mobile' )
+			$this->get_course_card_category_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_course_card_category_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
@@ -37,7 +38,8 @@ class Block extends BlockBaseAbstract {
             {{WRAPPER}} .academy-courses--grid .academy-course .academy-course__title a',
 			$this->get_course_card_title_css( $attributes ),
 			$this->get_course_card_title_css( $attributes, 'Tablet' ),
-			$this->get_course_card_title_css( $attributes, 'Mobile' )
+			$this->get_course_card_title_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_course_card_title_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .academy-courses--grid .academy-course .academy-course__title:hover, 
@@ -50,7 +52,8 @@ class Block extends BlockBaseAbstract {
             {{WRAPPER}} .academy-courses--grid .academy-course .academy-course__author .author a',
 			$this->get_course_card_author_css( $attributes ),
 			$this->get_course_card_author_css( $attributes, 'Tablet' ),
-			$this->get_course_card_author_css( $attributes, 'Mobile' )
+			$this->get_course_card_author_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_course_card_author_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .academy-courses--grid .academy-course .academy-course__author:hover,
@@ -65,7 +68,8 @@ class Block extends BlockBaseAbstract {
             {{WRAPPER}} .academy-courses--grid .academy-course .academy-course__rating .academy-course__rating-count',
 			$this->get_course_card_rating_css( $attributes ),
 			$this->get_course_card_rating_css( $attributes, 'Tablet' ),
-			$this->get_course_card_rating_css( $attributes, 'Mobile' )
+			$this->get_course_card_rating_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_course_card_rating_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .academy-courses--grid .academy-course .academy-course__rating:hover,
@@ -78,7 +82,8 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}} .academy-courses--grid .academy-course .academy-course__price',
 			$this->get_course_card_price_css( $attributes ),
 			$this->get_course_card_price_css( $attributes, 'Tablet' ),
-			$this->get_course_card_price_css( $attributes, 'Mobile' )
+			$this->get_course_card_price_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_course_card_price_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .academy-courses--grid .academy-course .academy-course__price:hover',
@@ -92,7 +97,8 @@ class Block extends BlockBaseAbstract {
             {{WRAPPER}} .academy-courses--grid .academy-row .academy-course',
 			$this->get_course_card_css( $attributes ),
 			$this->get_course_card_css( $attributes, 'Tablet' ),
-			$this->get_course_card_css( $attributes, 'Mobile' )
+			$this->get_course_card_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_course_card_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
@@ -102,21 +108,24 @@ class Block extends BlockBaseAbstract {
             {{WRAPPER}} .academy-courses--grid .academy-row .academy-course:hover',
 			$this->get_course_card_hover_css( $attributes ),
 			$this->get_course_card_hover_css( $attributes, 'Tablet' ),
-			$this->get_course_card_hover_css( $attributes, 'Mobile' )
+			$this->get_course_card_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_course_card_hover_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .academy-courses .academy-course__header .academy-course-header-meta .academy-course__wishlist',
 			$this->get_wish_icon_css( $attributes ),
 			$this->get_wish_icon_css( $attributes, 'Tablet' ),
-			$this->get_wish_icon_css( $attributes, 'Mobile' )
+			$this->get_wish_icon_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_wish_icon_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .academy-courses .academy-course__header .academy-course-header-meta .academy-course__wishlist:hover',
 			$this->get_wish_icon_hover_css( $attributes ),
 			$this->get_wish_icon_hover_css( $attributes, 'Tablet' ),
-			$this->get_wish_icon_hover_css( $attributes, 'Mobile' )
+			$this->get_wish_icon_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_wish_icon_hover_css( $attributes, $device ); } )
 		);
 
 		return $css_generator->generate_css();
@@ -233,23 +242,155 @@ class Block extends BlockBaseAbstract {
 
 
 	public function render_block_content( $attributes, $content, $block_instance ) {
+		$has_pagination = filter_var( Helper::get_attribute_value( $attributes, 'show_pagination' ), FILTER_VALIDATE_BOOLEAN );
+		$layout         = 'list' === Helper::get_attribute_value( $attributes, 'course_layout' ) ? 'list' : 'grid';
+		$show_switcher  = filter_var( Helper::get_attribute_value( $attributes, 'show_layout_switcher' ), FILTER_VALIDATE_BOOLEAN );
+		$result_count   = Helper::get_attribute_value( $attributes, 'result_count' );
+		$result_count   = in_array( $result_count, [ 'total', 'range' ], true ) ? $result_count : 'none';
+
 		$attr_array = [
 			'count'                 => absint( Helper::get_attribute_value( $attributes, 'course_count' ) ),
 			'column_per_row'        => absint( Helper::get_attribute_value( $attributes, 'course_columns' ) ),
-			'has_pagination'        => filter_var( Helper::get_attribute_value( $attributes, 'show_pagination' ), FILTER_VALIDATE_BOOLEAN ),
-			'course_level'          => sanitize_text_field( Helper::get_attribute_value( $attributes, 'difficulty_levels' ) ),
-			'price_type'            => sanitize_text_field( Helper::get_attribute_value( $attributes, 'price_types' ) ),
+			'has_pagination'        => $has_pagination,
+			'course_level'          => $this->get_key_list( Helper::get_attribute_value( $attributes, 'difficulty_levels' ) ),
+			'price_type'            => $this->get_key_list( Helper::get_attribute_value( $attributes, 'price_types' ) ),
 			'orderby'               => sanitize_key( Helper::get_attribute_value( $attributes, 'order_by' ) ),
 			'order'                 => sanitize_text_field( Helper::get_attribute_value( $attributes, 'course_order' ) ),
-			'ids'                   => sanitize_text_field( Helper::get_attribute_value( $attributes, 'course_ids' ) ),
-			'exclude_ids'           => sanitize_text_field( Helper::get_attribute_value( $attributes, 'course_exclude_ids' ) ),
-			'category'              => sanitize_text_field( Helper::get_attribute_value( $attributes, 'course_categories' ) ),
-			'cat_not_in'            => sanitize_text_field( Helper::get_attribute_value( $attributes, 'course_exclude_categories' ) ),
-			'tag'                   => sanitize_text_field( Helper::get_attribute_value( $attributes, 'course_tags' ) ),
-			'tag_not_in'            => sanitize_text_field( Helper::get_attribute_value( $attributes, 'course_exclude_tags' ) ),
+			'ids'                   => implode( ',', wp_parse_id_list( Helper::get_attribute_value( $attributes, 'course_ids' ) ) ),
+			'exclude_ids'           => implode( ',', wp_parse_id_list( Helper::get_attribute_value( $attributes, 'course_exclude_ids' ) ) ),
+			'category'              => implode( ',', wp_parse_id_list( Helper::get_attribute_value( $attributes, 'course_categories' ) ) ),
+			'cat_not_in'            => implode( ',', wp_parse_id_list( Helper::get_attribute_value( $attributes, 'course_exclude_categories' ) ) ),
+			'tag'                   => implode( ',', wp_parse_id_list( Helper::get_attribute_value( $attributes, 'course_tags' ) ) ),
+			'tag_not_in'            => implode( ',', wp_parse_id_list( Helper::get_attribute_value( $attributes, 'course_exclude_tags' ) ) ),
 		];
+		// Academy's shortcode never passes `paged` to its query, so every page of
+		// its pagination would list the first page's courses.
+		$paged = $has_pagination ? max( 1, absint( get_query_var( 'paged' ) ), absint( get_query_var( 'page' ) ) ) : 1;
+		$stats = null;
+		$set_query_args = static function ( $args ) use ( $paged ) {
+			$args['paged']                   = $paged;
+			$args['ablocks_academy_courses'] = true;
+			return $args;
+		};
+		// Read the count from the shortcode's own query instead of running it twice.
+		$capture_stats = static function ( $found_posts, $query ) use ( &$stats ) {
+			if ( $query->get( 'ablocks_academy_courses' ) ) {
+				$stats = [
+					'found'    => (int) $found_posts,
+					'per_page' => (int) $query->get( 'posts_per_page' ),
+					'paged'    => max( 1, (int) $query->get( 'paged' ) ),
+				];
+			}
+			return $found_posts;
+		};
+		add_filter( 'academy_courses_shortcode_args', $set_query_args );
+		add_filter( 'found_posts', $capture_stats, PHP_INT_MAX, 2 );
 		$shortcode = '[academy_courses ' . Helper::attr_shortcode( $attr_array ) . ']';
-		echo do_shortcode( $shortcode );
+		$courses   = do_shortcode( $shortcode );
+		remove_filter( 'academy_courses_shortcode_args', $set_query_args );
+		remove_filter( 'found_posts', $capture_stats, PHP_INT_MAX );
+
+		$toolbar    = '';
+		$count_text = 'none' !== $result_count && $stats ? $this->get_result_count_text( $result_count, $stats ) : '';
+		if ( '' !== $count_text ) {
+			$toolbar .= '<p class="ablocks-academy-courses__result-count">' . esc_html( $count_text ) . '</p>';
+		}
+		if ( $show_switcher ) {
+			$toolbar .= $this->get_layout_switcher( $layout );
+		}
+
+		printf(
+			'<div class="ablocks-academy-courses ablocks-academy-courses--%1$s" data-layout="%1$s" data-block-id="%2$s">',
+			esc_attr( $layout ),
+			esc_attr( Helper::get_attribute_value( $attributes, 'block_id' ) )
+		);
+		if ( '' !== $toolbar ) {
+			echo '<div class="ablocks-academy-courses__toolbar">' . $toolbar . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		}
+		echo $courses; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Academy's shortcode output.
+		echo '</div>';
+	}
+
+	/**
+	 * A multi-select attribute as a comma-separated list of keys.
+	 *
+	 * The editor saves these as arrays, which sanitize_text_field() reduces to
+	 * an empty string, so the filter was silently dropped.
+	 *
+	 * @param array|string $value Saved attribute value.
+	 * @return string
+	 */
+	private function get_key_list( $value ) {
+		return implode( ',', array_filter( array_map( 'sanitize_key', wp_parse_list( $value ) ) ) );
+	}
+
+	/**
+	 * Result count text for the current page of the course query.
+	 *
+	 * @param string $type  'total' or 'range'.
+	 * @param array  $stats found, per_page and paged of the query.
+	 * @return string Empty when the page has no courses.
+	 */
+	private function get_result_count_text( $type, $stats ) {
+		$found    = $stats['found'];
+		$per_page = $stats['per_page'] > 0 ? $stats['per_page'] : $found;
+		$first    = ( $stats['paged'] - 1 ) * $per_page + 1;
+		if ( $found < 1 || $first > $found ) {
+			return '';
+		}
+		if ( 'total' === $type ) {
+			/* translators: %s: number of courses */
+			return sprintf( _n( '%s course', '%s courses', $found, 'ablocks' ), number_format_i18n( $found ) );
+		}
+		if ( 1 === $found ) {
+			return __( 'Showing the single course', 'ablocks' );
+		}
+		if ( $found <= $per_page ) {
+			/* translators: %s: number of courses */
+			return sprintf( __( 'Showing all %s courses', 'ablocks' ), number_format_i18n( $found ) );
+		}
+		$last = min( $found, $first + $per_page - 1 );
+		if ( $first === $last ) {
+			/* translators: 1: position of the course shown, 2: number of courses */
+			return sprintf( __( 'Showing %1$s of %2$s courses', 'ablocks' ), number_format_i18n( $first ), number_format_i18n( $found ) );
+		}
+		return sprintf(
+			/* translators: 1: first course shown, 2: last course shown, 3: number of courses */
+			__( 'Showing %1$s–%2$s of %3$s courses', 'ablocks' ),
+			number_format_i18n( $first ),
+			number_format_i18n( $last ),
+			number_format_i18n( $found )
+		);
+	}
+
+	/**
+	 * Grid/list buttons that let visitors switch the layout.
+	 *
+	 * @param string $layout Layout selected in the editor.
+	 * @return string
+	 */
+	private function get_layout_switcher( $layout ) {
+		$buttons = [
+			'grid' => [
+				'label' => __( 'Grid view', 'ablocks' ),
+				'icon'  => '<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>',
+			],
+			'list' => [
+				'label' => __( 'List view', 'ablocks' ),
+				'icon'  => '<path d="M3 4h4v4H3zM10 5h11v2H10zM3 10h4v4H3zM10 11h11v2H10zM3 16h4v4H3zM10 17h11v2H10z"/>',
+			],
+		];
+		$html = '<div class="ablocks-academy-courses__layout-switcher" role="group" aria-label="' . esc_attr__( 'Course layout', 'ablocks' ) . '">';
+		foreach ( $buttons as $value => $button ) {
+			$html .= sprintf(
+				'<button type="button" class="ablocks-academy-courses__layout-button" data-layout="%1$s" aria-pressed="%2$s" aria-label="%3$s" title="%3$s"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">%4$s</svg></button>',
+				esc_attr( $value ),
+				$value === $layout ? 'true' : 'false',
+				esc_attr( $button['label'] ),
+				$button['icon']
+			);
+		}
+		return $html . '</div>';
 	}
 
 }

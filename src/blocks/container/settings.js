@@ -10,7 +10,11 @@ import GetDeviceType from '@Utils/get-device-type';
 import ABlocksSelectControl from '@Controls/select';
 import ABlocksToggleControl from '@Controls/toggleButton';
 import ContentStyleTabs from '@Components/content-style-tabs';
-import { settings } from '@Utils/helper';
+import { settings, showNotice } from '@Utils/helper';
+import ControlLabel from '@Components/control-label';
+import FigmaStylesPaster from '@Components/figma-styles-paster';
+import { parseAutoLayout } from '@Utils/figma-paster';
+import { getAutoLayoutAttributes } from './figma-auto-layout';
 import SelectParentBlockButton from '@Components/select-parent-block';
 import { useSelect } from '@wordpress/data';
 import { store as blockEditorStore } from '@wordpress/block-editor';
@@ -63,6 +67,7 @@ export default function Settings( props ) {
 		topShapeFlip,
 		bottomShapeFlip,
 		htmlTag,
+		ignoreAutoLayout,
 	} = attributes;
 	useEffect( () => {
 		if ( ! containerContentWidth?.value ) {
@@ -113,6 +118,47 @@ export default function Settings( props ) {
 		parentLayout === 'flexBox' ||
 		parentLayout === 'grid';
 
+	const handleAutoLayoutPaste = ( clipboardText ) => {
+		const parsed = parseAutoLayout( clipboardText, { ignoreAutoLayout } );
+		const patch = getAutoLayoutAttributes( parsed, attributes, deviceType );
+		const isPasted = Object.keys( patch ).length > 0;
+		if ( isPasted ) {
+			setAttributes( patch );
+		}
+
+		let message = __( 'Figma Auto Layout successfully pasted', 'ablocks' );
+		if ( ignoreAutoLayout && parsed.hasAutoLayout ) {
+			message = isPasted
+				? __(
+						'Figma padding pasted. Auto Layout / Constraints were ignored.',
+						'ablocks'
+				  )
+				: __(
+						'Auto Layout / Constraints were ignored and this frame has no padding, so nothing was changed.',
+						'ablocks'
+				  );
+		} else if ( ! isPasted ) {
+			message = __(
+				'Copy/Paste Failed: no Figma Auto Layout found. In Figma, right-click the frame > Copy/Paste as > Copy as code > CSS.',
+				'ablocks'
+			);
+		} else if ( ! parsed.hasAutoLayout ) {
+			message = __(
+				'Figma frame size pasted. This frame has no Auto Layout.',
+				'ablocks'
+			);
+		}
+
+		showNotice( {
+			type: isPasted ? 'success' : 'warning',
+			message,
+			config: {
+				id: 'ablocks-notice-figma-paste-auto-layout-notice',
+				type: 'snackbar',
+			},
+		} );
+	};
+
 	return (
 		<React.Fragment>
 			<InspectorControls>
@@ -154,6 +200,38 @@ export default function Settings( props ) {
 							title={ __( 'Container', 'ablocks' ) }
 							initialOpen={ true }
 						>
+							<div className="ablocks-control">
+								<ControlLabel
+									label={ __(
+										'Paste Figma Auto Layout',
+										'ablocks'
+									) }
+									affordance={
+										<FigmaStylesPaster
+											figmaPasteBtnClickHandler={
+												handleAutoLayoutPaste
+											}
+										/>
+									}
+								/>
+							</div>
+							<ABlocksToggleControl
+								label={ __(
+									'Ignore Auto Layout / Constraints',
+									'ablocks'
+								) }
+								attributeName="ignoreAutoLayout"
+								attributeValue={ ignoreAutoLayout }
+								setAttributes={ setAttributes }
+								isResponsive={ false }
+							/>
+							<span className="ablocks-control-field-description">
+								{ __(
+									'When on, a Figma paste keeps this container’s own direction, alignment, gap and size, and only brings in the padding.',
+									'ablocks'
+								) }
+							</span>
+							<hr />
 							{ isRootContainer && (
 								<>
 									<ABlocksSelectControl
@@ -163,11 +241,17 @@ export default function Settings( props ) {
 										) }
 										options={ [
 											{
-												label: 'Flex Box',
+												label: __(
+													'Flex Box',
+													'ablocks'
+												),
 												value: 'flexBox',
 											},
 											{
-												label: 'Grid',
+												label: __(
+													'Grid',
+													'ablocks'
+												),
 												value: 'grid',
 											},
 										] }
@@ -313,7 +397,7 @@ export default function Settings( props ) {
 								</>
 							) }
 							<ABlocksRangeControl
-								label={ __( 'Minimum Height' ) }
+								label={ __( 'Minimum Height', 'ablocks' ) }
 								attributeName="minimumHeight"
 								attributeObjectKey="value"
 								attributeValue={ minimumHeight }
@@ -356,15 +440,15 @@ export default function Settings( props ) {
 								label={ __( 'Overflow', 'ablocks' ) }
 								options={ [
 									{
-										label: 'Visible',
+										label: __( 'Visible', 'ablocks' ),
 										value: 'visible',
 									},
 									{
-										label: 'Hidden',
+										label: __( 'Hidden', 'ablocks' ),
 										value: 'hidden',
 									},
 									{
-										label: 'Auto',
+										label: __( 'Auto', 'ablocks' ),
 										value: 'auto',
 									},
 								] }
@@ -656,8 +740,8 @@ export default function Settings( props ) {
 							initialOpen={ false }
 						>
 							<ContentStyleTabs
-								firstTabLabel="Top"
-								secondTabLabel="Bottom"
+								firstTabLabel={ __( 'Top', 'ablocks' ) }
+								secondTabLabel={ __( 'Bottom', 'ablocks' ) }
 								content={
 									<>
 										<ABlocksSelectControl

@@ -50,7 +50,7 @@ export default function Settings( props ) {
 		  } ) )
 		: [];
 	prductOption.unshift( {
-		label: 'Select a Product',
+		label: __( 'Select a Product', 'ablocks' ),
 		value: 0,
 	} );
 
@@ -87,8 +87,10 @@ export default function Settings( props ) {
 										setAttributes={ setAttributes }
 									/>
 									<i>
-										Enabled, the same selected product shows
-										in editor and frontend.
+										{ __(
+											'Enabled, the same selected product shows in editor and frontend.',
+											'ablocks'
+										) }
 									</i>
 									<Separator />
 									<ABlocksSelectControl
@@ -229,7 +231,7 @@ export default function Settings( props ) {
 									/>
 
 									<ControlLabel
-										label="Box shadow"
+										label={ __( 'Box shadow', 'ablocks' ) }
 										isHeader={ true }
 										isResponsive={ false }
 									/>
@@ -240,7 +242,7 @@ export default function Settings( props ) {
 										setAttributes={ setAttributes }
 									/>
 									<ControlLabel
-										label="Border"
+										label={ __( 'Border', 'ablocks' ) }
 										isHeader={ true }
 										isResponsive={ false }
 									/>

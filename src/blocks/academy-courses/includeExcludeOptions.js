@@ -9,28 +9,28 @@ export const IncludeExcludeOptions = ( {
 	setAttributes,
 	academyTerms,
 } ) => {
-	let idsLabel = 'Course Ids';
+	let idsLabel = __( 'Course Ids', 'ablocks' );
 	let idsAttributeName = 'course_ids';
 	let idsAttributeValue = attributes?.course_ids || '';
 
-	let catsLabel = 'Course Categories';
+	let catsLabel = __( 'Course Categories', 'ablocks' );
 	let catsAttributeName = 'course_categories';
 	let catsAttributeValue = attributes?.course_categories || '';
 
-	let tagsLabel = 'Course Tags';
+	let tagsLabel = __( 'Course Tags', 'ablocks' );
 	let tagsAttributeName = 'course_tags';
 	let tagsAttributeValue = attributes?.course_tags || '';
 
 	if ( type === 'exclude' ) {
-		idsLabel = 'Exclude Course Ids';
+		idsLabel = __( 'Exclude Course Ids', 'ablocks' );
 		idsAttributeName = 'course_exclude_ids';
 		idsAttributeValue = attributes?.course_exclude_ids || '';
 
-		catsLabel = 'Exclude Course Categories';
+		catsLabel = __( 'Exclude Course Categories', 'ablocks' );
 		catsAttributeName = 'course_exclude_categories';
 		catsAttributeValue = attributes?.course_exclude_categories || '';
 
-		tagsLabel = 'Exclude Course Tags';
+		tagsLabel = __( 'Exclude Course Tags', 'ablocks' );
 		tagsAttributeName = 'course_exclude_tags';
 		tagsAttributeValue = attributes?.course_exclude_tags || '';
 	}
@@ -49,9 +49,12 @@ export const IncludeExcludeOptions = ( {
 						[ idsAttributeName ]: value || undefined,
 					} )
 				}
-				placeholder={ __( "Enter Course id's separated by comma" ) }
+				placeholder={ __(
+					"Enter Course id's separated by comma",
+					'ablocks'
+				) }
 			/>
-			<i>Enter Course id&apos;s separated by comma</i>
+			<i>{ __( "Enter Course id's separated by comma", 'ablocks' ) }</i>
 
 			<ABlocksSelectControl
 				isMulti

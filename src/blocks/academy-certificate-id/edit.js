@@ -3,7 +3,6 @@ import Settings from './settings';
 import Render from './render';
 import CSSGenerator from '@Utils/css-generator';
 import { getVerificationIDCss } from './styling';
-import './editor.scss';
 
 export default function Edit( props ) {
 	const { isSelected, attributes, setAttributes, clientId } = props;
@@ -23,7 +22,8 @@ export default function Edit( props ) {
 		'{{WRAPPER}} .ablocks-block--certificate__verification-id',
 		getVerificationIDCss( attributes ),
 		getVerificationIDCss( attributes, 'Tablet' ),
-		getVerificationIDCss( attributes, 'Mobile' )
+		getVerificationIDCss( attributes, 'Mobile' ),
+		cssGenerator.customDeviceMap( ( device ) => getVerificationIDCss( attributes, device ) )
 	);
 
 	const generatedCSS = cssGenerator.generateCSS();

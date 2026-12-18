@@ -5,6 +5,7 @@ import classNames from 'classnames';
 import metadata from './block.json';
 import { getAnchorKeyValueAttributes } from '@Controls/link-control/helper';
 import { dropDownIcon } from './helper';
+import RenderIcon from '@Controls/icon-upload/render-icon';
 const propTypes = {};
 
 export default function Save( props ) {
@@ -15,29 +16,47 @@ export default function Save( props ) {
 		link: { href, linkTarget, noFollow, keyValue },
 		hasMegaMenu,
 		isSubMenu,
+		hasLink,
+		showIcon,
+		iconPosition,
 	} = attributes;
 	const { innerBlocksProps, children } = useInnerBlocksProps.save( {} );
+	// Decorative: the label stays the link's accessible name.
+	const icon = (
+		<RenderIcon
+			attributes={ attributes }
+			wrapperProps={ { 'aria-hidden': 'true' } }
+		/>
+	);
 	let anchorTagAttributes = {};
 
-	if ( href ) {
-		anchorTagAttributes.href = href;
-	}
-
-	if ( linkTarget ) {
-		anchorTagAttributes.target = '_blank';
-	}
-	if ( noFollow ) {
-		anchorTagAttributes.rel = linkTarget
-			? 'nofollow noreferrer noopener'
-			: 'nofollow';
-	} else {
+	// The link settings stay stored in the attributes when "Enable Link" is
+	// switched off (so the URL is kept if it is switched back on), so they must
+	// only reach the markup while the link is enabled. Without an href the
+	// anchor does not navigate.
+	if ( ! hasLink ) {
 		anchorTagAttributes.rel = 'nofollow noreferrer noopener';
-	}
-	if ( keyValue ) {
-		anchorTagAttributes = {
-			...anchorTagAttributes,
-			...getAnchorKeyValueAttributes( keyValue ),
-		};
+	} else {
+		if ( href ) {
+			anchorTagAttributes.href = href;
+		}
+
+		if ( linkTarget ) {
+			anchorTagAttributes.target = '_blank';
+		}
+		if ( noFollow ) {
+			anchorTagAttributes.rel = linkTarget
+				? 'nofollow noreferrer noopener'
+				: 'nofollow';
+		} else {
+			anchorTagAttributes.rel = 'nofollow noreferrer noopener';
+		}
+		if ( keyValue ) {
+			anchorTagAttributes = {
+				...anchorTagAttributes,
+				...getAnchorKeyValueAttributes( keyValue ),
+			};
+		}
 	}
 
 	return (
@@ -55,9 +74,13 @@ export default function Save( props ) {
 			>
 				<a
 					{ ...anchorTagAttributes }
-					className="ablocks-menu-item__link"
+					className={ classNames( 'ablocks-menu-item__link', {
+						'ablocks-menu-item__link--has-icon': showIcon,
+					} ) }
 				>
+					{ showIcon && iconPosition !== 'right' && icon }
 					{ label }
+					{ showIcon && iconPosition === 'right' && icon }
 				</a>
 				{ isSubMenu && (
 					<div className="ablocks-menu-item__dropdown-icon">

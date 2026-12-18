@@ -3,6 +3,10 @@
   padding: 0;
 }
 
+.ablocks-block--heading .ablocks-animated-text {
+  margin: 0;
+}
+
 /* _____________________________________________________________ */
 /* highlighter animation */
 
@@ -26,6 +30,25 @@
   stroke: #ff000e;
   stroke-width: 0.5em;
   stroke-dasharray: 1500 1500;
+}
+
+/* Rotating styles stack every phrase in one grid cell, so the cell was as wide
+   as the longest phrase: a short phrase left a gap before the Ending Text,
+   which stayed pinned to the right and could not flow onto the next line.
+   Only the active phrase sizes the box now. The others leave the flow but
+   keep the same top-left spot, so their in/out animations still overlap the
+   active phrase. */
+.ablocks-rotate-typing .ablocks-dynamic-text:not(.ablocks-headline-text-active),
+.ablocks-rotate-swirl .ablocks-dynamic-text:not(.ablocks-headline-text-active),
+.ablocks-rotate-clip .ablocks-dynamic-text:not(.ablocks-dynamic-text-active),
+.ablocks-rotate-flip .ablocks-dynamic-text:not(.ablocks-dynamic-text-active),
+.ablocks-rotate-drop-in .ablocks-dynamic-text:not(.ablocks-dynamic-text-active),
+.ablocks-rotate-slide .ablocks-dynamic-text:not(.ablocks-dynamic-text-active),
+.ablocks-rotate-slide-down .ablocks-dynamic-text:not(.ablocks-dynamic-text-active) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
 }
 
 /* Auto Animation */
@@ -62,16 +85,25 @@
   --typing-selected-color: var(--dynamic-text-color, #aebcb9);
 }
 
+/* Phrases share one grid cell and untyped letters stay in flow (hidden), so
+   the box has the active phrase's final size from the first letter: typing
+   never re-wraps or shifts the heading. The caret follows the last typed
+   letter. */
 .ablocks-rotate-typing .ablocks-animated-text-wrapper {
-  vertical-align: top;
-  width: 100%;
-  overflow: hidden;
+  display: inline-grid;
 }
 
-.ablocks-rotate-typing .ablocks-animated-text-wrapper::after {
+.ablocks-rotate-typing .ablocks-dynamic-text {
+  grid-area: 1 / 1;
+}
+
+.ablocks-rotate-typing .ablocks-dynamic-letter {
+  position: relative;
+}
+
+.ablocks-rotate-typing .ablocks-typing-caret::after {
   content: "";
   position: absolute;
-  left: auto;
   right: 0;
   top: 50%;
   transform: translateY(-50%);
@@ -80,7 +112,7 @@
   background-color: #0d0d0d;
 }
 
-.ablocks-rotate-typing .ablocks-animated-text-wrapper:not(.ablocks-typing-selected)::after {
+.ablocks-rotate-typing .ablocks-animated-text-wrapper:not(.ablocks-typing-selected) .ablocks-typing-caret::after {
   animation: ablocks-headline-pulse 1s infinite;
 }
 
@@ -88,7 +120,7 @@
   background-color: var(--typing-selected-bg-color, #0d0d0d);
 }
 
-.ablocks-rotate-typing .ablocks-animated-text-wrapper.ablocks-typing-selected::after {
+.ablocks-rotate-typing .ablocks-animated-text-wrapper.ablocks-typing-selected .ablocks-typing-caret::after {
   visibility: hidden;
 }
 
@@ -101,7 +133,6 @@
 }
 
 .ablocks-rotate-typing .ablocks-dynamic-letter:not(.ablocks-animation-in) {
-  position: absolute;
   visibility: hidden;
 }
 
@@ -133,9 +164,8 @@
 
 /* .ablocks-rotate-clip .ablocks-animated-text-wrapper { */
 .ablocks-rotate-clip .ablocks-animated-text-wrapper {
+  display: inline-grid;
   overflow: hidden;
-  width: 100%;
-  vertical-align: top
 }
 
 .ablocks-rotate-clip .ablocks-animated-text-wrapper:after {
@@ -150,6 +180,7 @@
 }
 
 .ablocks-rotate-clip .ablocks-dynamic-text {
+  grid-area: 1 / 1;
   opacity: 0
 }
 
@@ -164,20 +195,14 @@
 /* rotating -- FLip effect */
 
 .ablocks-rotate-flip .ablocks-animated-text-wrapper {
-  display: inline-block;
-  width: 100%;
+  display: inline-grid;
   position: relative;
-  height: 1em;
-  min-width: 100px;
-  vertical-align: middle;
 
   perspective: 300px;
 }
 
 .ablocks-rotate-flip .ablocks-dynamic-text {
-  position: absolute;
-  top: -5px;
-  left: 0;
+  grid-area: 1 / 1;
   transition: all 0.6s ease;
   visibility: hidden;
   opacity: 0;
@@ -296,7 +321,7 @@
 /* rotating -- Swirl effect */
 
 .ablocks-rotate-swirl .ablocks-animated-text-wrapper {
-  width: 100%;
+  display: inline-grid;
   perspective: 300px;
 }
 
@@ -306,6 +331,7 @@
 }
 
 .ablocks-rotate-swirl .ablocks-dynamic-text {
+  grid-area: 1 / 1;
   transform: scaleX(1.0005);
   /* opacity: 0; */
 }
@@ -321,7 +347,6 @@
 }
 
 .ablocks-rotate-swirl .ablocks-dynamic-letter:not(.ablocks-animation-in) {
-  position: absolute;
   visibility: hidden;
 }
 
@@ -382,19 +407,16 @@
 
 /* .ablocks-rotate-slide-down{} */
 
+/* Clip the in/out slide to the phrase box so it doesn't pass over the
+   surrounding text or the next block. */
 .ablocks-rotate-slide-down .ablocks-animated-text-wrapper {
-  display: inline-block;
-  width: 100%;
+  display: inline-grid;
   position: relative;
-  height: 1em;
-  min-width: 100px;
-  vertical-align: middle;
+  overflow: hidden;
 }
 
 .ablocks-rotate-slide-down .ablocks-dynamic-text {
-  position: absolute;
-  top: -5px;
-  left: 0;
+  grid-area: 1 / 1;
   opacity: 0;
   transition: all 0.6s ease;
   visibility: hidden;
@@ -448,17 +470,13 @@
 
 
 .ablocks-rotate-slide .ablocks-animated-text-wrapper {
-  display: inline-block;
-  width: 100%;
+  display: inline-grid;
   position: relative;
-  height: 1em;
-  min-width: 100px;
-  vertical-align: middle;
+  overflow: hidden;
 }
 
 .ablocks-rotate-slide .ablocks-dynamic-text {
-  position: absolute;
-  top: -5px;
+  grid-area: 1 / 1;
   opacity: 0;
   visibility: hidden;
   animation: ablocksHeadingSlideOut .6s;
@@ -512,20 +530,14 @@
 /* rotating -- Drop in effect */
 
 .ablocks-rotate-drop-in .ablocks-animated-text-wrapper {
-  display: inline-block;
+  display: inline-grid;
   position: relative;
-  width: 100%;
-  height: 1em;
-  min-width: 100px;
-  vertical-align: middle;
 
   perspective: 300px
 }
 
 .ablocks-rotate-drop-in .ablocks-dynamic-text {
-  position: absolute;
-  top: -5px;
-  left: 0;
+  grid-area: 1 / 1;
   visibility: hidden;
   transition: all 0.6s ease;
   opacity: 0

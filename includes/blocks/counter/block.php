@@ -53,13 +53,15 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}}.ablocks-block--counter--bar .ablocks-bar-counter__progress',
 			$this->get_counter_bar_progress_css( $attributes ),
 			$this->get_counter_bar_progress_css( $attributes, 'Tablet' ),
-			$this->get_counter_bar_progress_css( $attributes, 'Mobile' )
+			$this->get_counter_bar_progress_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_counter_bar_progress_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}}.ablocks-block--counter--circle',
 			$this->get_counter_circle_css( $attributes ),
 			$this->get_counter_circle_css( $attributes, 'Tablet' ),
-			$this->get_counter_circle_css( $attributes, 'Mobile' )
+			$this->get_counter_circle_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_counter_circle_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}}.ablocks-block--counter--circle .ablocks-circle-counter__background',
@@ -72,16 +74,25 @@ class Block extends BlockBaseAbstract {
 		);
 
 		$css_generator->add_class_styles(
+			'{{WRAPPER}} .ablocks-counter__icon',
+			$this->get_icon_gap_css( $attributes ),
+			$this->get_icon_gap_css( $attributes, 'Tablet' ),
+			$this->get_icon_gap_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_icon_gap_css( $attributes, $device ); } )
+		);
+		$css_generator->add_class_styles(
 			'{{WRAPPER}}  .ablocks-icon-wrap',
 			Icon::get_wrapper_css( $attributes ),
 			Icon::get_wrapper_css( $attributes, 'Tablet' ),
-			Icon::get_wrapper_css( $attributes, 'Mobile' )
+			Icon::get_wrapper_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return Icon::get_wrapper_css( $attributes, $device ); } )
 		);
 				$css_generator->add_class_styles(
 					'{{WRAPPER}} .ablocks-icon-wrap:hover',
 					Icon::get_wrapper_hover_css( $attributes ),
 					Icon::get_wrapper_hover_css( $attributes, 'Tablet' ),
-					Icon::get_wrapper_hover_css( $attributes, 'Mobile' )
+					Icon::get_wrapper_hover_css( $attributes, 'Mobile' ),
+					$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return Icon::get_wrapper_hover_css( $attributes, $device ); } )
 				);
 
 		$css_generator->add_class_styles(
@@ -120,6 +131,7 @@ class Block extends BlockBaseAbstract {
 			$this->get_counter_bar_css( $attributes ),
 			$this->get_counter_bar_css( $attributes, 'Tablet' ),
 			$this->get_counter_bar_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_counter_bar_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}}.ablocks-block--counter--number:not(.ablocks-has-container),
@@ -127,6 +139,7 @@ class Block extends BlockBaseAbstract {
 			$this->get_number_wrapper_css( $attributes ),
 			$this->get_number_wrapper_css( $attributes, 'Tablet' ),
 			$this->get_number_wrapper_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_number_wrapper_css( $attributes, $device ); } )
 		);
 		// number text css
 		$css_generator->add_class_styles(
@@ -134,6 +147,7 @@ class Block extends BlockBaseAbstract {
 			$this->get_number_text_css( $attributes ),
 			$this->get_number_text_css( $attributes, 'Tablet' ),
 			$this->get_number_text_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_number_text_css( $attributes, $device ); } )
 		);
 		// heading text css
 		$css_generator->add_class_styles(
@@ -141,6 +155,7 @@ class Block extends BlockBaseAbstract {
 			$this->get_heading_text_css( $attributes ),
 			$this->get_heading_text_css( $attributes, 'Tablet' ),
 			$this->get_heading_text_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_heading_text_css( $attributes, $device ); } )
 		);
 		// counter bar css
 
@@ -154,7 +169,8 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}}.ablocks-block--counter--bar .ablocks-bar-counter__progress',
 			$this->get_counter_bar_progress_css( $attributes ),
 			$this->get_counter_bar_progress_css( $attributes, 'Tablet' ),
-			$this->get_counter_bar_progress_css( $attributes, 'Mobile' )
+			$this->get_counter_bar_progress_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_counter_bar_progress_css( $attributes, $device ); } )
 		);
 
 		// double for transform rotate issue in frontend
@@ -162,14 +178,16 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}}.ablocks-block--counter--circle:not(.ablocks-has-block-container)',
 			$this->get_counter_circle_css( $attributes ),
 			$this->get_counter_circle_css( $attributes, 'Tablet' ),
-			$this->get_counter_circle_css( $attributes, 'Mobile' )
+			$this->get_counter_circle_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_counter_circle_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-block-container',
 			$this->get_counter_circle_css( $attributes ),
 			$this->get_counter_circle_css( $attributes, 'Tablet' ),
-			$this->get_counter_circle_css( $attributes, 'Mobile' )
+			$this->get_counter_circle_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_counter_circle_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}}.ablocks-block--counter--circle .ablocks-circle-counter__background',
@@ -182,40 +200,53 @@ class Block extends BlockBaseAbstract {
 		);
 
 		$css_generator->add_class_styles(
+			'{{WRAPPER}} .ablocks-counter__icon',
+			$this->get_icon_gap_css( $attributes ),
+			$this->get_icon_gap_css( $attributes, 'Tablet' ),
+			$this->get_icon_gap_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_icon_gap_css( $attributes, $device ); } )
+		);
+		$css_generator->add_class_styles(
 			'{{WRAPPER}}  .ablocks-icon-wrap',
 			Icon::get_wrapper_css( $attributes ),
 			Icon::get_wrapper_css( $attributes, 'Tablet' ),
-			Icon::get_wrapper_css( $attributes, 'Mobile' )
+			Icon::get_wrapper_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return Icon::get_wrapper_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-icon-wrap:hover',
 			Icon::get_wrapper_hover_css( $attributes ),
 			Icon::get_wrapper_hover_css( $attributes, 'Tablet' ),
-			Icon::get_wrapper_hover_css( $attributes, 'Mobile' )
+			Icon::get_wrapper_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return Icon::get_wrapper_hover_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}}  .ablocks-icon-wrap img.ablocks-image-icon',
 			Icon::get_element_image_css( $attributes ),
 			Icon::get_element_image_css( $attributes, 'Tablet' ),
 			Icon::get_element_image_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return Icon::get_element_image_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}}  .ablocks-icon-wrap img.ablocks-image-icon:hover',
 			Icon::get_element_image_hover_css( $attributes ),
 			Icon::get_element_image_hover_css( $attributes, 'Tablet' ),
 			Icon::get_element_image_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return Icon::get_element_image_hover_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}}  .ablocks-icon-wrap svg.ablocks-svg-icon',
 			Icon::get_element_css( $attributes ),
 			Icon::get_element_css( $attributes, 'Tablet' ),
 			Icon::get_element_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return Icon::get_element_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}}  .ablocks-icon-wrap svg.ablocks-svg-icon:hover',
 			Icon::get_element_image_hover_css( $attributes ),
 			Icon::get_element_image_hover_css( $attributes, 'Tablet' ),
 			Icon::get_element_image_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return Icon::get_element_image_hover_css( $attributes, $device ); } )
 		);
 
 		return $css_generator->generate_css();
@@ -226,6 +257,32 @@ class Block extends BlockBaseAbstract {
 			return $this->build_css_v2( $attributes );
 		}
 		return $this->build_css_v1( $attributes );
+	}
+
+	/**
+	 * Icon Gap: margin on the side of the icon that faces the number/title.
+	 * Mirrors getIconGapCSS() in src/blocks/counter/styling.js.
+	 */
+	public function get_icon_gap_css( $attributes, $device = '' ) {
+		$map      = [
+			'top'           => 'margin-bottom',
+			'bottom'        => 'margin-top',
+			'leftOfNumber'  => 'margin-right',
+			'rightOfNumber' => 'margin-left',
+		];
+		$position = ! empty( $attributes['mediaPosition'] ) ? $attributes['mediaPosition'] : 'top';
+		if ( empty( $attributes['iconGap'] ) || ! isset( $map[ $position ] ) || ( isset( $attributes['layout'] ) && 'bar' === $attributes['layout'] ) ) {
+			return [];
+		}
+		return Range::get_css( [
+			'attributeValue'     => $attributes['iconGap'],
+			'attributeObjectKey' => 'value',
+			'isResponsive'       => true,
+			'hasUnit'            => true,
+			'unitDefaultValue'   => 'px',
+			'property'           => $map[ $position ],
+			'device'             => $device,
+		] );
 	}
 
 	public function get_counter_bar_css( $attributes, $device = '' ) {

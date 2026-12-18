@@ -63,7 +63,10 @@ const Settings = ( props ) => {
 										attributeName="text"
 										attributeValue={ text }
 										setAttributes={ setAttributes }
-										placeholder={ __( 'Enter your title' ) }
+										placeholder={ __(
+											'Enter your title',
+											'ablocks'
+										) }
 									/>
 
 									<Separator />
@@ -71,20 +74,41 @@ const Settings = ( props ) => {
 									<ABlocksSelectControl
 										label={ __( 'Path Type', 'ablocks' ) }
 										options={ [
-											{ label: 'Wave', value: 'wave' },
-											{ label: 'Arc', value: 'arc' },
 											{
-												label: 'Circle',
+												label: __( 'Wave', 'ablocks' ),
+												value: 'wave',
+											},
+											{
+												label: __( 'Arc', 'ablocks' ),
+												value: 'arc',
+											},
+											{
+												label: __(
+													'Circle',
+													'ablocks'
+												),
 												value: 'circle',
 											},
-											{ label: 'Line', value: 'line' },
-											{ label: 'Oval', value: 'oval' },
 											{
-												label: 'Spiral',
+												label: __( 'Line', 'ablocks' ),
+												value: 'line',
+											},
+											{
+												label: __( 'Oval', 'ablocks' ),
+												value: 'oval',
+											},
+											{
+												label: __(
+													'Spiral',
+													'ablocks'
+												),
 												value: 'spiral',
 											},
 											{
-												label: 'Custom',
+												label: __(
+													'Custom',
+													'ablocks'
+												),
 												value: 'custom',
 											},
 										] }

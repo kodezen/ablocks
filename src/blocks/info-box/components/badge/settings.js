@@ -83,15 +83,15 @@ const BadgeSettings = ( props ) => {
 								label={ __( 'Sizes', 'ablocks' ) }
 								options={ [
 									{
-										label: 'Extra small',
+										label: __( 'Extra small', 'ablocks' ),
 										value: 'xs',
 									},
-									{ label: 'Small', value: 'sm' },
+									{ label: __( 'Small', 'ablocks' ), value: 'sm' },
 									{
-										label: 'Medium',
+										label: __( 'Medium', 'ablocks' ),
 										value: 'md',
 									},
-									{ label: 'Large', value: 'lg' },
+									{ label: __( 'Large', 'ablocks' ), value: 'lg' },
 								] }
 								isResponsive={ false }
 								attributeValue={ badgeSize || 'sm' }
@@ -119,7 +119,7 @@ const BadgeSettings = ( props ) => {
 							/>
 							<Separator />
 							<ControlLabel
-								label="Color"
+								label={ __( 'Color', 'ablocks' ) }
 								isResponsive={ false }
 								isHeader={ true }
 							/>
@@ -189,7 +189,7 @@ const BadgeSettings = ( props ) => {
 
 							<Separator />
 							<ControlLabel
-								label="Border"
+								label={ __( 'Border', 'ablocks' ) }
 								isResponsive={ false }
 								isHeader={ true }
 							/>

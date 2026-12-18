@@ -28,17 +28,33 @@ import {
 	tabsWidthAttribute as tabsWidthAttributeValue,
 	contentWidthAttribute as contentWidthAttributeValue,
 } from './attributes';
-import {
-	regularIcons,
-	brandsIcons,
-	solidIcons,
-} from '@Controls/icon-upload/icons-svg-data';
 import { getResponsiveValue } from '@Utils/helper';
 
 import ABlocksSelectControl from '@Controls/select';
 import Separator from '@Components/separator';
 
 const propTypes = {};
+
+// Icon attributes the uploader writes that belong to the selected tab.
+const TAB_ICON_KEYS = [
+	'iconClass',
+	'iconSvgPath',
+	'iconSvgViewBox',
+	'iconImageUrl',
+	'iconImageID',
+	'iconImageSize',
+];
+
+// Copy of `list` with `value` at `index`, padding any gap with `fill` so a
+// tab's icon never lands in another tab's slot.
+const replaceAtIndex = ( list, index, value, fill ) => {
+	const next = Array.isArray( list ) ? [ ...list ] : [];
+	while ( next.length < index ) {
+		next.push( fill );
+	}
+	next[ index ] = value;
+	return next;
+};
 import {
 	menuPositionOptions,
 	menuAlignmentOptions,
@@ -77,76 +93,102 @@ export default function Settings( props ) {
 		activeColorOptions,
 		tabIcons,
 		tabIconsClasses,
+		tabIconImages,
 		clickedTabIndex,
 		enableHoverSwitch,
 	} = attributes;
 	const deviceType = GetDeviceType();
 
-	const iconUploaderChangeHandler = ( className, index ) => {
-		let iconsArray = [];
-		const parsedIconType = className.substring( 2, 3 );
-
-		switch ( parsedIconType ) {
-			case 'r':
-				iconsArray = regularIcons.icons;
-				break;
-
-			case 's':
-				iconsArray = solidIcons.icons;
-				break;
-
-			case 'b':
-				iconsArray = brandsIcons.icons;
-				break;
-		}
-
-		const iconKey = className.substring( 7 );
-		const iconData = iconsArray[ iconKey ];
-		const iconSvgViewBox = `0 0 ${ iconData[ 0 ] } ${ iconData[ 1 ] }`;
-		const iconSvgPath = iconData[ 4 ];
-
-		const iconsList = tabIcons || [];
-		const iconsClassNamesList = tabIconsClasses || [];
-
-		const newIconsList = [
-			...( iconsList.slice( 0, index ) || [] ),
-			{
-				path: iconSvgPath,
-				viewBox: iconSvgViewBox,
-			},
-			...( iconsList.slice( index + 1 ) || [] ),
-		];
-
-		const newIconsClassNamesList = [
-			...( iconsClassNamesList.slice( 0, index ) || [] ),
-			className,
-			...( iconsClassNamesList.slice( index + 1 ) || [] ),
-		];
-
-		setAttributes( {
-			tabIcons: newIconsList,
-			tabIconsClasses: newIconsClassNamesList,
-		} );
+	// The icon of each tab lives in per-tab arrays (tabIcons,
+	// tabIconsClasses, tabIconImages). The shared icon uploader reads and
+	// writes flat icon* attributes, so it is given the selected tab's icon
+	// as icon* values, and its writes are mapped back into that tab's slot.
+	// Other attributes (size, view, shape…) pass straight through.
+	const tabIconIndex = clickedTabIndex || 0;
+	const tabIconImage = tabIconImages?.[ tabIconIndex ] || {};
+	const tabIconAttributes = {
+		...attributes,
+		iconClass: tabIconsClasses?.[ tabIconIndex ] || '',
+		iconSvgPath: tabIcons?.[ tabIconIndex ]?.path || '',
+		iconSvgViewBox: tabIcons?.[ tabIconIndex ]?.viewBox || '',
+		iconImageUrl: tabIconImage.iconImageUrl || '',
+		iconImageID: tabIconImage.iconImageID || 0,
+		iconImageSize: tabIconImage.iconImageSize || '',
 	};
 
-	const deleteHandler = ( index ) => {
-		const iconsList = tabIcons || [];
-		const iconsClassNamesList = tabIconsClasses || [];
-
-		const newIconsList = [
-			...( iconsList.slice( 0, index ) || [] ),
-			{ path: '', viewBox: '' },
-			...( iconsList.slice( index + 1 ) || [] ),
-		];
-		const newIconsClassNamesList = [
-			...( iconsClassNamesList.slice( 0, index ) || [] ),
-			'',
-			...( iconsClassNamesList.slice( index + 1 ) || [] ),
-		];
-		setAttributes( {
-			tabIcons: newIconsList,
-			tabIconsClasses: newIconsClassNamesList,
+	const setTabIconAttributes = ( changes ) => {
+		const tabChanges = {};
+		const otherChanges = {};
+		Object.keys( changes ).forEach( ( key ) => {
+			if ( TAB_ICON_KEYS.includes( key ) ) {
+				tabChanges[ key ] = changes[ key ];
+			} else {
+				otherChanges[ key ] = changes[ key ];
+			}
 		} );
+
+		const has = ( key ) =>
+			Object.prototype.hasOwnProperty.call( tabChanges, key );
+		const updates = { ...otherChanges };
+
+		if ( has( 'iconSvgPath' ) || has( 'iconSvgViewBox' ) ) {
+			const current = tabIcons?.[ tabIconIndex ] || {};
+			updates.tabIcons = replaceAtIndex(
+				tabIcons,
+				tabIconIndex,
+				{
+					path: has( 'iconSvgPath' )
+						? tabChanges.iconSvgPath || ''
+						: current.path || '',
+					viewBox: has( 'iconSvgViewBox' )
+						? tabChanges.iconSvgViewBox || ''
+						: current.viewBox || '',
+				},
+				{ path: '', viewBox: '' }
+			);
+		}
+
+		if ( has( 'iconClass' ) ) {
+			// The uploader marks a removed icon 'Empty'; tabs store ''.
+			const className =
+				tabChanges.iconClass === 'Empty'
+					? ''
+					: tabChanges.iconClass || '';
+			updates.tabIconsClasses = replaceAtIndex(
+				tabIconsClasses,
+				tabIconIndex,
+				className,
+				''
+			);
+		}
+
+		if (
+			has( 'iconImageUrl' ) ||
+			has( 'iconImageID' ) ||
+			has( 'iconImageSize' )
+		) {
+			const merged = { ...tabIconImage };
+			[ 'iconImageUrl', 'iconImageID', 'iconImageSize' ].forEach(
+				( key ) => {
+					if ( has( key ) ) {
+						merged[ key ] = tabChanges[ key ];
+					}
+					if ( ! merged[ key ] ) {
+						delete merged[ key ];
+					}
+				}
+			);
+			updates.tabIconImages = replaceAtIndex(
+				tabIconImages,
+				tabIconIndex,
+				merged.iconImageUrl ? merged : {},
+				{}
+			);
+		}
+
+		if ( Object.keys( updates ).length ) {
+			setAttributes( updates );
+		}
 	};
 	const tabsMenuPositioningValue = getResponsiveValue(
 		attributes?.tabsMenuPositioning,
@@ -307,21 +349,27 @@ export default function Settings( props ) {
 									/>
 									<ABlocksToggleControl
 										isResponsive={ false }
-										label="Enable Hover Switch"
+										label={ __(
+											'Enable Hover Switch',
+											'ablocks'
+										) }
 										attributeValue={ enableHoverSwitch }
 										setAttributes={ setAttributes }
 										attributeName="enableHoverSwitch"
 									/>
 									<ABlocksToggleControl
 										isResponsive={ false }
-										label="Show Title"
+										label={ __( 'Show Title', 'ablocks' ) }
 										attributeValue={ attributes?.showTitle }
 										setAttributes={ setAttributes }
 										attributeName="showTitle"
 									/>
 									<ABlocksToggleControl
 										isResponsive={ false }
-										label="Show Sub Title"
+										label={ __(
+											'Show Sub Title',
+											'ablocks'
+										) }
 										attributeValue={
 											attributes?.showSubTitle
 										}
@@ -331,7 +379,10 @@ export default function Settings( props ) {
 									{ showSubTitle && (
 										<ABlocksToggleControl
 											isResponsive={ false }
-											label="Show Only Active Sub Title"
+											label={ __(
+												'Show Only Active Sub Title',
+												'ablocks'
+											) }
 											attributeValue={
 												attributes?.showActiveSubTitle
 											}
@@ -341,7 +392,7 @@ export default function Settings( props ) {
 									) }
 									<ABlocksToggleControl
 										isResponsive={ false }
-										label="Show Icon"
+										label={ __( 'Show Icon', 'ablocks' ) }
 										attributeValue={ showIcon }
 										setAttributes={ setAttributes }
 										attributeName="showIcon"
@@ -433,7 +484,7 @@ export default function Settings( props ) {
 										setAttributes={ setAttributes }
 									/>
 									<ControlLabel
-										label="Border"
+										label={ __( 'Border', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -599,7 +650,10 @@ export default function Settings( props ) {
 									) }
 
 									<ControlLabel
-										label="Each Tab Menu"
+										label={ __(
+											'Each Tab Menu',
+											'ablocks'
+										) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -648,7 +702,7 @@ export default function Settings( props ) {
 									/>
 									<Separator Margin="30px" />
 									<ControlLabel
-										label="Border"
+										label={ __( 'Border', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -677,6 +731,7 @@ export default function Settings( props ) {
 												'Active Background Color',
 												'ablocks'
 											) }
+											isGradient={ true }
 											attributeName="tabActiveBackgroundColor"
 											attributeValue={
 												tabActiveBackgroundColor
@@ -686,7 +741,7 @@ export default function Settings( props ) {
 									) }
 
 									<ControlLabel
-										label="Box shadow"
+										label={ __( 'Box shadow', 'ablocks' ) }
 										isHeader={ true }
 										isResponsive={ false }
 									/>
@@ -716,7 +771,7 @@ export default function Settings( props ) {
 								/>
 
 								<ControlLabel
-									label="Title Color"
+									label={ __( 'Title Color', 'ablocks' ) }
 									isResponsive={ false }
 									isHeader={ true }
 								/>
@@ -771,7 +826,7 @@ export default function Settings( props ) {
 								/>
 
 								<ControlLabel
-									label="Subtitle Color"
+									label={ __( 'Subtitle Color', 'ablocks' ) }
 									isResponsive={ false }
 									isHeader={ true }
 								/>
@@ -820,23 +875,12 @@ export default function Settings( props ) {
 									<>
 										<ABlocksIconUploader
 											label={ __( 'Icon', 'ablocks' ) }
-											attributes={ attributes }
-											setAttributes={ setAttributes }
-											onChangeHandler={ ( className ) =>
-												iconUploaderChangeHandler(
-													className,
-													clickedTabIndex
-												)
-											}
-											deleteHandler={ () =>
-												deleteHandler( clickedTabIndex )
-											}
-											getIconClass={ () =>
-												tabIconsClasses?.[
-													clickedTabIndex
-												]
+											attributes={ tabIconAttributes }
+											setAttributes={
+												setTabIconAttributes
 											}
 											legacySupport={ true }
+											imageSupport={ true }
 											legacyIconSizeSupport={ true }
 											viewSupport={ true }
 										/>
@@ -855,9 +899,50 @@ export default function Settings( props ) {
 								}
 								style={
 									<>
+										<ControlLabel
+											label={ __(
+												'Icon Color',
+												'ablocks'
+											) }
+											isResponsive={ false }
+											isHeader={ true }
+										/>
+										<NormalActiveTabs
+											normal={
+												<ABlocksColorControl
+													label={ __(
+														'Primary color',
+														'ablocks'
+													) }
+													attributeName="iconColor"
+													attributeValue={
+														attributes?.iconColor
+													}
+													setAttributes={
+														setAttributes
+													}
+												/>
+											}
+											active={
+												<ABlocksColorControl
+													label={ __(
+														'Primary color',
+														'ablocks'
+													) }
+													attributeName="iconActiveColor"
+													attributeValue={
+														attributes?.iconActiveColor
+													}
+													setAttributes={
+														setAttributes
+													}
+												/>
+											}
+										/>
 										<ABlocksIconStyleSettings
 											attributes={ attributes }
 											setAttributes={ setAttributes }
+											primaryColorSupport={ false }
 										/>
 										<ABlocksDimensions
 											label={ __( 'Margin', 'ablocks' ) }

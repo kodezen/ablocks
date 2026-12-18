@@ -59,7 +59,7 @@ export default function Settings( props ) {
 		  } ) )
 		: [];
 	prductOption.unshift( {
-		label: 'Select a Product',
+		label: __( 'Select a Product', 'ablocks' ),
 		value: 0,
 	} );
 	const deviceType = GetDeviceType();
@@ -98,8 +98,10 @@ export default function Settings( props ) {
 										setAttributes={ setAttributes }
 									/>
 									<i>
-										Enabled, the same selected product shows
-										in editor and frontend.
+										{ __(
+											'Enabled, the same selected product shows in editor and frontend.',
+											'ablocks'
+										) }
 									</i>
 									<Separator />
 
@@ -326,7 +328,7 @@ export default function Settings( props ) {
 									{ /* Box Shadow */ }
 									<Separator />
 									<ControlLabel
-										label="Box Shadow"
+										label={ __( 'Box Shadow', 'ablocks' ) }
 										isHeader={ true }
 										isResponsive={ false }
 									/>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { __ } from '@wordpress/i18n';
 import { onSelectImage } from './utils';
 import { caption } from '@wordpress/icons';
 import getDeviceType from '@Utils/get-device-type';
@@ -94,7 +95,7 @@ export default function Toolbar( props ) {
 						{ /* Caption control  */ }
 						<ToolbarButton
 							icon={ caption }
-							label="Add caption"
+							label={ __( 'Add caption', 'ablocks' ) }
 							isPressed={ imgCaption }
 							onClick={ handleAddCaption }
 						/>

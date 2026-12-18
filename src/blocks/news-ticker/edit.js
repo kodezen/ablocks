@@ -52,18 +52,25 @@ export default function Edit( props ) {
 			return '';
 		}
 
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block-news-ticker__label',
 			getLabelCSS( attributes ),
 			getLabelCSS( attributes, 'Tablet' ),
-			getLabelCSS( attributes, 'Mobile' )
+			getLabelCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getLabelCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block-news-ticker__label:hover',
 			getLabelHoverCSS( attributes ),
 			getLabelHoverCSS( attributes, 'Tablet' ),
-			getLabelHoverCSS( attributes, 'Mobile' )
+			getLabelHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getLabelHoverCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
@@ -79,7 +86,8 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .ablocks-block-news-ticker',
 			getTickerContentCSS( attributes ),
 			getTickerContentCSS( attributes, 'Tablet' ),
-			getTickerContentCSS( attributes, 'Mobile' )
+			getTickerContentCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getTickerContentCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block-news-ticker--icons',
@@ -101,7 +109,8 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .ablocks-block-news-ticker__list',
 			getTickerListStylesCSS( attributes ),
 			getTickerListStylesCSS( attributes, 'Tablet' ),
-			getTickerListStylesCSS( attributes, 'Mobile' )
+			getTickerListStylesCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getTickerListStylesCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(

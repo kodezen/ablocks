@@ -1,6 +1,7 @@
 import ABHeadingRotateSlideDown from './heading-animation/rotate-slide-down';
 import ABHeadingRotateSwirl from './heading-animation/rotate-swirl';
 import ABHeadingRotateTyping from './heading-animation/rotate-typing';
+import initOnce from '@Utils/init-once';
 
 function initialHeadingAnimation() {
 	// const headingBlock = document.querySelectorAll( '.ablocks-block--heading' );
@@ -8,7 +9,7 @@ function initialHeadingAnimation() {
 	const hasAnyClass = ( el, classList ) =>
 		classList.some( ( cls ) => el.classList.contains( cls ) );
 
-	animatedText.forEach( ( element ) => {
+	initOnce( animatedText, ( element ) => {
 		const attributes = element.closest( '.ablocks-block--heading' ).dataset;
 
 		if (
@@ -29,7 +30,7 @@ function initialHeadingAnimation() {
 		if ( hasAnyClass( element, [ 'ablocks-rotate-swirl' ] ) ) {
 			new ABHeadingRotateSwirl( element, attributes );
 		}
-	} );
+	}, 'ablocksHeadingAnimInit' );
 }
 
 document.addEventListener( 'DOMContentLoaded', () => {

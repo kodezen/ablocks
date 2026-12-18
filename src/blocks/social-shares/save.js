@@ -4,6 +4,7 @@ import metadata from './block.json';
 import './style.css';
 import { socialShareIcon } from './helper.js';
 import { getCSS as getTextColorCSS } from '@Controls/color/helper';
+import { __ } from '@wordpress/i18n';
 const propTypes = {};
 export default function Save( props ) {
 	const { attributes } = props;
@@ -24,8 +25,8 @@ export default function Save( props ) {
 			>
 				{ shareBar && (
 					<button
-						aria-label="Share on social media"
-						title="Share on social media"
+						aria-label={ __( 'Share on social media', 'ablocks' ) }
+						title={ __( 'Share on social media', 'ablocks' ) }
 						className="ablocks-social-share"
 					>
 						{ socialShareIcon }

@@ -90,7 +90,7 @@ export default function Settings( props ) {
 						setAttributes={ setAttributes }
 					/>
 					<ControlLabel
-						label="Border"
+						label={ __( 'Border', 'ablocks' ) }
 						isResponsive={ false }
 						isHeader={ true }
 					/>

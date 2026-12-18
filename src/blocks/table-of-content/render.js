@@ -4,7 +4,6 @@ import metadata from './block.json';
 import { useEffect, useState } from '@wordpress/element';
 import { useSelect } from '@wordpress/data';
 import RenderIcon from '@Controls/icon-upload/render-icon';
-import { useBlockProps } from '@wordpress/block-editor';
 import { __ } from '@wordpress/i18n';
 import { renderHeadings, extractHeadings } from './helper';
 import AblocksRichText from '@Components/rich-text';
@@ -13,6 +12,7 @@ const propTypes = {};
 
 export default function Render( props ) {
 	const [ headings, setHeadings ] = useState( [] );
+	const [ isSeeMoreExpanded, setIsSeeMoreExpanded ] = useState( false );
 
 	const { attributes, setAttributes } = props;
 	const {
@@ -23,7 +23,14 @@ export default function Render( props ) {
 		closeIconClass,
 		collapSible,
 		isCollapsed,
+		seeMore,
+		seeMoreVisibleItems,
 	} = attributes;
+
+	const visibleItems = seeMore
+		? Math.max( 1, parseInt( seeMoreVisibleItems, 10 ) || 5 )
+		: 0;
+	const hasSeeMore = visibleItems > 0 && headings.length > visibleItems;
 
 	const content = useSelect( ( select ) => {
 		return select( 'core/editor' ).getEditedPostContent();
@@ -37,7 +44,6 @@ export default function Render( props ) {
 	const toggleCollapse = () => {
 		setAttributes( { isCollapsed: ! isCollapsed } );
 	};
-	const blockProps = useBlockProps();
 	return (
 		<React.Fragment>
 			<RenderContainer
@@ -54,8 +60,7 @@ export default function Render( props ) {
 				{ hideTitle && (
 					<div className="ablocks-toc__header">
 						<AblocksRichText
-							{ ...blockProps }
-							aria-label={ __( 'Add title' ) }
+							aria-label={ __( 'Add title', 'ablocks' ) }
 							className="ablocks-toc__header-title"
 							value={ tocTableTitle }
 							placeholder={ attributes.tocTableTitle }
@@ -93,9 +98,27 @@ export default function Render( props ) {
 				) }
 
 				{ isCollapsed && (
-					<div className="ablocks-toc-body">
+					<div
+						className={ `ablocks-toc-body${
+							hasSeeMore ? ' ablocks-toc-body--see-more' : ''
+						}${ isSeeMoreExpanded ? ' is-expanded' : '' }` }
+					>
 						{ ' ' }
-						{ renderHeadings( headings ) }{ ' ' }
+						{ renderHeadings( headings, visibleItems ) }{ ' ' }
+						{ hasSeeMore && (
+							<button
+								type="button"
+								className="ablocks-toc__see-more"
+								aria-expanded={ isSeeMoreExpanded }
+								onClick={ () =>
+									setIsSeeMoreExpanded( ! isSeeMoreExpanded )
+								}
+							>
+								{ isSeeMoreExpanded
+									? __( 'See Less', 'ablocks' )
+									: __( 'See More', 'ablocks' ) }
+							</button>
+						) }
 					</div>
 				) }
 			</RenderContainer>

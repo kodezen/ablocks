@@ -1,0 +1,28 @@
+// .ecm-shortcode--bookmark__bookmarked-text,
+// .ecm-shortcode--bookmark__bookmark-text {
+//     display: none;
+// }
+
+.ecm-shortcode--bookmark>.content-manager-btn {
+    align-items: center;
+    background: #fff;
+    border: 0;
+    border-radius: 4px;
+    box-sizing: border-box;
+    color: #444;
+    cursor: pointer;
+    display: flex;
+    font-size: 14px;
+    font-weight: 500;
+    height: auto;
+    justify-content: center;
+    line-height: 20px;
+    margin: 0;
+    overflow: hidden !important;
+    padding: 15px;
+    position: relative;
+    text-align: center;
+    text-decoration: none;
+    transition: all .3 ease;
+    white-space: nowrap;
+}

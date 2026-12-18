@@ -72,17 +72,17 @@ export default function Settings( props ) {
 								isInline={ false }
 								options={ [
 									{
-										label: 'left',
+										label: __( 'left', 'ablocks' ),
 										value: 'left',
 										icon: 'left',
 									},
 									{
-										label: 'center',
+										label: __( 'center', 'ablocks' ),
 										value: 'center',
 										icon: 'center',
 									},
 									{
-										label: 'right',
+										label: __( 'right', 'ablocks' ),
 										value: 'right',
 										icon: 'right',
 									},
@@ -92,11 +92,11 @@ export default function Settings( props ) {
 								label={ __( 'Direction', 'ablocks' ) }
 								options={ [
 									{
-										label: 'Horizontal',
+										label: __( 'Horizontal', 'ablocks' ),
 										value: 'row',
 									},
 									{
-										label: 'Vertical',
+										label: __( 'Vertical', 'ablocks' ),
 										value: 'column',
 									},
 								] }
@@ -167,11 +167,17 @@ export default function Settings( props ) {
 										attributeValue={ labelColorState }
 										options={ [
 											{
-												label: 'Normal',
+												label: __(
+													'Normal',
+													'ablocks'
+												),
 												value: 'normal',
 											},
 											{
-												label: 'Active',
+												label: __(
+													'Active',
+													'ablocks'
+												),
 												value: 'active',
 											},
 										] }
@@ -260,11 +266,17 @@ export default function Settings( props ) {
 										attributeValue={ toggleColorState }
 										options={ [
 											{
-												label: 'Normal',
+												label: __(
+													'Normal',
+													'ablocks'
+												),
 												value: 'normal',
 											},
 											{
-												label: 'Active',
+												label: __(
+													'Active',
+													'ablocks'
+												),
 												value: 'active',
 											},
 										] }
@@ -338,7 +350,7 @@ export default function Settings( props ) {
 							setAttributes={ setAttributes }
 						/>
 						<ControlLabel
-							label="Border"
+							label={ __( 'Border', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>

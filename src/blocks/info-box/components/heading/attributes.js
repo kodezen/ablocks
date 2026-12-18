@@ -2,13 +2,14 @@ import { getAttribute as typographyAttributes } from '@Controls/typography/helpe
 import { getAttribute as textShadowAttributes } from '@Controls/textShadow/helper';
 import { getAttribute as textStrokeAttributes } from '@Controls/textStroke/helper';
 import { getAttribute as getDimensionsAttributes } from '@Controls/dimensions/helper';
+import { __ } from '@wordpress/i18n';
 
 const headingAttributes = {
 	heading: {
 		type: 'string',
 		source: 'html',
 		selector: '.ablocks-info-box-heading',
-		default: 'Your Info Box Title',
+		default: __( 'Your Info Box Title', 'ablocks' ),
 	},
 	headingTag: {
 		type: 'string',

@@ -16,8 +16,6 @@ import {
 	getListActiveHoverCSS,
 } from './styling';
 
-import './editor.scss';
-
 export default function Edit( props ) {
 	const { isSelected, attributes, setAttributes, clientId } = props;
 	const { block_id } = attributes;
@@ -45,25 +43,33 @@ export default function Edit( props ) {
 			return '';
 		}
 
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-single-course__content-item--benefits .benefits-title`,
 			getHeadingCSS( attributes, '' ),
 			getHeadingCSS( attributes, 'Tablet' ),
-			getHeadingCSS( attributes, 'Mobile' )
+			getHeadingCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getHeadingCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-single-course__content-item--benefits .benefits-title:hover`,
 			getHeadingHoverCSS( attributes, '' ),
 			getHeadingHoverCSS( attributes, 'Tablet' ),
-			getHeadingHoverCSS( attributes, 'Mobile' )
+			getHeadingHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getHeadingHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-single-course__content-item--benefits .benefits-content ul li span,
 			{{WRAPPER}} .academy-tabs-content .academy-lists li span`,
 			getListCSS( attributes, '' ),
 			getListCSS( attributes, 'Tablet' ),
-			getListCSS( attributes, 'Mobile' )
+			getListCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getListCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
@@ -71,33 +77,38 @@ export default function Edit( props ) {
 			{{WRAPPER}} .academy-tabs-content .academy-lists li span:hover`,
 			getListHoverCSS( attributes, '' ),
 			getListHoverCSS( attributes, 'Tablet' ),
-			getListHoverCSS( attributes, 'Mobile' )
+			getListHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getListHoverCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-single-course__content-item--additional-info .academy-tabs-nav li a`,
 			getTabCSS( attributes, '' ),
 			getTabCSS( attributes, 'Tablet' ),
-			getTabCSS( attributes, 'Mobile' )
+			getTabCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getTabCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-single-course__content-item--additional-info .academy-tabs-nav li a:hover`,
 			getTabHoverCSS( attributes, '' ),
 			getTabHoverCSS( attributes, 'Tablet' ),
-			getTabHoverCSS( attributes, 'Mobile' )
+			getTabHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getTabHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-tabs-nav li.active`,
 			getListActiveCSS( attributes, '' ),
 			getListActiveCSS( attributes, 'Tablet' ),
-			getListActiveCSS( attributes, 'Mobile' )
+			getListActiveCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getListActiveCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-tabs-nav li.active:hover`,
 			getListActiveHoverCSS( attributes, '' ),
 			getListActiveHoverCSS( attributes, 'Tablet' ),
-			getListActiveHoverCSS( attributes, 'Mobile' )
+			getListActiveHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getListActiveHoverCSS( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

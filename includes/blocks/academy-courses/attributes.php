@@ -31,6 +31,18 @@ $attributes = [
 		'default' => true,
 
 	),
+	'course_layout' => array(
+		'type' => 'string',
+		'default' => 'grid',
+	),
+	'show_layout_switcher' => array(
+		'type' => 'boolean',
+		'default' => false,
+	),
+	'result_count' => array(
+		'type' => 'string',
+		'default' => 'none',
+	),
 	'difficulty_levels' => array(
 		'type' => 'array',
 		'default' => array(),

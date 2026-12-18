@@ -43,12 +43,12 @@ const ParagraphSettings = ( props ) => {
 							attributeName="des"
 							attributeValue={ des }
 							setAttributes={ setAttributes }
-							placeholder={ __( 'Enter your title' ) }
+							placeholder={ __( 'Enter your title', 'ablocks' ) }
 						/>
 						<Separator />
 						<ABlocksToggleControl
 							isResponsive={ false }
-							label="Drop caps"
+							label={ __( 'Drop caps', 'ablocks' ) }
 							attributeValue={ attributes.desDropCaps }
 							setAttributes={ setAttributes }
 							attributeName="desDropCaps"

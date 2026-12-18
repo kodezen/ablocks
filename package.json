@@ -1,6 +1,6 @@
 {
 	"name": "academy-blocks",
-	"version": "1.0.0",
+	"version": "2.21.1",
 	"description": "academy lms blocks",
 	"author": "aBlocks",
 	"license": "GPL-2.0-or-later",
@@ -30,7 +30,17 @@
 		"lint:js": "wp-scripts lint-js",
 		"packages-update": "wp-scripts packages-update",
 		"plugin-zip": "wp-scripts plugin-zip",
-		"start": "wp-scripts start"
+		"start": "wp-scripts start",
+		"test:atomic-parity": "bash tests/atomic-parity/run.sh",
+		"test:atomic-css": "bash tests/atomic-css/run.sh",
+		"test:atomic": "npm run test:atomic-css && npm run test:atomic-parity",
+		"test:consent": "bash tests/consent/run.sh",
+		"test:custom-icons": "bash tests/custom-icons/run.sh",
+		"test:custom-breakpoint-hide": "bash tests/custom-breakpoint-hide/run.sh",
+		"test:markdown-paste": "wp-scripts test-unit-js tests/markdown-paste",
+		"dist": "node build-tools/build.mjs",
+		"dist:zip": "node build-tools/build.mjs --only=zip",
+		"dist:dev": "node build-tools/build.mjs --dev"
 	},
 	"devDependencies": {
 		"@typescript-eslint/eslint-plugin": "^8.41.0",
@@ -38,7 +48,9 @@
 		"@wordpress/prettier-config": "^4.29.0",
 		"@wordpress/scripts": "^30.22.0",
 		"@wordpress/stylelint-config": "^23.21.0",
+		"archiver": "^8.0.0",
 		"eslint-config-prettier": "^10.1.8",
+		"ignore": "^7.0.6",
 		"webpack-cli": "^6.0.1"
 	},
 	"dependencies": {

@@ -103,7 +103,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -131,7 +131,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Product SubTitle"
+							label={ __( 'Product SubTitle', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -145,7 +145,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -173,7 +173,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Product Price"
+							label={ __( 'Product Price', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -187,7 +187,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>

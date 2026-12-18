@@ -58,17 +58,26 @@ export default function Settings( props ) {
 										isResponsive={ false }
 										options={ [
 											{
-												label: 'left',
+												label: __(
+													'left',
+													'ablocks'
+												),
 												value: 'left',
 												icon: 'arrow-left',
 											},
 											{
-												label: 'center',
+												label: __(
+													'center',
+													'ablocks'
+												),
 												value: 'center',
 												icon: 'wrap',
 											},
 											{
-												label: 'right',
+												label: __(
+													'right',
+													'ablocks'
+												),
 												value: 'right',
 												icon: 'arrow-right',
 											},
@@ -94,7 +103,7 @@ export default function Settings( props ) {
 							style={
 								<>
 									<ControlLabel
-										label="Cell color"
+										label={ __( 'Cell color', 'ablocks' ) }
 										isResponsive={ false }
 									/>
 									<NormalHoverTabs

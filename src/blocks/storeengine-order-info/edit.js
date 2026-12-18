@@ -32,25 +32,33 @@ export default function Edit( props ) {
 			return '';
 		}
 
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .storeengine-thankyou-order-info-shortcode .storeengine-thankyou-order-info-success__content h4',
 			getStatusTitleCSS( attributes ),
 			getStatusTitleCSS( attributes, 'Tablet' ),
-			getStatusTitleCSS( attributes, 'Mobile' )
+			getStatusTitleCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getStatusTitleCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-thankyou-order-info-shortcode .storeengine-thankyou-order-info-success__content p span,
 			 {{WRAPPER}} .storeengine-thankyou-order-info-shortcode .storeengine-thankyou-order-info-success__content p time`,
 			getDetilsTitleCSS( attributes ),
 			getDetilsTitleCSS( attributes, 'Tablet' ),
-			getDetilsTitleCSS( attributes, 'Mobile' )
+			getDetilsTitleCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getDetilsTitleCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-thankyou-order-info-shortcode .storeengine-thankyou-order-info-success .storeengine-thankyou-order-info-success__email p span,
 			{{WRAPPER}} .storeengine-thankyou-order-info-shortcode .storeengine-thankyou-order-info-success .storeengine-thankyou-order-info-success__email p a`,
 			getEmailCSS( attributes, '' ),
 			getEmailCSS( attributes, 'Tablet' ),
-			getEmailCSS( attributes, 'Mobile' )
+			getEmailCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getEmailCSS( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

@@ -8,6 +8,7 @@ import ABlocksColorControl from '@Controls/color';
 import NormalHoverTabs from '@Components/normal-hover-tabs';
 import ControlLabel from '@Components/control-label';
 import Separator from '@Components/separator';
+import ABlocksDimensions from '@Controls/dimensions';
 
 const propTypes = {};
 
@@ -21,6 +22,7 @@ export default function Settings( props ) {
 		countBg,
 		countBgH,
 		countTypography,
+		padding,
 	} = attributes;
 
 	return (
@@ -31,11 +33,23 @@ export default function Settings( props ) {
 					setAttributes={ setAttributes }
 				>
 					<ABlocksPanelBody
-						title={ __( 'Mini Cart Style' ) }
+						title={ __( 'Mini Cart Style', 'ablocks' ) }
 						isOpen={ true }
 					>
 						<ControlLabel
-							label="Icon Color"
+							label={ __( 'Padding', 'ablocks' ) }
+							isHeader={ true }
+							isResponsive={ false }
+						/>
+						<ABlocksDimensions
+							label={ __( 'Padding', 'ablocks' ) }
+							isResponsive={ true }
+							attributeName="padding"
+							attributeValue={ padding }
+							setAttributes={ setAttributes }
+						/>
+						<ControlLabel
+							label={ __( 'Icon Color', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -67,7 +81,7 @@ export default function Settings( props ) {
 
 						<Separator />
 						<ControlLabel
-							label="Count Typography"
+							label={ __( 'Count Typography', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -82,7 +96,7 @@ export default function Settings( props ) {
 						<Separator />
 
 						<ControlLabel
-							label="Count Color"
+							label={ __( 'Count Color', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>

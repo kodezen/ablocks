@@ -6,6 +6,7 @@ import { PanelBody } from '@wordpress/components';
 import { HTMLTagLists } from '@Controls/select/helper';
 import ABlocksSelectControl from '@Controls/select';
 import ABlocksIconUploader from '@Controls/icon-upload';
+import ABlocksIconStyleSettings from '@Controls/icon-upload/settings';
 import ContentStyleTabs from '@Components/content-style-tabs';
 import ABlocksRangeControl from '@Controls/range';
 import ControlLabel from '@Components/control-label';
@@ -27,6 +28,34 @@ import {
 	iconSpace as iconSpaceDefaultAttributeValue,
 } from './attributes';
 const propTypes = {};
+
+// The icons the current Icon Position shows.
+const getVisibleIcons = ( iconPosition ) => [
+	...( iconPosition === 'left' || iconPosition === 'both'
+		? [
+				{
+					prefix: 'leftActiveIcon',
+					label: __( 'Left Active Icon', 'ablocks' ),
+				},
+				{
+					prefix: 'leftCloseIcon',
+					label: __( 'Left Close Icon', 'ablocks' ),
+				},
+		  ]
+		: [] ),
+	...( iconPosition === 'right' || iconPosition === 'both'
+		? [
+				{
+					prefix: 'rightActiveIcon',
+					label: __( 'Right Active Icon', 'ablocks' ),
+				},
+				{
+					prefix: 'rightCloseIcon',
+					label: __( 'Right Close Icon', 'ablocks' ),
+				},
+		  ]
+		: [] ),
+];
 
 export default function Settings( props ) {
 	const { attributes, setAttributes } = props;
@@ -72,10 +101,17 @@ export default function Settings( props ) {
 								<>
 									<ABlocksToggleControl
 										isResponsive={ false }
-										label="Allow multiple open at a time"
+										label={ __( 'Allow multiple open at a time', 'ablocks' ) }
 										attributeValue={ allowMultiple }
 										setAttributes={ setAttributes }
 										attributeName="allowMultiple"
+									/>
+									<ABlocksToggleControl
+										isResponsive={ false }
+										label={ __( 'Enable FAQ Schema (SEO)', 'ablocks' ) }
+										attributeValue={ attributes?.enableFaqSchema }
+										setAttributes={ setAttributes }
+										attributeName="enableFaqSchema"
 									/>
 									<ABlocksNumberControl
 										label={ __(
@@ -114,7 +150,7 @@ export default function Settings( props ) {
 										}
 									/>
 									<ControlLabel
-										label="Border"
+										label={ __( 'Border', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -172,7 +208,7 @@ export default function Settings( props ) {
 										isResponsive={ true }
 									/>
 									<ControlLabel
-										label="Color"
+										label={ __( 'Color', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -268,7 +304,7 @@ export default function Settings( props ) {
 									/>
 									<Separator margin="30px" />
 									<ControlLabel
-										label="Border"
+										label={ __( 'Border', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -290,7 +326,7 @@ export default function Settings( props ) {
 					>
 						<ABlocksToggleControl
 							isResponsive={ false }
-							label="Show Icon"
+							label={ __( 'Show Icon', 'ablocks' ) }
 							attributeValue={ showIcon }
 							setAttributes={ setAttributes }
 							attributeName="showIcon"
@@ -307,15 +343,15 @@ export default function Settings( props ) {
 											isResponsive={ false }
 											options={ [
 												{
-													label: 'Left',
+													label: __( 'Left', 'ablocks' ),
 													value: 'left',
 												},
 												{
-													label: 'Right',
+													label: __( 'Right', 'ablocks' ),
 													value: 'right',
 												},
 												{
-													label: 'Both Of Side',
+													label: __( 'Both Of Side', 'ablocks' ),
 													value: 'both',
 												},
 											] }
@@ -378,6 +414,7 @@ export default function Settings( props ) {
 														setAttributes
 													}
 													legacySupport={ true }
+													viewSupport={ true }
 												/>
 												<ABlocksIconUploader
 													label={ __(
@@ -390,6 +427,7 @@ export default function Settings( props ) {
 														setAttributes
 													}
 													legacySupport={ true }
+													viewSupport={ true }
 												/>
 											</>
 										) }
@@ -407,6 +445,7 @@ export default function Settings( props ) {
 														setAttributes
 													}
 													legacySupport={ true }
+													viewSupport={ true }
 												/>
 												<ABlocksIconUploader
 													label={ __(
@@ -419,6 +458,7 @@ export default function Settings( props ) {
 														setAttributes
 													}
 													legacySupport={ true }
+													viewSupport={ true }
 												/>
 											</>
 										) }
@@ -427,7 +467,7 @@ export default function Settings( props ) {
 								style={
 									<>
 										<ControlLabel
-											label="Color"
+											label={ __( 'All Icons', 'ablocks' ) }
 											isResponsive={ false }
 											isHeader={ true }
 										/>
@@ -477,6 +517,26 @@ export default function Settings( props ) {
 											attributeValue={ iconActiveColor }
 											setAttributes={ setAttributes }
 										/>
+										{ getVisibleIcons(
+											iconPosition || 'right'
+										).map( ( { prefix, label } ) => (
+											<React.Fragment key={ prefix }>
+												<Separator margin="30px" />
+												<ControlLabel
+													label={ label }
+													isResponsive={ false }
+													isHeader={ true }
+												/>
+												<ABlocksIconStyleSettings
+													attributePrefix={ prefix }
+													attributes={ attributes }
+													setAttributes={
+														setAttributes
+													}
+													isHoverColor={ true }
+												/>
+											</React.Fragment>
+										) ) }
 									</>
 								}
 							/>

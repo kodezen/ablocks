@@ -25,7 +25,7 @@ export default function FormSetting( props ) {
 		{
 			name: 'from_confirmation',
 			icon: 'ablocks-icon',
-			title: __( 'General', 'ablocks' ),
+			title: __( 'Form Confirmation', 'ablocks' ),
 		},
 		{
 			name: 'from_email_notifications',
@@ -45,8 +45,11 @@ export default function FormSetting( props ) {
 			{
 				name: 'from_confirmation',
 				icon: 'ablocks-icon',
-				title: __( 'From Confirmation', 'ablocks' ),
+				title: __( 'Form Confirmation', 'ablocks' ),
 			},
+		];
+
+		const tailTabs = [
 			{
 				name: 'from_email_notifications',
 				icon: 'ablocks-icon',
@@ -103,21 +106,27 @@ export default function FormSetting( props ) {
 						return {
 							name: 'from_confirmation',
 							icon: 'ablocks-icon',
-							title: __( 'From Confirmation', 'ablocks' ),
+							title: __( 'Form Confirmation', 'ablocks' ),
 						};
 					case 'from_email_notifications':
 						return {
 							name: 'from_email_notifications',
 							icon: 'ablocks-icon',
-							title: __( 'From Confirmation', 'ablocks' ),
+							title: __( 'Email Notifications', 'ablocks' ),
 						};
 					default:
 						return null;
 				}
 			} )
-			.filter( Boolean );
+			.filter(
+				( tab ) =>
+					tab &&
+					! [ ...baseTabs, ...tailTabs ].some(
+						( fixedTab ) => fixedTab.name === tab.name
+					)
+			);
 
-		setTabs( [ ...baseTabs, ...dynamicTabs ] );
+		setTabs( [ ...baseTabs, ...dynamicTabs, ...tailTabs ] );
 	}, [ attributes.formActions ] );
 
 	const renderContent = ( path ) => {
@@ -146,6 +155,13 @@ export default function FormSetting( props ) {
 				return null;
 		}
 	};
+
+		const isPanelContent = [
+			'from_confirmation',
+			'submssion',
+			'from_email_notifications',
+			'mailchimp',
+		].includes( activePath );
 
 	return (
 		<React.Fragment>
@@ -189,7 +205,13 @@ export default function FormSetting( props ) {
 								} ) }
 							</div>
 
-							<div className="ablocks-form-builder-action-setting__settings-content">
+							<div
+								className={ `ablocks-form-builder-action-setting__settings-content ${
+									isPanelContent
+										? 'ablocks-form-builder-action-setting__settings-content--panel'
+										: ''
+								}` }
+							>
 								{ renderContent( activePath ) }
 							</div>
 						</div>

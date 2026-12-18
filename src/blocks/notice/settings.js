@@ -63,7 +63,7 @@ export default function Settings( props ) {
 										attributeName="heading"
 										attributeValue={ heading }
 										setAttributes={ setAttributes }
-										placeholder={ __( 'Enter your title' ) }
+										placeholder={ __( 'Enter your title', 'ablocks' ) }
 									/>
 									<Separator />
 									<ABlocksSelectControl
@@ -89,11 +89,11 @@ export default function Settings( props ) {
 										) }
 										options={ [
 											{
-												label: 'One Time',
+												label: __( 'One Time', 'ablocks' ),
 												value: 'oneTime',
 											},
 											{
-												label: 'permanent',
+												label: __( 'permanent', 'ablocks' ),
 												value: 'permanent',
 											},
 										] }
@@ -102,12 +102,17 @@ export default function Settings( props ) {
 										attributeName="noticeClose"
 										setAttributes={ setAttributes }
 									/>
-									<ABlocksControlNote note='Choose "Permanent" to hide the notice permanently after dismissing. Choose "One Time" to hide it only for the current session.' />
+									<ABlocksControlNote
+										note={ __(
+											'Choose "Permanent" to hide the notice permanently after dismissing. Choose "One Time" to hide it only for the current session.',
+											'ablocks'
+										) }
+									/>
 
 									<Separator />
 									<ABlocksToggleControl
 										isResponsive={ false }
-										label="Is Dismissible"
+										label={ __( 'Is Dismissible', 'ablocks' ) }
 										attributeValue={ isDismissible }
 										setAttributes={ setAttributes }
 										attributeName="isDismissible"

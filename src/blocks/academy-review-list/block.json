@@ -3,7 +3,7 @@
     "apiVersion": 3,
     "name": "ablocks/academy-review-list",
     "version": "0.1.0",
-    "title": "Academy Review List",
+    "title": "Review List",
     "category": "academy",
     "description": "Showcase student reviews and testimonials in a styled list.",
     "keywords": [
@@ -755,6 +755,10 @@
         "_hide_on_mobile": {
             "type": "boolean",
             "default": false
+        },
+        "_hide_on_custom": {
+            "type": "object",
+            "default": []
         },
         "_custom_css": {
             "type": "string",

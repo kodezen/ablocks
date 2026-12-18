@@ -1,12 +1,14 @@
 import ABlocksPlayer from './player';
+import initOnce from '@Utils/init-once';
 
 function initializePlayer() {
-	const accordionElements = document.querySelectorAll(
-		'.ablocks-block--player'
+	initOnce(
+		document.querySelectorAll( '.ablocks-block--player' ),
+		( element ) => {
+			new ABlocksPlayer( element, false );
+		},
+		'ablocksPlayerInit'
 	);
-	accordionElements.forEach( ( element ) => {
-		new ABlocksPlayer( element, false );
-	} );
 }
 document.addEventListener( 'DOMContentLoaded', () => {
 	initializePlayer();

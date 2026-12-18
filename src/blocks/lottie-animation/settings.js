@@ -21,7 +21,6 @@ import {
 	showanimationOptions,
 } from './helper';
 import ABlocksButtonGroupControl from '@Components/button-group';
-import lottie from 'lottie-web';
 import './styles.scss';
 const propTypes = {};
 const defaultProps = {};
@@ -34,15 +33,30 @@ export default function Settings( props ) {
 	const containerRef = useRef( null );
 
 	useEffect( () => {
-		const animation = lottie.loadAnimation( {
-			container: containerRef.current,
-			renderer: 'svg',
-			loop: true,
-			autoplay: true,
-			path: uploaded_json?.url,
-		} );
+		let animation;
+		let active = true;
+		// Load lottie-web on demand so it stays out of the main editor bundle.
+		import( /* webpackChunkName: "ablocks-lottie" */ 'lottie-web' ).then(
+			( { default: lottie } ) => {
+				if ( ! active || ! containerRef.current ) {
+					return;
+				}
+				animation = lottie.loadAnimation( {
+					container: containerRef.current,
+					renderer: 'svg',
+					loop: true,
+					autoplay: true,
+					path: uploaded_json?.url,
+				} );
+			}
+		);
 
-		return () => animation.destroy();
+		return () => {
+			active = false;
+			if ( animation ) {
+				animation.destroy();
+			}
+		};
 	}, [ uploaded_json, containerRef.current ] );
 
 	const recheck = () => {
@@ -80,7 +94,10 @@ export default function Settings( props ) {
 								attributeName="custom_url"
 								attributeValue={ custom_url }
 								setAttributes={ setAttributes }
-								placeholder={ 'Enter Lottie JSON URL' }
+								placeholder={ __(
+									'Enter Lottie JSON URL',
+									'ablocks'
+								) }
 								isInline={ false }
 							/>
 						) }
@@ -222,7 +239,12 @@ export default function Settings( props ) {
 						/>
 						{ ! attributes?.loop && (
 							<span className="ablocks-reverse-msg">
-								<p>Reverse works when loop animation is true</p>
+								<p>
+									{ __(
+										'Reverse works when loop animation is true',
+										'ablocks'
+									) }
+								</p>
 							</span>
 						) }
 						<ABlocksToggleControl

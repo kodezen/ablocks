@@ -25,7 +25,8 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .storeengine-products__filter .storeengine__header-ordering select',
 			getProductfilterSelectCSS( attributes ),
 			getProductfilterSelectCSS( attributes, 'Tablet' ),
-			getProductfilterSelectCSS( attributes, 'Mobile' )
+			getProductfilterSelectCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getProductfilterSelectCSS( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

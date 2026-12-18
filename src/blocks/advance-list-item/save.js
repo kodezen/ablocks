@@ -4,6 +4,7 @@ import { RichText } from '@wordpress/block-editor';
 import RenderIcon from '@Controls/icon-upload/render-icon';
 import classNames from 'classnames';
 import metadata from './block.json';
+import { getAnchorKeyValueAttributes } from '@Controls/link-control/helper';
 
 const propTypes = {};
 
@@ -34,7 +35,24 @@ export default function Save( props ) {
 		dropCaps,
 		advanceListItemTextSize,
 		dividerType,
+		link = {},
 	} = attributes;
+
+	const { href = '', linkTarget, noFollow, keyValue } = link;
+	let anchorTagAttributes = { className: 'ablocks-advance-list-item-link' };
+	if ( href ) anchorTagAttributes.href = href;
+	if ( linkTarget ) anchorTagAttributes.target = '_blank';
+	if ( noFollow ) anchorTagAttributes.rel = linkTarget ? 'nofollow noreferrer noopener' : 'nofollow';
+	else anchorTagAttributes.rel = 'noopener';
+	if ( keyValue ) anchorTagAttributes = { ...anchorTagAttributes, ...getAnchorKeyValueAttributes( keyValue ) };
+
+	// An inline link inside the text must not be nested in the wrapper anchor:
+	// the browser splits nested anchors on parse, which breaks block validation.
+	const hasInlineAnchor = /<a[\s>]/i.test( advanceListItemText || '' );
+	const WrapperTag = hasInlineAnchor ? 'div' : 'a';
+	const wrapperAttributes = hasInlineAnchor
+		? { className: 'ablocks-advance-list-item-link' }
+		: anchorTagAttributes;
 
 	const renderContent = () => {
 		if ( markerType === 'Icon' ) {
@@ -64,6 +82,7 @@ export default function Save( props ) {
 				name={ metadata.name }
 				attributes={ attributes }
 			>
+				<WrapperTag { ...wrapperAttributes }>
 				{ renderContent() }
 				<RichText.Content
 					tagName={ advanceListItemTextTag }
@@ -77,6 +96,7 @@ export default function Save( props ) {
 						}
 					) }
 				/>
+				</WrapperTag>
 				{ ! isLastChild && (
 					<DividerComp
 						allowDivider={ allowDivider }

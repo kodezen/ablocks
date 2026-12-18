@@ -37,27 +37,31 @@ export default function Edit( props ) {
 			'{{WRAPPER}} storeengine-login-form-wrapper .storeengine-form-group button',
 			getLoginFormButtonCss( attributes ),
 			getLoginFormButtonCss( attributes, 'Tablet' ),
-			getLoginFormButtonCss( attributes, 'Mobile' )
+			getLoginFormButtonCss( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getLoginFormButtonCss( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} storeengine-login-form-wrapper .storeengine-form-group button:hover',
 			getLoginButtonHoverCss( attributes ),
 			getLoginButtonHoverCss( attributes, 'Tablet' ),
-			getLoginButtonHoverCss( attributes, 'Mobile' )
+			getLoginButtonHoverCss( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getLoginButtonHoverCss( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-login-form-wrapper .storeengine-login-form-info p,
 			{{WRAPPER}} .storeengine-login-form-wrapper .storeengine-login-form-info p a`,
 			getFormFooterTitleCss( attributes ),
 			getFormFooterTitleCss( attributes, 'Tablet' ),
-			getFormFooterTitleCss( attributes, 'Mobile' )
+			getFormFooterTitleCss( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getFormFooterTitleCss( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-login-form-heading`,
 			getFormTitleCss( attributes ),
 			getFormTitleCss( attributes, 'Tablet' ),
-			getFormTitleCss( attributes, 'Mobile' )
+			getFormTitleCss( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getFormTitleCss( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-login-form-heading:hover`,
@@ -67,14 +71,16 @@ export default function Edit( props ) {
 			`{{WRAPPER}} .storeengine-login-form-wrapper .storeengine-login-form .storeengine-form-group label`,
 			inputFieldLabelCss( attributes ),
 			inputFieldLabelCss( attributes, 'Tablet' ),
-			inputFieldLabelCss( attributes, 'Mobile' )
+			inputFieldLabelCss( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => inputFieldLabelCss( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-login-form-wrapper .storeengine-login-form .storeengine-form-group label:hover `,
 			inputFieldLabelHoverCss( attributes ),
 			inputFieldLabelHoverCss( attributes, 'Tablet' ),
-			inputFieldLabelHoverCss( attributes, 'Mobile' )
+			inputFieldLabelHoverCss( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => inputFieldLabelHoverCss( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(

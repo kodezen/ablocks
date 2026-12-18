@@ -7,6 +7,7 @@ use ABlocks\Controls\Range;
 use ABlocks\Controls\Border;
 use ABlocks\Controls\Dimensions;
 use ABlocks\Controls\Link;
+use ABlocks\Controls\Icon;
 use ABlocks\Components\ButtonGroup;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -39,6 +40,14 @@ $attributes = [
 		'default' => '',
 	],
 	'showLabels' => [
+		'type' => 'boolean',
+		'default' => true
+	],
+	'subscriberToUser' => [
+		'type' => 'boolean',
+		'default' => false
+	],
+	'adminNotify' => [
 		'type' => 'boolean',
 		'default' => true
 	],
@@ -117,6 +126,14 @@ $attributes = [
 	'buttonText' => [
 		'type' => 'string',
 		'default' => 'Submit Here',
+	],
+	'buttonShowIcon' => [
+		'type' => 'boolean',
+		'default' => false,
+	],
+	'buttonIconPosition' => [
+		'type' => 'string',
+		'default' => 'left',
 	],
 	// email One settings
 	'emailOneTo' => [
@@ -544,7 +561,7 @@ $attributes = array_merge(
 	Alignment::get_attribute( 'inputAlignment', true, [ 'value' => 'left' ] ),
 	Alignment::get_attribute( 'buttonTextAlignment', true, [ 'value' => 'center' ] ),
 	Alignment::get_attribute( 'navigatorAlignment', true, [ 'value' => 'left' ] ),
-	Alignment::get_attribute( 'buttonAlignment', true, [ 'value' => '' ] ),
+	Alignment::get_attribute( 'buttonAlignment', true, [ 'value' => 'center' ] ),
 	Alignment::get_attribute( 'successErrorAlignment', true, [ 'value' => 'center' ] ),
 	Range::get_attribute( [
 		'attributeName' => 'rowsSpacing',
@@ -583,6 +600,20 @@ $attributes = array_merge(
 		'attributeObjectKey' => 'value',
 		'isResponsive' => false,
 		'defaultValue' => 10,
+	] ),
+	Range::get_attribute( [
+		'attributeName' => 'buttonIconSpace',
+		'attributeObjectKey' => 'value',
+		'isResponsive' => true,
+		'defaultValue' => 10,
+		'hasUnit' => true,
+		'unitDefaultValue' => 'px',
+	] ),
+	// No source/selector: the navigator icon also renders svg.ablocks-svg-icon.
+	Icon::get_attribute( 'buttonIcon', [
+		'size' => 16,
+		'color' => '',
+		'hasNoSelectorOrSource' => true,
 	] ),
 	Link::get_attribute( 'link' ),
 	Link::get_attribute( 'webhookLink' ),

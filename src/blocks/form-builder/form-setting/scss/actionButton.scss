@@ -3,13 +3,17 @@
   display: inline-block;
 
   .ablocks-form-builder-action-button-quill-trigger {
-    margin-left: 462px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
     background: #fff;
     border: 1px solid #d1d5db;
     cursor: pointer;
-    padding: 8px;
-    line-height: 0;
+    padding: 8px 12px;
+    line-height: 1;
     border-radius: 6px;
+    white-space: nowrap;
   }
 
   &__trigger {
@@ -19,7 +23,7 @@
     padding: 8px;
     line-height: 0;
     border-radius: 6px;
-    margin-top: 28px;
+    // margin-top: 28px;
 
     svg {
       color: #444;
@@ -37,13 +41,21 @@
     background: #fff;
     border: 1px solid #ddd;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    z-index: 1000;
+    z-index: 10000;
     min-width: 220px;
     border-radius: 6px;
     overflow: hidden;
     animation: fadeIn 0.15s ease-in-out;
     max-height: 250px;
     overflow-y: auto;
+  }
+
+  &__dropdown--bottom {
+    top: calc(100% + 8px);
+  }
+
+  &__dropdown--top {
+    bottom: calc(100% + 8px);
   }
 
   &__section {

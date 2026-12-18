@@ -2,9 +2,9 @@
 /**
  * Plugin Name:       aBlocks
  * Description:       The WordPress plugin for creating beautiful and functional websites using the Gutenberg editor, with a variety of customizable blocks to design website pages.
- * Requires at least: 6.3
+ * Requires at least: 6.8
  * Requires PHP:      7.4
- * Version:           2.6.1
+ * Version:           2.21.1
  * Author:            Kodezen LLC
  * Author URI:        https://ablocks.pro/
  * License:           GPL-3.0+
@@ -22,8 +22,12 @@ final class ABlocks {
 		// define constants
 		$this->define_constants();
 		$this->load_dependency();
+		// Register the free product with the shared StoreEngine SDK (loaded in
+		// load_dependency) so the SDK owns the deactivation popup + opt-in.
+		\ABlocks\Admin\StoreLicense::init();
 		$this->load_cli();
 		register_activation_hook( __FILE__, [ $this, 'activate' ] );
+		register_deactivation_hook( __FILE__, [ $this, 'deactivate' ] );
 		$this->set_global_settings();
 		add_action( 'plugins_loaded', [ $this, 'on_plugins_loaded' ] );
 		add_action( 'ablocks_loaded', [ $this, 'init_plugin' ] );
@@ -41,7 +45,7 @@ final class ABlocks {
 	 * Define the plugin constants
 	 */
 	private function define_constants() {
-		define( 'ABLOCKS_VERSION', '2.6.1' );
+		define( 'ABLOCKS_VERSION', '2.21.1' );
 		define( 'ABLOCKS_PLUGIN_SLUG', 'ablocks' );
 		define( 'ABLOCKS_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
 		define( 'ABLOCKS_ROOT_URL', plugin_dir_url( __FILE__ ) );
@@ -53,6 +57,7 @@ final class ABlocks {
 		define( 'ABLOCKS_ADDONS_DIR_PATH', ABLOCKS_ROOT_DIR_PATH . 'addons/' );
 		define( 'ABLOCKS_BLOCKS_VISIBILITY_SETTINGS_NAME', 'ablocks_blocks' );
 		define( 'ABLOCKS_FONTS_SETTINGS_NAME', 'ablocks_fonts' );
+		define( 'ABLOCKS_REST_NAMESPACE', 'ablocks/v1' );
 		define( 'ABLOCKS_SETTINGS_NAME', 'ablocks_settings' );
 		define( 'ABLOCKS_FRONTEND_DASHBOARD_SUB_PAGES_SETTINGS_NAME', 'ablocks_frontend_dashboard_sub_pages' );
 		define( 'ABLOCKS_ADDONS_SETTINGS_NAME', 'ablocks_addons' );
@@ -61,6 +66,26 @@ final class ABlocks {
 
 	public function load_dependency() {
 		require_once ABLOCKS_INCLUDES_DIR_PATH . 'autoload.php';
+
+		// Load the shared StoreEngine License Management Client SDK. aBlocks (free)
+		// owns this version-managed library (Composer package
+		// `storeengine/wordpress-sdk`); aBlocks Pro (and any add-on) reuses the
+		// already-loaded SDK rather than bundling its own copy.
+		if ( file_exists( ABLOCKS_ROOT_DIR_PATH . 'vendor/autoload.php' ) ) {
+			require_once ABLOCKS_ROOT_DIR_PATH . 'vendor/autoload.php';
+		}
+
+		// Require the SDK bootstrap DIRECTLY, not only through Composer's files
+		// autoload. Composer de-dupes the SDK's init.php by a package-stable hash,
+		// so when several active plugins each bundle this SDK only the first one's
+		// autoloader includes it and the rest never register their version. Loading
+		// it here guarantees aBlocks' bundled SDK version always joins the
+		// "newest version wins" election regardless of plugin load order. Requiring
+		// init.php registers this SDK version and, on `plugins_loaded`, loads
+		// functions.php (defining se_license_init()) and the SDK class autoloader.
+		if ( file_exists( ABLOCKS_ROOT_DIR_PATH . 'vendor/storeengine/wordpress-sdk/init.php' ) ) {
+			require_once ABLOCKS_ROOT_DIR_PATH . 'vendor/storeengine/wordpress-sdk/init.php';
+		}
 	}
 	public function load_cli() {
 		if ( file_exists( ABLOCKS_ROOT_DIR_PATH . 'dev-cli.php' ) ) {
@@ -70,7 +95,14 @@ final class ABlocks {
 
 	public function set_global_settings() {
 		$GLOBALS['ablocks_fonts'] = json_decode( get_option( ABLOCKS_FONTS_SETTINGS_NAME, '{}' ), true );
-		$GLOBALS['ablocks_blocks'] = json_decode( get_option( ABLOCKS_BLOCKS_VISIBILITY_SETTINGS_NAME, '{}' ) );
+		// Merge the saved visibility over the default registry so blocks added in
+		// a new version default to enabled (the user's saved toggles still win).
+		$saved_blocks   = json_decode( get_option( ABLOCKS_BLOCKS_VISIBILITY_SETTINGS_NAME, '{}' ), true );
+		$default_blocks = \ABlocks\Admin\Settings\Blocks::get_default_data();
+		$GLOBALS['ablocks_blocks'] = (object) array_merge(
+			is_array( $default_blocks ) ? $default_blocks : [],
+			is_array( $saved_blocks ) ? $saved_blocks : []
+		);
 		$GLOBALS['ablocks_settings'] = json_decode( get_option( ABLOCKS_SETTINGS_NAME, '{}' ) );
 		$GLOBALS['ablocks_addons'] = json_decode( get_option( ABLOCKS_ADDONS_SETTINGS_NAME, '{}' ) );
 	}
@@ -89,11 +121,38 @@ final class ABlocks {
 
 	public function init_plugin() {
 		ABlocks\Migration::init();
+		// Before anything that registers a menu, an ajax action or a REST route,
+		// so the capabilities those gate on already answer correctly.
+		ABlocks\Permissions::init();
 		ABlocks\PermalinkRewrite::init();
 		ABlocks\Addons::init();
+		// Ahead of every block registration on `init` — aBlocks' own and any
+		// other plugin's — so the attribute the editor adds to every block is
+		// on the server's copy of it too.
+		ABlocks\Classes\FlexItem::init();
+		// Keeps the server-side previews of dynamic blocks rendering when another
+		// plugin adds attributes to every block in JavaScript only.
+		ABlocks\Classes\BlockRendererAttributes::init();
 		ABlocks\Blocks::init();
 		ABlocks\Assets::init();
+		ABlocks\Classes\CoreFontRegistry::init();
+		ABlocks\Classes\GlobalClasses::init();
+		ABlocks\Classes\Breakpoints::init();
+		ABlocks\Performance\Optimizations::init();
+		ABlocks\Performance\DelayJs::init();
+		ABlocks\Performance\DeferJs::init();
+		ABlocks\Performance\ImageOptimizer::init();
+		ABlocks\Performance\LcpPreload::init();
+		ABlocks\Performance\TouchTargets::init();
+		ABlocks\Performance\PageCache::init();
+		ABlocks\Performance\StyleConsolidator::init();
+		ABlocks\Performance\FragmentCache::init();
+		ABlocks\Performance\TemplateCache::init();
+		ABlocks\Performance\ImageTools::init();
+		ABlocks\Classes\Images\UploadGuard::init();
+		ABlocks\Classes\CustomIcons::init();
 		ABlocks\Ajax::init();
+		ABlocks\API::init();
 		if ( is_admin() ) {
 			ABlocks\Admin::init();
 		}
@@ -103,6 +162,17 @@ final class ABlocks {
 
 	public function activate() {
 		ABlocks\Installer::init();
+	}
+
+	/**
+	 * Leave no scheduled work behind when the plugin is switched off.
+	 *
+	 * Cached files are deliberately left in place: deactivation is often
+	 * temporary, and re-activating should not mean rebuilding the whole cache.
+	 * They are removed on uninstall, or on demand from the Performance tab.
+	 */
+	public function deactivate() {
+		ABlocks\Classes\PageCache\Scheduler::clear_events();
 	}
 }
 

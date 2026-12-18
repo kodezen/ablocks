@@ -1,6 +1,7 @@
 import globalAttributes from '@Global/AdvancedSettings/attributes';
 import { getAttribute as alignmentAttributes } from '@Controls/alignment/helper';
 import { getAttribute as getRangeAttributes } from '@Controls/range/helper';
+import { __ } from '@wordpress/i18n';
 
 export const chartHeight = getRangeAttributes( {
 	attributeName: 'chartHeight',
@@ -49,10 +50,17 @@ const attributes = {
 	data: {
 		type: 'object',
 		default: {
-			labels: [ 'January', 'February', 'March', 'April', 'May', 'June' ],
+			labels: [
+				__( 'January', 'ablocks' ),
+				__( 'February', 'ablocks' ),
+				__( 'March', 'ablocks' ),
+				__( 'April', 'ablocks' ),
+				__( 'May', 'ablocks' ),
+				__( 'June', 'ablocks' ),
+			],
 			datasets: [
 				{
-					label: 'Sale',
+					label: __( 'Sale', 'ablocks' ),
 					data: [ 300, 500, 200, 800, 700, 900 ],
 					backgroundColor: 'rgba(75, 192, 192, 0.6)',
 					borderColor: 'rgba(75, 192, 192, 1)',
@@ -62,7 +70,7 @@ const attributes = {
 					pointHoverRadius: 12,
 				},
 				{
-					label: 'buys',
+					label: __( 'buys', 'ablocks' ),
 					data: [ 400, 600, 300, 900, 800, 800 ],
 					backgroundColor: 'yellow',
 					borderColor: 'red',
@@ -137,7 +145,7 @@ const attributes = {
 				},
 				title: {
 					display: true,
-					text: 'Monthly Sales',
+					text: __( 'Monthly Sales', 'ablocks' ),
 					position: 'top',
 					align: 'center',
 					padding: 10,
@@ -148,7 +156,7 @@ const attributes = {
 				},
 				subtitle: {
 					display: false,
-					text: 'Custom Chart Subtitle',
+					text: __( 'Custom Chart Subtitle', 'ablocks' ),
 					position: 'top',
 					align: 'center',
 					padding: 10,

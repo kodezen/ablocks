@@ -1,4 +1,5 @@
 const defaultConfig = require( '@wordpress/scripts/config/webpack.config' );
+const TerserPlugin = require( 'terser-webpack-plugin' );
 const postcss = require( 'postcss' );
 const cssnano = require( 'cssnano' );
 const CopyPlugin = require( 'copy-webpack-plugin' );
@@ -118,16 +119,98 @@ async function getWebpackConfig() {
 
 	const config = {
 		...defaultConfig,
+		cache: {
+			type: 'filesystem',
+			allowCollectingMemory: true,
+			compression: 'gzip',
+			buildDependencies: {
+				config: [ __filename ], // invalidate cache when config changes
+			},
+			//cacheDirectory: path.resolve(__dirname, 'node_modules/.cache'),
+		},
 		entry: {
 			...getWebpackEntryPoints(),
 			dashboard: path.resolve( __dirname, 'src/dashboard.js' ),
 			'blocks-common': path.resolve( __dirname, 'src/blocks-common.js' ),
 			'demo-import': path.resolve( __dirname, 'src/demo-import.js' ),
-			'animation-init': path.resolve( __dirname, 'src/animation-init.js' ),
+			// The cookie-consent banner is its own bundle: it is vanilla, it
+			// must stay small, and it is the one script a consent manager can
+			// never gate — so it cannot ride along with anything else.
+			'cookie-consent': path.resolve(
+				__dirname,
+				'src/cookie-consent/index.js'
+			),
 		},
 		output: {
 			...defaultConfig.output,
 			path: path.resolve( __dirname, 'assets/build' ),
+		},
+		// The same minifier and options wp-scripts uses, plus a line-length cap.
+		// Minified output is otherwise one line per module group, and blocks.js
+		// had a single 1.8MB line: the WordPress.org automated security review
+		// cannot read a line that large and holds the release for manual review.
+		// Wrapping changes only where line breaks fall, not the code.
+		optimization: {
+			...defaultConfig.optimization,
+			minimizer: [
+				new TerserPlugin( {
+					parallel: true,
+					terserOptions: {
+						output: {
+							comments: /translators:/i,
+							max_line_len: 1000,
+						},
+						compress: {
+							passes: 2,
+						},
+						mangle: {
+							reserved: [ '__', '_n', '_nx', '_x' ],
+						},
+					},
+					extractComments: false,
+				} ),
+			],
+		},
+		module: {
+			...defaultConfig.module,
+			// Large JSON imports (the icon libraries, ~1.1MB) are inlined by
+			// default as one `JSON.parse('…')` string — a single line the
+			// minifier cannot wrap. As a plain object literal the line cap in
+			// `optimization` applies to it like any other code.
+			generator: {
+				...( defaultConfig.module?.generator || {} ),
+				json: { JSONParse: false },
+			},
+			// wp-scripts emits assets as `images/[name].[hash][ext]`, so a
+			// dependency's own filename lands in the plugin verbatim —
+			// leaflet-fullscreen ships `fullscreen@2x.png`, and Plugin Check
+			// rejects any shipped path with a special character in it. The name
+			// cannot be fixed at source (it comes from node_modules), so
+			// sanitize it on the way out.
+			rules: ( defaultConfig.module?.rules || [] ).map( ( rule ) => {
+				const template = rule?.generator?.filename;
+				if ( typeof template !== 'string' ) {
+					return rule;
+				}
+				const [ dir ] = template.split( '[name]' );
+				return {
+					...rule,
+					generator: {
+						...rule.generator,
+						filename: ( pathData ) => {
+							const base = path.basename(
+								pathData.filename || '',
+								path.extname( pathData.filename || '' )
+							);
+							const safe = base.replace(
+								/[^A-Za-z0-9._-]/g,
+								'-'
+							);
+							return `${ dir }${ safe }.[hash:8][ext]`;
+						},
+					},
+				};
+			} ),
 		},
 		resolve: {
 			alias: {

@@ -10,6 +10,27 @@ import RenderContainer from '@Components/block-container/render2';
 import './style.css';
 
 const propTypes = {};
+
+// The Tab View accordion only runs on the frontend, so the editor always shows
+// its sections expanded, with the same icon an open section gets there.
+const renderCollapseIcon = ( attributes ) => {
+	const { closeIconClass, closeIconSvgPath, closeIconSvgViewBox } =
+		attributes;
+	if ( closeIconClass === 'Empty' || ! closeIconSvgPath ) {
+		return null;
+	}
+	return (
+		<span className="ablocks-taxonomy-collapse-icon" aria-hidden="true">
+			<svg
+				xmlns="http://www.w3.org/2000/svg"
+				viewBox={ closeIconSvgViewBox }
+			>
+				<path d={ closeIconSvgPath }></path>
+			</svg>
+		</span>
+	);
+};
+
 export default function Render( props ) {
 	const { attributes, setAttributes } = props;
 	const {
@@ -32,7 +53,13 @@ export default function Render( props ) {
 		showTermCountPrefix,
 		showIconDffent,
 		showPostLink,
+		showTab,
+		collapSible,
 	} = attributes;
+	const showCollapseIcon =
+		taxonomyLayout === 'list' && showTab && collapSible;
+	const resolvedPostOrderBy = postOrderBy || 'date';
+	const resolvedPostOrder = postOrder || 'desc';
 
 	const hasActiveTaxonomy = useMemo( () => {
 		return (
@@ -142,8 +169,8 @@ export default function Render( props ) {
 				termIds.forEach( ( termId ) => {
 					const query = {
 						per_page: numberOfPosts === -1 ? 2000 : numberOfPosts,
-						orderby: postOrderBy || 'date',
-						order: postOrder || 'desc',
+						orderby: resolvedPostOrderBy,
+						order: resolvedPostOrder,
 						[ restBase ]: termId,
 					};
 
@@ -211,8 +238,8 @@ export default function Render( props ) {
 							pt,
 							{
 								per_page: 1,
-								orderby: 'date',
-								order: 'asc', // earliest; চাইলে 'desc'
+								orderby: resolvedPostOrderBy,
+								order: resolvedPostOrder,
 								status: 'publish',
 								[ restBase ]: termId,
 							}
@@ -311,7 +338,17 @@ export default function Render( props ) {
 								return (
 									<div
 										key={ `${ taxonomy }-${ termId }` }
-										className="ablocks-taxonomy-listing-item"
+										className={ classNames(
+											'ablocks-taxonomy-listing-item',
+											{
+												// No current post exists in the editor, so the first term previews the active style.
+												'ablocks-taxonomy-listing-item--active':
+													taxonomy ===
+														activeTaxonomy[ 0 ] &&
+													termId ===
+														selectedTermIds[ 0 ],
+											}
+										) }
 									>
 										<h3 className="ablocks-taxonomy-title">
 											{ showIconDffent && allowIcon && (
@@ -334,6 +371,10 @@ export default function Render( props ) {
 														: ''
 												}
 											>
+												{ showCollapseIcon &&
+													renderCollapseIcon(
+														attributes
+													) }
 												{ showIconDffent === false &&
 													allowIcon && (
 														<span className="ablocks-taxonomy-icon">

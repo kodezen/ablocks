@@ -1,4 +1,5 @@
 /* eslint-disable no-undef */
+import initOnce from '@Utils/init-once';
 document.addEventListener( 'DOMContentLoaded', function () {
 	if ( window?.ABlocksGlobal && window?.ABlocksGlobal?.is_gutenberg_editor ) {
 		return;
@@ -104,12 +105,16 @@ document.addEventListener( 'DOMContentLoaded', function () {
 			.addTo( map );
 	};
 	const mapBlockWrapper = document.querySelectorAll( '.ablocks-map-block' );
-	if ( mapBlockWrapper.length ) {
-		mapBlockWrapper.forEach( ( element ) => {
+	// Guard against double init — Leaflet throws if a map is initialized on an
+	// already-initialized container.
+	initOnce(
+		mapBlockWrapper,
+		( element ) => {
 			MapBlockRender(
 				element,
 				JSON.parse( element.getAttribute( 'data-settings' ) )
 			);
-		} );
-	}
+		},
+		'ablocksMapInit'
+	);
 } );

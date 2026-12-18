@@ -5,7 +5,10 @@
     border: 1px solid #f2f2f2;
     border-radius: 8px;
     padding: 20px;
-    overflow: hidden;
+    /* No overflow clipping: it cut off the box-shadow of blocks inside the card.
+       min-width keeps long words from stretching the grid column, which the
+       clipping used to do as a side effect. */
+    min-width: 0;
 }
 
 .ablocks-block-post {

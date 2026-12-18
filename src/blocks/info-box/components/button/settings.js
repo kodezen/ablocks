@@ -59,17 +59,17 @@ const ButtonSettings = ( props ) => {
 								label={ __( 'Sizes', 'ablocks' ) }
 								options={ [
 									{
-										label: 'Extra small',
+										label: __( 'Extra small', 'ablocks' ),
 										value: 'xs',
 									},
-									{ label: 'Small', value: 'sm' },
+									{ label: __( 'Small', 'ablocks' ), value: 'sm' },
 									{
-										label: 'Medium',
+										label: __( 'Medium', 'ablocks' ),
 										value: 'md',
 									},
-									{ label: 'Large', value: 'lg' },
+									{ label: __( 'Large', 'ablocks' ), value: 'lg' },
 									{
-										label: 'Extra large',
+										label: __( 'Extra large', 'ablocks' ),
 										value: 'xl',
 									},
 								] }
@@ -113,7 +113,7 @@ const ButtonSettings = ( props ) => {
 							/>
 							<Separator />
 							<ControlLabel
-								label="Color"
+								label={ __( 'Color', 'ablocks' ) }
 								isResponsive={ false }
 								isHeader={ true }
 							/>
@@ -183,7 +183,7 @@ const ButtonSettings = ( props ) => {
 
 							<Separator />
 							<ControlLabel
-								label="Border"
+								label={ __( 'Border', 'ablocks' ) }
 								isResponsive={ false }
 								isHeader={ true }
 							/>
@@ -226,16 +226,18 @@ const ButtonSettings = ( props ) => {
 									setAttributes={ setAttributes }
 									legacySupport={ true }
 									legacyIconSizeSupport={ true }
+									imageSupport={ true }
+									recolorSupport={ true }
 								/>
 								<ABlocksSelectControl
 									label={ __( 'Icon position', 'ablocks' ) }
 									options={ [
 										{
-											label: 'Before',
+											label: __( 'Before', 'ablocks' ),
 											value: 'left',
 										},
 										{
-											label: 'After',
+											label: __( 'After', 'ablocks' ),
 											value: 'right',
 										},
 									] }
@@ -252,6 +254,7 @@ const ButtonSettings = ( props ) => {
 									label={ __( 'Icon', 'ablocks' ) }
 									attributes={ attributes }
 									attributePrefix={ 'btnIcon' }
+									isHoverColor = {true}
 									setAttributes={ setAttributes }
 								/>
 

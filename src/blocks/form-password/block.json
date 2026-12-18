@@ -16,9 +16,7 @@
         "anchor": true
     },
     "textdomain": "ablocks",
-    "editorStyle": [],
     "editorScript": [
-        "ablocks-common-script",
         "file:./view.js"
     ],
     "attributes": {
@@ -200,7 +198,19 @@
             "type": "string",
             "default": ""
         },
+        "iconImageRecolor": {
+            "type": "boolean",
+            "default": false
+        },
         "iconBgColor": {
+            "type": "string",
+            "default": ""
+        },
+        "iconHoverColor": {
+            "type": "string",
+            "default": ""
+        },
+        "iconHoverBgColor": {
             "type": "string",
             "default": ""
         },
@@ -361,11 +371,23 @@
             "type": "string",
             "default": ""
         },
+        "passwordShowImageRecolor": {
+            "type": "boolean",
+            "default": false
+        },
         "passwordShowColor": {
             "type": "string",
             "default": "#69727d"
         },
         "passwordShowBgColor": {
+            "type": "string",
+            "default": ""
+        },
+        "passwordShowHoverColor": {
+            "type": "string",
+            "default": ""
+        },
+        "passwordShowHoverBgColor": {
             "type": "string",
             "default": ""
         },
@@ -526,11 +548,23 @@
             "type": "string",
             "default": ""
         },
+        "passwordHideImageRecolor": {
+            "type": "boolean",
+            "default": false
+        },
         "passwordHideColor": {
             "type": "string",
             "default": "#69727d"
         },
         "passwordHideBgColor": {
+            "type": "string",
+            "default": ""
+        },
+        "passwordHideHoverColor": {
+            "type": "string",
+            "default": ""
+        },
+        "passwordHideHoverBgColor": {
             "type": "string",
             "default": ""
         },
@@ -1117,7 +1151,7 @@
                 "xPosition": "",
                 "xPositionTablet": "0",
                 "xPositionMobile": "0",
-                "yPositionUnit": "0",
+                "yPositionUnit": "px",
                 "yPositionUnitTablet": "px",
                 "yPositionUnitMobile": "px",
                 "yPosition": "0",
@@ -1194,6 +1228,10 @@
         "_hide_on_mobile": {
             "type": "boolean",
             "default": false
+        },
+        "_hide_on_custom": {
+            "type": "object",
+            "default": []
         },
         "_custom_css": {
             "type": "string",

@@ -3,6 +3,9 @@ import Edit from './edit';
 import Save from './save';
 import metadata from './block.json';
 import { isEnabledBlock } from '@Utils/helper';
+import deprecatedSave from './deprecated/save';
+import deprecatedMetadata from './deprecated/block.json';
+import duplicateNextSave from './deprecated/duplicate-next-save';
 if ( isEnabledBlock( metadata.name, metadata.parent[ 0 ] ) ) {
 	registerBlockType( metadata.name, {
 		attributes: metadata.attributes,
@@ -21,5 +24,21 @@ if ( isEnabledBlock( metadata.name, metadata.parent[ 0 ] ) ) {
 		),
 		edit: Edit,
 		save: Save,
+		deprecated: [
+			// Same attributes; only the extra Next button is dropped.
+			{
+				attributes: metadata.attributes,
+				save: duplicateNextSave,
+			},
+			{
+				attributes: deprecatedMetadata.attributes,
+				save: deprecatedSave,
+				migrate: ( attributes ) => ( {
+					...attributes,
+					submitButtonText: 'Submit',
+					submitButtonSize: 'default',
+				} ),
+			},
+		],
 	} );
 }

@@ -10,8 +10,11 @@ import {
 	getPinEffectCSS,
 	getPinHoverCSS,
 	getPinHoverEffectCSS,
+	getPinIconCSS,
+	getPinIconSvgCSS,
 	getTooltipContentCSS,
 } from './styling';
+import { hasHotspotIcon } from './helper';
 
 export default function Edit( props ) {
 	const { isSelected, attributes, setAttributes, clientId } = props;
@@ -52,6 +55,11 @@ export default function Edit( props ) {
 		if ( cssGenerator === null ) {
 			return '';
 		}
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-image-hotspot__pin:after',
 			{
@@ -62,7 +70,10 @@ export default function Edit( props ) {
 		attributes.lists.forEach( ( list ) => {
 			cssGenerator.addClassStyles(
 				`{{WRAPPER}} .ablocks-image-hotspot-list-${ list.id }`,
-				getPinCSS( list, attributes )
+				getPinCSS( list, attributes ),
+				getPinCSS( list, attributes, 'Tablet' ),
+				getPinCSS( list, attributes, 'Mobile' ),
+				customStyles( ( device ) => getPinCSS( list, attributes, device ) )
 			);
 
 			cssGenerator.addClassStyles(
@@ -81,11 +92,23 @@ export default function Edit( props ) {
 			);
 		} );
 
+		if ( attributes.lists.some( ( list ) => hasHotspotIcon( list.icon ) ) ) {
+			cssGenerator.addClassStyles(
+				'{{WRAPPER}} .ablocks-image-hotspot__pin--has-icon .ablocks-icon-wrap',
+				getPinIconCSS( attributes )
+			);
+			cssGenerator.addClassStyles(
+				'{{WRAPPER}} .ablocks-image-hotspot__pin--has-icon .ablocks-icon-wrap svg.ablocks-svg-icon',
+				getPinIconSvgCSS( attributes )
+			);
+		}
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-image-hotspot__tooltip-content',
 			getTooltipContentCSS( attributes ),
 			getTooltipContentCSS( attributes, 'Tablet' ),
-			getTooltipContentCSS( attributes, 'Mobile' )
+			getTooltipContentCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getTooltipContentCSS( attributes, device ) )
 		);
 
 		// child
@@ -93,14 +116,16 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .ablocks-image-hotspot__tooltip--active',
 			getActiveContentCSS( attributes ),
 			getActiveContentCSS( attributes, 'Tablet' ),
-			getActiveContentCSS( attributes, 'Mobile' )
+			getActiveContentCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getActiveContentCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-image-hotspot__tooltip--active:hover',
 			getActiveContentHoverCSS( attributes ),
 			getActiveContentHoverCSS( attributes, 'Tablet' ),
-			getActiveContentHoverCSS( attributes, 'Mobile' )
+			getActiveContentHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getActiveContentHoverCSS( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

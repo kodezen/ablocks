@@ -4,16 +4,30 @@ import {
 } from '@Controls/box-shadow/helper';
 import { getCSS as getRangeCSS } from '@Controls/range/helper';
 import { getCSS as getTextColorCSS } from '@Controls/color/helper';
-export const getPinCSS = ( list, attributes ) => {
+export const getPinCSS = ( list, attributes, device = '' ) => {
+	const xAxis =
+		device === 'Mobile'
+			? list.xAxisMob ?? list.xAxisTab ?? list.xAxis
+			: device === 'Tablet'
+			? list.xAxisTab ?? list.xAxis
+			: list.xAxis;
+	const yAxis =
+		device === 'Mobile'
+			? list.yAxisMob ?? list.yAxisTab ?? list.yAxis
+			: device === 'Tablet'
+			? list.yAxisTab ?? list.yAxis
+			: list.yAxis;
 	return {
-		left: `${ list.xAxis }%`,
-		top: `${ list.yAxis }%`,
-		'background-color':
-			getTextColorCSS( list.pinColorEffect ) ||
-			getTextColorCSS( attributes?.pinColorEffect ),
-		width: `${ list.pinSize || attributes.pinSize }px`,
-		height: `${ list.pinSize || attributes.pinSize }px`,
-		transform: 'translate(-50%, -50%)',
+		left: `${ xAxis }%`,
+		top: `${ yAxis }%`,
+		...( device === '' && {
+			'background-color':
+				getTextColorCSS( list.pinColorEffect ) ||
+				getTextColorCSS( attributes?.pinColorEffect ),
+			width: `${ list.pinSize || attributes.pinSize }px`,
+			height: `${ list.pinSize || attributes.pinSize }px`,
+			transform: 'translate(-50%, -50%)',
+		} ),
 	};
 };
 
@@ -46,6 +60,23 @@ export const getPinHoverEffectCSS = ( list, attributes ) => {
 		'--ablocks-hotspot-effect-max-scale':
 			list.pinHoverSize || attributes.pinHoverSize,
 	};
+};
+
+export const getPinIconCSS = ( attributes ) => {
+	const css = {};
+	if ( attributes?.pinIconSize ) {
+		css.width = `${ attributes.pinIconSize }%`;
+		css.height = `${ attributes.pinIconSize }%`;
+	}
+	return css;
+};
+
+export const getPinIconSvgCSS = ( attributes ) => {
+	const css = {};
+	if ( attributes?.pinIconColor ) {
+		css.fill = getTextColorCSS( attributes.pinIconColor );
+	}
+	return css;
 };
 
 export const getTooltipContentCSS = ( attributes, device = '' ) => {
@@ -217,10 +248,24 @@ export const getTooltipContentCSS = ( attributes, device = '' ) => {
 			break;
 	}
 
+	const activeList = attributes.lists[ attributes.activeIndex ];
+	const activeXAxis =
+		device === 'Mobile'
+			? activeList?.xAxisMob ?? activeList?.xAxisTab ?? activeList?.xAxis
+			: device === 'Tablet'
+			? activeList?.xAxisTab ?? activeList?.xAxis
+			: activeList?.xAxis;
+	const activeYAxis =
+		device === 'Mobile'
+			? activeList?.yAxisMob ?? activeList?.yAxisTab ?? activeList?.yAxis
+			: device === 'Tablet'
+			? activeList?.yAxisTab ?? activeList?.yAxis
+			: activeList?.yAxis;
+
 	return {
 		animation: animationStyle,
-		top: `${ attributes.lists[ attributes.activeIndex ]?.yAxis }%`,
-		left: `${ attributes.lists[ attributes.activeIndex ]?.xAxis }%`,
+		top: `${ activeYAxis }%`,
+		left: `${ activeXAxis }%`,
 		transform: contentTransform.transform,
 		width,
 

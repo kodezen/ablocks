@@ -1,12 +1,15 @@
 import ablocksInput from './input';
-// Function to initialize ablocksInput for each .ablocks-block--input element
+import initOnce from '@Utils/init-once';
+
+// Initialize ablocksInput for each field, once per element.
 function initializeInput() {
-	const inputElements = document.querySelectorAll(
-		'.ablocks-form-builder__field'
+	initOnce(
+		document.querySelectorAll( '.ablocks-form-builder__field' ),
+		( element ) => {
+			ablocksInput( element );
+		},
+		'ablocksPasswordFieldInit'
 	);
-	inputElements.forEach( ( element ) => {
-		ablocksInput( element );
-	} );
 }
 
 // Initialize Input when the DOM is fully loaded

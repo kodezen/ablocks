@@ -1,0 +1,154 @@
+{
+    "$schema": "https://schemas.wp.org/trunk/block.json",
+    "apiVersion": 3,
+    "name": "ablocks/atomic-list",
+    "version": "0.2.2",
+    "title": "Atomic List",
+    "category": "ablocks-atomic",
+    "description": "A semantic ordered or unordered list whose items are edited inline, with marker, spacing and indentation controls on the atomic style system.",
+    "keywords": [
+        "ablocks",
+        "list",
+        "ul",
+        "ol",
+        "bullet",
+        "numbered",
+        "atomic"
+    ],
+    "supports": {
+        "html": false,
+        "anchor": true,
+        "className": false
+    },
+    "textdomain": "ablocks",
+    "editorStyle": [
+        "ablocks-common-style",
+        "file:./style.css"
+    ],
+    "style": [
+        "file:./style.css"
+    ],
+    "editorScript": [
+        "ablocks-common-script"
+    ],
+    "viewScript": [
+        "file:./view.js"
+    ],
+    "attributes": {
+        "block_id": {
+            "type": "string",
+            "default": ""
+        },
+        "blockVersion": {
+            "type": "number",
+            "default": 3
+        },
+        "listType": {
+            "type": "string",
+            "default": "ul"
+        },
+        "start": {
+            "type": "number",
+            "default": 1
+        },
+        "reversed": {
+            "type": "boolean",
+            "default": false
+        },
+        "markerType": {
+            "type": "string",
+            "default": ""
+        },
+        "markerPosition": {
+            "type": "string",
+            "default": ""
+        },
+        "customMarker": {
+            "type": "string",
+            "default": "•"
+        },
+        "dropCap": {
+            "type": "boolean",
+            "default": false
+        },
+        "allowDivider": {
+            "type": "boolean",
+            "default": false
+        },
+        "items": {
+            "type": "array",
+            "source": "query",
+            "selector": "li",
+            "query": {
+                "content": {
+                    "type": "string",
+                    "source": "html"
+                },
+                "marker": {
+                    "type": "string",
+                    "source": "attribute",
+                    "attribute": "data-marker"
+                }
+            },
+            "default": []
+        },
+        "globalClasses": {
+            "type": "array",
+            "default": []
+        },
+        "htmlId": {
+            "type": "string",
+            "default": ""
+        },
+        "link": {
+            "type": "object",
+            "default": {
+                "url": "",
+                "newTab": false,
+                "noFollow": false
+            }
+        },
+        "animation": {
+            "type": "object",
+            "default": {
+                "type": "",
+                "duration": "0.6",
+                "delay": "0"
+            }
+        },
+        "animations": {
+            "type": "array",
+            "default": []
+        },
+        "transitionDuration": {
+            "type": "string",
+            "default": ""
+        },
+        "alignment": {
+            "type": "object",
+            "default": {
+                "value": "",
+                "valueTablet": "",
+                "valueMobile": ""
+            }
+        },
+        "styles": {
+            "type": "object",
+            "default": {
+                "v": 3
+            }
+        },
+        "customCSS": {
+            "type": "string",
+            "default": ""
+        },
+        "hideOn": {
+            "type": "object",
+            "default": {
+                "desktop": false,
+                "tablet": false,
+                "mobile": false
+            }
+        }
+    }
+}

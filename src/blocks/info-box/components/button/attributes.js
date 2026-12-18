@@ -5,12 +5,13 @@ import { getAttribute as typographyAttributes } from '@Controls/typography/helpe
 import { getAttribute as textShadowAttributes } from '@Controls/textShadow/helper';
 import { getAttribute as dimensionsAttributes } from '@Controls/dimensions/helper';
 import { getAttribute as borderAttributes } from '@Controls/border/helper';
+import { __ } from '@wordpress/i18n';
 
 const btnAttributes = {
 	//button starts
 	btnText: {
 		type: 'string',
-		default: 'Learn More',
+		default: __( 'Learn More', 'ablocks' ),
 	},
 	btnSize: {
 		type: 'string',

@@ -1,6 +1,7 @@
 import { getCSS as getTextColorCSS } from '@Controls/color/helper';
 import { parseArgs } from '@Utils/helper';
 import { getCSS as getTypographyCSS } from '@Controls/typography/helper';
+import { getCSS as getPaddingCSS } from '@Controls/dimensions/helper';
 
 export const getIconButtonCSS = ( attributes, device = '' ) => {
 	return {
@@ -19,5 +20,15 @@ export const getIconTextCSS = ( attributes, device = '' ) => {
 		color: getTextColorCSS( attributes?.countColor ),
 		background: getTextColorCSS( attributes?.countBg ),
 		...getTypographyCSS( typographyValue, device, typographyVlaueGlobal ),
+	};
+};
+
+export const getCartWrapperCSS = ( attributes, device = '' ) => {
+	const buttonPaddingUnit = parseArgs( attributes?.padding, {
+		unit: 'px',
+	} );
+
+	return {
+		...getPaddingCSS( buttonPaddingUnit, 'padding', device ),
 	};
 };

@@ -1,13 +1,15 @@
 import React from 'react';
+import classNames from 'classnames';
 import SaveChildContainer from '@Components/block-container/childSave';
 import { useInnerBlocksProps } from '@wordpress/block-editor';
 import metadata from './block.json';
+import { FULL_WIDTH_CLASS } from './full-width';
 
 const propTypes = {};
 
 export default function Save( props ) {
 	const { attributes } = props;
-	const { block_id } = attributes;
+	const { block_id, fullWidth } = attributes;
 	const { innerBlocksProps, children } = useInnerBlocksProps.save();
 	return (
 		<React.Fragment>
@@ -16,7 +18,9 @@ export default function Save( props ) {
 				name={ metadata.name }
 				attributes={ attributes }
 				{ ...innerBlocksProps }
-				className="ablocks-menu-child-mega"
+				className={ classNames( 'ablocks-menu-child-mega', {
+					[ FULL_WIDTH_CLASS ]: fullWidth,
+				} ) }
 				tagName="ul"
 			>
 				{ children }

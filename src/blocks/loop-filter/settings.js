@@ -6,6 +6,7 @@ import { InspectorControls } from '@wordpress/block-editor';
 import InspectorTabs from '@Components/inspector-tabs';
 import ABlocksRangeControl from '@Controls/range';
 import Select from 'react-select';
+import { getSelectI18nProps } from '@Utils/select-i18n';
 import ABlocksButtonGroupControl from '@Components/button-group';
 import ABlocksAlignmentControl from '@Controls/alignment';
 import ABlocksColorControl from '@Controls/color';
@@ -85,7 +86,7 @@ export default function Settings( props ) {
 				if ( res?.data?.success ) {
 					const terms = res?.data?.data || [];
 					const termsWithAll = [
-						{ label: 'All', value: '*' },
+						{ label: __( 'All', 'ablocks' ), value: '*' },
 						...terms,
 					];
 					setTaxonomyTermLists( termsWithAll );
@@ -159,6 +160,7 @@ export default function Settings( props ) {
 								{ __( 'Select Taxonomy', 'ablocks' ) }
 							</label>
 							<Select
+								{ ...getSelectI18nProps() }
 								className="ablocks-taxonomy-select"
 								classNamePrefix="select"
 								isLoading={ isLoading }
@@ -179,6 +181,7 @@ export default function Settings( props ) {
 									{ __( 'Select Terms', 'ablocks' ) }
 								</label>
 								<Select
+									{ ...getSelectI18nProps() }
 									className="ablocks-terms-select"
 									classNamePrefix="select"
 									isLoading={ isLoading }
@@ -222,17 +225,17 @@ export default function Settings( props ) {
 								label={ __( 'Row Alignment', 'ablocks' ) }
 								options={ [
 									{
-										label: 'Left',
+										label: __( 'Left', 'ablocks' ),
 										value: 'flex-start',
 										icon: 'left',
 									},
 									{
-										label: 'Center',
+										label: __( 'Center', 'ablocks' ),
 										value: 'center',
 										icon: 'center',
 									},
 									{
-										label: 'Right',
+										label: __( 'Right', 'ablocks' ),
 										value: 'flex-end',
 										icon: 'right',
 									},
@@ -248,17 +251,17 @@ export default function Settings( props ) {
 								label={ __( 'Button Alignment', 'ablocks' ) }
 								options={ [
 									{
-										label: 'Left',
+										label: __( 'Left', 'ablocks' ),
 										value: 'flex-start',
 										icon: 'left',
 									},
 									{
-										label: 'Center',
+										label: __( 'Center', 'ablocks' ),
 										value: 'center',
 										icon: 'center',
 									},
 									{
-										label: 'Right',
+										label: __( 'Right', 'ablocks' ),
 										value: 'flex-end',
 										icon: 'right',
 									},

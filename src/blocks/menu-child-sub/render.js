@@ -3,6 +3,7 @@ import RenderChildContainer from '@Components/block-container/childRender';
 import { useInnerBlocksProps } from '@wordpress/block-editor';
 import { createBlock } from '@wordpress/blocks';
 import { dispatch } from '@wordpress/data';
+import { __ } from '@wordpress/i18n';
 import metadata from './block.json';
 
 const propTypes = {};
@@ -90,7 +91,7 @@ export default function Render( props ) {
 					className="ablocks-menu-child-sub__new-item"
 					onClick={ handleNewBlock }
 				>
-					Add new Item
+					{ __( 'Add new Item', 'ablocks' ) }
 				</button>
 			</RenderChildContainer>
 		</React.Fragment>

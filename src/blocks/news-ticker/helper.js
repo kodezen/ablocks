@@ -1,4 +1,5 @@
 import { useSelect } from '@wordpress/data';
+import { __ } from '@wordpress/i18n';
 
 export const useFetch = ( itemType ) => {
 	return useSelect(
@@ -13,27 +14,27 @@ export const useFetch = ( itemType ) => {
 export const labelPositionOptions = [
 	{
 		value: 'left',
-		label: 'Left',
+		label: __( 'Left', 'ablocks' ),
 	},
 	{
 		value: 'right',
-		label: 'Right',
+		label: __( 'Right', 'ablocks' ),
 	},
 ];
 export const navigatorPositionOptions = [
 	{
 		value: 'left',
-		label: 'Left',
+		label: __( 'Left', 'ablocks' ),
 	},
 	{
 		value: 'right',
-		label: 'Right',
+		label: __( 'Right', 'ablocks' ),
 	},
 ];
 
 export const slideDirectionOptions = [
-	{ label: 'Left', value: 'ltr' },
-	{ label: 'Right', value: 'rtl' },
+	{ label: __( 'Left', 'ablocks' ), value: 'ltr' },
+	{ label: __( 'Right', 'ablocks' ), value: 'rtl' },
 ];
 
 // export const tickerTypeOptions = [
@@ -44,21 +45,21 @@ export const slideDirectionOptions = [
 // ];
 
 export const tickerLabelShapeOptions = [
-	{ label: 'Normal', value: 'normal' },
-	{ label: 'Small Shape', value: 'small' },
-	{ label: 'Medium Shape', value: 'medium' },
-	{ label: 'Large Shape', value: 'large' },
+	{ label: __( 'Normal', 'ablocks' ), value: 'normal' },
+	{ label: __( 'Small Shape', 'ablocks' ), value: 'small' },
+	{ label: __( 'Medium Shape', 'ablocks' ), value: 'medium' },
+	{ label: __( 'Large Shape', 'ablocks' ), value: 'large' },
 ];
 
 export const tickerListStyleOptions = [
-	{ label: 'None', value: 'none' },
-	{ label: 'Circle', value: 'circle' },
-	{ label: 'Box', value: 'box' },
+	{ label: __( 'None', 'ablocks' ), value: 'none' },
+	{ label: __( 'Circle', 'ablocks' ), value: 'circle' },
+	{ label: __( 'Box', 'ablocks' ), value: 'box' },
 ];
 
 export const positionStickyOptions = [
-	{ label: 'Up', value: 'up' },
-	{ label: 'Down', value: 'down' },
+	{ label: __( 'Up', 'ablocks' ), value: 'up' },
+	{ label: __( 'Down', 'ablocks' ), value: 'down' },
 ];
 
 export const getMaxValueForPadding = ( unit ) => {
@@ -73,7 +74,7 @@ export const getMaxValueForPadding = ( unit ) => {
 };
 
 export const queryTypeOptions = [
-	{ value: 'posts', label: 'Posts' },
-	{ value: 'pages', label: 'Pages' },
-	{ value: 'customText', label: 'Custom Text' },
+	{ value: 'posts', label: __( 'Posts', 'ablocks' ) },
+	{ value: 'pages', label: __( 'Pages', 'ablocks' ) },
+	{ value: 'customText', label: __( 'Custom Text', 'ablocks' ) },
 ];

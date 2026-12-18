@@ -21,20 +21,28 @@ export default function Settings( props ) {
 		pageOrientation,
 		certificate_padding,
 		imageOptions,
-		isCustomImage,
 	} = attributes;
 	const deviceType = getDeviceType();
 
 	const onSelectPosterHandler = ( mediaValue ) => {
+		const selectedImageUrl =
+			mediaValue?.url ||
+			mediaValue?.source_url ||
+			mediaValue?.sizes?.full?.url ||
+			mediaValue?.sizes?.large?.url ||
+			'';
+		if ( ! selectedImageUrl ) {
+			return;
+		}
 		setAttributes( {
-			backgroundImage: mediaValue?.url,
+			backgroundImage: selectedImageUrl,
 		} );
 	};
 
 	// Removing fallback image for video control
 	const onRemovePosterHandler = () => {
 		setAttributes( {
-			backgroundImage: undefined,
+			backgroundImage: '',
 		} );
 	};
 
@@ -58,26 +66,20 @@ export default function Settings( props ) {
 							options={ imageOptions }
 							attributes={ attributes }
 							onChange={ ( label, value ) => {
-								if ( label === 'custom_image' ) {
-									setAttributes( { isCustomImage: true } );
-									setAttributes( { backgroundImage: value } );
-								} else {
-									setAttributes( { isCustomImage: false } );
-									setAttributes( { backgroundImage: value } );
-								}
+								setAttributes( {
+									backgroundImage: value,
+								} );
 							} }
 						/>
-						{ isCustomImage && (
-							<MediaUploadField
-								allowedTypes={ [ 'image' ] }
-								attributeValue={ attributes }
-								deviceType={ deviceType }
-								attributeName="backgroundImage"
-								onSelectImageHandler={ onSelectPosterHandler }
-								setAttributes={ setAttributes }
-								onRemoveImageHandler={ onRemovePosterHandler }
-							/>
-						) }
+						<MediaUploadField
+							allowedTypes={ [ 'image' ] }
+							attributeValue={ attributes }
+							deviceType={ deviceType }
+							attributeName="backgroundImage"
+							onSelectImageHandler={ onSelectPosterHandler }
+							setAttributes={ setAttributes }
+							onRemoveImageHandler={ onRemovePosterHandler }
+						/>
 					</ABlocksPanelBody>
 					<ABlocksPanelBody
 						title={ __( 'Certificate Layout', 'ablocks' ) }
@@ -88,11 +90,11 @@ export default function Settings( props ) {
 							isResponsive={ false }
 							options={ [
 								{
-									label: 'A4',
+									label: __( 'A4', 'ablocks' ),
 									value: 'A4',
 								},
 								{
-									label: 'Letter',
+									label: __( 'Letter', 'ablocks' ),
 									value: 'Letter',
 								},
 							] }
@@ -105,11 +107,11 @@ export default function Settings( props ) {
 							isResponsive={ false }
 							options={ [
 								{
-									label: 'Portrait',
+									label: __( 'Portrait', 'ablocks' ),
 									value: 'P',
 								},
 								{
-									label: 'Landscape',
+									label: __( 'Landscape', 'ablocks' ),
 									value: 'L',
 								},
 							] }

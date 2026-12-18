@@ -22,14 +22,16 @@ export default function Edit( props ) {
 		`.ablocks-block--child-${ block_id }`,
 		getInputBlockMainWrapper( attributes ),
 		getInputBlockMainWrapper( attributes, 'Tablet' ),
-		getInputBlockMainWrapper( attributes, 'Mobile' )
+		getInputBlockMainWrapper( attributes, 'Mobile' ),
+		cssGenerator.customDeviceMap( ( device ) => getInputBlockMainWrapper( attributes, device ) )
 	);
 	if ( isSelected ) {
 		cssGenerator.addClassStyles(
 			`.ablocks-block--child-${ block_id }`,
 			getInputBlockMainSelected( attributes ),
 			getInputBlockMainSelected( attributes, 'Tablet' ),
-			getInputBlockMainSelected( attributes, 'Mobile' )
+			getInputBlockMainSelected( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getInputBlockMainSelected( attributes, device ) )
 		);
 	}
 	const generatedCSS = cssGenerator.generateCSS();

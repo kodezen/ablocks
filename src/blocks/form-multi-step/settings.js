@@ -153,7 +153,8 @@ export default function Settings( props ) {
 												)
 											}
 											placeholder={ __(
-												'Enter your text'
+												'Enter your text',
+												'ablocks'
 											) }
 										/>
 									</div>
@@ -162,7 +163,9 @@ export default function Settings( props ) {
 						) ) }
 						<div className="ablocks-editor-multi-step__new-option">
 							<input value={ stepVal } onChange={ handleInput } />
-							<button onClick={ handleNewSteps }>Add</button>
+							<button onClick={ handleNewSteps }>
+								{ __( 'Add', 'ablocks' ) }
+							</button>
 						</div>
 					</ABlocksPanelBody>
 				</InspectorTabs>

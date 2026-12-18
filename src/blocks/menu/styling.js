@@ -14,6 +14,7 @@ import {
 } from '@Controls/dimensions/helper';
 import { getCSS as getTextColorCSS } from '@Controls/color/helper';
 import { getCSS as getRangeCSS } from '@Controls/range/helper';
+import { getCSS as getAlignmentCSS } from '@Controls/alignment/helper';
 export const getMenuCSS = ( attributes, device = '' ) => {
 	const menuPaddingUnit = parseArgs( attributes.padding, {
 		unit: 'px',
@@ -23,8 +24,17 @@ export const getMenuCSS = ( attributes, device = '' ) => {
 		...getBoxShadowCSS( attributes?.boxShadow, 'box-shadow', device ),
 	};
 
-	if ( attributes?.alignment ) {
-		mainMenuCSS[ 'justify-content' ] = attributes?.alignment;
+	// `alignment` became a responsive object; a menu saved before that still
+	// has the old plain string, which only ever applied to desktop.
+	if ( typeof attributes?.alignment === 'string' ) {
+		if ( ! device && attributes.alignment ) {
+			mainMenuCSS[ 'justify-content' ] = attributes.alignment;
+		}
+	} else {
+		Object.assign(
+			mainMenuCSS,
+			getAlignmentCSS( attributes?.alignment, 'justify-content', device )
+		);
 	}
 	return mainMenuCSS;
 };
@@ -253,6 +263,38 @@ export const getMenuItemDropdownIconCSS = ( attributes, device = '' ) => {
 	return menuItemDropdownIconCSS;
 };
 
+// Just the "Menu Responsive" background, with none of getMenuitemCSS()'s other
+// declarations (border, padding, direction, ...) that don't belong in the
+// tablet-hamburger custom breakpoint below.
+export const getMenuResponsiveBackgroundOnlyCSS = ( attributes ) => {
+	if ( ! attributes?.menuResponsiveBackground ) {
+		return {};
+	}
+	return {
+		background: getTextColorCSS( attributes?.menuResponsiveBackground ),
+	};
+};
+
+// "Enable Tablet Hamburger Menu" shows a hamburger in the 768px-1024px range
+// (see style.css) independently of the Tablet(800)/Mobile(480) breakpoints the
+// responsive controls use, and independently of "Hamburger Menu Device". The
+// "Menu Responsive" colors were only ever emitted for those two breakpoints, so
+// they never reached this range. This adds them there too, as a custom
+// breakpoint on the same selector, without touching the standard Tablet/Mobile
+// output. `styles` is reused as-is from the caller (e.g. the already-computed
+// Mobile-bucket styles), which is why it stays a separate argument rather than
+// a hardcoded property name here.
+export const getMenuTabletHamburgerCSS = ( attributes, styles ) => {
+	if (
+		! attributes?.enableTabletHamburger ||
+		! styles ||
+		! Object.keys( styles ).length
+	) {
+		return {};
+	}
+	return { tabletHamburger: { width: 1024, min: 768, max: 1024, styles } };
+};
+
 export const getMenuItemDropdownIconHoverCSS = ( attributes ) => {
 	const menuItemDropdownIconHoverCSS = {};
 	if ( attributes?.menuItemTextColor ) {
@@ -345,13 +387,42 @@ export const subMenuCSS = () => {
 	return css;
 };
 
+// Mirrors getMegaMenuCSS() in includes/blocks/menu/block.php. No margin reset
+// here: the panel's margin comes from the Mega Menu block's own Margin control.
 export const getMegaMenuCSS = ( attributes, device = '' ) => {
 	const css = {};
-	css[ 'margin-top' ] = '0px !important';
 
 	if ( attributes?.sideBarMenuDevice === 'tablet' && device === 'Tablet' ) {
 		css.position = 'static !important';
 	}
 
 	return css;
+};
+//active class style
+export const getMenuActiveClassCSS = ( attributes, device = '' ) => {
+	return {
+		color: getTextColorCSS( attributes?.menuActveColor ),
+		background: getTextColorCSS( attributes?.menuActveColorBg ),
+	};
+};
+
+// The responsive text color is emitted with !important on these devices, so the
+// active color needs it too to win over it.
+const getMenuActiveColorValue = ( attributes, device = '' ) => {
+	const color = getTextColorCSS( attributes?.menuActveColor );
+	if (
+		color &&
+		( device === 'Mobile' ||
+			( attributes?.sideBarMenuDevice === 'tablet' &&
+				device === 'Tablet' ) )
+	) {
+		return `${ color } !important`;
+	}
+	return color;
+};
+export const getMenuActiveLinkCSS = ( attributes, device = '' ) => {
+	return { color: getMenuActiveColorValue( attributes, device ) };
+};
+export const getMenuActiveIconCSS = ( attributes, device = '' ) => {
+	return { fill: getMenuActiveColorValue( attributes, device ) };
 };

@@ -1,9 +1,11 @@
 import React, { useEffect } from 'react';
 import { getBlockTypes, createBlock } from '@wordpress/blocks';
+import { useSelect } from '@wordpress/data';
 import RenderContainer from '@Components/block-container/render2';
 import { InnerBlocks } from '@wordpress/block-editor';
 import metadata from './block.json';
 import { ShapeContainer } from './helper';
+import { FORM_ALLOWED_BLOCKS } from '../form-builder/allowed-blocks';
 import { getRenderDomElement } from '@Utils/helper';
 
 import './style.css';
@@ -15,6 +17,15 @@ export default function Render( props ) {
 		props;
 	const { block_id, gridColumn, gridRow, layout, shapeTop, shapeBottom } =
 		attributes;
+	// Inside a form: form fields, and nothing the form itself does not accept.
+	const isInForm = useSelect(
+		( select ) =>
+			select( 'core/block-editor' ).getBlockParentsByBlockName(
+				clientId,
+				'ablocks/form-builder'
+			).length > 0,
+		[ clientId ]
+	);
 	const innerBlocksProps = {
 		renderAppender:
 			layout === 'grid'
@@ -22,9 +33,11 @@ export default function Render( props ) {
 				: hasChildBlocks
 				? undefined
 				: InnerBlocks.ButtonBlockAppender,
-		allowedBlocks: getBlockTypes()
-			.filter( ( item ) => ! item.parent )
-			.map( ( block ) => block.name ),
+		allowedBlocks: isInForm
+			? FORM_ALLOWED_BLOCKS
+			: getBlockTypes()
+				.filter( ( item ) => ! item.parent )
+				.map( ( block ) => block.name ),
 	};
 
 	useEffect( () => {

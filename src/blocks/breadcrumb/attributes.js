@@ -26,6 +26,10 @@ const attributes = {
 		type: 'string',
 		default: '',
 	},
+	enableFaqSchema: {
+		type: 'boolean',
+		default: false,
+	},
 	breadcrumbTitlecolor: {
 		type: 'string',
 		default: '',

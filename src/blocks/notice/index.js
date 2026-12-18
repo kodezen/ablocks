@@ -6,9 +6,10 @@ import DeprecatedSave from './deprecated/save';
 import deprecatedMetadata from './deprecated/block.json';
 import './style.css';
 import { isEnabledBlock } from '@Utils/helper';
+import { __ } from '@wordpress/i18n';
 if ( isEnabledBlock( metadata.name ) ) {
 	registerBlockType( metadata.name, {
-		title: 'Notification',
+		title: __( 'Notification', 'ablocks' ),
 		attributes: metadata.attributes,
 		icon: <span className="ablocks-icon ablocks-icon--notification"></span>,
 		edit: Edit,

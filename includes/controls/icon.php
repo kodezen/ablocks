@@ -12,6 +12,7 @@ use ABlocks\Helper;
 use ABlocks\Controls\Color;
 use ABlocks\Controls\Border;
 use ABlocks\Controls\BoxShadow;
+use ABlocks\Classes\CustomIcons;
 
 class Icon {
 	public static function get_attribute_default_value( $is_responsive = false ) {
@@ -27,6 +28,7 @@ class Icon {
 			'size' => 55,
 			'color' => '#69727d',
 			'BgColor' => '',
+			'hoverColor' => '',
 			'iconType' => 'default',
 			'iconShape' => 'circle',
 		]);
@@ -63,11 +65,25 @@ class Icon {
 				'type' => 'string',
 				'default' => '',
 			],
+			// Opt-in: paint a single-color image icon with the icon Color.
+			// Off by default, so existing image icons keep their own colors.
+			$attribute_prefix . 'ImageRecolor' => [
+				'type' => 'boolean',
+				'default' => false,
+			],
 			$attribute_prefix . 'Color' => [
 				'type' => 'string',
 				'default' => $default_args['color'],
 			],
 			$attribute_prefix . 'BgColor' => [
+				'type' => 'string',
+				'default' => $default_args['BgColor'],
+			],
+			$attribute_prefix . 'HoverColor' => [
+				'type' => 'string',
+				'default' => $default_args['hoverColor'],
+			],
+			$attribute_prefix . 'HoverBgColor' => [
 				'type' => 'string',
 				'default' => $default_args['BgColor'],
 			],
@@ -221,10 +237,17 @@ class Icon {
 	}
 
 	public static function get_wrapper_hover_css( $attributes, $device = '', $attributePrefix = 'icon' ) {
+		$primaryHoverColor = Color::get_css( $attributes[ $attributePrefix . 'HoverBgColor' ] ?? '' );
+		$iconViewHoverCSS = [];
+
+		if ( $primaryHoverColor ) {
+			$iconViewHoverCSS['background'] = $primaryHoverColor;
+		}
 
 		return array_merge(
 			Border::get_hover_css( $attributes[ $attributePrefix . 'Border' ], 'border', $device ),
-			BoxShadow::get_hover_css( $attributes[ $attributePrefix . 'BoxShadow' ], '', $device )
+			BoxShadow::get_hover_css( $attributes[ $attributePrefix . 'BoxShadow' ], '', $device ),
+			$iconViewHoverCSS
 		);
 	}
 
@@ -282,6 +305,15 @@ class Icon {
 			$iconViewCSS['width'] = "{$image_size_value}{$image_size_unit}";
 		}
 
+		// Device-independent, so it is emitted once with the base styles.
+		if ( '' === $device && ! empty( $attributes[ $attributePrefix . 'ImageRecolor' ] ) && ! empty( $attributes[ $attributePrefix . 'ImageUrl' ] ) ) {
+			$iconViewCSS = array_merge( $iconViewCSS, CustomIcons::get_recolor_css(
+				$attributes[ $attributePrefix . 'ImageUrl' ],
+				$attributes[ $attributePrefix . 'ImageID' ] ?? 0,
+				Color::get_css( $attributes[ $attributePrefix . 'Color' ] ?? '' ) ? Color::get_css( $attributes[ $attributePrefix . 'Color' ] ) : '#69727d'
+			) );
+		}
+
 		return array_merge(
 			[
 				'height' => 'auto'
@@ -293,6 +325,7 @@ class Icon {
 	public static function get_element_image_hover_css( $attributes, $device = '', $attributePrefix = 'icon' ) {
 		$rotateHover = $attributes[ $attributePrefix . 'RotateHover' ][ 'value' . $device ] ?? 0;
 		$transitionHover = $attributes[ $attributePrefix . 'transitionDuration' ] ?? 0;
+		$HoverColor = Color::get_css( $attributes[ $attributePrefix . 'HoverColor' ] ?? '' );
 		$iconViewCSS = [];
 		if ( isset( $attributes[ $attributePrefix . 'RotateHover' ][ 'value' . $device ] ) ) {
 			$rotateHover = $attributes[ $attributePrefix . 'RotateHover' ][ 'value' . $device ];
@@ -304,6 +337,14 @@ class Icon {
 			$iconViewCSS['transition'] = $transitionHover . 's';
 		}
 
+		if ( $HoverColor ) {
+			$iconViewCSS['fill'] = $HoverColor;
+			// A recolored image icon is painted by its background (see
+			// CustomIcons::get_recolor_css()), not by fill.
+			if ( ! empty( $attributes[ $attributePrefix . 'ImageRecolor' ] ) && ! empty( $attributes[ $attributePrefix . 'ImageUrl' ] ) ) {
+				$iconViewCSS['background-color'] = $HoverColor;
+			}
+		}
 		return array_merge(
 			$iconViewCSS
 		);

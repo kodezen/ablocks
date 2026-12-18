@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import SelectParentBlockButton from '@Components/select-parent-block';
 import Separator from '@Components/separator';
 import { InspectorControls } from '@wordpress/block-editor';
@@ -13,7 +13,10 @@ import ABlocksColorControl from '@Controls/color';
 import { inputTypeOptions } from './helper';
 import ABlocksButtonGroupControl from '@Components/button-group';
 import ABlocksRangeControl from '@Controls/range';
-import { inputWidth as inputWidthDefaultValueAttribute } from './attributes';
+import {
+	inputWidth as inputWidthDefaultValueAttribute,
+	placeholderDefaultValue,
+} from './attributes';
 
 import {
 	inputIconSize as inputIconSizeDefaultValueAttribute,
@@ -50,32 +53,35 @@ export default function Settings( props ) {
 		let newLabel;
 		switch ( inputType ) {
 			case 'Text':
-				newLabel = 'Text';
+				newLabel = __( 'Text', 'ablocks' );
 				break;
 			case 'Number':
-				newLabel = 'Number';
+				newLabel = __( 'Number', 'ablocks' );
 				break;
 			case 'URL':
-				newLabel = 'URL';
+				newLabel = __( 'URL', 'ablocks' );
 				break;
 			case 'Username':
-				newLabel = 'Username';
+				newLabel = __( 'Username', 'ablocks' );
 				break;
 			case 'Email':
-				newLabel = emailType === 'email' ? 'Email' : 'Confirm Email';
+				newLabel =
+					emailType === 'email'
+						? __( 'Email', 'ablocks' )
+						: __( 'Confirm Email', 'ablocks' );
 				break;
 			default:
-				newLabel = 'Name';
+				newLabel = __( 'Name', 'ablocks' );
 		}
 
 		const defaultLabels = [
-			'Name',
-			'Text',
-			'Number',
-			'URL',
-			'Username',
-			'Email',
-			'Confirm Email',
+			__( 'Name', 'ablocks' ),
+			__( 'Text', 'ablocks' ),
+			__( 'Number', 'ablocks' ),
+			__( 'URL', 'ablocks' ),
+			__( 'Username', 'ablocks' ),
+			__( 'Email', 'ablocks' ),
+			__( 'Confirm Email', 'ablocks' ),
 		];
 
 		if ( ! label || defaultLabels.includes( label ) ) {
@@ -83,19 +89,57 @@ export default function Settings( props ) {
 		}
 	}, [ inputType, emailType ] );
 
+	const getAutoPlaceholder = ( currentLabel, currentInputType ) => {
+		if ( ! currentLabel ) {
+			return '';
+		}
+		return currentInputType === 'URL'
+			? sprintf(
+					/* translators: %s: field label */
+					__( 'Please Enter your Valid %s', 'ablocks' ),
+					currentLabel
+			  )
+			: sprintf(
+					/* translators: %s: field label */
+					__( 'Please Enter your %s', 'ablocks' ),
+					currentLabel
+			  );
+	};
+
+	// Holds the value auto-generation last wrote to `placeholder`, so a later
+	// label/inputType change can tell whether the placeholder is still in
+	// sync (safe to regenerate) or was edited by hand since (leave it
+	// alone). `undefined` = not seeded yet (skip the very first run, as
+	// before); `null` = locked (user-customized). Seeded from the existing
+	// `placeholder`/`label`/`inputType` attributes on every mount, so it
+	// survives reselecting the block without saving a new attribute.
+	const lastAutoPlaceholderRef = useRef();
 	useEffect( () => {
+		if ( lastAutoPlaceholderRef.current === undefined ) {
+			const currentAuto = getAutoPlaceholder( label, inputType );
+			lastAutoPlaceholderRef.current =
+				placeholder === placeholderDefaultValue ||
+				placeholder === currentAuto
+					? placeholder
+					: null;
+			return;
+		}
+
+		if (
+			lastAutoPlaceholderRef.current === null ||
+			placeholder !== lastAutoPlaceholderRef.current
+		) {
+			lastAutoPlaceholderRef.current = null;
+			return;
+		}
+
 		if ( ! label ) {
 			return;
 		}
 
-		let newPlaceholder;
-		if ( inputType === 'URL' ) {
-			newPlaceholder = `Please Enter your Valid ${ label }`;
-		} else {
-			newPlaceholder = `Please Enter your ${ label }`;
-		}
-
+		const newPlaceholder = getAutoPlaceholder( label, inputType );
 		setAttributes( { placeholder: newPlaceholder } );
+		lastAutoPlaceholderRef.current = newPlaceholder;
 	}, [ label, inputType ] );
 
 	const hasReturnedEmpty = useRef( false );
@@ -197,11 +241,17 @@ export default function Settings( props ) {
 										label={ __( 'Email Type', 'ablocks' ) }
 										options={ [
 											{
-												label: 'Email',
+												label: __(
+													'Email',
+													'ablocks'
+												),
 												value: 'email',
 											},
 											{
-												label: 'Confirm Email',
+												label: __(
+													'Confirm Email',
+													'ablocks'
+												),
 												value: 'confirm_email',
 											},
 										] }

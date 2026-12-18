@@ -39,26 +39,38 @@ export const getProductsHoverCSS = ( attributes, device = '' ) => {
 };
 
 export const getProductsCardTitleCSS = ( attributes, device = '' ) => {
+	const alignmentCSS = {};
 	const titleTypogaphy = parseArgs( attributes?.title_typography, {
 		weight: '400',
 	} );
 	const titleTypographyGlobal = attributes?.title_typographyGlobal
 		? attributes?.title_typographyGlobal
 		: '';
+
+	alignmentCSS[ 'text-align' ] =
+		attributes?.titleTextAlign[ `value${ device }` ] ?? [];
+
 	return {
+		...alignmentCSS,
 		color: getTextColorCSS( attributes.title_color ),
 		...getTypographyCSS( titleTypogaphy, device, titleTypographyGlobal ),
 	};
 };
 
 export const getProdutsPriceCSS = ( attributes, device = '' ) => {
+	const alignmentCSS = {};
 	const typographyValue = parseArgs( attributes.price_typography, {
 		weight: '400',
 	} );
+
+	alignmentCSS[ 'justify-content' ] =
+		attributes?.priceTextAlign[ `value${ device }` ] ?? [];
+
 	const typographyGlobal = attributes?.price_typographyGlobal
 		? attributes?.price_typographyGlobal
 		: '';
 	return {
+		...alignmentCSS,
 		color: getTextColorCSS( attributes.price_color ),
 		...getTypographyCSS( typographyValue, device, typographyGlobal ),
 	};
@@ -76,6 +88,7 @@ export const getProductsCartButtonCSS = ( attributes, device = '' ) => {
 		  )
 		: [];
 	return {
+		...getBorderCSS( attributes?.cart_border, device ),
 		color: getTextColorCSS( attributes.cart_button_text_color ),
 		background: getTextColorCSS( attributes?.cart_button_color ),
 		...typographyValue,

@@ -1,9 +1,10 @@
 .ablocks-block--coupon{
   display: flex !important;
+  max-width: 100%;
 }
 
 .ablocks-coupon-clipboard{
-  min-width: 150px;
+  min-width: min-content;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -13,7 +14,7 @@
 .ablocks-coupon-code {
   display: flex;
   align-items: center;
-  min-width: 150px;
+  min-width: min-content;
   justify-content: center;
   gap: 4px;
 }
@@ -22,18 +23,19 @@
 /* style 1 */
 .ablocks-block--coupon > .ablocks-block-container{
   display: flex;
-  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .ablocks-block--coupon .ablocks-coupon-code {
   border: 1px dashed #000;
   padding: 10px;
-  min-width: 150px;
+  min-width: min-content;
   border-right: 0;
 }
 
 .ablocks-block--coupon .ablocks-coupon-clipboard {
-  min-width: 150px;
+  min-width: min-content;
   padding: 10px;
   border: 1px dashed #000;
   border-left: 0;
@@ -41,21 +43,18 @@
 }
 
 /* style2 */
-.ablocks-block---coupon-layout-two > .ablocks-block-container {
-  position: relative;
-  display: inline-block; 
-  width: fit-content;
-}
-
 .ablocks-block---coupon-layout-two .ablocks-coupon-code {
+  position: relative;
   display: inline-block;
   border: 1px dashed #000;
-  min-width: 150px;
+  min-width: min-content;
   padding: 10px;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .ablocks-block---coupon-layout-two .ablocks-coupon-clipboard {
-  min-width: 150px;
+  min-width: unset;
   position: absolute;
   top: 0;
   left: 0;
@@ -79,28 +78,29 @@
   display: flex;
   align-items: center;
   cursor: pointer;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .ablocks-block---coupon-layout-three .ablocks-coupon-code {
   padding: 10px;
   border: 1px dashed #000;
-  min-width: 150px;
+  min-width: min-content;
 }
 
 
 /* style 4 */
-.ablocks-block---coupon-layout-four > .ablocks-block-container {
+.ablocks-block---coupon-layout-four .ablocks-coupon-code {
   position: relative;
   display: inline-block;
   cursor: pointer;
-}
-
-.ablocks-block---coupon-layout-four .ablocks-coupon-code {
-  display: inline-block;
   padding: 10px;
-  min-width: 150px;
+  min-width: min-content;
   border: 1px dashed #000;
   text-align: center;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
 /* Button overlay */

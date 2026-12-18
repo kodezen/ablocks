@@ -5,6 +5,7 @@ import { getAttribute as getRangeAttributes } from '@Controls/range/helper';
 import { getAttribute as getDimensionsAttributes } from '@Controls/dimensions/helper';
 import { getAttribute as getBorderAttributes } from '@Controls/border/helper';
 import { getAttribute as buttonGroupAttributes } from '@Components/button-group/helper';
+import { __ } from '@wordpress/i18n';
 
 export const space = getRangeAttributes( {
 	attributeName: 'space',
@@ -48,11 +49,11 @@ const attributes = {
 	},
 	leftLabel: {
 		type: 'string',
-		default: 'Monthly',
+		default: __( 'Monthly', 'ablocks' ),
 	},
 	rightLabel: {
 		type: 'string',
-		default: 'Yearly',
+		default: __( 'Yearly', 'ablocks' ),
 	},
 	...gap,
 	toggleBarBgColor: {

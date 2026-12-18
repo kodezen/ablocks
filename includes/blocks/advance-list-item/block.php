@@ -28,7 +28,7 @@ class Block extends BlockBaseAbstract {
 		$css_generator = new CssGenerator( $attributes );
 
 		$css_generator->add_class_styles(
-			'{{WRAPPER}}.ablocks-block--advance-list-item .ablocks-block-container',
+			'{{WRAPPER}}.ablocks-block--advance-list-item .ablocks-block-container .ablocks-advance-list-item-link',
 			$this->get_container_css( $attributes, '' ),
 			$this->get_container_css( $attributes, 'Tablet' ),
 			$this->get_container_css( $attributes, 'Mobile' ),
@@ -51,13 +51,15 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}} .ablocks-icon-wrap',
 			Icon::get_wrapper_css( $attributes ),
 			Icon::get_wrapper_css( $attributes, 'Tablet' ),
-			Icon::get_wrapper_css( $attributes, 'Mobile' )
+			Icon::get_wrapper_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return Icon::get_wrapper_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-icon-wrap:hover',
 			Icon::get_wrapper_hover_css( $attributes ),
 			Icon::get_wrapper_hover_css( $attributes, 'Tablet' ),
-			Icon::get_wrapper_hover_css( $attributes, 'Mobile' )
+			Icon::get_wrapper_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return Icon::get_wrapper_hover_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-icon-wrap img.ablocks-image-icon',
@@ -74,7 +76,8 @@ class Block extends BlockBaseAbstract {
 
 		// text
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block-container .ablocks-advance-list-item-text',
+			'{{WRAPPER}} .ablocks-block-container .ablocks-advance-list-item-text,
+			{{WRAPPER}} .ablocks-block-container .ablocks-advance-list-item-text a',
 			$this->get_paragraph_text_css( $attributes ),
 			$this->get_paragraph_text_css( $attributes, 'Tablet' ),
 			$this->get_paragraph_text_css( $attributes, 'Mobile' ),

@@ -1,0 +1,152 @@
+.ablocks-form-builder__submission.ablocks-form-builder__submission--panel {
+	max-width: 100%;
+	margin: 0;
+	padding: 0;
+	background: transparent;
+	border-radius: 0;
+	box-shadow: none;
+
+	.ablocks-form-builder__submission__panel {
+		border: 0;
+		border-radius: 0;
+		overflow: hidden;
+		background: transparent;
+	}
+
+	.ablocks-form-builder__submission__panel-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 14px 16px;
+		border: 0;
+		border-bottom: 1px solid #e5e7eb;
+		width: 100%;
+		background: #ffffff;
+		cursor: pointer;
+		text-align: left;
+
+		&.is-collapsed {
+			border-bottom: 0;
+		}
+	}
+
+	.ablocks-form-builder__submission__panel-title {
+		margin: 0;
+		font-size: 14px;
+		font-weight: 600;
+		color: #111827;
+	}
+
+	.ablocks-form-builder__submission__panel-chevron {
+		width: 18px;
+		height: 18px;
+		position: relative;
+
+		&::before {
+			content: '';
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			width: 8px;
+			height: 8px;
+			border-right: 2px solid #6b7280;
+			border-bottom: 2px solid #6b7280;
+			transform: translate(-50%, -60%) rotate(45deg);
+		}
+	}
+
+	.ablocks-form-builder__submission__panel-header.is-collapsed
+		.ablocks-form-builder__submission__panel-chevron::before {
+		transform: translate(-50%, -40%) rotate(-135deg);
+	}
+
+	.ablocks-form-builder__submission__panel-body {
+		padding: 16px;
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+
+		&[hidden] {
+			display: none;
+		}
+	}
+
+	.ablocks-form-builder__submission__row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 14px;
+		padding: 0;
+	}
+
+	.ablocks-form-builder__submission__row-text {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+
+	.ablocks-form-builder__submission__row-title {
+		font-size: 13px;
+		font-weight: 600;
+		color: #111827;
+	}
+
+	.ablocks-form-builder__submission__row-desc {
+		font-size: 12px;
+		line-height: 18px;
+		color: #6b7280;
+	}
+
+	.ablocks-form-builder__submission__toggle {
+		position: relative;
+		display: inline-flex;
+		width: 40px;
+		height: 20px;
+		flex: 0 0 auto;
+		align-items: center;
+
+		input {
+			position: absolute;
+			opacity: 0;
+			width: 1px;
+			height: 1px;
+		}
+	}
+
+	.ablocks-form-builder__submission__toggle-ui {
+		position: absolute;
+		inset: 0;
+		background: #d1d5db;
+		border-radius: 999px;
+		transition: background 0.2s ease;
+
+		&::after {
+			content: '';
+			position: absolute;
+			top: 4px;
+			left: 4px;
+			width: 14px;
+			height: 14px;
+			background: #ffffff;
+			border-radius: 999px;
+			box-shadow: 0 1px 2px rgba(16, 24, 40, 0.2);
+			transition: transform 0.2s ease;
+		}
+	}
+
+	.ablocks-form-builder__submission__toggle input:checked
+		+ .ablocks-form-builder__submission__toggle-ui {
+		background: #111827;
+	}
+
+	.ablocks-form-builder__submission__toggle input:checked
+		+ .ablocks-form-builder__submission__toggle-ui::after {
+		transform: translateX(18px);
+	}
+
+	.ablocks-form-builder__submission__toggle input:focus-visible
+		+ .ablocks-form-builder__submission__toggle-ui {
+		outline: 2px solid rgba(17, 24, 39, 0.35);
+		outline-offset: 2px;
+	}
+}

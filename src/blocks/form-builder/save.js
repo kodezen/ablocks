@@ -1,4 +1,6 @@
 import React from 'react';
+import classNames from 'classnames';
+import RenderIcon from '@Controls/icon-upload/render-icon';
 import SaveContainer from '@Components/block-container/save2';
 import metadata from './block.json';
 
@@ -11,6 +13,8 @@ export default function Save( props ) {
 		buttonSize,
 		formType,
 		buttonText,
+		buttonShowIcon,
+		buttonIconPosition,
 		postId,
 		link,
 		loginRedirect,
@@ -64,10 +68,31 @@ export default function Save( props ) {
 					</div>
 					{ formType !== 'multi-step' && (
 						<button
-							className={ `ablocks-form-builder__submit-button ablocks-form-builder__submit-button--${ buttonSize }` }
+							className={ classNames(
+								'ablocks-form-builder__submit-button',
+								`ablocks-form-builder__submit-button--${ buttonSize }`,
+								{
+									'ablocks-form-builder__submit-button--has-icon':
+										buttonShowIcon,
+								}
+							) }
 							type="submit"
 						>
+							{ buttonShowIcon &&
+								buttonIconPosition !== 'right' && (
+									<RenderIcon
+										attributePrefix="buttonIcon"
+										attributes={ attributes }
+									/>
+								) }
 							{ buttonText }
+							{ buttonShowIcon &&
+								buttonIconPosition === 'right' && (
+									<RenderIcon
+										attributePrefix="buttonIcon"
+										attributes={ attributes }
+									/>
+								) }
 						</button>
 					) }
 				</form>

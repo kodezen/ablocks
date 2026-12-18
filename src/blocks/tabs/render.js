@@ -46,27 +46,33 @@ const Render = ( props ) => {
 		tabPositionChange,
 		enableAutoChange,
 		tabIcons,
+		tabIconImages,
 		clickedTabIndex,
 		enableHoverSwitch,
 	} = attributes;
 	const [ hoveredTab, setHoveredTab ] = useState( null );
 	const device = GetDeviceType();
-	const innerBlocks = useSelect(
-		( select ) => select( 'core/block-editor' ).getBlocks( clientId ),
+	// Ordered list of direct child clientIds only — stable unless a tab is
+	// added, removed, or reordered. Unlike getBlocks(), it does NOT change
+	// when attributes deep inside a tab's content change (e.g. typing into a
+	// nested table cell), which previously caused this effect to re-fire on
+	// every keystroke and rebuild the tab controller mid-layout.
+	const tabBlockOrder = useSelect(
+		( select ) => select( 'core/block-editor' ).getBlockOrder( clientId ),
 		[ clientId ]
 	);
 	const { moveBlockToPosition } = useDispatch( 'core/block-editor' );
 
 	useEffect( () => {
-		if ( innerBlocks.length > 0 ) {
+		if ( tabBlockOrder.length > 0 ) {
 			const element = getRenderDomElement(
 				`.ablocks-block-${ block_id } .ablocks-block-tabs`
 			);
 			if ( element !== null ) {
 				const tabs = new ABlocksTabs( element );
-				if ( previousTotalBlock !== innerBlocks.length ) {
+				if ( previousTotalBlock !== tabBlockOrder.length ) {
 					setAttributes( {
-						previousTotalBlock: innerBlocks.length,
+						previousTotalBlock: tabBlockOrder.length,
 					} );
 					tabs.changeActiveTab( tabActive.toString() );
 				}
@@ -75,7 +81,7 @@ const Render = ( props ) => {
 				};
 			}
 		}
-	}, [ innerBlocks, tabActive, block_id, enableHoverSwitch ] );
+	}, [ tabBlockOrder, tabActive, block_id, enableHoverSwitch ] );
 
 	useEffect( () => {
 		if ( tabPositionChange === true ) {
@@ -203,6 +209,11 @@ const Render = ( props ) => {
 											customIconData={
 												tabIcons?.[ index ]
 											}
+											attributes={ {
+												iconImageUrl:
+													tabIconImages?.[ index ]
+														?.iconImageUrl,
+											} }
 										/>
 									</div>
 								) }

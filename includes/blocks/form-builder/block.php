@@ -15,6 +15,7 @@ use ABlocks\Controls\Border;
 use ABlocks\Controls\Range;
 use ABlocks\Classes\CssGeneratorV2;
 use ABlocks\Controls\Color;
+use ABlocks\Controls\Icon;
 class Block extends BlockBaseAbstract {
 
 	protected $block_name = 'form-builder';
@@ -67,19 +68,22 @@ class Block extends BlockBaseAbstract {
 		);
 
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-form-builder__input',
+			'{{WRAPPER}} input.ablocks-form-builder__input ,
+			 {{WRAPPER}} input.ablocks-form-builder__select ,
+			 {{WRAPPER}} input.ablocks-form-builder-timepicker-input , 
+			 {{WRAPPER}} input.ablocks-form-builder-datepicker-input',
 			$this->get_input_css( $attributes ),
 			$this->get_input_css( $attributes, 'Tablet' ),
 			$this->get_input_css( $attributes, 'Mobile' ),
 		);
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-form-builder__input:hover',
+			'{{WRAPPER}} .ablocks-form-builder__input:hover, {{WRAPPER}} .ablocks-form-builder__select:hover',
 			$this->get_input_hover_css( $attributes ),
 			$this->get_input_hover_css( $attributes, 'Tablet' ),
 			$this->get_input_hover_css( $attributes, 'Mobile' ),
 		);
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-form-builder__input:focus',
+			'{{WRAPPER}} .ablocks-form-builder__input:focus, {{WRAPPER}} .ablocks-form-builder__select:focus',
 			$this->get_input_focus_css( $attributes ),
 			$this->get_input_focus_css( $attributes, 'Tablet' ),
 			$this->get_input_focus_css( $attributes, 'Mobile' ),
@@ -118,6 +122,7 @@ class Block extends BlockBaseAbstract {
 			$this->get_submit_button_hover_css( $attributes, 'Tablet' ),
 			$this->get_submit_button_hover_css( $attributes, 'Mobile' ),
 		);
+		$this->add_submit_button_icon_css( $css_generator, $attributes );
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-block--form-builder__navigator',
 			$this->get_navigator_css( $attributes ),
@@ -158,6 +163,7 @@ class Block extends BlockBaseAbstract {
 					$this->get_row_column_displayCss( $attributes ),
 					$this->get_row_column_displayCss( $attributes, 'Tablet' ),
 					$this->get_row_column_displayCss( $attributes, 'Mobile' ),
+					$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_row_column_displayCss( $attributes, $device ); } )
 				);
 
 		$css_generator->add_class_styles(
@@ -165,6 +171,7 @@ class Block extends BlockBaseAbstract {
 			$this->get_field_css( $attributes ),
 			$this->get_field_css( $attributes, 'Tablet' ),
 			$this->get_field_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_field_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
@@ -172,31 +179,39 @@ class Block extends BlockBaseAbstract {
 			$this->get_label_css( $attributes ),
 			$this->get_label_css( $attributes, 'Tablet' ),
 			$this->get_label_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_label_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-form-builder__helper-text',
 			$this->get_helper_text_css( $attributes ),
 			$this->get_helper_text_css( $attributes, 'Tablet' ),
 			$this->get_helper_text_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_helper_text_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-form-builder__input',
+		    '{{WRAPPER}} .ablocks-form-builder__input ,
+			 {{WRAPPER}} .ablocks-form-builder__select ,
+			 {{WRAPPER}} .ablocks-form-builder-timepicker-input , 
+			 {{WRAPPER}} .ablocks-form-builder-datepicker-input',
 			$this->get_input_css( $attributes ),
 			$this->get_input_css( $attributes, 'Tablet' ),
 			$this->get_input_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_input_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-form-builder__input:hover',
+			'{{WRAPPER}} .ablocks-form-builder__input:hover, {{WRAPPER}} .ablocks-form-builder__select:hover',
 			$this->get_input_hover_css( $attributes ),
 			$this->get_input_hover_css( $attributes, 'Tablet' ),
 			$this->get_input_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_input_hover_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-form-builder__input:focus',
+			'{{WRAPPER}} .ablocks-form-builder__input:focus, {{WRAPPER}} .ablocks-form-builder__select:focus',
 			$this->get_input_focus_css( $attributes ),
 			$this->get_input_focus_css( $attributes, 'Tablet' ),
 			$this->get_input_focus_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_input_focus_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
@@ -204,12 +219,14 @@ class Block extends BlockBaseAbstract {
 			$this->get_input_placeholder_css( $attributes ),
 			$this->get_input_placeholder_css( $attributes, 'Tablet' ),
 			$this->get_input_placeholder_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_input_placeholder_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-form-builder__input-icon,{{WRAPPER}} .ablocks-form-builder__input-toggle-password',
 			$this->get_input_position_css( $attributes ),
 			$this->get_input_position_css( $attributes, 'Tablet' ),
 			$this->get_input_position_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_input_position_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
@@ -217,6 +234,7 @@ class Block extends BlockBaseAbstract {
 			$this->get_alignment_button_css( $attributes ),
 			$this->get_alignment_button_css( $attributes, 'Tablet' ),
 			$this->get_alignment_button_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_alignment_button_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
@@ -224,6 +242,7 @@ class Block extends BlockBaseAbstract {
 			$this->get_submit_button_css( $attributes ),
 			$this->get_submit_button_css( $attributes, 'Tablet' ),
 			$this->get_submit_button_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_submit_button_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
@@ -231,36 +250,43 @@ class Block extends BlockBaseAbstract {
 			$this->get_submit_button_hover_css( $attributes ),
 			$this->get_submit_button_hover_css( $attributes, 'Tablet' ),
 			$this->get_submit_button_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_submit_button_hover_css( $attributes, $device ); } )
 		);
+		$this->add_submit_button_icon_css( $css_generator, $attributes );
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-block--form-builder__navigator',
 			$this->get_navigator_css( $attributes ),
 			$this->get_navigator_css( $attributes, 'Tablet' ),
 			$this->get_navigator_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_navigator_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-block--form-builder__navigator-redirect-page',
 			$this->get_navigator_spacing_css( $attributes ),
 			$this->get_navigator_spacing_css( $attributes, 'Tablet' ),
 			$this->get_navigator_spacing_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_navigator_spacing_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-block--form-builder__success',
 			$this->get_succsss_styles_css( $attributes ),
 			$this->get_succsss_styles_css( $attributes, 'Tablet' ),
 			$this->get_succsss_styles_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_succsss_styles_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-block--form-builder__error',
 			$this->get_error_styles_css( $attributes ),
 			$this->get_error_styles_css( $attributes, 'Tablet' ),
 			$this->get_error_styles_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_error_styles_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-block--form-builder__feedback-message',
 			$this->get_success_error_common_styles_css( $attributes ),
 			$this->get_success_error_common_styles_css( $attributes, 'Tablet' ),
 			$this->get_success_error_common_styles_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_success_error_common_styles_css( $attributes, $device ); } )
 		);
 		return $css_generator->generate_css();
 	}
@@ -361,7 +387,7 @@ class Block extends BlockBaseAbstract {
 			Alignment::get_css( $attributes['inputAlignment'], 'text-align', $device ),
 			Typography::get_css( $attributes['inputTypography'], '', $device, $typographyValueGlobal ),
 			Border::get_css( $attributes['inputBorder'], '', $device ),
-			Dimensions::get_css( $attributes['inputPadding'], 'padding', $device )
+			$this->add_important_to_css( Dimensions::get_css( $attributes['inputPadding'], 'padding', $device ) )
 		);
 
 		if ( ! empty( $attributes['inputColor'] ) ) {
@@ -454,6 +480,78 @@ class Block extends BlockBaseAbstract {
 			Border::get_hover_css( $attributes['buttonBorder'], '', $device )
 		);
 	}
+
+	/**
+	 * Adds the submit button icon rules. Forms without an icon get no extra CSS.
+	 *
+	 * @param CssGenerator|CssGeneratorV2 $css_generator Generator for the block version.
+	 * @param array                       $attributes    Block attributes.
+	 */
+	private function add_submit_button_icon_css( $css_generator, $attributes ) {
+		if ( empty( $attributes['buttonShowIcon'] ) || 'multi-step' === ( $attributes['formType'] ?? '' ) ) {
+			return;
+		}
+
+		$button = '{{WRAPPER}} .ablocks-form-builder__submit-button';
+		$icon = $button . ' .ablocks-icon-wrap';
+		$hover_icon = $button . ':hover .ablocks-icon-wrap';
+		$prefixed = function ( $method ) {
+			return function ( $attributes, $device ) use ( $method ) {
+				return Icon::$method( $attributes, $device, 'buttonIcon' );
+			};
+		};
+
+		$rules = [
+			'{{WRAPPER}} .ablocks-form-builder__submit-button--has-icon' => [ $this, 'get_submit_button_icon_layout_css' ],
+			$icon => $prefixed( 'get_wrapper_css' ),
+			$hover_icon => $prefixed( 'get_wrapper_hover_css' ),
+			$icon . ' svg.ablocks-svg-icon' => [ $this, 'get_submit_button_icon_css' ],
+			$icon . ' img.ablocks-image-icon' => $prefixed( 'get_element_image_css' ),
+			$hover_icon . ' svg.ablocks-svg-icon, ' . $hover_icon . ' img.ablocks-image-icon' => $prefixed( 'get_element_image_hover_css' ),
+		];
+
+		foreach ( $rules as $selector => $builder ) {
+			$args = [
+				$selector,
+				$builder( $attributes, '' ),
+				$builder( $attributes, 'Tablet' ),
+				$builder( $attributes, 'Mobile' ),
+			];
+			if ( method_exists( $css_generator, 'custom_device_map' ) ) {
+				$args[] = $css_generator->custom_device_map( function ( $device ) use ( $builder, $attributes ) {
+					return $builder( $attributes, $device );
+				} );
+			}
+			$css_generator->add_class_styles( ...$args );
+		}
+	}
+
+	public function get_submit_button_icon_layout_css( $attributes, $device = '' ) {
+		return array_merge(
+			Range::get_css([
+				'attributeValue' => $attributes['buttonIconSpace'],
+				'attribute_object_key' => 'value',
+				'isResponsive' => true,
+				'defaultValue' => 10,
+				'hasUnit' => true,
+				'unitDefaultValue' => 'px',
+				'property' => 'column-gap',
+				'device' => $device,
+			]),
+			// text-align has no effect once the button is a flex container.
+			Alignment::get_css( $attributes['buttonTextAlignment'], 'justify-content', $device ),
+		);
+	}
+
+	public function get_submit_button_icon_css( $attributes, $device = '' ) {
+		$color = Color::get_css( $attributes['buttonIconColor'] ?? '' );
+		return array_merge(
+			Icon::get_element_css( $attributes, $device, 'buttonIcon' ),
+			// Follows the button text color until an icon color is chosen.
+			[ 'fill' => $color ? $color : 'currentColor' ],
+		);
+	}
+
 	public function get_navigator_css( $attributes, $device = '' ) {
 		$typographyValueGlobal = ! empty( $attributes['navigatorTypographyGlobal'] ) ? $attributes['navigatorTypographyGlobal'] : array();
 		return array_merge(
@@ -514,6 +612,13 @@ class Block extends BlockBaseAbstract {
 		}
 
 		return $css;
+	}
+
+	private function add_important_to_css( $css_array ) {
+		foreach ( $css_array as $key => $value ) {
+			$css_array[$key] = $value . ' !important';
+		}
+		return $css_array;
 	}
 
 

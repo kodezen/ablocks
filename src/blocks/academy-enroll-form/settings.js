@@ -88,7 +88,7 @@ export default function Settings( props ) {
 		  } ) )
 		: [];
 	courseOptions.unshift( {
-		label: 'Select a Course',
+		label: __( 'Select a Course', 'ablocks' ),
 		value: 0,
 	} );
 
@@ -132,7 +132,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color Settings"
+							label={ __( 'Color Settings', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -190,12 +190,12 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Border Settings"
+							label={ __( 'Border Settings', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
 						<ControlLabel
-							label="Border"
+							label={ __( 'Border', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -275,7 +275,7 @@ export default function Settings( props ) {
 						/>
 					</ABlocksPanelBody>
 					<ABlocksPanelBody
-						title={ __( 'Enroll Info Style' ) }
+						title={ __( 'Enroll Info Style', 'ablocks' ) }
 						initialOpen={ true }
 					>
 						<ABlocksTypography
@@ -486,7 +486,7 @@ export default function Settings( props ) {
 								/>
 								<Separator />
 								<ControlLabel
-									label="Color Settings"
+									label={ __( 'Color Settings', 'ablocks' ) }
 									isResponsive={ false }
 									isHeader={ true }
 								/>
@@ -554,7 +554,7 @@ export default function Settings( props ) {
 								/>
 								<Separator />
 								<ControlLabel
-									label="Border Settings"
+									label={ __( 'Border Settings', 'ablocks' ) }
 									isResponsive={ false }
 									isHeader={ true }
 								/>

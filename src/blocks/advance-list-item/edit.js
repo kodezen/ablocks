@@ -32,62 +32,71 @@ export default function Edit( props ) {
 		const cssGenerator = new CSSGenerator( attributes, clientId );
 
 		cssGenerator.addClassStyles(
-			'{{WRAPPER}}.ablocks-block--advance-list-item .ablocks-block-container',
+			'{{WRAPPER}}.ablocks-block--advance-list-item .ablocks-block-container .ablocks-advance-list-item-link',
 			getContainerCSS( attributes ),
 			getContainerCSS( attributes, 'Tablet' ),
-			getContainerCSS( attributes, 'Mobile' )
+			getContainerCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getContainerCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}.ablocks-block--advance-list-item .advance-list-item-marker',
 			getMarkerCSS( attributes ),
 			getMarkerCSS( attributes, 'Tablet' ),
-			getMarkerCSS( attributes, 'Mobile' )
+			getMarkerCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getMarkerCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}.ablocks-block--advance-list-item .advance-list-item-marker,{{WRAPPER}}.ablocks-block--advance-list-item .ablocks-icon-wrap',
 			getIconOrder( attributes ),
 			getIconOrder( attributes, 'Tablet' ),
-			getIconOrder( attributes, 'Mobile' )
+			getIconOrder( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getIconOrder( attributes, device ) )
 		);
 		// Icon Style
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-icon-wrap',
 			getIconWrapperCSS( attributes ),
 			getIconWrapperCSS( attributes, 'Tablet' ),
-			getIconWrapperCSS( attributes, 'Mobile' )
+			getIconWrapperCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getIconWrapperCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-icon-wrap:hover',
 			getIconWrapperHoverCSS( attributes ),
 			getIconWrapperHoverCSS( attributes, 'Tablet' ),
-			getIconWrapperHoverCSS( attributes, 'Mobile' )
+			getIconWrapperHoverCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getIconWrapperHoverCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-icon-wrap img.ablocks-image-icon',
 			getIconElementImageCSS( attributes ),
 			getIconElementImageCSS( attributes, 'Tablet' ),
-			getIconElementImageCSS( attributes, 'Mobile' )
+			getIconElementImageCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getIconElementImageCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-icon-wrap svg.ablocks-svg-icon',
 			getIconElementCSS( attributes ),
 			getIconElementCSS( attributes, 'Tablet' ),
-			getIconElementCSS( attributes, 'Mobile' )
+			getIconElementCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getIconElementCSS( attributes, device ) )
 		);
 
 		//text
 		cssGenerator.addClassStyles(
-			'{{WRAPPER}} .ablocks-block-container .ablocks-advance-list-item-text',
+			'{{WRAPPER}} .ablocks-block-container .ablocks-advance-list-item-text, {{WRAPPER}} .ablocks-block-container .ablocks-advance-list-item-text a',
 			getParagraphTextCSS( attributes ),
 			getParagraphTextCSS( attributes, 'Tablet' ),
-			getParagraphTextCSS( attributes, 'Mobile' )
+			getParagraphTextCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getParagraphTextCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block-container .ablocks-advance-list-item-text-drop-caps::first-letter',
 			getParagraphDropTextCSS( attributes ),
 			getParagraphDropTextCSS( attributes, 'Tablet' ),
-			getParagraphDropTextCSS( attributes, 'Mobile' )
+			getParagraphDropTextCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getParagraphDropTextCSS( attributes, device ) )
 		);
 
 		//divider
@@ -97,7 +106,8 @@ export default function Edit( props ) {
 			}`,
 			get_divider_css( attributes ),
 			get_divider_css( attributes, 'Tablet' ),
-			get_divider_css( attributes, 'Mobile' )
+			get_divider_css( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => get_divider_css( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

@@ -1,5 +1,6 @@
 import globalAttributes from '@Global/AdvancedSettings/attributes';
 import { getAttribute as getRangeAttributes } from '@Controls/range/helper';
+import { __ } from '@wordpress/i18n';
 
 export const inputWidth = getRangeAttributes( {
 	attributeName: 'inputWidth',
@@ -18,12 +19,12 @@ const attributes = {
 
 	label: {
 		type: 'string',
-		default: 'Checkbox',
+		default: __( 'Checkbox', 'ablocks' ),
 	},
 	...inputWidth,
 	errorMsg: {
 		type: 'string',
-		default: 'This field is required',
+		default: __( 'This field is required', 'ablocks' ),
 	},
 	helperText: {
 		type: 'string',
@@ -47,7 +48,7 @@ const attributes = {
 	},
 	placeholder: {
 		type: 'string',
-		default: 'Enter your message',
+		default: __( 'Enter your message', 'ablocks' ),
 	},
 	...globalAttributes,
 };

@@ -89,6 +89,32 @@ export const getActiveTocItemCss = ( attributes, device = '' ) => {
 	return css;
 };
 
+const hasListBorder = ( attributes ) =>
+	!! attributes?.listBorder?.borderStyle &&
+	! [ 'default', 'none' ].includes( attributes.listBorder.borderStyle );
+
+export const getTocListBorderCss = ( attributes, device = '' ) => {
+	const css = { ...getBorderCSS( attributes?.listBorder, device ) };
+	if ( ! device && hasListBorder( attributes ) ) {
+		css.display = 'block';
+	}
+	return css;
+};
+
+export const getTocListBorderHoverCss = ( attributes, device = '' ) => {
+	return {
+		...getBorderHoverCSS( attributes?.listBorder, device ),
+	};
+};
+
+export const getActiveTocListBorderCss = ( attributes, device = '' ) => {
+	const css = {};
+	if ( ! device && hasListBorder( attributes ) && attributes?.activeColor ) {
+		css[ 'border-color' ] = getTextColorCSS( attributes.activeColor );
+	}
+	return css;
+};
+
 export const getHeaderIconCss = ( attributes, device ) => {
 	const css = {
 		fill: getTextColorCSS( attributes?.iconColor ),
@@ -144,4 +170,91 @@ export const getMarkerListStyleCSS = ( attributes ) => {
 		css[ 'list-style-type' ] = attributes.markerView;
 	}
 	return css;
+};
+
+/*
+ * See More button. Every value is opt-in: with nothing set the button keeps
+ * the inherited link look from style.css, so existing blocks are unchanged.
+ */
+const SEE_MORE_DEVICE_CHAIN = {
+	'': [ '' ],
+	Tablet: [ 'Tablet', '' ],
+	Mobile: [ 'Mobile', 'Tablet', '' ],
+};
+const getDeviceChain = ( device ) =>
+	SEE_MORE_DEVICE_CHAIN[ device ] || [ device, '' ];
+
+// Alignment for a device, inherited from the larger devices when unset.
+const getSeeMoreAlignment = ( alignment, device ) => {
+	for ( const d of getDeviceChain( device ) ) {
+		const value = alignment?.[ 'value' + d ];
+		if ( value && value !== 'default' ) {
+			return value;
+		}
+	}
+	return '';
+};
+
+// The author's own margin on one side for a device, inherited like the CSS.
+const getSeeMoreMarginSide = ( margin, side, device ) => {
+	for ( const d of getDeviceChain( device ) ) {
+		const linked = margin?.[ 'isLinked' + d ] ?? true;
+		const value = linked ? margin?.[ 'common' + d ] : margin?.[ side + d ];
+		if ( value !== undefined && value !== '' ) {
+			const unit = margin?.[ 'unit' + d ] || margin?.unit || 'px';
+			return value + unit;
+		}
+	}
+	return '0';
+};
+
+const getSeeMoreAlignmentCss = ( attributes, device ) => {
+	const align = getSeeMoreAlignment( attributes?.seeMoreAlignment, device );
+	if ( ! align ) {
+		return {};
+	}
+	const margin = attributes?.seeMoreMargin;
+	const left = getSeeMoreMarginSide( margin, 'left', device );
+	const right = getSeeMoreMarginSide( margin, 'right', device );
+	if ( align === 'justify' ) {
+		return {
+			display: 'block',
+			width: '100%',
+			'box-sizing': 'border-box',
+			'margin-left': left,
+			'margin-right': right,
+		};
+	}
+	return {
+		display: 'block',
+		width: 'fit-content',
+		'margin-left': align === 'left' ? left : 'auto',
+		'margin-right': align === 'right' ? right : 'auto',
+	};
+};
+
+export const getTocSeeMoreCss = ( attributes, device = '' ) => {
+	const css = {
+		color: getTextColorCSS( attributes?.seeMoreColor ),
+		background: getTextColorCSS( attributes?.seeMoreBG ),
+		...getTypographyCSS(
+			attributes?.seeMoreTypography,
+			device,
+			attributes?.seeMoreTypographyGlobal || ''
+		),
+		...getBorderCSS( attributes?.seeMoreBorder, device ),
+		...getDimensionCSS( attributes?.seeMorePadding, 'padding', device ),
+		...getDimensionCSS( attributes?.seeMoreMargin, 'margin', device ),
+		// After the margin: aligning sets the free side(s) to auto.
+		...getSeeMoreAlignmentCss( attributes, device ),
+	};
+	return css;
+};
+
+export const getTocSeeMoreHoverCss = ( attributes, device = '' ) => {
+	return {
+		color: getTextColorCSS( attributes?.seeMoreHoverColor ),
+		background: getTextColorCSS( attributes?.seeMoreHoverBG ),
+		...getBorderHoverCSS( attributes?.seeMoreBorder, device ),
+	};
 };

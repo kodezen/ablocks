@@ -13,7 +13,6 @@
 }
 
 .ablocks-block-logout__name {
-    font-family: Roboto;
     font-size: 16px;
     font-style: normal;
     font-weight: 400;
@@ -23,10 +22,15 @@
 .ablocks-block-logout__label {
     color: #74777C;
     text-decoration: none;
-    font-family: Roboto;
     font-size: 12px;
     font-style: normal;
     font-weight: 400;
     line-height: 150%;
     /* 18px */
+}
+
+.ablocks-notes {
+        border: '1px solid #EFEFF0';
+        padding: '10px';
+        border-radius: '5px';
 }

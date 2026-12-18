@@ -64,24 +64,32 @@ export default function Edit( props ) {
 			return '';
 		}
 
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block--search-form',
 			getSearchBarCSS( attributes ),
 			getSearchBarCSS( attributes, 'Tablet' ),
-			getSearchBarCSS( attributes, 'Mobile' )
+			getSearchBarCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getSearchBarCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block--search-form:hover',
 			getSearchBarCSSHover( attributes ),
 			getSearchBarCSSHover( attributes, 'Tablet' ),
-			getSearchBarCSSHover( attributes, 'Mobile' )
+			getSearchBarCSSHover( attributes, 'Mobile' ),
+			customStyles( ( device ) => getSearchBarCSSHover( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block--search-input',
 			getInputCSS( attributes ),
 			getInputCSS( attributes, 'Tablet' ),
-			getInputCSS( attributes, 'Mobile' )
+			getInputCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getInputCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
@@ -93,78 +101,90 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .ablocks-block--search-button',
 			getButtonBgCSS( attributes ),
 			getButtonBgCSS( attributes, 'Tablet' ),
-			getButtonBgCSS( attributes, 'Mobile' )
+			getButtonBgCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getButtonBgCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block--search-button:hover',
 			getButtonBgHoverCSS( attributes ),
 			getButtonBgHoverCSS( attributes, 'Tablet' ),
-			getButtonBgHoverCSS( attributes, 'Mobile' )
+			getButtonBgHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getButtonBgHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block--search-button > span',
 			getButtonCSS( attributes ),
 			getButtonCSS( attributes, 'Tablet' ),
-			getButtonCSS( attributes, 'Mobile' )
+			getButtonCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getButtonCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block--search-button:hover > span',
 			getButtonHoverCSS( attributes ),
 			getButtonHoverCSS( attributes, 'Tablet' ),
-			getButtonHoverCSS( attributes, 'Mobile' )
+			getButtonHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getButtonHoverCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block--search-button > span > svg',
 			getIconCSS( attributes ),
 			getIconCSS( attributes, 'Tablet' ),
-			getIconCSS( attributes, 'Mobile' )
+			getIconCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getIconCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block--search-result',
 			getSearchResultList( attributes ),
 			getSearchResultList( attributes, 'Tablet' ),
-			getSearchResultList( attributes, 'Mobile' )
+			getSearchResultList( attributes, 'Mobile' ),
+			customStyles( ( device ) => getSearchResultList( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block--search-result:hover',
 			getsearchResultHoverCSS( attributes ),
 			getsearchResultHoverCSS( attributes, 'Tablet' ),
-			getsearchResultHoverCSS( attributes, 'Mobile' )
+			getsearchResultHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getsearchResultHoverCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block--search-result__list',
 			getSearchResultItem( attributes ),
 			getSearchResultItem( attributes, 'Tablet' ),
-			getSearchResultItem( attributes, 'Mobile' )
+			getSearchResultItem( attributes, 'Mobile' ),
+			customStyles( ( device ) => getSearchResultItem( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block--search-result__list:hover',
 			getsearchResultItemHoverCSS( attributes ),
 			getsearchResultItemHoverCSS( attributes, 'Tablet' ),
-			getsearchResultItemHoverCSS( attributes, 'Mobile' )
+			getsearchResultItemHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getsearchResultItemHoverCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block--search-result__list-thumbnail',
 			getSearchResultImage( attributes ),
 			getSearchResultImage( attributes, 'Tablet' ),
-			getSearchResultImage( attributes, 'Mobile' )
+			getSearchResultImage( attributes, 'Mobile' ),
+			customStyles( ( device ) => getSearchResultImage( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} a.ablocks-block--search-result__list-title',
 			getSearchResultTitle( attributes ),
 			getSearchResultTitle( attributes, 'Tablet' ),
-			getSearchResultTitle( attributes, 'Mobile' )
+			getSearchResultTitle( attributes, 'Mobile' ),
+			customStyles( ( device ) => getSearchResultTitle( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-search-block__spin',
 			getLoadingSpinnerCss( attributes ),
 			getLoadingSpinnerCss( attributes, 'Tablet' ),
-			getLoadingSpinnerCss( attributes, 'Mobile' )
+			getLoadingSpinnerCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getLoadingSpinnerCss( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

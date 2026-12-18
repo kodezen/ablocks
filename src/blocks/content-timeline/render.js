@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { InnerBlocks } from '@wordpress/block-editor';
-import { useDispatch, select } from '@wordpress/data';
+import { useDispatch, useSelect, select } from '@wordpress/data';
 import metadata from './block.json';
 import RenderContainer from '@Components/block-container/render2';
 import ABlocksContentTimeline from './content-timeline';
@@ -33,29 +33,39 @@ const Render = ( props ) => {
 		[ 'ablocks/content-timeline-child' ],
 	];
 	const { updateBlockAttributes } = useDispatch( 'core/block-editor' );
+	// Re-measure the connector when items are added, removed or reordered.
+	const childOrder = useSelect(
+		( selectData ) =>
+			selectData( 'core/block-editor' ).getBlockOrder( clientId ).join( ',' ),
+		[ clientId ]
+	);
 
 	useEffect( () => {
 		const containerElement = getRenderDomElement(
 			`.ablocks-block-${ block_id }.ablocks-block--content-timeline`
 		);
-		if ( containerElement ) {
-			const timeline = new ABlocksContentTimeline(
-				containerElement,
-				true
-			);
-			timeline.updateTimeline();
-		}
-
-		const handleResize = () => {
-			if ( containerElement ) {
-				const timeline = new ABlocksContentTimeline( containerElement );
-				timeline.updateTimeline();
+		// The instance re-measures itself on resize / content changes; settings
+		// that change the connector geometry or animation recreate it.
+		const timeline = containerElement
+			? new ABlocksContentTimeline( containerElement, true )
+			: null;
+		return () => {
+			if ( timeline ) {
+				timeline.destroy();
 			}
 		};
-
-		window.addEventListener( 'resize', handleResize );
-		return () => window.removeEventListener( 'resize', handleResize );
-	}, [ block_id, arrowAlignment ] );
+	}, [
+		block_id,
+		arrowAlignment,
+		contentPosition,
+		childOrder,
+		showAnimation,
+		connectorAnimationColor,
+		attributes.iconBackgroundSize,
+		attributes.iconSize,
+		attributes.thickness,
+		attributes.lineContentGap,
+	] );
 
 	const changeChildAttribute = () => {
 		const childBlocks = select( 'core/block-editor' ).getBlocks( clientId );
@@ -88,7 +98,7 @@ const Render = ( props ) => {
 		if ( isSelected ) {
 			changeChildAttribute();
 		}
-	}, [ attributes, isSelected ] );
+	}, [ attributes, isSelected, childOrder ] );
 
 	const blockClass = 'ablocks-block-content-timeline';
 	const containerClassNames = classNames(

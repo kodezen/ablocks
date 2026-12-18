@@ -3,6 +3,7 @@ import { getAttribute as getDimensionsAttributes } from '@Controls/dimensions/he
 import { getAttribute as getBorderAttributes } from '@Controls/border/helper';
 import { getAttribute as getRangeAttributes } from '@Controls/range/helper';
 import { getAttribute as getBoxShadowAttributes } from '@Controls/box-shadow/helper';
+import { __ } from '@wordpress/i18n';
 
 export const childWidth = getRangeAttributes( {
 	attributeName: 'childWidth',
@@ -66,14 +67,28 @@ const attributes = {
 		default: 1.5,
 		copyStyle: true,
 	},
+	pinIconColor: {
+		type: 'string',
+		default: '#ffffff',
+		copyStyle: true,
+	},
+	pinIconSize: {
+		type: 'number',
+		default: 60,
+		copyStyle: true,
+	},
 	lists: {
 		type: 'array',
 		default: [
 			{
 				id: 0,
-				text: 'Your title here 0',
+				text: __( 'Your title here 0', 'ablocks' ),
 				xAxis: 35,
 				yAxis: 32,
+				xAxisTab: 30,
+				yAxisTab: 28,
+				xAxisMob: 22,
+				yAxisMob: 16,				
 				isOpen: false,
 				pinColor: '',
 				pinColorEffect: '',

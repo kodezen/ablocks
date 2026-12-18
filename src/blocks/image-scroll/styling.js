@@ -31,35 +31,37 @@ export const getWrapperHoverCSS = ( attributes, device = '' ) => {
 	};
 };
 
+const parseBorderValue = ( value ) => parseInt( value ) || 0;
+
 export const getImageContainerCSS = ( attributes, device = '' ) => {
 	const { alignment } = attributes;
 	const css = {};
 	const topDiff = attributes?.border?.commonWidth
-		? parseInt( attributes?.border?.commonWidth )
-		: parseInt( attributes?.border?.topWidth );
+		? parseBorderValue( attributes?.border?.commonWidth )
+		: parseBorderValue( attributes?.border?.topWidth );
 	const bottomDiff = attributes?.border?.commonWidth
-		? parseInt( attributes?.border?.commonWidth )
-		: parseInt( attributes?.border?.bottomWidth );
+		? parseBorderValue( attributes?.border?.commonWidth )
+		: parseBorderValue( attributes?.border?.bottomWidth );
 	const leftDiff = attributes?.border?.commonWidth
-		? parseInt( attributes?.border?.commonWidth )
-		: parseInt( attributes?.border?.leftWidth );
+		? parseBorderValue( attributes?.border?.commonWidth )
+		: parseBorderValue( attributes?.border?.leftWidth );
 	const rightDiff = attributes?.border?.commonWidth
-		? parseInt( attributes?.border?.commonWidth )
-		: parseInt( attributes?.border?.rightWidth );
+		? parseBorderValue( attributes?.border?.commonWidth )
+		: parseBorderValue( attributes?.border?.rightWidth );
 
 	//radius of diff
 	const topRadiusValue = attributes?.border?.commonRadius
-		? parseInt( attributes?.border?.commonRadius )
-		: parseInt( attributes?.border?.topRadius );
+		? parseBorderValue( attributes?.border?.commonRadius )
+		: parseBorderValue( attributes?.border?.topRadius );
 	const leftRadiusValue = attributes?.border?.commonRadius
-		? parseInt( attributes?.border?.commonRadius )
-		: parseInt( attributes?.border?.leftRadius );
+		? parseBorderValue( attributes?.border?.commonRadius )
+		: parseBorderValue( attributes?.border?.leftRadius );
 	const rightRadiusValue = attributes?.border?.commonRadius
-		? parseInt( attributes?.border?.commonRadius )
-		: parseInt( attributes?.border?.rightRadius );
+		? parseBorderValue( attributes?.border?.commonRadius )
+		: parseBorderValue( attributes?.border?.rightRadius );
 	const bottomRadiusValue = attributes?.border?.commonRadius
-		? parseInt( attributes?.border?.commonRadius )
-		: parseInt( attributes?.border?.bottomRadius );
+		? parseBorderValue( attributes?.border?.commonRadius )
+		: parseBorderValue( attributes?.border?.bottomRadius );
 
 	css[ 'border-top-left-radius' ] = `${ topRadiusValue - topDiff }px`;
 	css[ 'border-top-right-radius' ] = `${ rightRadiusValue - rightDiff }px`;
@@ -194,7 +196,7 @@ export const getImageHoverCSS = ( attributes, device = '' ) => {
 };
 
 export const getScrollCSS = ( attributes, device = '' ) => {
-	const { scrollHeight } = attributes;
+	const { scrollHeight, scrollWidth } = attributes;
 	const css = {};
 	const height = {
 		...getRangeCSS( {
@@ -205,9 +207,20 @@ export const getScrollCSS = ( attributes, device = '' ) => {
 			device,
 		} ),
 	};
-	css.width = '100%';
+	const width = {
+		...getRangeCSS( {
+			attributeValue: scrollWidth,
+			isResponsive: true,
+			property: 'width',
+			defaultValue: 100,
+			unitDefaultValue: '%',
+			device,
+		} ),
+	};
+	// css.width = '100%';
 	return {
 		...height,
+		...width,
 		...css,
 	};
 };
@@ -247,31 +260,31 @@ export const getImageFigureCSS = () => {
 export const getImageOverlayCSS = ( attributes ) => {
 	const css = {};
 	const topDiff = attributes?.border?.commonWidth
-		? parseInt( attributes?.border?.commonWidth )
-		: parseInt( attributes?.border?.topWidth );
+		? parseBorderValue( attributes?.border?.commonWidth )
+		: parseBorderValue( attributes?.border?.topWidth );
 	const bottomDiff = attributes?.border?.commonWidth
-		? parseInt( attributes?.border?.commonWidth )
-		: parseInt( attributes?.border?.bottomWidth );
+		? parseBorderValue( attributes?.border?.commonWidth )
+		: parseBorderValue( attributes?.border?.bottomWidth );
 	const leftDiff = attributes?.border?.commonWidth
-		? parseInt( attributes?.border?.commonWidth )
-		: parseInt( attributes?.border?.leftWidth );
+		? parseBorderValue( attributes?.border?.commonWidth )
+		: parseBorderValue( attributes?.border?.leftWidth );
 	const rightDiff = attributes?.border?.commonWidth
-		? parseInt( attributes?.border?.commonWidth )
-		: parseInt( attributes?.border?.rightWidth );
+		? parseBorderValue( attributes?.border?.commonWidth )
+		: parseBorderValue( attributes?.border?.rightWidth );
 
 	//radius of diff
 	const topRadiusValue = attributes?.border?.commonRadius
-		? parseInt( attributes?.border?.commonRadius )
-		: parseInt( attributes?.border?.topRadius );
+		? parseBorderValue( attributes?.border?.commonRadius )
+		: parseBorderValue( attributes?.border?.topRadius );
 	const leftRadiusValue = attributes?.border?.commonRadius
-		? parseInt( attributes?.border?.commonRadius )
-		: parseInt( attributes?.border?.leftRadius );
+		? parseBorderValue( attributes?.border?.commonRadius )
+		: parseBorderValue( attributes?.border?.leftRadius );
 	const rightRadiusValue = attributes?.border?.commonRadius
-		? parseInt( attributes?.border?.commonRadius )
-		: parseInt( attributes?.border?.rightRadius );
+		? parseBorderValue( attributes?.border?.commonRadius )
+		: parseBorderValue( attributes?.border?.rightRadius );
 	const bottomRadiusValue = attributes?.border?.commonRadius
-		? parseInt( attributes?.border?.commonRadius )
-		: parseInt( attributes?.border?.bottomRadius );
+		? parseBorderValue( attributes?.border?.commonRadius )
+		: parseBorderValue( attributes?.border?.bottomRadius );
 
 	css[ 'border-top-left-radius' ] = `${ topRadiusValue - topDiff }px`;
 	css[ 'border-top-right-radius' ] = `${ rightRadiusValue - rightDiff }px`;

@@ -32,9 +32,11 @@ export default function SaveContent( { index, attributes, list } ) {
 		};
 	}
 
+	const WrapperTag = href ? 'a' : 'div';
+
 	return (
-		<a
-			{ ...anchorTagAttributes }
+		<WrapperTag
+			{ ...( href ? anchorTagAttributes : {} ) }
 			key={ list?.id }
 			className="ablocks-list__item-content"
 		>
@@ -53,6 +55,6 @@ export default function SaveContent( { index, attributes, list } ) {
 					color: getTextColorCSS( list?.textColor ),
 				} }
 			/>
-		</a>
+		</WrapperTag>
 	);
 }

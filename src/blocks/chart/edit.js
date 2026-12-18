@@ -48,17 +48,24 @@ export default function Edit( props ) {
 			return '';
 		}
 
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}',
 			getWrapperCSS( attributes ),
 			getWrapperCSS( attributes, 'Tablet' ),
-			getWrapperCSS( attributes, 'Mobile' )
+			getWrapperCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getWrapperCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-chart-canvas',
 			getChartCSS( attributes ),
 			getChartCSS( attributes, 'Tablet' ),
-			getChartCSS( attributes, 'Mobile' )
+			getChartCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getChartCSS( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

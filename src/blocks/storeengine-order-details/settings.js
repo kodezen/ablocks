@@ -78,7 +78,7 @@ export default function Settings( props ) {
 						title={ __( 'Style', 'ablocks' ) }
 					>
 						<ControlLabel
-							label="Product Title"
+							label={ __( 'Product Title', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -92,7 +92,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -122,7 +122,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Quality Style"
+							label={ __( 'Quality Style', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -136,7 +136,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -166,7 +166,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Price Style"
+							label={ __( 'Price Style', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -180,7 +180,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -210,7 +210,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Table Style"
+							label={ __( 'Table Style', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -224,7 +224,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>

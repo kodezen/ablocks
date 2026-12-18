@@ -1,5 +1,5 @@
 import React from 'react';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { InspectorControls } from '@wordpress/block-editor';
 import { createBlock } from '@wordpress/blocks';
 import { dispatch, select as dataSelect } from '@wordpress/data';
@@ -12,9 +12,11 @@ import MediaUploadField from '@Components/media-upload';
 import ABlocksTextControl from '@Controls/text';
 import ABlocksSelectControl from '@Controls/select';
 import ABlocksColorControl from '@Controls/color';
+import ABlocksIconUploader from '@Controls/icon-upload';
 import ABlocksBoxShadowControl from '@Controls/box-shadow';
 import Separator from '@Components/separator';
 import ControlLabel from '@Components/control-label';
+import GetDeviceType from '@Utils/get-device-type';
 
 import { childWidth as contentWidthDefaultAttributeValue } from './attributes';
 
@@ -43,6 +45,8 @@ export default function Settings( props ) {
 		pinHoverColor,
 		pinSize,
 		pinHoverSize,
+		pinIconColor,
+		pinIconSize,
 		backgroundColor,
 		childWidth,
 		selectedImageSize,
@@ -120,6 +124,7 @@ export default function Settings( props ) {
 			pinHoverColor: targetedItem?.pinHoverColor,
 			pinSize: targetedItem?.pinSize,
 			pinHoverSize: targetedItem?.pinHoverSize,
+			icon: targetedItem?.icon,
 		};
 		const updatedLists = [ ...lists, duplicatedItem ];
 
@@ -133,7 +138,11 @@ export default function Settings( props ) {
 	const addNewListItem = () => {
 		const newItem = {
 			id: uniqueIdCounter,
-			text: 'Your title here ' + uniqueIdCounter,
+			text: sprintf(
+				/* translators: %d: item number */
+				__( 'Your title here %d', 'ablocks' ),
+				uniqueIdCounter
+			),
 			xAxis: 50,
 			yAxis: 50,
 			isOpen: true,
@@ -160,22 +169,28 @@ export default function Settings( props ) {
 	};
 
 	const handleSetXAxis = ( e, id ) => {
-		const updatedLists = lists.map( ( item ) => {
-			if ( item.id === id ) {
-				return { ...item, xAxis: e };
-			}
-			return item;
-		} );
+		const key =
+			deviceType === 'Mobile'
+				? 'xAxisMob'
+				: deviceType === 'Tablet'
+				? 'xAxisTab'
+				: 'xAxis';
+		const updatedLists = lists.map( ( item ) =>
+			item.id === id ? { ...item, [ key ]: e } : item
+		);
 		setAttributes( { lists: updatedLists } );
 	};
 
 	const handleSetYAxis = ( e, id ) => {
-		const updatedLists = lists.map( ( item ) => {
-			if ( item.id === id ) {
-				return { ...item, yAxis: e };
-			}
-			return item;
-		} );
+		const key =
+			deviceType === 'Mobile'
+				? 'yAxisMob'
+				: deviceType === 'Tablet'
+				? 'yAxisTab'
+				: 'yAxis';
+		const updatedLists = lists.map( ( item ) =>
+			item.id === id ? { ...item, [ key ]: e } : item
+		);
 		setAttributes( { lists: updatedLists } );
 	};
 
@@ -186,6 +201,7 @@ export default function Settings( props ) {
 
 		setAttributes( { lists: updatedList } );
 	};
+	const deviceType = GetDeviceType();
 
 	return (
 		<React.Fragment>
@@ -233,7 +249,7 @@ export default function Settings( props ) {
 
 									<Separator Margin="30px" />
 									<ControlLabel
-										label="Animations"
+										label={ __( 'Animations', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -334,6 +350,25 @@ export default function Settings( props ) {
 												pinHoverColor: value,
 											} );
 										} }
+									/>
+
+									<ABlocksColorControl
+										label={ __( 'Icon Color', 'ablocks' ) }
+										attributeName="pinIconColor"
+										attributeValue={ pinIconColor }
+										setAttributes={ setAttributes }
+									/>
+
+									<ABlocksRangeControl
+										label={ __( 'Icon Size (%)', 'ablocks' ) }
+										min={ 10 }
+										max={ 100 }
+										hasUnit={ false }
+										isInline={ false }
+										isResponsive={ false }
+										attributeName="pinIconSize"
+										attributeValue={ pinIconSize }
+										setAttributes={ setAttributes }
 									/>
 
 									<ABlocksRangeControl
@@ -491,6 +526,30 @@ export default function Settings( props ) {
 																	}
 																/>
 
+																<ABlocksIconUploader
+																	label={ __(
+																		'Icon',
+																		'ablocks'
+																	) }
+																	attributes={
+																		list?.icon || {}
+																	}
+																	setAttributes={ (
+																		iconAttributes
+																	) =>
+																		changeIndividualAttribute(
+																			list,
+																			'icon',
+																			{
+																				...list?.icon,
+																				...iconAttributes,
+																			}
+																		)
+																	}
+																	legacySupport={ true }
+																	imageSupport={ true }
+																/>
+
 																<ABlocksRangeControl
 																	label={ __(
 																		'Horizontal Position',
@@ -498,21 +557,14 @@ export default function Settings( props ) {
 																	) }
 																	min={ 0 }
 																	max={ 100 }
-																	hasUnit={
-																		false
-																	}
-																	isInline={
-																		false
-																	}
-																	isResponsive={
-																		false
-																	}
-																	// attributeName="markerSize"
-																	attributeValue={
-																		lists[
-																			index
-																		]?.xAxis
-																	}
+																	hasUnit={ false }
+																	isInline={ false }
+																	isResponsive={ true }
+																	attributeValue={ {
+																		value: lists[ index ]?.xAxis,
+																		valueTablet: lists[ index ]?.xAxisTab,
+																		valueMobile: lists[ index ]?.xAxisMob,
+																	} }
 																	onChangeHandler={ (
 																		e
 																	) =>
@@ -534,20 +586,14 @@ export default function Settings( props ) {
 																	) }
 																	min={ 0 }
 																	max={ 100 }
-																	hasUnit={
-																		false
-																	}
-																	isInline={
-																		false
-																	}
-																	isResponsive={
-																		false
-																	}
-																	attributeValue={
-																		lists[
-																			index
-																		]?.yAxis
-																	}
+																	hasUnit={ false }
+																	isInline={ false }
+																	isResponsive={ true }
+																	attributeValue={ {
+																		value: lists[ index ]?.yAxis,
+																		valueTablet: lists[ index ]?.yAxisTab,
+																		valueMobile: lists[ index ]?.yAxisMob,
+																	} }
 																	onChangeHandler={ (
 																		e
 																	) =>
@@ -775,7 +821,7 @@ export default function Settings( props ) {
 							</div>
 
 							<Button
-								label="Add item"
+								label={ __( 'Add item', 'ablocks' ) }
 								onClick={ addNewListItem }
 								className="ablocks-add-list-item-button"
 							></Button>
@@ -860,7 +906,7 @@ export default function Settings( props ) {
 
 									<Separator Margin="30px" />
 									<ControlLabel
-										label="Shadow"
+										label={ __( 'Shadow', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>

@@ -2,7 +2,6 @@
 
 namespace ABlocks\Blocks\ModalTrigger;
 
-
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }

@@ -224,17 +224,17 @@ export default function Settings( props ) {
 										isInline={ false }
 										options={ [
 											{
-												label: 'left',
+												label: __( 'left', 'ablocks' ),
 												value: 'left',
 												icon: 'left',
 											},
 											{
-												label: 'center',
+												label: __( 'center', 'ablocks' ),
 												value: 'center',
 												icon: 'center',
 											},
 											{
-												label: 'right',
+												label: __( 'right', 'ablocks' ),
 												value: 'right',
 												icon: 'right',
 											},
@@ -295,17 +295,17 @@ export default function Settings( props ) {
 											isInline={ false }
 											options={ [
 												{
-													label: 'left',
+													label: __( 'left', 'ablocks' ),
 													value: 'left',
 													icon: 'left',
 												},
 												{
-													label: 'center',
+													label: __( 'center', 'ablocks' ),
 													value: 'center',
 													icon: 'center',
 												},
 												{
-													label: 'right',
+													label: __( 'right', 'ablocks' ),
 													value: 'right',
 													icon: 'right',
 												},
@@ -405,17 +405,17 @@ export default function Settings( props ) {
 											isResponsive={ false }
 											options={ [
 												{
-													label: 'left',
+													label: __( 'left', 'ablocks' ),
 													value: 'left',
 													icon: 'left',
 												},
 												{
-													label: 'center',
+													label: __( 'center', 'ablocks' ),
 													value: 'center',
 													icon: 'center',
 												},
 												{
-													label: 'right',
+													label: __( 'right', 'ablocks' ),
 													value: 'right',
 													icon: 'right',
 												},

@@ -25,6 +25,11 @@ export default function Save( props ) {
 		showMinute,
 		showSecond,
 		showLabels,
+		evergreen,
+		evergreenDays,
+		evergreenHours,
+		evergreenMinutes,
+		evergreenRestart,
 	} = attributes;
 	const hasNextVisibleUnit = ( currentUnit ) => {
 		switch ( currentUnit ) {
@@ -49,6 +54,13 @@ export default function Save( props ) {
 					'data-action': action,
 					'data-action-message': actionMessage,
 					'data-action-redirect-url': actionRedirectURL,
+					'data-evergreen': evergreen ? 'true' : 'false',
+					'data-evergreen-days': evergreenDays || 0,
+					'data-evergreen-hours': evergreenHours || 0,
+					'data-evergreen-minutes': evergreenMinutes || 0,
+					'data-evergreen-restart': evergreenRestart ? 'true' : 'false',
+					'data-block-id': block_id,
+					'data-evergreen-version': `${ evergreenDays }-${ evergreenHours }-${ evergreenMinutes }`,
 				} }
 			>
 				{ showDay && (

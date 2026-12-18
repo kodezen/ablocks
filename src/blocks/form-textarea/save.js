@@ -12,6 +12,7 @@ export default function Save( { attributes } ) {
 		helperText,
 		errorMsg,
 		customName,
+		textAreaRow,
 	} = attributes;
 
 	return (
@@ -42,7 +43,7 @@ export default function Save( { attributes } ) {
 			) }
 			<textarea
 				className="ablocks-form-builder__input ablocks-form-builder__field__text"
-				rows={ attributes?.textAreaRow }
+				rows={ textAreaRow }
 				placeholder={ placeholder }
 				name={ name === 'custom' ? customName : name }
 				id={ block_id }

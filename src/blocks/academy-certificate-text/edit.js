@@ -20,7 +20,8 @@ export default function Edit( props ) {
 		'{{WRAPPER}}',
 		getWrapperCSS( attributes ),
 		getWrapperCSS( attributes, 'Tablet' ),
-		getWrapperCSS( attributes, 'Mobile' )
+		getWrapperCSS( attributes, 'Mobile' ),
+		cssGenerator.customDeviceMap( ( device ) => getWrapperCSS( attributes, device ) )
 	);
 
 	const desktopHeadingTextStyles = getHeadingTextCSS( attributes );
@@ -31,7 +32,8 @@ export default function Edit( props ) {
 		'{{WRAPPER}} .ablocks-block--certificate__heading-text',
 		desktopHeadingTextStyles,
 		getHeadingTextCSS( attributes, 'Tablet' ),
-		getHeadingTextCSS( attributes, 'Mobile' )
+		getHeadingTextCSS( attributes, 'Mobile' ),
+		cssGenerator.customDeviceMap( ( device ) => getHeadingTextCSS( attributes, device ) )
 	);
 
 	const generatedCSS = cssGenerator.generateCSS();

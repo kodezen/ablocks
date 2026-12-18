@@ -15,6 +15,8 @@ import InspectorTabs from '@Components/inspector-tabs';
 import ABlocksSelectControl from '@Controls/select';
 import ABlocksAlignmentControl from '@Controls/alignment';
 import ABlocksBoxShadowControl from '@Controls/box-shadow';
+import ABlocksToggleControl from '@Controls/toggleButton';
+import ABlocksControlNote from '@Components/ABlocksControlNote';
 import {
 	hamburgerWidth as hamburgerWidthDefaultAttributeValue,
 	hamburgerHeight as hamburgerHeightDefaultAttributeValue,
@@ -35,6 +37,9 @@ export default function Settings( props ) {
 		menuItemMargin,
 		menuItemBorder,
 		sideBarMenuDevice,
+		enableTabletHamburger,
+		subMenuTrigger,
+		mobileMenuPosition,
 		hamburgerAlignment,
 		hamburgerColor,
 		hamburgerBackground,
@@ -54,6 +59,8 @@ export default function Settings( props ) {
 		subMenuItemBackground,
 		subMenuItemTextColorH,
 		subMenuItemBackgroundH,
+		menuActveColor,
+		menuActveColorBg,
 	} = attributes;
 
 	const deviceType = GetDeviceType();
@@ -79,22 +86,22 @@ export default function Settings( props ) {
 								label={ __( 'Alignment', 'ablocks' ) }
 								attributeName="alignment"
 								attributeValue={ alignment }
-								isResponsive={ false }
+								isResponsive={ true }
 								setAttributes={ setAttributes }
 								isInline={ false }
 								options={ [
 									{
-										label: 'left',
+										label: __( 'Left', 'ablocks' ),
 										value: 'left',
 										icon: 'left',
 									},
 									{
-										label: 'center',
+										label: __( 'Center', 'ablocks' ),
 										value: 'center',
 										icon: 'center',
 									},
 									{
-										label: 'right',
+										label: __( 'Right', 'ablocks' ),
 										value: 'right',
 										icon: 'right',
 									},
@@ -118,6 +125,69 @@ export default function Settings( props ) {
 								] }
 								attributeName="sideBarMenuDevice"
 								attributeValue={ sideBarMenuDevice }
+								setAttributes={ setAttributes }
+							/>
+
+							<ABlocksToggleControl
+								label={ __(
+									'Enable Tablet Hamburger Menu',
+									'ablocks'
+								) }
+								isResponsive={ false }
+								attributeName="enableTabletHamburger"
+								attributeValue={ enableTabletHamburger }
+								setAttributes={ setAttributes }
+							/>
+							<ABlocksControlNote
+								note={ __(
+									'Shows the hamburger menu on tablets (768px–1024px).',
+									'ablocks'
+								) }
+							/>
+
+							<ABlocksSelectControl
+								label={ __(
+									'Mobile Menu Position',
+									'ablocks'
+								) }
+								options={ [
+									{
+										label: __(
+											'Below Header',
+											'ablocks'
+										),
+										value: 'below-header',
+									},
+									{
+										label: __(
+											'Overlay Header',
+											'ablocks'
+										),
+										value: 'overlay-header',
+									},
+								] }
+								attributeName="mobileMenuPosition"
+								attributeValue={ mobileMenuPosition }
+								setAttributes={ setAttributes }
+							/>
+
+							<ABlocksSelectControl
+								label={ __(
+									'Sub-menu Trigger (desktop)',
+									'ablocks'
+								) }
+								options={ [
+									{
+										label: __( 'Hover', 'ablocks' ),
+										value: 'hover',
+									},
+									{
+										label: __( 'Click', 'ablocks' ),
+										value: 'click',
+									},
+								] }
+								attributeName="subMenuTrigger"
+								attributeValue={ subMenuTrigger }
 								setAttributes={ setAttributes }
 							/>
 						</React.Fragment>
@@ -144,17 +214,17 @@ export default function Settings( props ) {
 											isInline={ false }
 											options={ [
 												{
-													label: 'left',
+													label: __( 'Left', 'ablocks' ),
 													value: 'left',
 													icon: 'left',
 												},
 												{
-													label: 'center',
+													label: __( 'Center', 'ablocks' ),
 													value: 'center',
 													icon: 'center',
 												},
 												{
-													label: 'right',
+													label: __( 'Right', 'ablocks' ),
 													value: 'right',
 													icon: 'right',
 												},
@@ -224,7 +294,7 @@ export default function Settings( props ) {
 											setAttributes={ setAttributes }
 										/>
 										<ControlLabel
-											label="Border"
+											label={ __( 'Border', 'ablocks' ) }
 											isResponsive={ false }
 										/>
 										<ABlocksBorderControl
@@ -253,7 +323,7 @@ export default function Settings( props ) {
 							/>
 							<Separator />
 							<ControlLabel
-								label="Color"
+								label={ __( 'Color', 'ablocks' ) }
 								isResponsive={ false }
 							/>
 							<NormalHoverTabs
@@ -327,7 +397,7 @@ export default function Settings( props ) {
 
 							<Separator />
 							<ControlLabel
-								label="Border"
+								label={ __( 'Border', 'ablocks' ) }
 								isResponsive={ false }
 							/>
 							<ABlocksBorderControl
@@ -417,7 +487,7 @@ export default function Settings( props ) {
 							style={
 								<React.Fragment>
 									<ControlLabel
-										label="Color"
+										label={ __( 'Color', 'ablocks' ) }
 										isResponsive={ false }
 									/>
 									<NormalHoverTabs
@@ -514,7 +584,7 @@ export default function Settings( props ) {
 										attributeName="subMenuBoxShadow"
 									/>
 									<ControlLabel
-										label="Border"
+										label={ __( 'Border', 'ablocks' ) }
 										isResponsive={ false }
 									/>
 									<ABlocksBorderControl
@@ -532,6 +602,25 @@ export default function Settings( props ) {
 									/>
 								</React.Fragment>
 							}
+						/>
+					</ABlocksPanelBody>
+					<ABlocksPanelBody
+						title={ __( 'Menu Active Style', 'ablocks' ) }
+						initialOpen={ false }
+					>
+						<ABlocksColorControl
+							label={ __( 'Color', 'ablocks' ) }
+							isGradient={ true }
+							attributeName="menuActveColor"
+							attributeValue={ menuActveColor }
+							setAttributes={ setAttributes }
+						/>
+						<ABlocksColorControl
+							label={ __( 'Background', 'ablocks' ) }
+							isGradient={ true }
+							attributeName="menuActveColorBg"
+							attributeValue={ menuActveColorBg }
+							setAttributes={ setAttributes }
 						/>
 					</ABlocksPanelBody>
 				</InspectorTabs>

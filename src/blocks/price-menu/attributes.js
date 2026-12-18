@@ -21,13 +21,18 @@ export const columnGap = getRangeAttributes( {
 	copyStyle: true,
 } );
 
+// Tablet/Mobile defaults stay empty so an explicit value equal to the desktop
+// default (e.g. Mobile 100) is stored instead of being dropped as "default".
+// No default unit: an unset unit falls back to the legacy rule in styling.js.
 export const width = getRangeAttributes( {
 	attributeName: 'width',
 	attributeObjectKey: 'value',
 	isResponsive: true,
 	defaultValue: 100,
-	defaultValueTablet: 100,
-	defaultValueMobile: 100,
+	defaultValueTablet: '',
+	defaultValueMobile: '',
+	hasUnit: true,
+	unitDefaultValue: '',
 	copyStyle: true,
 } );
 
@@ -52,6 +57,16 @@ export const gap = getRangeAttributes( {
 	defaultValue: 10,
 	defaultValueMobile: 3,
 	defaultValueTablet: 1,
+	hasUnit: true,
+	unitDefaultValue: 'px',
+	copyStyle: true,
+} );
+
+export const titlePriceGap = getRangeAttributes( {
+	attributeName: 'titlePriceGap',
+	attributeObjectKey: 'value',
+	isResponsive: true,
+	defaultValue: '',
 	hasUnit: true,
 	unitDefaultValue: 'px',
 	copyStyle: true,
@@ -126,7 +141,7 @@ const attributes = {
 	},
 	// divider related attributes
 	placeDivider: {
-		type: 'string',
+		type: [ 'string', 'object' ],
 		default: 'near title',
 		copyStyle: true,
 	},
@@ -149,8 +164,9 @@ const attributes = {
 	...weight,
 	...size,
 	...gap,
+	...titlePriceGap,
 	placePrice: {
-		type: 'string',
+		type: [ 'string', 'object' ],
 		default: 'right',
 		copyStyle: true,
 	},
@@ -178,6 +194,13 @@ const attributes = {
 	...alignmentAttributes( 'priceAlignment', true, {
 		value: 'left',
 	} ),
+	// Set once the user picks a Price alignment; until then the price keeps
+	// its legacy position (see get_price_row_css).
+	priceAlignmentCustom: {
+		type: 'boolean',
+		default: false,
+		copyStyle: true,
+	},
 	...iconPickerAttributes(),
 	...typographyAttributes( 'titleTypography', true ),
 	...textShadowAttributes( 'titleTextShadow' ),

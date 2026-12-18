@@ -2,6 +2,7 @@ import React from 'react';
 import metadata from './block.json';
 import RenderContainer from '@Components/block-container/render';
 import { InnerBlocks } from '@wordpress/block-editor';
+import { __ } from '@wordpress/i18n';
 
 const propTypes = {};
 const defaultProps = {};
@@ -18,8 +19,14 @@ export default function Render( props ) {
 			>
 				<InnerBlocks
 					template={ [
-						[ 'ablocks/heading', { heading: 'Content Title' } ],
-						[ 'ablocks/button', { text: 'Buy Now' } ],
+						[
+							'ablocks/heading',
+							{ heading: __( 'Content Title', 'ablocks' ) },
+						],
+						[
+							'ablocks/button',
+							{ text: __( 'Buy Now', 'ablocks' ) },
+						],
 					] }
 					templateLock={ false }
 				/>

@@ -1,0 +1,74 @@
+/* Atomic Button — the single <a>/<button> carries every style.
+
+   Every rule here is 0-1-0 or 0-1-1, below the block's own compiled rule
+   (`.ablocks-s-<hash>.ablocks-s-<hash>`, 0-2-0) and its editor preview
+   (`.ablocks-block-<id>.ablocks-atomic-button`, 0-2-0), so any value the
+   author sets wins over these defaults in every state.
+
+   Block-level and shrink-wrapped (`display: flex; width: fit-content`) rather
+   than inline: an inline box ignores auto margins, which is what the
+   Alignment control positions it with, and inside an Atomic Flex/Grid it is
+   a flex item either way. */
+.ablocks-atomic-button {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5em;
+	width: fit-content;
+	max-width: 100%;
+	min-width: 0;
+	padding: 12px 24px;
+	border: 0;
+	border-radius: 4px;
+	background-color: #2563eb;
+	color: #fff;
+	font: inherit;
+	font-weight: 500;
+	line-height: 1.2;
+	text-align: center;
+	text-decoration: none;
+	cursor: pointer;
+	appearance: none;
+	transition:
+		background-color 0.2s ease,
+		color 0.2s ease,
+		border-color 0.2s ease,
+		box-shadow 0.2s ease;
+}
+
+/* A theme's own link colours (`a:hover { color }`, 0-1-1) would otherwise
+   repaint the default button text. `:where()` keeps this at 0-1-1, still
+   below the author's own compiled colour in every state. */
+a.ablocks-atomic-button:where(:link, :visited, :hover, :focus, :active) {
+	color: #fff;
+	text-decoration: none;
+}
+
+.ablocks-atomic-button:focus-visible {
+	outline: 2px solid currentcolor;
+	outline-offset: 2px;
+}
+
+.ablocks-atomic-button__text {
+	min-width: 0;
+	overflow-wrap: break-word;
+}
+
+/* Editor only: the toolbar Link popover. */
+.ablocks-atomic-button__link-popover {
+	display: grid;
+	gap: 12px;
+	width: 280px;
+	padding: 16px;
+}
+
+/* The block-gap two top-level Atomic blocks lose on a classic theme's front
+   end, for this block as the second of the pair — the same rule, with the
+   same guards, that atomic-div/style.css carries for the original six. */
+:where(.ablocks-atomic-div, .ablocks-atomic-flex, .ablocks-atomic-grid, .ablocks-atomic-text, .ablocks-atomic-image, .ablocks-atomic-svg, .ablocks-atomic-button, .ablocks-atomic-divider, .ablocks-atomic-player, .ablocks-atomic-list)
++ :where(.ablocks-atomic-button):not(
+	:is(.ablocks-atomic-div, .ablocks-atomic-flex, .ablocks-atomic-grid, .ablocks-block--container, .is-layout-flow, .is-layout-constrained) > *
+) {
+	margin-top: var(--wp--style--block-gap);
+}

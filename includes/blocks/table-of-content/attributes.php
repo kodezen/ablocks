@@ -87,6 +87,31 @@ $attributes = [
 		'type' => 'string',
 		'default' => '',
 	),
+	'seeMore' => array(
+		'type' => 'boolean',
+		'default' => false,
+	),
+	'seeMoreVisibleItems' => array(
+		'type' => 'number',
+		'default' => 5,
+	),
+	// See More button style (empty = the button keeps its inherited look).
+	'seeMoreColor' => array(
+		'type' => 'string',
+		'default' => '',
+	),
+	'seeMoreBG' => array(
+		'type' => 'string',
+		'default' => '',
+	),
+	'seeMoreHoverColor' => array(
+		'type' => 'string',
+		'default' => '',
+	),
+	'seeMoreHoverBG' => array(
+		'type' => 'string',
+		'default' => '',
+	),
 
 ];
 
@@ -96,10 +121,16 @@ $attributes = array_merge(
 	Typography::get_attribute( 'contentTypography', true ),
 	Border::get_attribute( 'headerBorder', true ),
 	Border::get_attribute( 'iconBorder', true ),
+	Border::get_attribute( 'listBorder', true ),
 	BoxShadow::get_attribute( 'iconBoxShadow', true ),
 	Dimensions::get_attribute( 'header_padding', true ),
 	Dimensions::get_attribute( 'icon_padding', true ),
 	Dimensions::get_attribute( 'list_padding', true ),
+	Typography::get_attribute( 'seeMoreTypography', true ),
+	Border::get_attribute( 'seeMoreBorder', true ),
+	Dimensions::get_attribute( 'seeMorePadding', true ),
+	Dimensions::get_attribute( 'seeMoreMargin', true ),
+	Alignment::get_attribute( 'seeMoreAlignment', true ),
 	Icon::get_attribute( 'openIcon', [
 		'path' => 'M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z',
 		'viewBox' => '0 0 448 512',

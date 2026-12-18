@@ -3,7 +3,7 @@
   "apiVersion": 3,
   "name": "ablocks/academy-course-reviews",
   "version": "0.1.0",
-  "title": "Academy Course Reviews",
+  "title": "Course Reviews",
   "category": "academy",
   "description": "Showcase Academy LMS courses attractively.",
   "keywords": [
@@ -955,6 +955,10 @@
     "_hide_on_mobile": {
       "type": "boolean",
       "default": false
+    },
+    "_hide_on_custom": {
+      "type": "object",
+      "default": []
     },
     "_custom_css": {
       "type": "string",

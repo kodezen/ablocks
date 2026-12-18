@@ -1,23 +1,23 @@
 import { __ } from '@wordpress/i18n';
 export const columnOptions = [
-	{ label: '1 Columns', value: 1 },
-	{ label: '2 Columns', value: 2 },
-	{ label: '3 Columns', value: 3 },
-	{ label: '4 Columns', value: 4 },
-	{ label: '5 Columns', value: 5 },
-	{ label: '6 Columns', value: 6 },
-	{ label: '7 Columns', value: 7 },
-	{ label: '8 Columns', value: 8 },
-	{ label: '9 Columns', value: 9 },
-	{ label: '10 Columns', value: 10 },
+	{ label: __( '1 Columns', 'ablocks' ), value: 1 },
+	{ label: __( '2 Columns', 'ablocks' ), value: 2 },
+	{ label: __( '3 Columns', 'ablocks' ), value: 3 },
+	{ label: __( '4 Columns', 'ablocks' ), value: 4 },
+	{ label: __( '5 Columns', 'ablocks' ), value: 5 },
+	{ label: __( '6 Columns', 'ablocks' ), value: 6 },
+	{ label: __( '7 Columns', 'ablocks' ), value: 7 },
+	{ label: __( '8 Columns', 'ablocks' ), value: 8 },
+	{ label: __( '9 Columns', 'ablocks' ), value: 9 },
+	{ label: __( '10 Columns', 'ablocks' ), value: 10 },
 ];
 export const animationOptions = [
-	{ label: 'Fade In', value: 'fade-in' },
-	{ label: 'Slide Up', value: 'slide-up' },
-	{ label: 'Zoom In', value: 'zoom-in' },
-	{ label: 'Rotate', value: 'rotate' },
-	{ label: 'Slide-in from Left', value: 'slide-in-left' },
-	{ label: 'Slide-in from Right', value: 'slide-in-right' },
+	{ label: __( 'Fade In', 'ablocks' ), value: 'fade-in' },
+	{ label: __( 'Slide Up', 'ablocks' ), value: 'slide-up' },
+	{ label: __( 'Zoom In', 'ablocks' ), value: 'zoom-in' },
+	{ label: __( 'Rotate', 'ablocks' ), value: 'rotate' },
+	{ label: __( 'Slide-in from Left', 'ablocks' ), value: 'slide-in-left' },
+	{ label: __( 'Slide-in from Right', 'ablocks' ), value: 'slide-in-right' },
 ];
 export const numberMenuAlignment = [
 	{

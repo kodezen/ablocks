@@ -23,11 +23,17 @@ export default function Edit( props ) {
 		const css = new CSSGenerator2( attributes, clientId );
 
 		// Image wrapper css
+		const customStyles = ( builder ) =>
+			typeof css.customDeviceMap === 'function'
+				? css.customDeviceMap( builder )
+				: {};
+
 		css.addClassStyles(
 			'{{WRAPPER}}',
 			getWrapperCSS( attributes ),
 			getWrapperCSS( attributes, 'Tablet' ),
-			getWrapperCSS( attributes, 'Mobile' )
+			getWrapperCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getWrapperCSS( attributes, device ) )
 		);
 
 		// Image container css
@@ -35,7 +41,8 @@ export default function Edit( props ) {
 			'{{WRAPPER}}',
 			getImageContainerCSS( attributes ),
 			getImageContainerCSS( attributes, 'Tablet' ),
-			getImageContainerCSS( attributes, 'Mobile' )
+			getImageContainerCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getImageContainerCSS( attributes, device ) )
 		);
 
 		// Image css
@@ -43,7 +50,8 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .ablocks-block-container > .ablocks-block--featured-image > .ablocks-featured-image',
 			getImageCSS( attributes ),
 			getImageCSS( attributes, 'Tablet' ),
-			getImageCSS( attributes, 'Mobile' )
+			getImageCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getImageCSS( attributes, device ) )
 		);
 
 		// Image hover css
@@ -51,7 +59,8 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .ablocks-block--featured-image img:hover',
 			getImageHoverCSS( attributes ),
 			getImageHoverCSS( attributes, 'Tablet' ),
-			getImageHoverCSS( attributes, 'Mobile' )
+			getImageHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getImageHoverCSS( attributes, device ) )
 		);
 
 		return applyFilters(

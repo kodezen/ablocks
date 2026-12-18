@@ -53,11 +53,17 @@ export default function Edit( props ) {
 		if ( cssGenerator === null ) {
 			return '';
 		}
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block-container',
 			getWrapperCSS( attributes ),
 			getWrapperCSS( attributes, 'Tablet' ),
-			getWrapperCSS( attributes, 'Mobile' )
+			getWrapperCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getWrapperCSS( attributes, device ) )
 		);
 
 		// Icon Style
@@ -65,43 +71,50 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .ablocks-icon-wrap',
 			getIconWrapperCSS( attributes ),
 			getIconWrapperCSS( attributes, 'Tablet' ),
-			getIconWrapperCSS( attributes, 'Mobile' )
+			getIconWrapperCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getIconWrapperCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-icon-wrap:hover',
 			getIconWrapperHoverCSS( attributes ),
 			getIconWrapperHoverCSS( attributes, 'Tablet' ),
-			getIconWrapperHoverCSS( attributes, 'Mobile' )
+			getIconWrapperHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getIconWrapperHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} svg > path',
 			getSvgCSS( attributes ),
 			getSvgCSS( attributes, 'Tablet' ),
-			getSvgCSS( attributes, 'Mobile' )
+			getSvgCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getSvgCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-icon-wrap img.ablocks-image-icon',
 			getIconElementImageCSS( attributes ),
 			getIconElementImageCSS( attributes, 'Tablet' ),
-			getIconElementImageCSS( attributes, 'Mobile' )
+			getIconElementImageCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getIconElementImageCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-icon-wrap img.ablocks-image-icon:hover',
 			getElementImageHoverCSS( attributes ),
 			getElementImageHoverCSS( attributes, 'Tablet' ),
-			getElementImageHoverCSS( attributes, 'Mobile' )
+			getElementImageHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getElementImageHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-icon-wrap svg.ablocks-svg-icon',
 			getIconElementCSS( attributes ),
 			getIconElementCSS( attributes, 'Tablet' ),
-			getIconElementCSS( attributes, 'Mobile' )
+			getIconElementCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getIconElementCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-icon-wrap svg.ablocks-svg-icon:hover',
 			getElementImageHoverCSS( attributes ),
 			getElementImageHoverCSS( attributes, 'Tablet' ),
-			getElementImageHoverCSS( attributes, 'Mobile' )
+			getElementImageHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getElementImageHoverCSS( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

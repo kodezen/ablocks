@@ -1,0 +1,131 @@
+/* Atomic Player — the box is the styled element; the media fills it.
+
+   Every rule on the box is 0-1-0, below the block's compiled rule and its
+   editor preview (0-2-0), so an author's width, height, aspect ratio, border
+   or radius always wins. The media rules are 0-1-0 against a theme's bare
+   `iframe` / `video` (0-0-1). */
+.ablocks-atomic-player {
+	position: relative;
+	box-sizing: border-box;
+	display: block;
+	width: 100%;
+	max-width: 100%;
+	min-width: 0;
+	aspect-ratio: 16 / 9;
+	overflow: hidden;
+	background-color: #000;
+}
+
+.ablocks-atomic-player__media,
+.ablocks-atomic-player__facade {
+	position: absolute;
+	inset: 0;
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.ablocks-atomic-player__media {
+	object-fit: contain;
+	background-color: transparent;
+}
+
+/* Editor only: the YouTube preview's SandBox iframe fills the media box. */
+.ablocks-atomic-player__sandbox .components-sandbox {
+	display: block;
+	width: 100%;
+	height: 100%;
+	border: 0;
+}
+
+.ablocks-atomic-player__facade {
+	cursor: pointer;
+	background: #000;
+	border-radius: 0;
+	appearance: none;
+}
+
+.ablocks-atomic-player__poster {
+	display: block;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	margin: 0;
+	object-fit: cover;
+}
+
+/* The play button: a rounded badge with a triangle, painted in CSS so the
+   facade needs no icon file. */
+.ablocks-atomic-player__play {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 68px;
+	height: 48px;
+	border-radius: 12px;
+	background-color: rgba(23, 23, 23, 0.8);
+	transform: translate(-50%, -50%);
+	transition: background-color 0.2s ease;
+}
+
+.ablocks-atomic-player__play::before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	border-style: solid;
+	border-width: 10px 0 10px 18px;
+	border-color: transparent transparent transparent #fff;
+	transform: translate(-40%, -50%);
+}
+
+.ablocks-atomic-player__facade:hover .ablocks-atomic-player__play,
+.ablocks-atomic-player__facade:focus-visible .ablocks-atomic-player__play {
+	background-color: #f00;
+}
+
+.ablocks-atomic-player__facade:focus-visible {
+	outline: 3px solid #fff;
+	outline-offset: -6px;
+}
+
+/* Editor only: an empty player holds the source picker, not a video box. The
+   saved block renders nothing until it has a video. */
+.ablocks-atomic-player--empty {
+	aspect-ratio: auto;
+	overflow: visible;
+	background-color: transparent;
+}
+
+.ablocks-atomic-player__form {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	width: 100%;
+}
+
+.ablocks-atomic-player__form input {
+	flex: 1 1 240px;
+}
+
+.ablocks-atomic-player__notice {
+	position: absolute;
+	right: 8px;
+	bottom: 8px;
+	left: 8px;
+	margin: 0;
+}
+
+/* The block-gap two top-level Atomic blocks lose on a classic theme's front
+   end, for this block as the second of the pair — see atomic-div/style.css. */
+:where(.ablocks-atomic-div, .ablocks-atomic-flex, .ablocks-atomic-grid, .ablocks-atomic-text, .ablocks-atomic-image, .ablocks-atomic-svg, .ablocks-atomic-button, .ablocks-atomic-divider, .ablocks-atomic-player, .ablocks-atomic-list)
++ :where(.ablocks-atomic-player):not(
+	:is(.ablocks-atomic-div, .ablocks-atomic-flex, .ablocks-atomic-grid, .ablocks-block--container, .is-layout-flow, .is-layout-constrained) > *
+) {
+	margin-top: var(--wp--style--block-gap);
+}

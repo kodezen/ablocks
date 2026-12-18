@@ -33,7 +33,7 @@
         },
         "accordionTitle": {
             "type": "string",
-            "default": "Accordion Title"
+            "default": ""
         },
         "headerTextColor": {
             "type": "string",
@@ -119,11 +119,23 @@
             "type": "string",
             "default": ""
         },
+        "leftCloseIconImageRecolor": {
+            "type": "boolean",
+            "default": false
+        },
         "leftCloseIconColor": {
             "type": "string",
             "default": "#69727d"
         },
         "leftCloseIconBgColor": {
+            "type": "string",
+            "default": ""
+        },
+        "leftCloseIconHoverColor": {
+            "type": "string",
+            "default": ""
+        },
+        "leftCloseIconHoverBgColor": {
             "type": "string",
             "default": ""
         },
@@ -284,11 +296,23 @@
             "type": "string",
             "default": ""
         },
+        "leftActiveIconImageRecolor": {
+            "type": "boolean",
+            "default": false
+        },
         "leftActiveIconColor": {
             "type": "string",
             "default": "#69727d"
         },
         "leftActiveIconBgColor": {
+            "type": "string",
+            "default": ""
+        },
+        "leftActiveIconHoverColor": {
+            "type": "string",
+            "default": ""
+        },
+        "leftActiveIconHoverBgColor": {
             "type": "string",
             "default": ""
         },
@@ -449,11 +473,23 @@
             "type": "string",
             "default": ""
         },
+        "rightCloseIconImageRecolor": {
+            "type": "boolean",
+            "default": false
+        },
         "rightCloseIconColor": {
             "type": "string",
             "default": "#69727d"
         },
         "rightCloseIconBgColor": {
+            "type": "string",
+            "default": ""
+        },
+        "rightCloseIconHoverColor": {
+            "type": "string",
+            "default": ""
+        },
+        "rightCloseIconHoverBgColor": {
             "type": "string",
             "default": ""
         },
@@ -614,11 +650,23 @@
             "type": "string",
             "default": ""
         },
+        "rightActiveIconImageRecolor": {
+            "type": "boolean",
+            "default": false
+        },
         "rightActiveIconColor": {
             "type": "string",
             "default": "#69727d"
         },
         "rightActiveIconBgColor": {
+            "type": "string",
+            "default": ""
+        },
+        "rightActiveIconHoverColor": {
+            "type": "string",
+            "default": ""
+        },
+        "rightActiveIconHoverBgColor": {
             "type": "string",
             "default": ""
         },
@@ -1477,7 +1525,7 @@
                 "xPosition": "",
                 "xPositionTablet": "0",
                 "xPositionMobile": "0",
-                "yPositionUnit": "0",
+                "yPositionUnit": "px",
                 "yPositionUnitTablet": "px",
                 "yPositionUnitMobile": "px",
                 "yPosition": "0",
@@ -1554,6 +1602,10 @@
         "_hide_on_mobile": {
             "type": "boolean",
             "default": false
+        },
+        "_hide_on_custom": {
+            "type": "object",
+            "default": []
         },
         "_custom_css": {
             "type": "string",

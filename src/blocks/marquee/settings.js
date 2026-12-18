@@ -7,7 +7,10 @@ import { InspectorControls } from '@wordpress/block-editor';
 import ABlocksSelectControl from '@Controls/select';
 import ABlocksRangeControl from '@Controls/range';
 
-import { marqueeDirectionOptions } from './helper';
+import getDeviceType from '@Utils/get-device-type';
+import { getUnit } from '@Controls/range/helper';
+import { marqueeDirectionOptions, isVerticalDirection } from './helper';
+import { marqueeHeight as marqueeHeightAttribute } from './attributes';
 
 const propTypes = {};
 
@@ -21,7 +24,17 @@ export default function Settings( props ) {
 		loopCount,
 		gap,
 		enableShadow,
+		marqueeHeight,
 	} = attributes;
+
+	const deviceType = getDeviceType();
+	const heightUnit =
+		getUnit( {
+			attributeValue: marqueeHeight,
+			attributeObjectKey: 'value',
+			unitDefaultValue: 'px',
+			device: deviceType,
+		} ) || 'px';
 
 	return (
 		<React.Fragment>
@@ -46,6 +59,28 @@ export default function Settings( props ) {
 							setAttributes={ setAttributes }
 							isInline={ false }
 						/>
+						{ isVerticalDirection( marqueeDirection ) && (
+							<ABlocksRangeControl
+								label={ __( 'Height', 'ablocks' ) }
+								attributeName="marqueeHeight"
+								attributeObjectKey="value"
+								attributeValue={ marqueeHeight }
+								setAttributes={ setAttributes }
+								isResponsive={ true }
+								isInline={ false }
+								hasUnit={ true }
+								unitOptions={ [
+									{ value: 'px', label: 'px' },
+									{ value: 'vh', label: 'vh' },
+									{ value: 'em', label: 'em' },
+									{ value: 'rem', label: 'rem' },
+								] }
+								min={ 0 }
+								max={ heightUnit === 'px' ? 1000 : 100 }
+								attributeDefaultValue={ marqueeHeightAttribute }
+								autoSyncRange={ true }
+							/>
+						) }
 						<ABlocksRangeControl
 							label={ __( 'Gap', 'ablocks' ) }
 							attributeName="gap"
@@ -80,7 +115,12 @@ export default function Settings( props ) {
 								display: 'block',
 							} }
 						>
-							<i>These feature will only works in frontend</i>
+							<i>
+								{ __(
+									'These feature will only works in frontend',
+									'ablocks'
+								) }
+							</i>
 						</u>
 						<ABlocksToggleControl
 							label={ __( 'Loop', 'ablocks' ) }

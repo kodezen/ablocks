@@ -1,12 +1,14 @@
 import ABlocksAccordion from './accordion';
+import initOnce from '@Utils/init-once';
 
 function initializeAccordion() {
-	const accordionElements = document.querySelectorAll(
-		'.ablocks-block--accordion'
+	initOnce(
+		document.querySelectorAll( '.ablocks-block--accordion' ),
+		( element ) => {
+			new ABlocksAccordion( element, false );
+		},
+		'ablocksAccordionInit'
 	);
-	accordionElements.forEach( ( element ) => {
-		new ABlocksAccordion( element, false );
-	} );
 }
 document.addEventListener( 'DOMContentLoaded', () => {
 	initializeAccordion();

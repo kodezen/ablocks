@@ -31,8 +31,12 @@
             "default": ""
         },
         "alignment": {
-            "type": "string",
-            "default": "left"
+            "type": "object",
+            "default": {
+                "value": "left",
+                "valueTablet": "",
+                "valueMobile": ""
+            }
         },
         "menuItemTextColor": {
             "type": "string",
@@ -40,7 +44,7 @@
         },
         "menuItemTextColorH": {
             "type": "string",
-            "default": "#000000"
+            "default": ""
         },
         "menuItemBackground": {
             "type": "string",
@@ -73,6 +77,18 @@
         "sideBarMenuDevice": {
             "type": "string",
             "default": "mobile"
+        },
+        "enableTabletHamburger": {
+            "type": "boolean",
+            "default": false
+        },
+        "mobileMenuPosition": {
+            "type": "string",
+            "default": "below-header"
+        },
+        "subMenuTrigger": {
+            "type": "string",
+            "default": "hover"
         },
         "menuResponsiveBackground": {
             "type": "string",
@@ -109,6 +125,14 @@
         "subMenuItemTransition": {
             "type": "number",
             "default": 0
+        },
+        "menuActveColor": {
+            "type": "string",
+            "default": ""
+        },
+        "menuActveColorBg": {
+            "type": "string",
+            "default": ""
         },
         "padding": {
             "type": "object",
@@ -964,7 +988,7 @@
                 "xPosition": "",
                 "xPositionTablet": "0",
                 "xPositionMobile": "0",
-                "yPositionUnit": "0",
+                "yPositionUnit": "px",
                 "yPositionUnitTablet": "px",
                 "yPositionUnitMobile": "px",
                 "yPosition": "0",
@@ -1041,6 +1065,10 @@
         "_hide_on_mobile": {
             "type": "boolean",
             "default": false
+        },
+        "_hide_on_custom": {
+            "type": "object",
+            "default": []
         },
         "_custom_css": {
             "type": "string",

@@ -8,22 +8,22 @@ import { __ } from '@wordpress/i18n';
 export const TOOLBAR_ALIGNMENT_OPTIONS = [
 	{
 		icon: alignLeft,
-		title: __( 'Align text left' ),
+		title: __( 'Align text left', 'ablocks' ),
 		align: 'left',
 	},
 	{
 		icon: alignCenter,
-		title: __( 'Align text center' ),
+		title: __( 'Align text center', 'ablocks' ),
 		align: 'center',
 	},
 	{
 		icon: alignRight,
-		title: __( 'Align text right' ),
+		title: __( 'Align text right', 'ablocks' ),
 		align: 'right',
 	},
 	{
 		icon: alignJustify,
-		title: __( 'Align text justify' ),
+		title: __( 'Align text justify', 'ablocks' ),
 		align: 'justify',
 	},
 ];
@@ -44,50 +44,50 @@ export const errorLavel = ( type ) => {
 };
 export const Animation_Type_Options = [
 	{
-		label: 'Highlighted Text',
+		label: __( 'Highlighted Text', 'ablocks' ),
 		value: 'highlighted',
 	},
 	{
-		label: 'Rotating Text',
+		label: __( 'Rotating Text', 'ablocks' ),
 		value: 'rotating',
 	},
 ];
 
 export const Animation_Highlighted_Options = [
 	{
-		label: 'Circle',
+		label: __( 'Circle', 'ablocks' ),
 		value: 'highlighter-circle',
 	},
 	{
-		label: 'Curly',
+		label: __( 'Curly', 'ablocks' ),
 		value: 'highlighter-curly',
 	},
 	{
-		label: 'Underline',
+		label: __( 'Underline', 'ablocks' ),
 		value: 'highlighter-underline',
 	},
 	{
-		label: 'Double',
+		label: __( 'Double', 'ablocks' ),
 		value: 'highlighter-double',
 	},
 	{
-		label: 'Double Underline',
+		label: __( 'Double Underline', 'ablocks' ),
 		value: 'highlighter-double-underline',
 	},
 	{
-		label: 'Underline Zigzag',
+		label: __( 'Underline Zigzag', 'ablocks' ),
 		value: 'highlighter-underline-zigzag',
 	},
 	{
-		label: 'Diagonal',
+		label: __( 'Diagonal', 'ablocks' ),
 		value: 'highlighter-diagonal',
 	},
 	{
-		label: 'Strikethrough',
+		label: __( 'Strikethrough', 'ablocks' ),
 		value: 'highlighter-strikethrough',
 	},
 	{
-		label: 'Crossed',
+		label: __( 'Crossed', 'ablocks' ),
 		value: 'highlighter-crossed',
 	},
 ];
@@ -198,27 +198,27 @@ export const Highlight_svg = ( animationStyle ) => {
 
 export const Animation_Rotating_Options = [
 	{
-		label: 'Typing',
+		label: __( 'Typing', 'ablocks' ),
 		value: 'rotate-typing',
 	},
 	{
-		label: 'Flip',
+		label: __( 'Flip', 'ablocks' ),
 		value: 'rotate-flip',
 	},
 	{
-		label: 'Drop In',
+		label: __( 'Drop In', 'ablocks' ),
 		value: 'rotate-drop-in',
 	},
 	{
-		label: 'Swirl',
+		label: __( 'Swirl', 'ablocks' ),
 		value: 'rotate-swirl',
 	},
 	{
-		label: 'Slide',
+		label: __( 'Slide', 'ablocks' ),
 		value: 'rotate-slide',
 	},
 	{
-		label: 'Sliding Down',
+		label: __( 'Sliding Down', 'ablocks' ),
 		value: 'rotate-slide-down',
 	},
 ];

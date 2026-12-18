@@ -56,8 +56,12 @@ export const getIconWrapperCSS = ( attributes ) => {
 		css[ 'font-size' ] = `${ inputIconSize }px`;
 	}
 	return {
-		color: getTextColorCSS( attributes?.iconColor ),
 		...css,
+	};
+};
+export const getIconColorWrapperCSS = ( attributes ) => {
+	return {
+		fill: getTextColorCSS( attributes?.iconColor ),
 	};
 };
 export const getIconSpaceCSS = ( attributes ) => {

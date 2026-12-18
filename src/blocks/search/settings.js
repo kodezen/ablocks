@@ -238,7 +238,8 @@ export default function Settings( props ) {
 										attributeValue={ placeholder }
 										setAttributes={ setAttributes }
 										placeholder={ __(
-											'Enter your placeholder'
+											'Enter your placeholder',
+											'ablocks'
 										) }
 									/>
 								</>
@@ -321,7 +322,8 @@ export default function Settings( props ) {
 											attributeValue={ buttonText }
 											setAttributes={ setAttributes }
 											placeholder={ __(
-												'Enter your text'
+												'Enter your text',
+												'ablocks'
 											) }
 										/>
 									) : null }
@@ -541,7 +543,7 @@ export default function Settings( props ) {
 
 									<Separator />
 									<ControlLabel
-										label="Loading Spinner"
+										label={ __( 'Loading Spinner', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -677,7 +679,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Border"
+							label={ __( 'Border', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -753,7 +755,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Border"
+							label={ __( 'Border', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -764,7 +766,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Search Item Title"
+							label={ __( 'Search Item Title', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>

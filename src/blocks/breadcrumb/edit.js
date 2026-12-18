@@ -31,7 +31,8 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .ablocks-breadcrumbs',
 			getWrapperCSS( attributes ),
 			getWrapperCSS( attributes, 'Tablet' ),
-			getWrapperCSS( attributes, 'Mobile' )
+			getWrapperCSS( attributes, 'Mobile' ),
+			css.customDeviceMap( ( device ) => getWrapperCSS( attributes, device ) )
 		);
 
 		css.addClassStyles(
@@ -44,31 +45,36 @@ export default function Edit( props ) {
 			'{{WRAPPER}} div.ablocks-breadcrumbs span a',
 			getBreadcrunbNormalTitleCSS( attributes ),
 			getBreadcrunbNormalTitleCSS( attributes, 'Tablet' ),
-			getBreadcrunbNormalTitleCSS( attributes, 'Mobile' )
+			getBreadcrunbNormalTitleCSS( attributes, 'Mobile' ),
+			css.customDeviceMap( ( device ) => getBreadcrunbNormalTitleCSS( attributes, device ) )
 		);
 		css.addClassStyles(
 			'{{WRAPPER}} div.ablocks-breadcrumbs span a:hover',
 			getBreadcrunbHoverTitleCSS( attributes ),
 			getBreadcrunbHoverTitleCSS( attributes, 'Tablet' ),
-			getBreadcrunbHoverTitleCSS( attributes, 'Mobile' )
+			getBreadcrunbHoverTitleCSS( attributes, 'Mobile' ),
+			css.customDeviceMap( ( device ) => getBreadcrunbHoverTitleCSS( attributes, device ) )
 		);
 		css.addClassStyles(
 			'{{WRAPPER}} .ablocks-breadcrumbs__item',
 			getBreadcrunbTitleCSS( attributes ),
 			getBreadcrunbTitleCSS( attributes, 'Tablet' ),
-			getBreadcrunbTitleCSS( attributes, 'Mobile' )
+			getBreadcrunbTitleCSS( attributes, 'Mobile' ),
+			css.customDeviceMap( ( device ) => getBreadcrunbTitleCSS( attributes, device ) )
 		);
 		css.addClassStyles(
 			'{{WRAPPER}} .ablocks-breadcrumbs__separator',
 			getBreadcrunbSeparatorCSS( attributes ),
 			getBreadcrunbSeparatorCSS( attributes, 'Tablet' ),
-			getBreadcrunbSeparatorCSS( attributes, 'Mobile' )
+			getBreadcrunbSeparatorCSS( attributes, 'Mobile' ),
+			css.customDeviceMap( ( device ) => getBreadcrunbSeparatorCSS( attributes, device ) )
 		);
 		css.addClassStyles(
-			'{{WRAPPER}} .ablocks-breadcrumbs___before-image',
+			'{{WRAPPER}} .ablocks-breadcrumbs___before-image , {{WRAPPER}} .ablocks-breadcrumbs__before-text',
 			getBeforeTextImageCSS( attributes ),
 			getBeforeTextImageCSS( attributes, 'Tablet' ),
-			getBeforeTextImageCSS( attributes, 'Mobile' )
+			getBeforeTextImageCSS( attributes, 'Mobile' ),
+			css.customDeviceMap( ( device ) => getBeforeTextImageCSS( attributes, device ) )
 		);
 
 		return applyFilters(

@@ -3,7 +3,7 @@
   "apiVersion": 3,
   "name": "ablocks/academy-review-form",
   "version": "0.1.0",
-  "title": "Academy Review Form",
+  "title": "Review Form",
   "category": "academy",
   "description": "Showcase Academy LMS courses attractively.",
   "keywords": [
@@ -1021,6 +1021,10 @@
     "_hide_on_mobile": {
       "type": "boolean",
       "default": false
+    },
+    "_hide_on_custom": {
+      "type": "object",
+      "default": []
     },
     "_custom_css": {
       "type": "string",

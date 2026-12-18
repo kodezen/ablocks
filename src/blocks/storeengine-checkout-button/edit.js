@@ -49,13 +49,15 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .storeengine-proceed-to-checkout-shortcode',
 			getCheckoutButtonWrapperCSS( attributes ),
 			getCheckoutButtonWrapperCSS( attributes, 'Tablet' ),
-			getCheckoutButtonWrapperCSS( attributes, 'Mobile' )
+			getCheckoutButtonWrapperCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getCheckoutButtonWrapperCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .storeengine-proceed-to-checkout-shortcode a',
 			getCheckoutButtonCSS( attributes ),
 			getCheckoutButtonCSS( attributes, 'Tablet' ),
-			getCheckoutButtonCSS( attributes, 'Mobile' )
+			getCheckoutButtonCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getCheckoutButtonCSS( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

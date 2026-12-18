@@ -6,6 +6,9 @@ a.ablocks-block--container{
 text-decoration: none;
 display: block;
 }
+.ablocks-block--container.ablocks-block--container-has-link-overlay {
+	cursor: pointer;
+}
 .ablocks-block--container.ablocks-has-block-container > .ablocks-block-container {
 	width: 100%;
 }

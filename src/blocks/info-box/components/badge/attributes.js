@@ -3,12 +3,13 @@ import { getAttribute as typographyAttributes } from '@Controls/typography/helpe
 import { getAttribute as textShadowAttributes } from '@Controls/textShadow/helper';
 import { getAttribute as dimensionsAttributes } from '@Controls/dimensions/helper';
 import { getAttribute as borderAttributes } from '@Controls/border/helper';
+import { __ } from '@wordpress/i18n';
 
 const badgeAttributes = {
 	//badge starts
 	badgeText: {
 		type: 'string',
-		default: 'Featured',
+		default: __( 'Featured', 'ablocks' ),
 	},
 	badgeSize: {
 		type: 'string',

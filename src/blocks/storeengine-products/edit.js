@@ -59,14 +59,16 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .storeengine-products--grid .storeengine-row .storeengine-product',
 			getProductsCSS( attributes ),
 			getProductsCSS( attributes, 'Tablet' ),
-			getProductsCSS( attributes, 'Mobile' )
+			getProductsCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getProductsCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .storeengine-products--grid .storeengine-row .storeengine-product:hover',
 			getProductsHoverCSS( attributes ),
 			getProductsHoverCSS( attributes, 'Tablet' ),
-			getProductsHoverCSS( attributes, 'Mobile' )
+			getProductsHoverCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getProductsHoverCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
@@ -74,27 +76,31 @@ export default function Edit( props ) {
 			{{WRAPPER}} .storeengine-products--grid .storeengine-row .storeengine-product .storeengine-product__body .storeengine-product__title a `,
 			getProductsCardTitleCSS( attributes ),
 			getProductsCardTitleCSS( attributes, 'Tablet' ),
-			getProductsCardTitleCSS( attributes, 'Mobile' )
+			getProductsCardTitleCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getProductsCardTitleCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
-			'{{WRAPPER}} .storeengine-product ins .storeengine-price',
+			'{{WRAPPER}} .storeengine-ajax__amount .storeengine-product__simple-price',
 			getProdutsPriceCSS( attributes ),
 			getProdutsPriceCSS( attributes, 'Tablet' ),
-			getProdutsPriceCSS( attributes, 'Mobile' )
+			getProdutsPriceCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getProdutsPriceCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-add-to-cart-buttons .storeengine-btn`,
 			getProductsCartButtonCSS( attributes ),
 			getProductsCartButtonCSS( attributes, 'Tablet' ),
-			getProductsCartButtonCSS( attributes, 'Mobile' )
+			getProductsCartButtonCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getProductsCartButtonCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-add-to-cart-buttons .storeengine-btn:hover`,
 			getProductsCartButtonHoverCSS( attributes ),
 			getProductsCartButtonHoverCSS( attributes, 'Tablet' ),
-			getProductsCartButtonHoverCSS( attributes, 'Mobile' )
+			getProductsCartButtonHoverCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getProductsCartButtonHoverCSS( attributes, device ) )
 		);
 
 		// eslint-disable-next-line

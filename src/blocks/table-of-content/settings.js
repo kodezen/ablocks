@@ -16,6 +16,9 @@ import ABlocksSelectControl from '@Controls/select';
 import ABlocksIconUploader from '@Controls/icon-upload';
 import ABlocksDimensions from '@Controls/dimensions';
 import ABlocksBoxShadowControl from '@Controls/box-shadow';
+import ABlocksAlignmentControl from '@Controls/alignment';
+import NormalHoverTabs from '@Components/normal-hover-tabs';
+import { canStyle } from '@Utils/permissions';
 
 import {
 	iconSize as iconSizeDefaultAttributeValue,
@@ -87,7 +90,10 @@ export default function Settings( props ) {
 									) }
 									<Separator />
 									<ControlLabel
-										label="Choose heading tags to generate table"
+										label={ __(
+											'Choose heading tags to generate table',
+											'ablocks'
+										) }
 										isResponsive={ false }
 									/>
 									<ABlocksToggleControl
@@ -171,7 +177,7 @@ export default function Settings( props ) {
 
 									<Separator />
 									<ControlLabel
-										label="Border"
+										label={ __( 'Border', 'ablocks' ) }
 										isResponsive={ false }
 									/>
 									<ABlocksBorderControl
@@ -207,6 +213,31 @@ export default function Settings( props ) {
 										attributeName="markerView"
 										setAttributes={ setAttributes }
 									/>
+									<ABlocksToggleControl
+										label={ __( 'See More', 'ablocks' ) }
+										attributeValue={ attributes?.seeMore }
+										setAttributes={ setAttributes }
+										attributeName="seeMore"
+										isResponsive={ false }
+									/>
+									{ attributes?.seeMore && (
+										<ABlocksRangeControl
+											label={ __(
+												'Visible Items',
+												'ablocks'
+											) }
+											min={ 1 }
+											max={ 50 }
+											hasUnit={ false }
+											isInline={ false }
+											isResponsive={ false }
+											attributeName="seeMoreVisibleItems"
+											attributeValue={
+												attributes?.seeMoreVisibleItems
+											}
+											setAttributes={ setAttributes }
+										/>
+									) }
 								</>
 							}
 							style={
@@ -270,6 +301,17 @@ export default function Settings( props ) {
 										attributeValue={ bodyBG }
 										setAttributes={ setAttributes }
 									/>
+									<ControlLabel
+										label={ __( 'Border', 'ablocks' ) }
+										isResponsive={ false }
+									/>
+									<ABlocksBorderControl
+										attributeName="listBorder"
+										attributeValue={
+											attributes?.listBorder || {}
+										}
+										setAttributes={ setAttributes }
+									/>
 									<ABlocksDimensions
 										label={ __( 'Padding', 'ablocks' ) }
 										isResponsive={ false }
@@ -281,6 +323,119 @@ export default function Settings( props ) {
 							}
 						/>
 					</ABlocksPanelBody>
+					{ attributes?.seeMore && canStyle() && (
+						<ABlocksPanelBody
+							title={ __( 'See More Button', 'ablocks' ) }
+							initialOpen={ false }
+						>
+							<ABlocksTypography
+								label={ __( 'Typography', 'ablocks' ) }
+								attributeName="seeMoreTypography"
+								attributeValue={ attributes?.seeMoreTypography }
+								setAttributes={ setAttributes }
+								isResponsive={ true }
+								attributes={ attributes }
+							/>
+							<Separator />
+							<ControlLabel
+								label={ __( 'Colors', 'ablocks' ) }
+								isResponsive={ false }
+								isHeader={ true }
+							/>
+							<NormalHoverTabs
+								normal={
+									<>
+										<ABlocksColorControl
+											label={ __(
+												'Text Color',
+												'ablocks'
+											) }
+											isGradient={ false }
+											attributeName="seeMoreColor"
+											attributeValue={
+												attributes?.seeMoreColor
+											}
+											setAttributes={ setAttributes }
+										/>
+										<ABlocksColorControl
+											label={ __(
+												'Background Color',
+												'ablocks'
+											) }
+											isGradient={ false }
+											attributeName="seeMoreBG"
+											attributeValue={
+												attributes?.seeMoreBG
+											}
+											setAttributes={ setAttributes }
+										/>
+									</>
+								}
+								hover={
+									<>
+										<ABlocksColorControl
+											label={ __(
+												'Text Color',
+												'ablocks'
+											) }
+											isGradient={ false }
+											attributeName="seeMoreHoverColor"
+											attributeValue={
+												attributes?.seeMoreHoverColor
+											}
+											setAttributes={ setAttributes }
+										/>
+										<ABlocksColorControl
+											label={ __(
+												'Background Color',
+												'ablocks'
+											) }
+											isGradient={ false }
+											attributeName="seeMoreHoverBG"
+											attributeValue={
+												attributes?.seeMoreHoverBG
+											}
+											setAttributes={ setAttributes }
+										/>
+									</>
+								}
+							/>
+							<Separator />
+							<ControlLabel
+								label={ __( 'Border', 'ablocks' ) }
+								isResponsive={ false }
+							/>
+							<ABlocksBorderControl
+								attributeName="seeMoreBorder"
+								attributeValue={
+									attributes?.seeMoreBorder || {}
+								}
+								setAttributes={ setAttributes }
+							/>
+							<ABlocksDimensions
+								label={ __( 'Padding', 'ablocks' ) }
+								isResponsive={ true }
+								attributeName="seeMorePadding"
+								attributeValue={ attributes?.seeMorePadding }
+								setAttributes={ setAttributes }
+							/>
+							<ABlocksDimensions
+								label={ __( 'Margin', 'ablocks' ) }
+								isResponsive={ true }
+								attributeName="seeMoreMargin"
+								attributeValue={ attributes?.seeMoreMargin }
+								setAttributes={ setAttributes }
+							/>
+							<ABlocksAlignmentControl
+								label={ __( 'Alignment', 'ablocks' ) }
+								attributeName="seeMoreAlignment"
+								attributeValue={ attributes?.seeMoreAlignment }
+								setAttributes={ setAttributes }
+								isResponsive={ true }
+								isInline={ false }
+							/>
+						</ABlocksPanelBody>
+					) }
 					<ABlocksPanelBody
 						title={ __( 'Collapsible Settings', 'ablocks' ) }
 						initialOpen={ false }
@@ -369,7 +524,7 @@ export default function Settings( props ) {
 										setAttributes={ setAttributes }
 									/>
 									<ControlLabel
-										label="Border"
+										label={ __( 'Border', 'ablocks' ) }
 										isResponsive={ false }
 									/>
 									<ABlocksBorderControl
@@ -380,7 +535,7 @@ export default function Settings( props ) {
 										setAttributes={ setAttributes }
 									/>
 									<ControlLabel
-										label="Box shadow"
+										label={ __( 'Box shadow', 'ablocks' ) }
 										isHeader={ true }
 										isResponsive={ false }
 									/>

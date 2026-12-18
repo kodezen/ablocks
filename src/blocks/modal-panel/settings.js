@@ -1,4 +1,5 @@
 import React from 'react';
+import { __ } from '@wordpress/i18n';
 import ABlocksPanelBody from '@Components/panel-body';
 import SelectParentBlockButton from '@Components/select-parent-block';
 import { InspectorControls } from '@wordpress/block-editor';
@@ -15,11 +16,13 @@ export default function Settings( props ) {
 				<div className="ablocks-modal-triger">
 					<div className="ablocks-modal-triger-area">
 						<p className="ablocks-modal-triger-area__title">
-							Explore Modal Options
+							{ __( 'Explore Modal Options', 'ablocks' ) }
 						</p>
 						<span className="ablocks-modal-triger-area__title--des">
-							Access the modal popup setting to customize the
-							modal as your needs
+							{ __(
+								'Access the modal popup setting to customize the modal as your needs',
+								'ablocks'
+							) }
 						</span>
 					</div>
 					<SelectParentBlockButton clientId={ props?.clientId } />

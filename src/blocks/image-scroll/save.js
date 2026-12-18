@@ -4,6 +4,7 @@ import classNames from 'classnames';
 import SaveContainer from '@Components/block-container/save';
 import RenderIcon from '@Controls/icon-upload/render-icon';
 import { getCSS as getTextColorCSS } from '@Controls/color/helper';
+import { getAnchorKeyValueAttributes } from '@Controls/link-control/helper';
 
 const propTypes = {};
 
@@ -22,7 +23,25 @@ export default function Save( props ) {
 		transitionTime,
 		showOverlay,
 		showIcon,
+		link,
 	} = attributes;
+
+	const { href, linkTarget, noFollow, keyValue } = link || {};
+	let anchorTagAttributes = {};
+	if ( href ) {
+		anchorTagAttributes.href = href;
+	}
+	if ( linkTarget ) {
+		anchorTagAttributes.target = '_blank';
+	}
+	if ( noFollow ) {
+		anchorTagAttributes.rel = linkTarget ? 'nofollow noreferrer noopener' : 'nofollow';
+	} else {
+		anchorTagAttributes.rel = 'noopener';
+	}
+	if ( keyValue ) {
+		anchorTagAttributes = { ...anchorTagAttributes, ...getAnchorKeyValueAttributes( keyValue ) };
+	}
 
 	const renderImage = imgUrl && (
 		<picture>
@@ -82,7 +101,9 @@ export default function Save( props ) {
 					data-scroll-height={ scrollHeight.value }
 					data-transition-time={ transitionTime }
 				>
-					{ renderImage }
+					{ href ? (
+						<a { ...anchorTagAttributes }>{ renderImage }</a>
+					) : renderImage }
 				</figure>
 			</SaveContainer>
 		</React.Fragment>

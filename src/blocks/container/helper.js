@@ -64,16 +64,16 @@ export const gridOption = [
 	},
 ];
 export const HtmlTagOption = [
-	{ label: 'default' },
-	{ label: 'div', value: 'div' },
-	{ label: 'header', value: 'header' },
-	{ label: 'footer', value: 'footer' },
-	{ label: 'main', value: 'main' },
-	{ label: 'article', value: 'article' },
-	{ label: 'section', value: 'section' },
-	{ label: 'aside', value: 'aside' },
-	{ label: 'nav', value: 'nav' },
-	{ label: 'a (link)', value: 'a' },
+	{ label: __( 'default', 'ablocks' ) },
+	{ label: __( 'div', 'ablocks' ), value: 'div' },
+	{ label: __( 'header', 'ablocks' ), value: 'header' },
+	{ label: __( 'footer', 'ablocks' ), value: 'footer' },
+	{ label: __( 'main', 'ablocks' ), value: 'main' },
+	{ label: __( 'article', 'ablocks' ), value: 'article' },
+	{ label: __( 'section', 'ablocks' ), value: 'section' },
+	{ label: __( 'aside', 'ablocks' ), value: 'aside' },
+	{ label: __( 'nav', 'ablocks' ), value: 'nav' },
+	{ label: __( 'a (link)', 'ablocks' ), value: 'a' },
 ];
 
 const getShapeSVG = ( shape ) => {
@@ -395,19 +395,25 @@ export const ShapeContainer = ( { position, shape } ) => {
 };
 
 export const shapeOptions = [
-	{ label: 'None', value: '' },
-	{ label: 'Mountains', value: 'mountains' },
-	{ label: 'Clouds', value: 'clouds' },
-	{ label: 'Pyramids', value: 'pyramids' },
-	{ label: 'Triangle', value: 'triangle' },
-	{ label: 'Triangle Asymmetrical', value: 'triangle-asymmetrical' },
-	{ label: 'Tilt', value: 'tilt' },
-	{ label: 'Tilt Opacity', value: 'tilt-opacity' },
-	{ label: 'Fan Opacity', value: 'fan-opacity' },
-	{ label: 'Curve', value: 'curve' },
-	{ label: 'Curve Asymmetrical', value: 'curve-asymmetrical' },
-	{ label: 'Waves', value: 'waves' },
-	{ label: 'Waves Brush', value: 'waves-brush' },
-	{ label: 'Arrow', value: 'arrow' },
-	{ label: 'Book', value: 'book' },
+	{ label: __( 'None', 'ablocks' ), value: '' },
+	{ label: __( 'Mountains', 'ablocks' ), value: 'mountains' },
+	{ label: __( 'Clouds', 'ablocks' ), value: 'clouds' },
+	{ label: __( 'Pyramids', 'ablocks' ), value: 'pyramids' },
+	{ label: __( 'Triangle', 'ablocks' ), value: 'triangle' },
+	{
+		label: __( 'Triangle Asymmetrical', 'ablocks' ),
+		value: 'triangle-asymmetrical',
+	},
+	{ label: __( 'Tilt', 'ablocks' ), value: 'tilt' },
+	{ label: __( 'Tilt Opacity', 'ablocks' ), value: 'tilt-opacity' },
+	{ label: __( 'Fan Opacity', 'ablocks' ), value: 'fan-opacity' },
+	{ label: __( 'Curve', 'ablocks' ), value: 'curve' },
+	{
+		label: __( 'Curve Asymmetrical', 'ablocks' ),
+		value: 'curve-asymmetrical',
+	},
+	{ label: __( 'Waves', 'ablocks' ), value: 'waves' },
+	{ label: __( 'Waves Brush', 'ablocks' ), value: 'waves-brush' },
+	{ label: __( 'Arrow', 'ablocks' ), value: 'arrow' },
+	{ label: __( 'Book', 'ablocks' ), value: 'book' },
 ];

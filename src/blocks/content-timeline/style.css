@@ -17,45 +17,41 @@
     border-radius: 50%;
 }
 
+/* The script places the line through the rendered marker centres; this is only
+   the pre-script fallback. The line is anchored on its own centre so the
+   Connector Thickness grows evenly around the marker axis. */
 .ablocks-block-content-timeline__line {
-    right: calc(35px / 2);
     left: 50%;
+    transform: translateX(-50%);
+}
+
+/* Center: the markers are centred on the 50% axis, so centre the line on it
+   too instead of starting its left edge there. */
+@media (min-width: 481px) {
+    .ablocks-block-content-timeline--center .ablocks-block-content-timeline__line {
+        transform: translateX(-50%);
+    }
 }
 
 .ablocks-block-content-timeline__line .ablocks-block-content-timeline__line__inner {
     width: 100%;
+    height: 100%;
+    transform: scaleY(0);
+    transform-origin: center top;
     transition: background-color 0.5s ease;
 }
 
-.ablocks-block-content-timeline--left .ablocks-block-content-timeline__line-date-hide {
-    left: calc(61px / 2);
-    right: auto;
-}
-
-.ablocks-block-content-timeline--right .ablocks-block-content-timeline__line-date-hide {
-
-    right: calc(61px / 2);
-    left: auto;
-}
-
-@media (max-width: 480px) {
-    .ablocks-block-content-timeline--right .ablocks-block-content-timeline__line {
-        right: calc(61px / 2);
-        left: auto;
-    }
-
-    .ablocks-block-content-timeline--left .ablocks-block-content-timeline__line,
-    .ablocks-block-content-timeline--center .ablocks-block-content-timeline__line {
-        left: calc(61px / 2);
-        right: auto;
-    }
+.ablocks-block-content-timeline[data-show-animation="true"] .ablocks-block-content-timeline__line .ablocks-block-content-timeline__line__inner {
+    background-color: var(--ablocks-ct-active-color, #00ad6b);
 }
 
 /* children-block */
+/* No margin of its own: Item Gap (generated CSS) is the only space between
+   items, so a gap of 0 really is 0 and nothing is added above the first or
+   below the last item. */
 .ablocks-block-content-timeline--outer-wrap .ablocks-block-content-timeline-child--field {
     position: relative;
     display: flex;
-    margin-bottom: 15px;
 }
 
 .ablocks-block-content-timeline--right .ablocks-block-content-timeline-child--field {
@@ -80,9 +76,42 @@
     text-align: right;
 }
 
+/* Center: two equal columns around the marker. As 50% flex items the halves
+   overflowed by the marker's width, squeezing it into an oval, and the content
+   padding made them unequal, pushing the marker off the line. */
+@media (min-width: 481px) {
+    .ablocks-block-content-timeline--center .ablocks-block-content-timeline-child--field {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+    }
+
+    .ablocks-block-content-timeline--center .ablocks-block-content-timeline-child--field .ablocks__in-view-icon {
+        grid-row: 1;
+        grid-column: 2;
+    }
+
+    .ablocks-block-content-timeline--center .ablocks-block-content-timeline-child--content-center-right-side .ablocks-block-content-timeline-child__content-part,
+    .ablocks-block-content-timeline--center .ablocks-block-content-timeline-child--content-center-left-side .ablocks-block-content-timeline-child__date {
+        grid-row: 1;
+        grid-column: 1;
+    }
+
+    .ablocks-block-content-timeline--center .ablocks-block-content-timeline-child--content-center-right-side .ablocks-block-content-timeline-child__date,
+    .ablocks-block-content-timeline--center .ablocks-block-content-timeline-child--content-center-left-side .ablocks-block-content-timeline-child__content-part {
+        grid-row: 1;
+        grid-column: 3;
+    }
+}
+
 .ablocks__in-view-icon.in_view .ablocks-icon-wrap {
     background-color: #00ad6b !important;
     /* border-radius: 50% !important; */
+}
+
+/* One class stronger than the generated Icon Background rule, which the
+   editor prefixes with `.editor-styles-wrapper`. */
+.ablocks-block-content-timeline.ablocks-block-content-timeline--outer-wrap[data-show-animation="true"] .ablocks__in-view-icon.ablocks-block-content-timeline__marker--active {
+    background-color: var(--ablocks-ct-active-color, #00ad6b);
 }
 
 .ablocks-block-content-timeline-child__inner-content-date {
@@ -119,6 +148,24 @@
     max-width: 100%;
 }
 
+/* Center: both columns start from the exact half left beside the marker
+   (size + 2 x Line to Content Gap margin) and never shrink. Shrinking is
+   weighted by the size without padding, so the padded content column would end
+   up wider than the date column and shift every marker off the shared axis. */
+.ablocks-block-content-timeline--center .ablocks-block-content-timeline-child__content-part,
+.ablocks-block-content-timeline--center .ablocks-block-content-timeline-child__date {
+    box-sizing: border-box;
+    flex: 1 0 calc((100% - var(--ablocks-content-timeline-icon-size, 48px) - 2 * var(--ablocks-ct-line-gap, 10px)) / 2);
+    min-width: 0;
+}
+
+/* Left / Right: the script sets the widest natural date width on every row so
+   all markers share one axis. */
+.ablocks-block-content-timeline--left .ablocks-block-content-timeline-child__date,
+.ablocks-block-content-timeline--right .ablocks-block-content-timeline-child__date {
+    min-width: var(--ablocks-ct-date-width, auto);
+}
+
 .ablocks-block-content-timeline-child--content-right-side .ablocks-block-content-timeline-child__content-part,
 .ablocks-block-content-timeline-child--content-left-side .ablocks-block-content-timeline-child__content-part {
     display: block;
@@ -137,9 +184,21 @@
     max-width: 100%;
 }
 
+/* No min-height: the box is as tall as its content plus the Padding control,
+   so a padding of 0 leaves no empty strip under the content. (The editor's
+   empty-item appender keeps its own height below.) */
 .ablocks-block-content-timeline-child__content-part {
-    min-height: 100px;
     order: 2;
+}
+
+/* An item without inner blocks (only its date and arrow helpers) has no
+   content height, so a Padding of 0 collapsed its box to nothing on the
+   frontend while the editor still showed it around the appender. Keep the
+   height such an item has with the default 15px padding (2 x 15px); the
+   default look is unchanged and real content is never padded out. */
+.ablocks-block-content-timeline-child__content-part:not(:has(> :not(.ablocks-block-content-timeline-child__arrow, .ablocks-block-content-timeline-child__inner-content-date))) {
+    box-sizing: border-box;
+    min-height: 30px;
 }
 
 .ablocks-block-content-timeline--right .ablocks-block-content-timeline-child__content-part {
@@ -163,12 +222,46 @@
     justify-content: center;
     align-items: center;
     border-radius: 50%;
-    transition: all 0.2s ease-in-out;
+    /* Colours only. `all` also animated the margins (Line to Content Gap,
+       Content Position) and size, so the marker kept moving after the
+       connector had been measured and the line was left off-centre. */
+    transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out, color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
     margin-left: 10px;
     margin-right: 10px;
-    width: 48px;
-    height: 48px;
-    background-color: #eee;
+    /* Icon Background Size is a minimum: the marker grows (and stays round)
+       to hold a larger icon or a Stacked / Framed wrapper, so the wrapper never
+       spills over the content arrow or the date beside the marker. */
+    min-width: 48px;
+    min-height: 48px;
+    aspect-ratio: 1;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+}
+
+/* Line to Content Gap: the marker margin on the content side. The generated
+   CSS sets --ablocks-ct-line-gap only when the control has a value; the
+   fallbacks are the original spacing. Left: date | marker | content. */
+.ablocks-block-content-timeline--left .ablocks-block-content-timeline-child--field .ablocks__in-view-icon {
+    margin-right: var(--ablocks-ct-line-gap, 10px);
+}
+
+/* Right: content | marker | date */
+.ablocks-block-content-timeline--right .ablocks-block-content-timeline-child--field .ablocks__in-view-icon {
+    margin-left: var(--ablocks-ct-line-gap, 10px);
+}
+
+/* Center: the content alternates sides, so both sides keep the same margin
+   and the markers stay on the 50% axis. */
+.ablocks-block-content-timeline--center .ablocks-block-content-timeline-child--field .ablocks__in-view-icon {
+    margin-left: var(--ablocks-ct-line-gap, 10px);
+    margin-right: var(--ablocks-ct-line-gap, 10px);
+}
+
+.ablocks-block-content-timeline--outer-wrap .ablocks__in-view-icon .ablocks-icon-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
 }
 
 .ablocks-icon-maker svg {
@@ -176,6 +269,17 @@
     justify-content: center;
     /* align-items: center; */
     width: 18px;
+}
+
+/* Icon Size sets the box from the generated CSS, which is one class stronger.
+   max-width: none stops a theme's img { max-width: 100% } from collapsing the
+   image inside its shrink-to-fit wrapper. */
+.ablocks__in-view-icon .ablocks-icon-wrap img.ablocks-image-icon {
+    display: block;
+    width: 18px;
+    height: 18px;
+    max-width: none;
+    object-fit: contain;
 }
 
 .ablocks-block-content-timeline-child__content-part .block-editor-button-block-appender {
@@ -197,28 +301,29 @@
     width: 10px;
 }
 
+/* Side arrows are a zero-height anchor line at the marker centre; the triangle
+   (::after) is centred on it. The script sets the exact marker centre; these
+   offsets are the pre-script position of that centre for each alignment. */
+.ablocks-block-content-timeline-child--line-center .ablocks-block-content-timeline-child__arrow,
+.ablocks-block-content-timeline-child--line-top .ablocks-block-content-timeline-child__arrow,
+.ablocks-block-content-timeline-child--line-bottom .ablocks-block-content-timeline-child__arrow {
+    height: 0;
+    transform: none;
+    -webkit-transform: none;
+    -ms-transform: none;
+}
+
 .ablocks-block-content-timeline-child--line-center .ablocks-block-content-timeline-child__arrow {
-    height: 35px;
     top: 50%;
-    transform: translateY(-50%);
-    -webkit-transform: translateY(-50%);
-    -ms-transform: translateY(-50%);
 }
 
 .ablocks-block-content-timeline-child--line-top .ablocks-block-content-timeline-child__arrow {
-    height: 0;
-    top: 24%;
-    transform: translateY(-50%);
-    -webkit-transform: translateY(-50%);
-    -ms-transform: translateY(-50%);
+    top: calc(var(--ablocks-content-timeline-icon-size, 48px) / 2);
 }
 
 .ablocks-block-content-timeline-child--line-bottom .ablocks-block-content-timeline-child__arrow {
-    height: 24px;
-    bottom: 0;
-    transform: translateY(-50%);
-    -webkit-transform: translateY(-50%);
-    -ms-transform: translateY(-50%);
+    top: auto;
+    bottom: calc(var(--ablocks-content-timeline-icon-size, 48px) / 2);
 }
 
 .ablocks-block-content-timeline-child--content-left-side .ablocks-block-content-timeline-child__arrow::after,
@@ -228,9 +333,13 @@
     display: inline;
     width: 0;
     height: 0;
+    top: 0;
     border-top: 10px solid transparent;
     border-bottom: 10px solid transparent;
+    transform: translateY(-50%);
     content: "";
+    -webkit-transform: translateY(-50%);
+    -ms-transform: translateY(-50%);
 }
 
 .ablocks-block-content-timeline-child--content-right-side .ablocks-block-content-timeline-child__arrow::after,
@@ -240,29 +349,13 @@
     display: inline;
     width: 0;
     height: 0;
-    top: 50%;
+    top: 0;
     border-top: 12px solid transparent;
     border-bottom: 12px solid transparent;
     transform: translateY(-50%);
     content: "";
     -webkit-transform: translateY(-50%);
     -ms-transform: translateY(-50%);
-}
-
-.ablocks-block-content-timeline-child--line-top.ablocks-block-content-timeline-child--content-left-side .ablocks-block-content-timeline-child__arrow::after {
-    top: -10px;
-}
-
-.ablocks-block-content-timeline-child--line-top.ablocks-block-content-timeline-child--content-center-left-side .ablocks-block-content-timeline-child__arrow::after {
-    top: -10px;
-}
-
-.ablocks-block-content-timeline-child--line-center.ablocks-block-content-timeline-child--content-left-side .ablocks-block-content-timeline-child__arrow::after {
-    top: 10px;
-}
-
-.ablocks-block-content-timeline-child--line-center.ablocks-block-content-timeline-child--content-center-left-side .ablocks-block-content-timeline-child__arrow::after {
-    top: 10px;
 }
 
 .ablocks-block-content-timeline-child--content-left-side .ablocks-block-content-timeline-child__content-part .ablocks-block-content-timeline-child__arrow::after {
@@ -299,6 +392,11 @@
         display: block;
     }
 
+    /* Center stacks as marker | content: the gap only on the content side. */
+    .ablocks-block-content-timeline--center .ablocks-block-content-timeline-child--field .ablocks__in-view-icon {
+        margin-left: 10px;
+    }
+
     .ablocks-block-content-timeline--center .ablocks-block-content-timeline-child--content-right-side {
         flex-direction: row;
         text-align: left;
@@ -333,4 +431,190 @@
         border-right: 13px solid #eee;
     }
 
+}
+
+/**************************** horizontal layout (content position top / bottom) ****************************/
+/* Items container: the wrapper itself on the frontend, the inner-blocks layout in the editor. */
+.ablocks-block-content-timeline--top,
+.ablocks-block-content-timeline--bottom,
+.ablocks-block-content-timeline--top > .block-editor-inner-blocks > .block-editor-block-list__layout,
+.ablocks-block-content-timeline--bottom > .block-editor-inner-blocks > .block-editor-block-list__layout {
+    display: flex;
+    flex-direction: column;
+}
+
+@media (min-width: 481px) {
+    .ablocks-block-content-timeline--top,
+    .ablocks-block-content-timeline--bottom,
+    .ablocks-block-content-timeline--top > .block-editor-inner-blocks > .block-editor-block-list__layout,
+    .ablocks-block-content-timeline--bottom > .block-editor-inner-blocks > .block-editor-block-list__layout {
+        flex-direction: row;
+        align-items: stretch;
+    }
+
+    .ablocks-block-content-timeline--top > .block-editor-inner-blocks,
+    .ablocks-block-content-timeline--bottom > .block-editor-inner-blocks {
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+
+    .ablocks-block-content-timeline--top .ablocks-block-content-timeline-child--field,
+    .ablocks-block-content-timeline--bottom .ablocks-block-content-timeline-child--field {
+        flex: 1 1 0;
+        min-width: 0;
+        flex-direction: column;
+        align-items: stretch;
+        margin-top: 0;
+        margin-bottom: 0;
+    }
+
+    .ablocks-block-content-timeline--top .ablocks-block-content-timeline-child--field .ablocks-block-content-timeline-child__content-part,
+    .ablocks-block-content-timeline--bottom .ablocks-block-content-timeline-child--field .ablocks-block-content-timeline-child__content-part {
+        flex: 1 1 auto;
+    }
+
+    .ablocks-block-content-timeline--top .ablocks-block-content-timeline-child--field .ablocks-block-content-timeline-child__date,
+    .ablocks-block-content-timeline--bottom .ablocks-block-content-timeline-child--field .ablocks-block-content-timeline-child__date {
+        flex: 0 0 auto;
+    }
+
+    /* Bottom: date, marker, content */
+    .ablocks-block-content-timeline--bottom .ablocks-block-content-timeline-child--field .ablocks__in-view-icon {
+        order: 1;
+        margin: 0 10px var(--ablocks-ct-line-gap, 16px);
+    }
+
+    .ablocks-block-content-timeline--bottom .ablocks-block-content-timeline-child--field .ablocks-block-content-timeline-child__content-part {
+        order: 2;
+    }
+
+    .ablocks-block-content-timeline--bottom .ablocks-block-content-timeline-child--field .ablocks-block-content-timeline-child__date {
+        order: 0;
+        margin-bottom: 10px;
+    }
+
+    /* Top: content, marker, date */
+    .ablocks-block-content-timeline--top .ablocks-block-content-timeline-child--field .ablocks-block-content-timeline-child__date {
+        order: 2;
+        margin-top: 10px;
+    }
+
+    .ablocks-block-content-timeline--top .ablocks-block-content-timeline-child--field .ablocks-block-content-timeline-child__content-part {
+        order: 0;
+    }
+
+    .ablocks-block-content-timeline--top .ablocks-block-content-timeline-child--field .ablocks__in-view-icon {
+        order: 1;
+        margin: var(--ablocks-ct-line-gap, 16px) 10px 0;
+    }
+
+    /* Arrow: a rotated square in the content colour, pointing at the marker */
+    .ablocks-block-content-timeline--top .ablocks-block-content-timeline-child--field .ablocks-block-content-timeline-child__arrow,
+    .ablocks-block-content-timeline--bottom .ablocks-block-content-timeline-child--field .ablocks-block-content-timeline-child__arrow {
+        position: absolute;
+        left: calc(10px + var(--ablocks-content-timeline-icon-size, 48px) / 2 - 6px);
+        right: auto;
+        width: 12px;
+        height: 12px;
+        background: inherit;
+        transform: rotate(45deg);
+        -webkit-transform: rotate(45deg);
+        -ms-transform: rotate(45deg);
+    }
+
+    /* Arrow Alignment: Start (default rule above), Center, End - follows the marker */
+    .ablocks-block-content-timeline--top[data-arrow-alignment="center"] .ablocks-block-content-timeline-child--field .ablocks-block-content-timeline-child__arrow,
+    .ablocks-block-content-timeline--bottom[data-arrow-alignment="center"] .ablocks-block-content-timeline-child--field .ablocks-block-content-timeline-child__arrow {
+        left: calc(50% - 6px);
+    }
+
+    .ablocks-block-content-timeline--top[data-arrow-alignment="bottom"] .ablocks-block-content-timeline-child--field .ablocks-block-content-timeline-child__arrow,
+    .ablocks-block-content-timeline--bottom[data-arrow-alignment="bottom"] .ablocks-block-content-timeline-child--field .ablocks-block-content-timeline-child__arrow {
+        left: auto;
+        right: calc(10px + var(--ablocks-content-timeline-icon-size, 48px) / 2 - 6px);
+    }
+
+    .ablocks-block-content-timeline--bottom .ablocks-block-content-timeline-child--field .ablocks-block-content-timeline-child__arrow {
+        top: -6px;
+        bottom: auto;
+    }
+
+    .ablocks-block-content-timeline--top .ablocks-block-content-timeline-child--field .ablocks-block-content-timeline-child__arrow {
+        top: auto;
+        bottom: -6px;
+    }
+
+    .ablocks-block-content-timeline--top .ablocks-block-content-timeline__line .ablocks-block-content-timeline__line__inner,
+    .ablocks-block-content-timeline--bottom .ablocks-block-content-timeline__line .ablocks-block-content-timeline__line__inner {
+        transform-origin: left center;
+        transition: transform 0.6s ease, background-color 0.5s ease;
+    }
+
+    .ablocks-block-content-timeline--top .ablocks-block-content-timeline-child--field .ablocks-block-content-timeline-child__arrow::after,
+    .ablocks-block-content-timeline--bottom .ablocks-block-content-timeline-child--field .ablocks-block-content-timeline-child__arrow::after {
+        display: none;
+    }
+}
+
+/* Small screens stack Top / Bottom items like the Left layout; the arrow points
+   left at the marker, which Arrow Alignment places at the Start / Center / End. */
+@media (max-width: 480px) {
+    .ablocks-block-content-timeline--top .ablocks-block-content-timeline-child--field,
+    .ablocks-block-content-timeline--bottom .ablocks-block-content-timeline-child--field {
+        align-items: stretch;
+    }
+
+    /* Stacked as marker | content: the gap on the content side. */
+    .ablocks-block-content-timeline--top .ablocks-block-content-timeline-child--field .ablocks__in-view-icon,
+    .ablocks-block-content-timeline--bottom .ablocks-block-content-timeline-child--field .ablocks__in-view-icon {
+        margin-right: var(--ablocks-ct-line-gap, 10px);
+    }
+
+    /* Bottom: the in-card date sits above the content */
+    .ablocks-block-content-timeline--bottom .ablocks-block-content-timeline-child--field .ablocks-block-content-timeline-child__content-part {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .ablocks-block-content-timeline--bottom .ablocks-block-content-timeline-child--field .ablocks-block-content-timeline-child__inner-content-date {
+        order: -1;
+    }
+
+    .ablocks-block-content-timeline--top .ablocks-block-content-timeline-child--field .ablocks-block-content-timeline-child__arrow,
+    .ablocks-block-content-timeline--bottom .ablocks-block-content-timeline-child--field .ablocks-block-content-timeline-child__arrow {
+        position: absolute;
+        left: -6px;
+        right: auto;
+        top: calc(var(--ablocks-content-timeline-icon-size, 48px) / 2 - 6px);
+        bottom: auto;
+        width: 12px;
+        height: 12px;
+        background: inherit;
+        transform: rotate(45deg);
+        -webkit-transform: rotate(45deg);
+        -ms-transform: rotate(45deg);
+    }
+
+    .ablocks-block-content-timeline--top[data-arrow-alignment="center"] .ablocks-block-content-timeline-child--field .ablocks-block-content-timeline-child__arrow,
+    .ablocks-block-content-timeline--bottom[data-arrow-alignment="center"] .ablocks-block-content-timeline-child--field .ablocks-block-content-timeline-child__arrow {
+        top: calc(50% - 6px);
+    }
+
+    .ablocks-block-content-timeline--top[data-arrow-alignment="bottom"] .ablocks-block-content-timeline-child--field .ablocks-block-content-timeline-child__arrow,
+    .ablocks-block-content-timeline--bottom[data-arrow-alignment="bottom"] .ablocks-block-content-timeline-child--field .ablocks-block-content-timeline-child__arrow {
+        top: auto;
+        bottom: calc(var(--ablocks-content-timeline-icon-size, 48px) / 2 - 6px);
+    }
+
+    .ablocks-block-content-timeline--top .ablocks-block-content-timeline-child--field .ablocks-block-content-timeline-child__arrow::after,
+    .ablocks-block-content-timeline--bottom .ablocks-block-content-timeline-child--field .ablocks-block-content-timeline-child__arrow::after {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ablocks-block-content-timeline--outer-wrap .ablocks-block-content-timeline__line__inner,
+    .ablocks-block-content-timeline--outer-wrap .ablocks__in-view-icon {
+        transition: none !important;
+    }
 }

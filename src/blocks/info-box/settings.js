@@ -5,6 +5,7 @@ import ABlocksPanelBody from '@Components/panel-body';
 import ABlocksButtonGroupControl from '@Components/button-group';
 import ABlocksRangeControl from '@Controls/range';
 import ABlocksToggleControl from '@Controls/toggleButton';
+import ABlockLinkControl from '@Controls/link-control';
 import InspectorTabs from '@Components/inspector-tabs';
 import Separator from '@Components/separator';
 import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
@@ -52,6 +53,8 @@ export default function Settings( props ) {
 		allowDes,
 		allowRating,
 		allowButton,
+		allowLink,
+		link,
 	} = attributes;
 
 	const onDragEnd = ( result ) => {
@@ -139,7 +142,7 @@ export default function Settings( props ) {
 												icon: 'left',
 											},
 											{
-												label: 'center',
+												label: __( 'center', 'ablocks' ),
 												value: 'center',
 												icon: 'center',
 											},
@@ -194,7 +197,7 @@ export default function Settings( props ) {
 										icon: 'left',
 									},
 									{
-										label: 'center',
+										label: __( 'center', 'ablocks' ),
 										value: 'center',
 										icon: 'center',
 									},
@@ -241,7 +244,7 @@ export default function Settings( props ) {
 							{ allowButton ? (
 								<ABlocksToggleControl
 									isResponsive={ false }
-									label="Enable Button hover"
+									label={ __( 'Enable Button hover', 'ablocks' ) }
 									attributeValue={ allowButtonHover }
 									setAttributes={ setAttributes }
 									attributeName="allowButtonHover"
@@ -249,7 +252,7 @@ export default function Settings( props ) {
 							) : null }
 							<ABlocksToggleControl
 								isResponsive={ false }
-								label="Enable Badge"
+								label={ __( 'Enable Badge', 'ablocks' ) }
 								attributeValue={ allowBadge }
 								setAttributes={ setAttributes }
 								attributeName="allowBadge"
@@ -257,7 +260,7 @@ export default function Settings( props ) {
 							{ allowBadge ? (
 								<ABlocksToggleControl
 									isResponsive={ false }
-									label="Enable Badge hover"
+									label={ __( 'Enable Badge hover', 'ablocks' ) }
 									attributeValue={ allowBadgeHover }
 									setAttributes={ setAttributes }
 									attributeName="allowBadgeHover"
@@ -265,7 +268,7 @@ export default function Settings( props ) {
 							) : null }
 							<ABlocksToggleControl
 								isResponsive={ false }
-								label="Enable Icon"
+								label={ __( 'Enable Icon', 'ablocks' ) }
 								attributeValue={ attributes.allowIcon }
 								setAttributes={ setAttributes }
 								attributeName="allowIcon"
@@ -327,6 +330,27 @@ export default function Settings( props ) {
 								</Droppable>
 							</DragDropContext>
 						</>
+					</ABlocksPanelBody>
+
+					<ABlocksPanelBody
+						title={ __( 'Link', 'ablocks' ) }
+						initialOpen={ false }
+					>
+						<ABlocksToggleControl
+							label={ __( 'Link Entire Info Box', 'ablocks' ) }
+							isResponsive={ false }
+							attributeValue={ allowLink }
+							setAttributes={ setAttributes }
+							attributeName="allowLink"
+						/>
+						{ allowLink && (
+							<ABlockLinkControl
+								label={ __( 'Link', 'ablocks' ) }
+								attributeName="link"
+								attributeValue={ link }
+								setAttributes={ setAttributes }
+							/>
+						) }
 					</ABlocksPanelBody>
 
 					{ allowBadge && <BadgeSettings { ...props } /> }

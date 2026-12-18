@@ -19,8 +19,6 @@ import {
 	getSummaryIconCSS,
 } from './styling';
 
-import './editor.scss';
-
 export default function Edit( props ) {
 	const { isSelected, attributes, setAttributes, clientId } = props;
 	const { block_id } = attributes;
@@ -47,71 +45,87 @@ export default function Edit( props ) {
 		if ( ! cssGenerator ) {
 			return '';
 		}
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-review-list li .academy-review_container .academy-review-thumnail img`,
 			getAvatarCSS( attributes, '' ),
 			getAvatarCSS( attributes, 'Tablet' ),
-			getAvatarCSS( attributes, 'Mobile' )
+			getAvatarCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getAvatarCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-review-list li .academy-review_container .academy-review-content .academy-review-meta__author`,
 			getAuthorCSS( attributes, '' ),
 			getAuthorCSS( attributes, 'Tablet' ),
-			getAuthorCSS( attributes, 'Mobile' )
+			getAuthorCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getAuthorCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-review-list li .academy-review_container .academy-review-content .academy-review-meta__author:hover`,
 			getAuthorHoverCSS( attributes, '' ),
 			getAuthorHoverCSS( attributes, 'Tablet' ),
-			getAuthorHoverCSS( attributes, 'Mobile' )
+			getAuthorHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getAuthorHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-review-list li .academy-review_container .academy-review-content .academy-review-meta__published-date`,
 			getDateTimeCSS( attributes, '' ),
 			getDateTimeCSS( attributes, 'Tablet' ),
-			getDateTimeCSS( attributes, 'Mobile' )
+			getDateTimeCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getDateTimeCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-review-list li .academy-review_container .academy-review-content .academy-review-meta__published-date:hover`,
 			getDateTimeHoverCSS( attributes, '' ),
 			getDateTimeHoverCSS( attributes, 'Tablet' ),
-			getDateTimeHoverCSS( attributes, 'Mobile' )
+			getDateTimeHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getDateTimeHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-review-list li .academy-review_container .academy-review-content .academy-review-description p`,
 			getDescriptionCSS( attributes, '' ),
 			getDescriptionCSS( attributes, 'Tablet' ),
-			getDescriptionCSS( attributes, 'Mobile' )
+			getDescriptionCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getDescriptionCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-review-list li .academy-review_container .academy-review-content .academy-review-description p:hover`,
 			getDescriptionHoverCSS( attributes, '' ),
 			getDescriptionHoverCSS( attributes, 'Tablet' ),
-			getDescriptionHoverCSS( attributes, 'Mobile' )
+			getDescriptionHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getDescriptionHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-review-list li .academy-review_container .academy-review-thumnail .academy-review_container`,
 			getSummaryCSS( attributes, '' ),
 			getSummaryCSS( attributes, 'Tablet' ),
-			getSummaryCSS( attributes, 'Mobile' )
+			getSummaryCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getSummaryCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-review-list li .academy-review_container .academy-review-thumnail .academy-review_container:hover`,
 			getSummaryHoverCSS( attributes, '' ),
 			getSummaryHoverCSS( attributes, 'Tablet' ),
-			getSummaryHoverCSS( attributes, 'Mobile' )
+			getSummaryHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getSummaryHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-review-list li .academy-review_container .academy-review-thumnail .academy-group-star i`,
 			getSummaryIconCSS( attributes, '' ),
 			getSummaryIconCSS( attributes, 'Tablet' ),
-			getSummaryIconCSS( attributes, 'Mobile' )
+			getSummaryIconCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getSummaryIconCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-review-list li .academy-review_container .academy-review-thumnail .academy-group-star i:hover`,
 			getSummaryIconHoverCSS( attributes, '' ),
 			getSummaryIconHoverCSS( attributes, 'Tablet' ),
-			getSummaryIconHoverCSS( attributes, 'Mobile' )
+			getSummaryIconHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getSummaryIconHoverCSS( attributes, device ) )
 		);
 		return cssGenerator.generateCSS();
 	}, [ attributes ] );

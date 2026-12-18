@@ -95,7 +95,7 @@ export default function Settings( props ) {
 
 									<Separator />
 									<ControlLabel
-										label="Border option"
+										label={ __( 'Border option', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>

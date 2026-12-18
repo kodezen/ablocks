@@ -3,9 +3,10 @@ import Edit from './edit';
 import Save from './save';
 import metadata from './block.json';
 import { isEnabledBlock } from '@Utils/helper';
+import { __ } from '@wordpress/i18n';
 if ( isEnabledBlock( metadata.name, 'ablocks/menu' ) ) {
 	registerBlockType( metadata.name, {
-		title: 'Mega Menu',
+		title: __( 'Mega Menu', 'ablocks' ),
 		attributes: metadata.attributes,
 		edit: Edit,
 		save: Save,

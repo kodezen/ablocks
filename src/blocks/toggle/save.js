@@ -2,6 +2,7 @@ import React from 'react';
 import classNames from 'classnames';
 import SaveContainer from '@Components/block-container/save2';
 import metadata from './block.json';
+import { sprintf, __ } from '@wordpress/i18n';
 
 const propTypes = {};
 
@@ -48,7 +49,15 @@ export default function Save( props ) {
 								checked={ isSwitch }
 								type="checkbox"
 								className="ablocks-toggle__checkbox"
-								aria-label={ `Toggle switch between ${ leftLabel } and ${ rightLabel }` }
+								aria-label={ sprintf(
+									/* translators: 1: left toggle label, 2: right toggle label */
+									__(
+										'Toggle switch between %1$s and %2$s',
+										'ablocks'
+									),
+									leftLabel,
+									rightLabel
+								) }
 							/>
 							<span className="ablocks-toggle__slider ablocks-toggle__slider--round"></span>
 						</label>

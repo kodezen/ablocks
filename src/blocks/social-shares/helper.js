@@ -1,105 +1,107 @@
+import { __ } from '@wordpress/i18n';
+
 export const buttonTypeOptions = [
 	{
-		label: 'Facebook',
+		label: __( 'Facebook', 'ablocks' ),
 		value: 'Facebook',
 	},
 
 	{
-		label: 'Twitter',
+		label: __( 'Twitter', 'ablocks' ),
 		value: 'Twitter',
 	},
 
 	{
-		label: 'LinkedIn',
+		label: __( 'LinkedIn', 'ablocks' ),
 		value: 'LinkedIn',
 	},
 	{
-		label: 'Pinterest',
+		label: __( 'Pinterest', 'ablocks' ),
 		value: 'Pinterest',
 	},
 	{
-		label: 'Reddit',
+		label: __( 'Reddit', 'ablocks' ),
 		value: 'Reddit',
 	},
 	{
-		label: 'Telegram',
+		label: __( 'Telegram', 'ablocks' ),
 		value: 'Telegram',
 	},
 	{
-		label: 'WhatsApp',
+		label: __( 'WhatsApp', 'ablocks' ),
 		value: 'WhatsApp',
 	},
 	{
-		label: 'Skype',
+		label: __( 'Skype', 'ablocks' ),
 		value: 'Skype',
 	},
 	{
-		label: 'Tumblr',
+		label: __( 'Tumblr', 'ablocks' ),
 		value: 'Tumblr',
 	},
 	{
-		label: 'Digg',
+		label: __( 'Digg', 'ablocks' ),
 		value: 'Digg',
 	},
 	{
-		label: 'VK',
+		label: __( 'VK', 'ablocks' ),
 		value: 'VK',
 	},
 	{
-		label: 'Mix',
+		label: __( 'Mix', 'ablocks' ),
 		value: 'Mix',
 	},
 	{
-		label: 'Pocket',
+		label: __( 'Pocket', 'ablocks' ),
 		value: 'Pocket',
 	},
 	{
-		label: 'Stumble',
+		label: __( 'Stumble', 'ablocks' ),
 		value: 'Stumble',
 	},
 
 	{
-		label: 'Gmail',
+		label: __( 'Gmail', 'ablocks' ),
 		value: 'Gmail',
 	},
 	{
-		label: 'Messenger',
+		label: __( 'Messenger', 'ablocks' ),
 		value: 'Messenger',
 	},
 	{
-		label: 'Flipboard',
+		label: __( 'Flipboard', 'ablocks' ),
 		value: 'Flipboard',
 	},
 	{
-		label: 'Blogger',
+		label: __( 'Blogger', 'ablocks' ),
 		value: 'Blogger',
 	},
 ];
 export const viewButtonOption = [
 	{
-		label: 'Icon & Text',
+		label: __( 'Icon & Text', 'ablocks' ),
 		value: 'Icon & Text',
 	},
 	{
-		label: 'Icon',
+		label: __( 'Icon', 'ablocks' ),
 		value: 'Icon',
 	},
 	{
-		label: 'Text',
+		label: __( 'Text', 'ablocks' ),
 		value: 'Text',
 	},
 ];
 export const shapeOption = [
 	{
-		label: 'Square',
+		label: __( 'Square', 'ablocks' ),
 		value: 'Square',
 	},
 	{
-		label: 'Rounded',
+		label: __( 'Rounded', 'ablocks' ),
 		value: 'Rounded',
 	},
 	{
-		label: 'Circle',
+		label: __( 'Circle', 'ablocks' ),
 		value: 'Circle',
 	},
 ];
@@ -394,12 +396,12 @@ export const iconShare = [
 
 export const stackOptions = [
 	{
-		label: 'vertical',
+		label: __( 'vertical', 'ablocks' ),
 		value: 'vertical',
 		icon: 'align-left',
 	},
 	{
-		label: 'horizontal',
+		label: __( 'horizontal', 'ablocks' ),
 		value: 'horizontal',
 		icon: 'align-top',
 	},
@@ -407,23 +409,23 @@ export const stackOptions = [
 
 export const horizontalOptions = [
 	{
-		label: 'Start',
+		label: __( 'Start', 'ablocks' ),
 		value: 'flex-start',
 	},
 	{
-		label: 'End',
+		label: __( 'End', 'ablocks' ),
 		value: 'flex-end',
 	},
 	{
-		label: 'Center',
+		label: __( 'Center', 'ablocks' ),
 		value: 'center',
 	},
 	{
-		label: 'Between',
+		label: __( 'Between', 'ablocks' ),
 		value: 'space-between',
 	},
 	{
-		label: 'Around',
+		label: __( 'Around', 'ablocks' ),
 		value: 'space-around',
 	},
 ];

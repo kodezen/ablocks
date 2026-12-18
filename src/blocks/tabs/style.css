@@ -111,7 +111,7 @@ add tab icon button style
     display: none;
 }
 
-.ablocks-block-tabs .has-child-selected{
+.ablocks-block-tabs .ablocks-block--tabs-child.has-child-selected{
     display: block;
 }
 

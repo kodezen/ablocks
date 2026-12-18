@@ -1,3 +1,4 @@
+import { __ } from '@wordpress/i18n';
 import { searchDownIcon } from '../helper';
 export default function FilterLists( { filterLists, layout, placeHolder } ) {
 	const activeItem = filterLists.find( ( item ) => item.isActive === true );
@@ -27,7 +28,8 @@ export default function FilterLists( { filterLists, layout, placeHolder } ) {
 						<li>
 							<button className="filterable-search-toggle-btn">
 								<span className="filterable-search-select">
-									{ activeItem?.text || 'Select Filter' }
+									{ activeItem?.text ||
+										__( 'Select Filter', 'ablocks' ) }
 								</span>
 								<span>{ searchDownIcon }</span>
 							</button>

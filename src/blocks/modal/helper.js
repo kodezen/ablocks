@@ -2,16 +2,16 @@ import { __ } from '@wordpress/i18n';
 
 export const positionsSet = [
 	[
-		{ label: 'Left', value: 'left' },
-		{ label: 'Right', value: 'right' },
+		{ label: __( 'Left', 'ablocks' ), value: 'left' },
+		{ label: __( 'Right', 'ablocks' ), value: 'right' },
 	],
 	[
-		{ label: 'Top', value: 'top' },
-		{ label: 'Block', value: 'block' },
+		{ label: __( 'Top', 'ablocks' ), value: 'top' },
+		{ label: __( 'Block', 'ablocks' ), value: 'block' },
 	],
 	[
-		{ label: 'Popup', value: 'popup' },
-		{ label: 'Modal', value: 'modal' },
+		{ label: __( 'Popup', 'ablocks' ), value: 'popup' },
+		{ label: __( 'Modal', 'ablocks' ), value: 'modal' },
 	],
 ];
 
@@ -62,6 +62,8 @@ export const getMaxValueForUnit = ( unit ) => {
 	switch ( unit ) {
 		case 'px':
 			return 2000;
+		case '%':
+			return 100;
 		case 'em':
 		case 'rem':
 			return 150;

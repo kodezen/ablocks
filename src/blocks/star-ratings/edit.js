@@ -53,38 +53,48 @@ export default function Edit( props ) {
 			return '';
 		}
 
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block-container',
 			getContainerCSS( attributes ),
 			getContainerCSS( attributes, 'Tablet' ),
-			getContainerCSS( attributes, 'Mobile' )
+			getContainerCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getContainerCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-rating .ablocks-icon-wrap',
 			getIconWrapperCSS( attributes ),
 			getIconWrapperCSS( attributes, 'Tablet' ),
-			getIconWrapperCSS( attributes, 'Mobile' )
+			getIconWrapperCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getIconWrapperCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-rating .ablocks-icon-wrap img.ablocks-image-icon',
 			getIconElementImageCSS( attributes ),
 			getIconElementImageCSS( attributes, 'Tablet' ),
-			getIconElementImageCSS( attributes, 'Mobile' )
+			getIconElementImageCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getIconElementImageCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-star-ratings-icons',
 			getRatingsCSS( attributes ),
 			getRatingsCSS( attributes, 'Tablet' ),
-			getRatingsCSS( attributes, 'Mobile' )
+			getRatingsCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getRatingsCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-star-rating-number',
 			getRatingNumberCSS( attributes ),
 			getRatingNumberCSS( attributes, 'Tablet' ),
-			getRatingNumberCSS( attributes, 'Mobile' )
+			getRatingNumberCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getRatingNumberCSS( attributes, device ) )
 		);
 
 		// eslint-disable-next-line

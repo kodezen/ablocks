@@ -2,6 +2,8 @@ import DOMPurify from 'dompurify';
 import { useLocation } from 'react-router-dom';
 import { dateI18n } from '@wordpress/date';
 import { __ } from '@wordpress/i18n';
+import { select } from '@wordpress/data';
+import { addAction } from '@wordpress/hooks';
 import axios from 'axios';
 import _ from 'lodash';
 export const {
@@ -22,10 +24,171 @@ export const {
 	site_url,
 	blocks_status,
 	theme_builder,
+	cookie_consent,
 	admin_url,
 	is_fse_theme,
 	post_types,
+	breakpoints,
+	responsive_devices,
+	breakpoint_mode,
+	permissions,
+	is_admin_user,
 } = window.ABlocksGlobal ?? {};
+
+/** Data store holding the active custom device and the live device list. */
+export const RESPONSIVE_STORE = 'ablocks/responsive';
+
+const BUILTIN_DEVICES = [
+	{ id: 'Desktop', suffix: '', width: 0, min: 0, max: 0 },
+	{ id: 'Tablet', suffix: 'Tablet', width: 800, min: 0, max: 800 },
+	{ id: 'Mobile', suffix: 'Mobile', width: 480, min: 0, max: 480 },
+];
+
+/**
+ * Base first, then widest-first — the mirror of PHP's
+ * `Helper::sort_responsive_devices()`. Ordering is precedence: narrower
+ * breakpoints emit later and therefore win in cascade mode.
+ *
+ * @param {Array} list Device entries.
+ * @return {Array} Ordered device entries.
+ */
+export const sortDevices = ( list ) =>
+	[ ...( list || [] ) ].sort( ( a, b ) => {
+		const isBase = ( d ) => ! d.min && ! d.max;
+		if ( isBase( a ) !== isBase( b ) ) {
+			return isBase( a ) ? -1 : 1;
+		}
+		const cmp = ( b.width || 0 ) - ( a.width || 0 );
+		return cmp !== 0 ? cmp : String( a.id ).localeCompare( String( b.id ) );
+	} );
+
+/**
+ * The current device list: the live store (refreshed when the breakpoint
+ * manager saves, so a breakpoint added this session counts), else the
+ * localized list, else the built-in three. Read lazily — the store module
+ * imports this file, so importing it back would be circular.
+ *
+ * @return {Array} Device entries, unsorted.
+ */
+export const getDeviceList = () => {
+	const live = select( RESPONSIVE_STORE )?.getDevices?.();
+	if ( Array.isArray( live ) && live.length ) {
+		return live;
+	}
+	return Array.isArray( responsive_devices ) && responsive_devices.length
+		? responsive_devices
+		: BUILTIN_DEVICES;
+};
+
+/**
+ * The devices a device inherits from, nearest first, ending with Desktop ('').
+ *
+ * A wider device is an ancestor only when its range contains the device's own
+ * width — exactly when the frontend cascade would apply its rule there — so a
+ * min-only breakpoint (≥1400) or a band (900–1200) is never inherited by
+ * Tablet. With the built-in three this is Tablet ← Desktop, Mobile ← Tablet.
+ * Desktop has no ancestors; an unknown suffix (e.g. the generator's phantom
+ * probe) inherits Desktop only.
+ *
+ * @param {string} device Device suffix ('' | 'Desktop' | 'Tablet' | 'Bp…').
+ * @return {string[]} Ancestor suffixes, nearest first.
+ */
+export const getDeviceAncestors = ( device ) => {
+	const target = device === 'Desktop' ? '' : device || '';
+	if ( ! target ) {
+		return [];
+	}
+	const devices = sortDevices( getDeviceList() );
+	const idx = devices.findIndex( ( d ) => d.suffix === target );
+	if ( idx === -1 ) {
+		return [ '' ];
+	}
+	const ancestors = [];
+	for ( let i = idx - 1; i >= 0; i-- ) {
+		if ( ! devices[ i ].min && ! devices[ i ].max ) {
+			continue; // the base is always last
+		}
+		if ( breakpointContains( devices[ i ], devices[ idx ] ) ) {
+			ancestors.push( devices[ i ].suffix );
+		}
+	}
+	ancestors.push( '' );
+	return ancestors;
+};
+
+/**
+ * Whether breakpoint `outer`'s range contains breakpoint `inner`, judged at
+ * `inner`'s own width (its max, else its min) — i.e. whether `outer`'s rule
+ * still applies where `inner` starts. The base device contains everything.
+ * Mirror of PHP `Helper::breakpoint_contains()`; shared by inheritance and
+ * CSS dedupe.
+ *
+ * @param {Object} outer Breakpoint with `min` / `max` bounds.
+ * @param {Object} inner Breakpoint with `min` / `max` bounds.
+ * @return {boolean} True when outer applies at inner's width.
+ */
+export const breakpointContains = ( outer, inner ) => {
+	const oMin = Number( outer?.min ) || 0;
+	const oMax = Number( outer?.max ) || 0;
+	const width = Number( inner?.max ) || Number( inner?.min ) || 0;
+	return ( ! oMin || width >= oMin ) && ( ! oMax || width <= oMax );
+};
+
+/**
+ * Walk a device and its ancestors, returning the first value `readAt` reports
+ * as set (see `hasValue()`: 0 and '0' are set; '', blanks, null, undefined,
+ * empty objects are not). `readAt( suffix )` lets controls with composite
+ * schemas (e.g. dimensions' common/side keys) share the same walk.
+ *
+ * Pass `{ includeSelf: false }` to get only what the device inherits.
+ *
+ * @param {string}   device                     Device suffix.
+ * @param {Function} readAt                     Reads the value stored at a suffix.
+ * @param {Object}   [options]                  Options.
+ * @param {boolean}  [options.includeSelf=true] Include the device's own value.
+ * @return {*} The resolved value, or undefined when nothing is set.
+ */
+export const resolveResponsive = (
+	device,
+	readAt,
+	{ includeSelf = true } = {}
+) => {
+	const target = device === 'Desktop' ? '' : device || '';
+	const suffixes = includeSelf
+		? [ target, ...getDeviceAncestors( target ) ]
+		: getDeviceAncestors( target );
+	for ( const suffix of suffixes ) {
+		const value = readAt( suffix );
+		if ( hasValue( value ) ) {
+			return value;
+		}
+	}
+	return undefined;
+};
+
+/**
+ * Ordered responsive device suffixes, widest → narrowest (Desktop base first).
+ * Sourced from the localized device list (Desktop + built-ins + registered
+ * custom breakpoints); falls back to the built-in three. Width order only —
+ * inheritance uses `getDeviceAncestors()`, which also checks containment.
+ */
+export const getDeviceChain = () => {
+	const list =
+		Array.isArray( responsive_devices ) && responsive_devices.length
+			? responsive_devices
+			: [
+					{ suffix: '', width: 0 },
+					{ suffix: 'Tablet', width: 800 },
+					{ suffix: 'Mobile', width: 480 },
+			  ];
+	return [ ...list ]
+		.sort( ( a, b ) => {
+			const aw = a.width > 0 ? a.width : Infinity; // Desktop (0) = widest
+			const bw = b.width > 0 ? b.width : Infinity;
+			return bw - aw;
+		} )
+		.map( ( d ) => d.suffix );
+};
 
 export const API = axios.create( {
 	baseURL: rest_url,
@@ -35,6 +198,30 @@ export const API = axios.create( {
 		'Cache-Control': 'no-cache', // Prevent caching
 	},
 } );
+
+/**
+ * Get global settings data (own properties only).
+ * @param {string} [path]         Dot notation path for nested objects/arrays.
+ * @param {*}      [defaultValue] Value to return if path is not found.
+ * @return {*} The value at the path or defaultValue / full StoreEngineGlobal object.
+ */
+export function getSeGlobal( path, defaultValue ) {
+	const root = window.ABlocksGlobal;
+	if ( ! path ) {
+		return root;
+	}
+
+	const value = path.split( '.' ).reduce( ( obj, key ) => {
+		if ( obj === undefined || obj === null ) {
+			return undefined;
+		}
+
+		// Only access own properties
+		return hasOwnProperty.call( obj, key ) ? obj[ key ] : undefined;
+	}, root );
+
+	return value === undefined ? defaultValue : value;
+}
 
 export const generateSlug = ( value ) => {
 	return value
@@ -49,31 +236,40 @@ export const getResponsiveValue = (
 	device,
 	attributeDefaultValue = {}
 ) => {
-	const clean = ( v ) => ( hasValue( v ) ? v : undefined );
-	const desktopValue =
-		clean( attribute?.[ attributeObjectKey ] ) ??
-		clean( attributeDefaultValue?.[ attributeObjectKey ] ) ??
-		false;
-
-	const tabletValue =
-		clean( attribute?.[ `${ attributeObjectKey }Tablet` ] ) ??
-		clean( attributeDefaultValue?.[ `${ attributeObjectKey }Tablet` ] ) ??
-		desktopValue;
-
-	const mobileValue =
-		clean( attribute?.[ `${ attributeObjectKey }Mobile` ] ) ??
-		clean( attributeDefaultValue?.[ `${ attributeObjectKey }Mobile` ] ) ??
-		tabletValue;
-
-	switch ( device ) {
-		case 'Mobile':
-			return mobileValue;
-		case 'Tablet':
-			return tabletValue;
-		default:
-			return desktopValue;
-	}
+	// A device's own value, else the nearest containing wider device's (see
+	// getDeviceAncestors()). Stored values win over declared defaults per device.
+	const value = resolveResponsive( device, ( suffix ) =>
+		hasValue( attribute?.[ attributeObjectKey + suffix ] )
+			? attribute[ attributeObjectKey + suffix ]
+			: attributeDefaultValue?.[ attributeObjectKey + suffix ]
+	);
+	return value === undefined ? false : value;
 };
+
+/**
+ * What a device inherits for a key, ignoring its own value — the value a
+ * control shows as its placeholder / pre-selection when the device is unset.
+ *
+ * @param {Object} attribute             Control value.
+ * @param {string} attributeObjectKey    Member name without device suffix.
+ * @param {string} device                Device suffix.
+ * @param {Object} attributeDefaultValue Declared defaults.
+ * @return {*} The inherited value, or undefined when nothing is inherited.
+ */
+export const getInheritedResponsiveValue = (
+	attribute,
+	attributeObjectKey,
+	device,
+	attributeDefaultValue = {}
+) =>
+	resolveResponsive(
+		device,
+		( suffix ) =>
+			hasValue( attribute?.[ attributeObjectKey + suffix ] )
+				? attribute[ attributeObjectKey + suffix ]
+				: attributeDefaultValue?.[ attributeObjectKey + suffix ],
+		{ includeSelf: false }
+	);
 
 export const objectUniqueCheck = ( defaultObject, savedObject ) => {
 	const changes = {};
@@ -154,15 +350,143 @@ export const getUnit = ( attributeValue, device = '' ) => {
 	return getResponsiveValue( attributeValue, 'unit', device );
 };
 
+/**
+ * Whether a device suffix is a custom breakpoint (`Bp…`, or the generator's
+ * phantom probe) rather than one of the built-in devices.
+ *
+ * @param {string} device Device suffix.
+ * @return {boolean} True for a non-native, non-empty suffix.
+ */
+export const isCustomDeviceSuffix = ( device ) =>
+	!! device && ! [ 'Desktop', 'Tablet', 'Mobile' ].includes( device );
+
+/**
+ * JS mirror of PHP `ControlBaseAbstract::responsive_defaults()` for one
+ * device. Control defaults only declare the Tablet/Mobile suffixes, so a
+ * custom breakpoint reads `isLinked…` / `common…` as undefined and takes the
+ * wrong branch. Copies each `<base>Tablet` default ("nothing overridden here")
+ * onto `<base><device>`. Native devices get `defaults` back unchanged.
+ *
+ * @param {Object} defaults Responsive defaults of a control.
+ * @param {string} device   Device suffix.
+ * @return {Object} Defaults covering the device suffix.
+ */
+export const withCustomDeviceDefaults = ( defaults, device ) => {
+	if ( ! isCustomDeviceSuffix( device ) ) {
+		return defaults;
+	}
+	const extended = { ...defaults };
+	Object.keys( defaults ).forEach( ( key ) => {
+		if ( key.endsWith( 'Tablet' ) ) {
+			const deviceKey = key.slice( 0, -6 ) + device;
+			if ( ! ( deviceKey in extended ) ) {
+				extended[ deviceKey ] = defaults[ key ];
+			}
+		}
+	} );
+	return extended;
+};
+
+/**
+ * Resolve a control's unit for a device: its own unit key, else the unit of
+ * the nearest containing wider device (custom breakpoints included), else
+ * Desktop's. With only the built-in devices this is exactly the old
+ * unit/unitTablet/unitMobile cascade.
+ *
+ * @param {Object} value   Control value (merged with defaults).
+ * @param {string} unitKey Unit member name without suffix, e.g. 'unitWidth'.
+ * @param {string} device  Device suffix.
+ * @return {string|boolean} The unit, or false when none is stored.
+ */
+export const getDeviceUnit = ( value, unitKey, device = '' ) =>
+	getResponsiveValue( value, unitKey, device );
+
 export const noop = () => {};
 
 export const useQuery = () => {
 	return new URLSearchParams( useLocation().search );
 };
 
-export const makeRequestByFetchAPI = async ( payload = {}, isRaw = false ) => {
+/*
+ * The aBlocks ajax nonce.
+ *
+ * `ablocks_nonce` above is the value printed at page load. Nonces expire (12–24h)
+ * and die with the login session, so a tab left open used to 403 on every
+ * aBlocks request — most visibly global-class edits, the only style edits that
+ * do not ride the post's REST save. Requests read the current value from here;
+ * heartbeat renews it and a stale-nonce rejection recovers it once, the same
+ * two layers core gives wp_rest.
+ */
+export const getAblocksNonce = () =>
+	window.ABlocksGlobal?.ablocks_nonce ?? ablocks_nonce;
+
+export const setAblocksNonce = ( value ) => {
+	if ( ! value ) {
+		return;
+	}
+	window.ABlocksGlobal = window.ABlocksGlobal || {};
+	window.ABlocksGlobal.ablocks_nonce = value;
+};
+
+// helper.js is bundled into several entry points; listen once per page.
+if ( typeof window !== 'undefined' && ! window.__ablocksNonceHeartbeat ) {
+	window.__ablocksNonceHeartbeat = true;
+	addAction( 'heartbeat.tick', 'ablocks/refresh-nonce', ( response ) =>
+		setAblocksNonce( response?.ablocks_nonce )
+	);
+}
+
+/**
+ * Whether a request was rejected for its nonce, in either shape aBlocks uses:
+ * `check_ajax_referer()` answers `wp_die( -1, 403 )`, while handlers built on
+ * AbstractRequestHandler send a JSON error coded `invalid_nonce`. A failed
+ * capability check (`forbidden`, `forbidden_action`) is neither, and must not
+ * be retried.
+ *
+ * @param {number} status HTTP status.
+ * @param {*}      body   Response body (parsed or text).
+ * @return {boolean} Whether the request was rejected for its nonce.
+ */
+const isStaleNonce = ( status, body ) => {
+	if ( 403 === status && '-1' === String( body ).trim() ) {
+		return true;
+	}
+	if ( ! body || false !== body.success ) {
+		return false;
+	}
+	const errors = Array.isArray( body.data ) ? body.data : [ body.data ];
+	return errors.some( ( error ) => 'invalid_nonce' === error?.code );
+};
+
+let nonceRefresh = null;
+
+/**
+ * Fetch a fresh nonce, sharing one request between concurrent callers.
+ *
+ * @return {Promise<boolean>} Whether a new nonce was stored.
+ */
+const refreshAblocksNonce = () => {
+	if ( ! nonceRefresh ) {
+		const form_data = new FormData();
+		form_data.append( 'action', 'ablocks/refresh_nonce' );
+		nonceRefresh = fetch( ajax_url, { method: 'POST', body: form_data } )
+			.then( ( response ) => ( response.ok ? response.json() : null ) )
+			.then( ( json ) => {
+				const fresh = json?.success ? json.data?.nonce : null;
+				setAblocksNonce( fresh );
+				return !! fresh;
+			} )
+			.catch( () => false )
+			.finally( () => {
+				nonceRefresh = null;
+			} );
+	}
+	return nonceRefresh;
+};
+
+const buildFormData = ( payload, isRaw ) => {
 	const form_data = new FormData();
-	form_data.append( 'security', ablocks_nonce );
+	form_data.append( 'security', getAblocksNonce() );
 
 	Object.entries( payload ).forEach( ( [ key, value ] ) => {
 		if ( ! isRaw && typeof value === 'object' && value !== null ) {
@@ -171,43 +495,55 @@ export const makeRequestByFetchAPI = async ( payload = {}, isRaw = false ) => {
 			form_data.append( key, value );
 		}
 	} );
+	return form_data;
+};
 
+const fetchRequest = async ( payload, isRaw ) => {
+	const response = await fetch( ajax_url, {
+		method: 'POST',
+		body: buildFormData( payload, isRaw ),
+	} );
+
+	const contentType = response.headers.get( 'Content-Type' ) || '';
+	if ( contentType.includes( 'application/json' ) ) {
+		const data = await response.json();
+		return { status: response.status, data };
+	}
+	const text = await response.text();
+	return { status: response.status, data: text };
+};
+
+export const makeRequestByFetchAPI = async ( payload = {}, isRaw = false ) => {
 	try {
-		const response = await fetch( ajax_url, {
-			method: 'POST',
-			body: form_data,
-		} );
-
-		const contentType = response.headers.get( 'Content-Type' ) || '';
-		if ( contentType.includes( 'application/json' ) ) {
-			const data = await response.json();
-			return { status: response.status, data };
+		const result = await fetchRequest( payload, isRaw );
+		if (
+			isStaleNonce( result.status, result.data ) &&
+			( await refreshAblocksNonce() )
+		) {
+			return await fetchRequest( payload, isRaw );
 		}
-		const text = await response.text();
-		return { status: response.status, data: text };
+		return result;
 	} catch ( error ) {
 		return { status: 0, error: error.message };
 	}
 };
 
 export const makeRequest = async ( payload = {}, isRaw = false ) => {
-	let form_data = new FormData(); // eslint-disable-line
-	form_data.append( 'security', ablocks_nonce );
-	Object.entries( payload ).forEach( ( [ key, value ] ) => {
-		if ( ! isRaw && typeof value === 'object' && value !== null ) {
-			form_data.append( key, JSON.stringify( value ) );
-		} else {
-			form_data.append( key, value );
-		}
-	} );
-	return await axios.post( ajax_url, form_data ).then(
-		( response ) => {
-			return response;
-		},
-		( error ) => {
-			return error.response;
-		}
-	);
+	const send = () =>
+		axios.post( ajax_url, buildFormData( payload, isRaw ) ).then(
+			( response ) => response,
+			( error ) => error.response
+		);
+
+	const response = await send();
+	if (
+		response &&
+		isStaleNonce( response.status, response.data ) &&
+		( await refreshAblocksNonce() )
+	) {
+		return await send();
+	}
+	return response;
 };
 
 export const formatDateTime = ( dateString, format ) => {
@@ -689,6 +1025,10 @@ export const parseStringToDynamicData = ( attributeString = '' ) => {
 		group_item = values[ 1 ] || '';
 
 		switch ( group_item ) {
+			case 'post-custom-field': {
+				metaKey = values[ 2 ] || '';
+				break;
+			}
 			case 'internal-url-content': {
 				source_id = values[ 2 ];
 				source_type = values[ 3 ];
@@ -785,8 +1125,10 @@ export const isEnabledBlock = (
 	parentBlockName = '',
 	plugin_name = ''
 ) => {
-	if ( plugin_name ) {
-		return third_party_plugin_status[ plugin_name ] ?? false;
+	// Third-party blocks need their plugin active AND their own dashboard
+	// toggle on, matching the server-side registration gate.
+	if ( plugin_name && ! third_party_plugin_status[ plugin_name ] ) {
+		return false;
 	}
 	const name = parentBlockName || blockName;
 	const block_name = name.replace( /^ablocks\//, '' );

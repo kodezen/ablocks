@@ -56,6 +56,7 @@ export default function Settings( props ) {
 		imgId,
 		imgIdTablet,
 		imgIdMobile,
+		imageDataAttribute,
 		opacity,
 		opacityH,
 		aspectRatio,
@@ -201,7 +202,7 @@ export default function Settings( props ) {
 
 	const onImageSizeChange = ( controlValue ) => {
 		const updatedValues = updateImageAttributes(
-			image,
+			image || imageDataAttribute,
 			controlValue,
 			setAttributes
 		);
@@ -239,6 +240,7 @@ export default function Settings( props ) {
 			imgUrl: undefined,
 			imgUrlTablet: undefined,
 			imgUrlMobile: undefined,
+			imageDataAttribute: {},
 			widthHeightWidget: {
 				...attributes?.widthHeightWidget,
 				imgNaturalWidth: undefined,
@@ -254,10 +256,16 @@ export default function Settings( props ) {
 	};
 
 	useEffect( () => {
-		const mediaDetails = image?.media_details?.sizes;
-		const extractImageSizes = convertToObjectArray( mediaDetails );
-		setImageSizes( extractImageSizes );
-		setCurrentImageData( image );
+		if ( image ) {
+			setAttributes( { imageDataAttribute: image } );
+			const mediaDetails = image?.media_details?.sizes;
+			setImageSizes( convertToObjectArray( mediaDetails ) );
+			setCurrentImageData( image );
+		} else if ( imageDataAttribute?.id ) {
+			const mediaDetails = imageDataAttribute?.media_details?.sizes;
+			setImageSizes( convertToObjectArray( mediaDetails ) );
+			setCurrentImageData( imageDataAttribute );
+		}
 	}, [ image ] );
 
 	// Image block content tab
@@ -350,17 +358,17 @@ export default function Settings( props ) {
 				isInline={ false }
 				options={ [
 					{
-						label: 'left',
+						label: __( 'left', 'ablocks' ),
 						value: 'left',
 						icon: 'left',
 					},
 					{
-						label: 'center',
+						label: __( 'center', 'ablocks' ),
 						value: 'center',
 						icon: 'center',
 					},
 					{
-						label: 'right',
+						label: __( 'right', 'ablocks' ),
 						value: 'right',
 						icon: 'right',
 					},
@@ -370,7 +378,10 @@ export default function Settings( props ) {
 			<Separator />
 
 			{ /* Image Dimensions controls  */ }
-			<ControlLabel label={ 'Image Dimensions' } isHeader={ true } />
+			<ControlLabel
+				label={ __( 'Image Dimensions', 'ablocks' ) }
+				isHeader={ true }
+			/>
 			<ABlocksTextControl
 				label={ __( 'Width', 'ablocks' ) }
 				attributeName="width"
@@ -423,7 +434,7 @@ export default function Settings( props ) {
 
 			{ /* Link control  */ }
 			<ABlockSelectControl
-				label="Link"
+				label={ __( 'Link', 'ablocks' ) }
 				options={ imageLinkOptions }
 				attributeObjectKey="linkDestination"
 				attributeValue={ attributes?.imgLink }
@@ -507,7 +518,7 @@ export default function Settings( props ) {
 	const stylePanel = (
 		<>
 			<ControlLabel
-				label="Filter & Opacity"
+				label={ __( 'Filter & Opacity', 'ablocks' ) }
 				isHeader={ true }
 				isResponsive={ false }
 			/>
@@ -581,7 +592,7 @@ export default function Settings( props ) {
 			<Separator margin="20" />
 
 			<ControlLabel
-				label="Border"
+				label={ __( 'Border', 'ablocks' ) }
 				isHeader={ true }
 				isResponsive={ false }
 			/>
@@ -593,7 +604,7 @@ export default function Settings( props ) {
 
 			<Separator margin="20" />
 			<ControlLabel
-				label="Box shadow"
+				label={ __( 'Box shadow', 'ablocks' ) }
 				isHeader={ true }
 				isResponsive={ false }
 			/>
@@ -711,7 +722,7 @@ export default function Settings( props ) {
 
 									<Separator margin="20" />
 									<ControlLabel
-										label="Border"
+										label={ __( 'Border', 'ablocks' ) }
 										isHeader={ true }
 										isResponsive={ false }
 									/>

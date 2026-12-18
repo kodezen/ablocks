@@ -7,9 +7,10 @@ import deprecatedMetadataPrev from './deprecated/blockPrev.json';
 import DeprecatedSave from './deprecated/save';
 import deprecatedMetadata from './deprecated/block.json';
 import { isEnabledBlock } from '@Utils/helper';
+import { __ } from '@wordpress/i18n';
 if ( isEnabledBlock( metadata.name ) ) {
 	registerBlockType( metadata.name, {
-		title: 'Tabs',
+		title: __( 'Tabs', 'ablocks' ),
 		icon: <span className="ablocks-icon ablocks-icon--block-tab"></span>,
 		attributes: metadata.attributes,
 		edit: Edit,

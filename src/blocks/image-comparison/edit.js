@@ -62,11 +62,17 @@ export default function Edit( props ) {
 		return '';
 	}
 
+	const customStyles = ( builder ) =>
+		typeof cssGenerator.customDeviceMap === 'function'
+			? cssGenerator.customDeviceMap( builder )
+			: {};
+
 	cssGenerator.addClassStyles(
 		'{{WRAPPER}}',
 		getWrapperCSS( attributes ),
 		getWrapperCSS( attributes, 'Tablet' ),
-		getWrapperCSS( attributes, 'Mobile' )
+		getWrapperCSS( attributes, 'Mobile' ),
+		customStyles( ( device ) => getWrapperCSS( attributes, device ) )
 	);
 
 	cssGenerator.addClassStyles(
@@ -83,28 +89,32 @@ export default function Edit( props ) {
 		'{{WRAPPER}} .ablocks-image-comparison__images-container .ablocks-image-comparison__slider-line',
 		getSliderLineHorizontalCSS( attributes ),
 		getSliderLineHorizontalCSS( attributes, 'Tablet' ),
-		getSliderLineHorizontalCSS( attributes, 'Mobile' )
+		getSliderLineHorizontalCSS( attributes, 'Mobile' ),
+		customStyles( ( device ) => getSliderLineHorizontalCSS( attributes, device ) )
 	);
 
 	cssGenerator.addClassStyles(
 		'{{WRAPPER}} .ablocks-image-comparison__images-container-vertical .ablocks-image-comparison__slider-line',
 		getSliderLineVerticalCSS( attributes ),
 		getSliderLineVerticalCSS( attributes, 'Tablet' ),
-		getSliderLineVerticalCSS( attributes, 'Mobile' )
+		getSliderLineVerticalCSS( attributes, 'Mobile' ),
+		customStyles( ( device ) => getSliderLineVerticalCSS( attributes, device ) )
 	);
 
 	cssGenerator.addClassStyles(
 		'{{WRAPPER}} .ablocks-image-comparison__images-container .ablocks-image-comparison__slider-icon',
 		getHorizontalSliderIconCSS( attributes ),
 		getHorizontalSliderIconCSS( attributes, 'Tablet' ),
-		getHorizontalSliderIconCSS( attributes, 'Mobile' )
+		getHorizontalSliderIconCSS( attributes, 'Mobile' ),
+		customStyles( ( device ) => getHorizontalSliderIconCSS( attributes, device ) )
 	);
 
 	cssGenerator.addClassStyles(
 		'{{WRAPPER}} .ablocks-image-comparison__images-container-vertical .ablocks-image-comparison__slider-icon',
 		getVerticalSliderIconCSS( attributes ),
 		getVerticalSliderIconCSS( attributes, 'Tablet' ),
-		getVerticalSliderIconCSS( attributes, 'Mobile' )
+		getVerticalSliderIconCSS( attributes, 'Mobile' ),
+		customStyles( ( device ) => getVerticalSliderIconCSS( attributes, device ) )
 	);
 
 	// overlay
@@ -123,28 +133,32 @@ export default function Edit( props ) {
 		'{{WRAPPER}} .ablocks-image-comparison__beforeImage-label',
 		getImageOverlayCSS( attributes ),
 		getImageOverlayCSS( attributes, 'Tablet' ),
-		getImageOverlayCSS( attributes, 'Mobile' )
+		getImageOverlayCSS( attributes, 'Mobile' ),
+		customStyles( ( device ) => getImageOverlayCSS( attributes, device ) )
 	);
 
 	cssGenerator.addClassStyles(
 		'{{WRAPPER}} .ablocks-image-comparison__beforeImage-label:hover',
 		getImageOverlayHoverCSS( attributes ),
 		getImageOverlayHoverCSS( attributes, 'Tablet' ),
-		getImageOverlayHoverCSS( attributes, 'Mobile' )
+		getImageOverlayHoverCSS( attributes, 'Mobile' ),
+		customStyles( ( device ) => getImageOverlayHoverCSS( attributes, device ) )
 	);
 
 	cssGenerator.addClassStyles(
 		'{{WRAPPER}} .ablocks-image-comparison__afterImage-label',
 		getImageOverlayCSS( attributes ),
 		getImageOverlayCSS( attributes, 'Tablet' ),
-		getImageOverlayCSS( attributes, 'Mobile' )
+		getImageOverlayCSS( attributes, 'Mobile' ),
+		customStyles( ( device ) => getImageOverlayCSS( attributes, device ) )
 	);
 
 	cssGenerator.addClassStyles(
 		'{{WRAPPER}} .ablocks-image-comparison__afterImage-label:hover',
 		getImageOverlayHoverCSS( attributes ),
 		getImageOverlayHoverCSS( attributes, 'Tablet' ),
-		getImageOverlayHoverCSS( attributes, 'Mobile' )
+		getImageOverlayHoverCSS( attributes, 'Mobile' ),
+		customStyles( ( device ) => getImageOverlayHoverCSS( attributes, device ) )
 	);
 
 	cssGenerator.addClassStyles(

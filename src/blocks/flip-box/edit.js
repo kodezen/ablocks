@@ -27,35 +27,40 @@ export default function Edit( props ) {
 		'{{WRAPPER}} .ablocks-flipbox__wrapper',
 		getFlibBoxWrapperCSS( attributes ),
 		getFlibBoxWrapperCSS( attributes, 'Tablet' ),
-		getFlibBoxWrapperCSS( attributes, 'Mobile' )
+		getFlibBoxWrapperCSS( attributes, 'Mobile' ),
+		cssGenerator.customDeviceMap( ( device ) => getFlibBoxWrapperCSS( attributes, device ) )
 	);
 
 	cssGenerator.addClassStyles(
 		'{{WRAPPER}} .ablocks-flipbox__front > .ablocks-block-container',
 		getFrontCardCSS( attributes ),
 		getFrontCardCSS( attributes, 'Tablet' ),
-		getFrontCardCSS( attributes, 'Mobile' )
+		getFrontCardCSS( attributes, 'Mobile' ),
+		cssGenerator.customDeviceMap( ( device ) => getFrontCardCSS( attributes, device ) )
 	);
 
 	cssGenerator.addClassStyles(
 		'{{WRAPPER}} .ablocks-flipbox__back >.ablocks-block-container',
 		getBackCardCSS( attributes ),
 		getBackCardCSS( attributes, 'Tablet' ),
-		getBackCardCSS( attributes, 'Mobile' )
+		getBackCardCSS( attributes, 'Mobile' ),
+		cssGenerator.customDeviceMap( ( device ) => getBackCardCSS( attributes, device ) )
 	);
 
 	cssGenerator.addClassStyles(
 		'{{WRAPPER}} .ablocks-flipbox__front:hover > .ablocks-block-container',
 		getFrontCardHoverCSS( attributes ),
 		getFrontCardHoverCSS( attributes, 'Tablet' ),
-		getFrontCardHoverCSS( attributes, 'Mobile' )
+		getFrontCardHoverCSS( attributes, 'Mobile' ),
+		cssGenerator.customDeviceMap( ( device ) => getFrontCardHoverCSS( attributes, device ) )
 	);
 
 	cssGenerator.addClassStyles(
 		'{{WRAPPER}} .ablocks-flipbox__back:hover > .ablocks-block-container',
 		getBackCardHoverCSS( attributes ),
 		getBackCardHoverCSS( attributes, 'Tablet' ),
-		getBackCardHoverCSS( attributes, 'Mobile' )
+		getBackCardHoverCSS( attributes, 'Mobile' ),
+		cssGenerator.customDeviceMap( ( device ) => getBackCardHoverCSS( attributes, device ) )
 	);
 
 	const generatedCSS = cssGenerator.generateCSS();

@@ -1,7 +1,6 @@
 <?php
 namespace ABlocks\Blocks\Image;
 
-
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -42,7 +41,7 @@ class Block extends BlockBaseAbstract {
 		);
 		// Image css
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block--featured-image img',
+			'{{WRAPPER}} .ablocks-image-figure img',
 			$this->get_image_css( $attributes ),
 			$this->get_image_css( $attributes, 'Tablet' ),
 			$this->get_image_css( $attributes, 'Mobile' ),
@@ -50,7 +49,7 @@ class Block extends BlockBaseAbstract {
 
 		// Image hover css
 		$css_generator->add_class_styles(
-			'{{WRAPPER}} .ablocks-block--featured-image img:hover',
+			'{{WRAPPER}} .ablocks-image-figure img:hover',
 			$this->get_image_hover_css( $attributes ),
 			$this->get_image_hover_css( $attributes, 'Tablet' ),
 			$this->get_image_hover_css( $attributes, 'Mobile' ),
@@ -68,6 +67,7 @@ class Block extends BlockBaseAbstract {
 			$this->get_wrapper_css( $attributes ),
 			$this->get_wrapper_css( $attributes, 'Tablet' ),
 			$this->get_wrapper_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_wrapper_css( $attributes, $device ); } )
 		);
 
 		// Image container css
@@ -76,6 +76,7 @@ class Block extends BlockBaseAbstract {
 			$this->get_image_container_css( $attributes ),
 			$this->get_image_container_css( $attributes, 'Tablet' ),
 			$this->get_image_container_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_image_container_css( $attributes, $device ); } )
 		);
 		// Image css
 		$css_generator->add_class_styles(
@@ -83,6 +84,7 @@ class Block extends BlockBaseAbstract {
 			$this->get_image_css( $attributes ),
 			$this->get_image_css( $attributes, 'Tablet' ),
 			$this->get_image_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_image_css( $attributes, $device ); } )
 		);
 
 		// Image hover css
@@ -91,6 +93,7 @@ class Block extends BlockBaseAbstract {
 			$this->get_image_hover_css( $attributes ),
 			$this->get_image_hover_css( $attributes, 'Tablet' ),
 			$this->get_image_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_image_hover_css( $attributes, $device ); } )
 		);
 		// Image caption css
 		$css_generator->add_class_styles(
@@ -98,6 +101,7 @@ class Block extends BlockBaseAbstract {
 			$this->get_image_caption_css( $attributes ),
 			$this->get_image_caption_css( $attributes, 'Tablet' ),
 			$this->get_image_caption_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_image_caption_css( $attributes, $device ); } )
 		);
 
 		// Image caption hover css
@@ -105,7 +109,8 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}} .ablocks-image-figure .ablocks-image-caption:hover',
 			$this->get_image_caption_hover_css( $attributes ),
 			$this->get_image_caption_hover_css( $attributes, 'Tablet' ),
-			$this->get_image_caption_hover_css( $attributes, 'Mobile' )
+			$this->get_image_caption_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_image_caption_hover_css( $attributes, $device ); } )
 		);
 
 		return $css_generator->generate_css();
@@ -133,7 +138,14 @@ class Block extends BlockBaseAbstract {
 		if ( isset( $attributes['widthHeightWidget'][ 'width' . $device ] ) ) {
 			$css['width'] = $attributes['widthHeightWidget'][ 'width' . $device ] . 'px';
 		} elseif ( isset( $attributes['widthHeightWidget']['imgNaturalWidth'] ) ) {
-			$css['width'] = $attributes['widthHeightWidget']['imgNaturalWidth'] . 'px';
+			// No width of its own: the natural width, unless a layout parent
+			// supplies one through the variable (a sized Marquee Child, see
+			// get_content_image_width_css() in blocks/marquee-child/block.php).
+			// Unset, it resolves to the natural width exactly as before. An
+			// empty natural width keeps printing a bare unit, which the CSS
+			// generator drops as before (a `var()` around it would not be).
+			$natural_width = trim( (string) $attributes['widthHeightWidget']['imgNaturalWidth'] );
+			$css['width']  = '' === $natural_width ? 'px' : 'var(--ablocks-image-auto-width, ' . $natural_width . 'px)';
 		}
 
 		$aspectRatioValue = empty( $attributes['aspectRatio'][ 'value' . $device ] ) ? false : $attributes['aspectRatio'][ 'value' . $device ];

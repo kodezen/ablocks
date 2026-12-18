@@ -2,6 +2,12 @@
 .ablocks-block--countdown .ablocks-block-container {
     display: flex;
 }
+/* In the editor the block wrapper is itself a flex row and the container is
+   its item, so it shrank to the boxes and Justify had no free space to
+   distribute. Fill the row like the frontend wrapper does. */
+.ablocks-block--countdown .ablocks-block-container {
+    flex-grow: 1;
+}
 .ablocks-block--countdown .ablocks-countdown__item {
 	display: flex;
 	flex-direction: column;

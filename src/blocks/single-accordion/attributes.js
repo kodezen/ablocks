@@ -32,7 +32,7 @@ const attributes = {
 	},
 	accordionTitle: {
 		type: 'string',
-		default: 'Accordion Title 1',
+		default: '',
 	},
 	headerTextColor: {
 		type: 'string',

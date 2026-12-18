@@ -205,3 +205,21 @@
 
 
 
+/* Info Box link: an overlay <a> stretched over the whole box. Nested links
+   (button, icon, inline links) are lifted above it so they stay clickable. */
+:where(.ablocks-block--info-box.ablocks-block--container-has-link-overlay) {
+	position: relative;
+}
+.ablocks-block--info-box > .ablocks-block-container__link-overlay {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+}
+.ablocks-block--info-box > .ablocks-block-container__link-overlay:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: -2px;
+}
+.ablocks-block--info-box.ablocks-block--container-has-link-overlay a:not(.ablocks-block-container__link-overlay) {
+	position: relative;
+	z-index: 3;
+}

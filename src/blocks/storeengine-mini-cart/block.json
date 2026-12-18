@@ -3,7 +3,7 @@
     "apiVersion": 3,
     "name": "ablocks/storeengine-mini-cart",
     "version": "0.1.0",
-    "title": "StoreEngine Mini Cart Button",
+    "title": "Mini Cart Button",
     "category": "storeengine",
     "description": "Display a button for shoppers to quickly view their cart.",
     "keywords": [
@@ -104,6 +104,32 @@
                 "wordSpacingMobile": "",
                 "wordSpacingUnitTablet": "px",
                 "wordSpacingUnitMobile": "px"
+            }
+        },
+        "padding": {
+            "type": "object",
+            "default": {
+                "isLinked": true,
+                "isLinkedTablet": true,
+                "isLinkedMobile": true,
+                "common": "",
+                "top": "",
+                "right": "",
+                "bottom": "",
+                "left": "",
+                "unit": "px",
+                "commonTablet": "",
+                "topTablet": "",
+                "rightTablet": "",
+                "bottomTablet": "",
+                "leftTablet": "",
+                "unitTablet": "",
+                "commonMobile": "",
+                "topMobile": "",
+                "rightMobile": "",
+                "bottomMobile": "",
+                "leftMobile": "",
+                "unitMobile": ""
             }
         },
         "_margin": {
@@ -529,7 +555,7 @@
                 "xPosition": "",
                 "xPositionTablet": "0",
                 "xPositionMobile": "0",
-                "yPositionUnit": "0",
+                "yPositionUnit": "px",
                 "yPositionUnitTablet": "px",
                 "yPositionUnitMobile": "px",
                 "yPosition": "0",
@@ -606,6 +632,10 @@
         "_hide_on_mobile": {
             "type": "boolean",
             "default": false
+        },
+        "_hide_on_custom": {
+            "type": "object",
+            "default": []
         },
         "_custom_css": {
             "type": "string",

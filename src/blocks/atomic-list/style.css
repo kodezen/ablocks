@@ -1,0 +1,271 @@
+/* Atomic List — a semantic <ul>/<ol>.
+
+   A flex column, so the space between items is the shared `gap` (the Item
+   spacing / Layout panel controls) instead of a margin on every item. Items
+   stay `display: list-item` inside it, so native markers still draw.
+
+   Every rule here is 0-1-0 or 0-1-1, below the block's compiled rule and its
+   editor preview (0-2-0), so an author's padding, gap, display or typography
+   always wins. The 0-1-1 element rules out-rank a theme's bare `ul`/`ol`. */
+.ablocks-atomic-list {
+	box-sizing: border-box;
+	display: flex;
+	/* Layout and Alignment (List panel) arrive as custom properties from the
+	   block's compiled rule, so the Style tab's own Direction / Wrap / Align /
+	   Justify (0-2-0) still win over them. Vertical aligns the items across
+	   the column (align-items); Horizontal swaps the axis, wraps, and aligns
+	   along the row (justify-content). Unset, the list is a plain column. */
+	flex-direction: var(--ablocks-list-direction, column);
+	flex-wrap: var(--ablocks-list-wrap, nowrap);
+	align-items: var(--ablocks-list-align-items, var(--ablocks-list-align, normal));
+	justify-content: var(--ablocks-list-justify, normal);
+	min-width: 0;
+	margin-inline: 0;
+	margin-block-end: 0;
+	padding-block: 0;
+	padding-inline-end: 0;
+	padding-inline-start: 1.5em;
+	list-style-position: outside;
+}
+
+/* `--ablocks-list-counter` / `--ablocks-list-suffix` are what the item's
+   marker draws (see "Markers" below): a counter style and what follows it. */
+ul.ablocks-atomic-list {
+	--ablocks-list-counter: disc;
+	--ablocks-list-suffix: " ";
+	list-style-type: disc;
+}
+
+ol.ablocks-atomic-list {
+	--ablocks-list-counter: decimal;
+	--ablocks-list-suffix: ". ";
+	list-style-type: decimal;
+}
+
+/* The top margin in two strengths, as Atomic Text does it (see the note in
+   atomic-text/style.css): 0-0-0 inside a WordPress layout container so its
+   block gap wins in the editor and on the front end alike, 0-1-0 elsewhere to
+   beat a theme's own list margin. */
+.ablocks-atomic-list:where(:not(:is(.is-layout-flow, .is-layout-constrained) > *)) {
+	margin-block-start: 0;
+}
+
+:where(:is(.is-layout-flow, .is-layout-constrained) > .ablocks-atomic-list) {
+	margin-block-start: 0;
+}
+
+/* Marker type. Two classes (0-2-0) to beat the per-tag defaults above. */
+.ablocks-atomic-list.ablocks-atomic-list--marker-disc { --ablocks-list-counter: disc; --ablocks-list-suffix: " "; list-style-type: disc; }
+
+.ablocks-atomic-list.ablocks-atomic-list--marker-circle { --ablocks-list-counter: circle; --ablocks-list-suffix: " "; list-style-type: circle; }
+
+.ablocks-atomic-list.ablocks-atomic-list--marker-square { --ablocks-list-counter: square; --ablocks-list-suffix: " "; list-style-type: square; }
+
+.ablocks-atomic-list.ablocks-atomic-list--marker-decimal { --ablocks-list-counter: decimal; --ablocks-list-suffix: ". "; list-style-type: decimal; }
+
+.ablocks-atomic-list.ablocks-atomic-list--marker-decimal-leading-zero { --ablocks-list-counter: decimal-leading-zero; --ablocks-list-suffix: ". "; list-style-type: decimal-leading-zero; }
+
+.ablocks-atomic-list.ablocks-atomic-list--marker-lower-alpha { --ablocks-list-counter: lower-alpha; --ablocks-list-suffix: ". "; list-style-type: lower-alpha; }
+
+.ablocks-atomic-list.ablocks-atomic-list--marker-upper-alpha { --ablocks-list-counter: upper-alpha; --ablocks-list-suffix: ". "; list-style-type: upper-alpha; }
+
+.ablocks-atomic-list.ablocks-atomic-list--marker-lower-roman { --ablocks-list-counter: lower-roman; --ablocks-list-suffix: ". "; list-style-type: lower-roman; }
+
+.ablocks-atomic-list.ablocks-atomic-list--marker-upper-roman { --ablocks-list-counter: upper-roman; --ablocks-list-suffix: ". "; list-style-type: upper-roman; }
+
+.ablocks-atomic-list.ablocks-atomic-list--marker-none { list-style-type: none; }
+
+.ablocks-atomic-list.ablocks-atomic-list--inside {
+	list-style-position: inside;
+}
+
+/* Custom markers: the list draws none of its own; each item draws its
+   `data-marker` instead (below). `:where()` keeps the indent reset at
+   0-1-0 so the author's own padding and Indent still win. */
+.ablocks-atomic-list.ablocks-atomic-list--custom {
+	list-style-type: none;
+}
+
+:where(.ablocks-atomic-list--custom).ablocks-atomic-list {
+	padding-inline-start: 0;
+}
+
+/* Items: one <li> each, edited inline. 0-1-1, above a theme's bare `li`.
+   The item stays a list-item, so the `list-item` counter still counts it
+   (start / reversed included), but draws no native ::marker: that one sits
+   on the first line's baseline and takes part in its height, so a bigger or
+   smaller Marker size would move the text. The item's ::before draws it. */
+.ablocks-atomic-list > li {
+	position: relative;
+	box-sizing: border-box;
+	display: list-item;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	padding-inline-start: var(--ablocks-list-marker-gap, 0);
+	list-style-type: none;
+	overflow-wrap: break-word;
+}
+
+/* Inner gap: an outside marker sits beyond the item's box, so the item's
+   start padding is the space between it and the text. An inside marker is
+   part of that text, so the gap does not apply. */
+.ablocks-atomic-list--inside > li {
+	padding-inline-start: 0;
+}
+
+/* Markers. Out of the text's flow and exactly one text line tall: `1lh` in
+   `line-height` is the item's own line height, whatever the marker's font
+   size, so the symbol is centred on the first line at any Marker size and
+   the text never moves (`inherit` first, for a browser without `lh`).
+   Outside, the marker hangs before the item's box, as a native one does;
+   colour / size come from the list's Markers panel (custom properties). */
+.ablocks-atomic-list > li::before {
+	content: counter(list-item, var(--ablocks-list-counter, disc)) var(--ablocks-list-suffix, ". ");
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-end: 100%;
+	color: var(--ablocks-list-marker-color, currentColor);
+	font-size: var(--ablocks-list-marker-size, 1em);
+	font-style: normal;
+	line-height: inherit;
+	/* stylelint-disable-next-line declaration-property-unit-allowed-list */
+	line-height: 1lh;
+	white-space: pre;
+	pointer-events: none;
+}
+
+.ablocks-atomic-list--marker-none > li::before {
+	content: none;
+}
+
+/* Bullets are drawn as shapes, as the browser paints its own (a font's "•"
+   is much smaller): about a third of the marker's em, ending that plus 8px
+   before the text, and centred on the first line (`0.5lh` is half of it). */
+ul.ablocks-atomic-list:not([class*="--marker-"], .ablocks-atomic-list--custom) > li::before,
+.ablocks-atomic-list:is(.ablocks-atomic-list--marker-disc, .ablocks-atomic-list--marker-circle, .ablocks-atomic-list--marker-square) > li::before {
+	content: "";
+	box-sizing: border-box;
+	width: 0.35em;
+	height: 0.35em;
+	--ablocks-list-bullet-gap: calc(0.35em + 8px);
+	margin-inline-end: var(--ablocks-list-bullet-gap);
+	inset-block-start: calc(0.5lh - 0.175em);
+	border-radius: 50%;
+	background-color: currentcolor;
+}
+
+.ablocks-atomic-list.ablocks-atomic-list--marker-circle > li::before {
+	border: max(1px, 0.025em) solid currentcolor;
+	background-color: transparent;
+}
+
+.ablocks-atomic-list.ablocks-atomic-list--marker-square > li::before {
+	border-radius: 0;
+}
+
+/* Inside, the browser leaves a wider space after its bullet. */
+ul.ablocks-atomic-list--inside:not([class*="--marker-"]) > li::before,
+.ablocks-atomic-list--inside:is(.ablocks-atomic-list--marker-disc, .ablocks-atomic-list--marker-circle, .ablocks-atomic-list--marker-square) > li::before {
+	--ablocks-list-bullet-gap: calc(0.7em + 7px);
+}
+
+/* Inside: the marker starts the first line. Aligned to the line's top and
+   one line tall, it never makes that line taller, so it neither pushes the
+   text down nor changes the space between items. */
+.ablocks-atomic-list--inside > li::before {
+	position: relative;
+	inset-inline-end: auto;
+	display: inline-block;
+	vertical-align: top;
+}
+
+/* A custom marker sits in a column of its own, so wrapped lines hang beside
+   it rather than under it. The column is 1em of the item's text plus the
+   Inner gap — not of the marker — so the text stays put at any Marker size;
+   the symbol is centred in it (a bigger one overflows evenly both ways).
+   The item's em is a registered length so the marker reads it as resolved
+   on the item. `/ ""` keeps the symbol out of the accessibility tree, where
+   the browser supports it — a decoration, as the list's own markers are. */
+@property --ablocks-list-item-em {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 16px;
+}
+
+.ablocks-atomic-list--custom > li {
+	--ablocks-list-item-em: 1em;
+	padding-inline-start: calc(1em + var(--ablocks-list-marker-gap, 0.5em));
+	overflow-wrap: anywhere;
+}
+
+.ablocks-atomic-list--custom > li::before {
+	content: attr(data-marker);
+	content: attr(data-marker) / "";
+	display: flex;
+	justify-content: center;
+	inset-inline-start: 0;
+	inset-inline-end: auto;
+	width: var(--ablocks-list-item-em, 1em);
+	white-space: nowrap;
+}
+
+/* Drop cap: the first letter of every item, floated across the first lines.
+   Colour and size from the list's Drop cap panel (custom properties). A list
+   item in the flex container contains its own float. The marker is out of
+   flow (or floated, below), so the drop cap takes the text's first letter,
+   not the marker. */
+.ablocks-atomic-list--drop-cap > li::first-letter {
+	float: left;
+	float: inline-start;
+	margin-block-start: 0.05em;
+	margin-inline-end: 0.1em;
+	color: var(--ablocks-list-drop-cap-color, inherit);
+	font-size: var(--ablocks-list-drop-cap-size, 3em);
+	line-height: 0.8;
+}
+
+/* Drop cap with inside markers: a float always goes to the start of the
+   line, so the drop cap would land in front of the marker. The marker is a
+   float placed first instead, followed by the Inner gap. */
+.ablocks-atomic-list--inside.ablocks-atomic-list--drop-cap > li::before {
+	float: left;
+	float: inline-start;
+	margin-inline-end: calc(var(--ablocks-list-bullet-gap, 0px) + var(--ablocks-list-marker-gap, 0px));
+}
+
+/* Divider (List panel's Allow divider): a line between items, centred in the
+   gap (`--ablocks-list-gap`, mirrored from the Row gap). This is the Vertical
+   geometry, below each item but the last, from the item's start; Horizontal
+   turns it into a line after each item, centred on the row (emitListProps()
+   in edit.js). The Divider panel sets --ablocks-list-divider-style, -color,
+   -weight (thickness) and -size (length, % of the item by default). */
+.ablocks-atomic-list--divider > li:not(:last-child)::after {
+	content: "";
+	position: absolute;
+	inset-inline: 0;
+	inset-block: auto calc(var(--ablocks-list-gap, 0px) / -2);
+	inline-size: var(--ablocks-list-divider-size, auto);
+	margin-block: auto;
+	border: 0 var(--ablocks-list-divider-style, solid) var(--ablocks-list-divider-color, color-mix(in srgb, currentColor 20%, transparent));
+	border-block-end-width: var(--ablocks-list-divider-weight, 1px);
+	pointer-events: none;
+}
+
+/* The block-gap two top-level Atomic blocks lose on a classic theme's front
+   end, for this block as the second of the pair — see atomic-div/style.css.
+   Kept below the top-margin reset above, which it must override. */
+:where(.ablocks-atomic-div, .ablocks-atomic-flex, .ablocks-atomic-grid, .ablocks-atomic-text, .ablocks-atomic-image, .ablocks-atomic-svg, .ablocks-atomic-button, .ablocks-atomic-divider, .ablocks-atomic-player, .ablocks-atomic-list)
++ :where(.ablocks-atomic-list):not(
+	:is(.ablocks-atomic-div, .ablocks-atomic-flex, .ablocks-atomic-grid, .ablocks-block--container, .is-layout-flow, .is-layout-constrained) > *
+) {
+	margin-top: var(--wp--style--block-gap);
+}
+
+/* Editor only: the List panel's action buttons. */
+.ablocks-atomic-list__panel-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-block: 4px 16px;
+}

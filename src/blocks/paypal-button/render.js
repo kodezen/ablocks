@@ -1,7 +1,7 @@
 import React from 'react';
 import metadata from './block.json';
 import RenderContainer from '@Components/block-container/render2';
-import { useBlockProps, BlockControls } from '@wordpress/block-editor';
+import { BlockControls } from '@wordpress/block-editor';
 import RenderIcon from '@Controls/icon-upload/render-icon';
 import ABlocksToolbarAlignment from '@Toolbar/alignment';
 import classNames from 'classnames';
@@ -22,7 +22,6 @@ export default function Render( props ) {
 		iconImageID,
 		iconImageUrl,
 	} = attributes;
-	const blockProps = useBlockProps();
 
 	return (
 		<React.Fragment>
@@ -56,7 +55,6 @@ export default function Render( props ) {
 				>
 					{ showIcon && <RenderIcon attributes={ attributes } /> }
 					<AblocksRichText
-						{ ...blockProps }
 						tagName={ 'span' }
 						identifier="text"
 						value={ attributes.text }

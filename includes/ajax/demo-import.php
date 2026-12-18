@@ -13,15 +13,16 @@ use ABlocks\import\CustomizerImporter;
 use ABlocks\import\ThemeOptions\CodeStar;
 use ABlocks\import\ThemeOptions\Redux;
 use ABlocks\import\WidgetImporter;
+use ABlocksThemeBuilder\Database;
 
 class DemoImport extends AbstractAjaxHandler {
 
 	public function __construct() {
 		$this->actions = array(
 			'get_demo_list'       => array(
-				'callback' => array( $this, 'get_demo_list' ),
-				'capability'    => 'manage_options',
-				'fields'   => array(
+				'callback'   => array( $this, 'get_demo_list' ),
+				'capability' => 'ablocks_import_templates',
+				'fields'     => array(
 					'type'      => 'string',
 					'cost_type' => 'string',
 					'page'      => 'integer',
@@ -32,42 +33,45 @@ class DemoImport extends AbstractAjaxHandler {
 				)
 			),
 			'get_single_demo'     => array(
-				'callback' => array( $this, 'get_single_demo' ),
-				'capability'    => 'manage_options',
-				'fields'   => array(
+				'callback'   => array( $this, 'get_single_demo' ),
+				'capability' => 'ablocks_import_templates',
+				'fields'     => array(
 					'id'          => 'integer',
 					'with_images' => 'string',
 				)
 			),
 			'get_demo_categories' => array(
-				'callback' => array( $this, 'get_demo_categories' ),
-				'capability'    => 'manage_options',
-				'fields'   => array(
+				'callback'   => array( $this, 'get_demo_categories' ),
+				'capability' => 'ablocks_import_templates',
+				'fields'     => array(
 					'type' => 'string',
 				)
 			),
 			'get_theme_demos'     => array(
-				'callback' => array( $this, 'get_theme_demos' ),
-				'capability'    => 'manage_options',
+				'callback'   => array( $this, 'get_theme_demos' ),
+				'capability' => 'ablocks_import_templates',
 			),
 			'check_dependencies'  => array(
-				'callback' => array( $this, 'check_dependencies' ),
-				'capability'    => 'manage_options',
-				'fields'   => array(
+				'callback'   => array( $this, 'check_dependencies' ),
+				'capability' => 'ablocks_import_templates',
+				'fields'     => array(
 					'dependencies' => 'array|string',
 				)
 			),
 			'install_and_active'  => array(
-				'callback' => array( $this, 'install_and_active' ),
-				'capability'    => 'manage_options',
-				'fields'   => array(
+				'callback'   => array( $this, 'install_and_active' ),
+				// A demo's dependencies are plugins. Importing templates is a
+				// design permission; installing plugins is not, and must never
+				// become reachable through one.
+				'capability' => 'install_plugins',
+				'fields'     => array(
 					'dependency' => 'array|string',
 				)
 			),
 			'import_template'     => array(
-				'callback' => array( $this, 'import_template' ),
-				'capability'    => 'manage_options',
-				'fields'   => array(
+				'callback'   => array( $this, 'import_template' ),
+				'capability' => 'ablocks_import_templates',
+				'fields'     => array(
 					'file_url'            => 'string',
 					'customizer_file_url' => 'string',
 					'widget_file_url'     => 'string',
@@ -160,7 +164,7 @@ class DemoImport extends AbstractAjaxHandler {
 			wp_send_json_error( $response );
 		}
 
-		$response = $response['data'];
+		$response = $this->sanitize_remote_demo( $response['data'] );
 		if ( $with_images ) {
 			$content = $response['content'] ?? null;
 			if ( $content ) {
@@ -324,9 +328,7 @@ class DemoImport extends AbstractAjaxHandler {
 
 		// Turn off PHP output compression.
 		// phpcs:disable WordPress.PHP.IniSet.Risky
-		// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged 
 		ini_set( 'output_buffering', 'off' );
-		// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged 
 		ini_set( 'zlib.output_compression', false );
 		// phpcs:enable WordPress.PHP.IniSet.Risky
 
@@ -339,7 +341,6 @@ class DemoImport extends AbstractAjaxHandler {
 
 		echo esc_html( ':' . str_repeat( ' ', 2048 ) . "\n\n" ); // 2KB padding for IE.
 
-		// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged 
 		set_time_limit( 0 );
 
 		// Ensure we're not buffered.
@@ -364,9 +365,11 @@ class DemoImport extends AbstractAjaxHandler {
 
 			$addon_slug                  = 'theme-builder';
 			$saved_addons[ $addon_slug ] = true;
-			do_action( "ablocks/addons/activated_{$addon_slug}" );
+			do_action( "ablocks/addons/activated_$addon_slug" );
 
 			update_option( ABLOCKS_ADDONS_SETTINGS_NAME, wp_json_encode( $saved_addons ) );
+			( new Database() )->create_ablocks_tb_post_type();
+			( new Database() )->register_ablocks_tb_meta();
 		}
 
 		$template_import = Helper::import_template( $content_file_path, $with_images );
@@ -401,23 +404,21 @@ class DemoImport extends AbstractAjaxHandler {
 	/**
 	 * Handle common list response.
 	 *
+	 * The request carries only a generic plugin name — no site URL, site name
+	 * or WordPress version — so the template library sees nothing that
+	 * identifies which install asked, which is what the WordPress.org guideline
+	 * on data collection without opt-in requires.
+	 *
 	 * @param string $url URL.
 	 * @param string $key Transient key.
 	 *
 	 * @return void
 	 */
 	private function handle_list_response( string $url, string $key ): void {
-		global $wp_version;
 		$response = wp_safe_remote_get( $url, array(
 			'headers' => array(
 				'Accept'     => 'application/json',
-				'user-agent' => sprintf(
-					'aBlocks/%1$s (%2$s; WordPress/%3$s) %4$s',
-					ABLOCKS_VERSION,
-					get_option( 'blogname' ),
-					$wp_version,
-					home_url()
-				),
+				'user-agent' => 'aBlocks',
 			),
 		) );
 		if ( is_wp_error( $response ) ) {
@@ -435,7 +436,82 @@ class DemoImport extends AbstractAjaxHandler {
 			] );
 		}
 
+		$response = $this->sanitize_remote_list( $response );
 		set_transient( $key, $response, WEEK_IN_SECONDS );
 		wp_send_json_success( $response );
+	}
+
+	/**
+	 * Keep only the fields the UI reads, each coerced to its expected shape.
+	 *
+	 * The template-library endpoint is trusted operationally, but what sits in
+	 * a transient for a week then feeds the dashboard has to be safe without
+	 * that trust: an in-transit modification, a compromise of the service, or
+	 * a legitimate change in the response shape should not turn a cached
+	 * record into script that runs in wp-admin.
+	 *
+	 * @param mixed $response Decoded response payload.
+	 * @return array
+	 */
+	private function sanitize_remote_list( $response ) : array {
+		if ( ! is_array( $response ) ) {
+			return [];
+		}
+		$items = $response['data'] ?? $response;
+		if ( ! is_array( $items ) ) {
+			return [];
+		}
+		$clean = [];
+		foreach ( $items as $item ) {
+			if ( ! is_array( $item ) ) {
+				continue;
+			}
+			$clean[] = $this->sanitize_remote_demo( $item );
+		}
+		if ( isset( $response['data'] ) ) {
+			$response['data'] = $clean;
+			return $response;
+		}
+		return $clean;
+	}
+
+	/**
+	 * Sanitize one demo record from the template library.
+	 *
+	 * @param array $item Decoded record.
+	 * @return array
+	 */
+	private function sanitize_remote_demo( $item ) : array {
+		if ( ! is_array( $item ) ) {
+			return [];
+		}
+		$clean = [];
+		foreach ( $item as $key => $value ) {
+			$key = sanitize_key( (string) $key );
+			if ( '' === $key ) {
+				continue;
+			}
+			if ( is_array( $value ) ) {
+				$clean[ $key ] = Sanitizer::sanitize_array_field( $value );
+				continue;
+			}
+			if ( is_numeric( $value ) ) {
+				$clean[ $key ] = 0 + $value;
+				continue;
+			}
+			if ( is_bool( $value ) ) {
+				$clean[ $key ] = (bool) $value;
+				continue;
+			}
+			// The one field whose job is to hold saved markup: kept via
+			// wp_kses_post so scripts and other non-post HTML never land in a
+			// cached record.
+			if ( 'content' === $key && is_string( $value ) ) {
+				$clean[ $key ] = wp_kses_post( $value );
+				continue;
+			}
+			$clean[ $key ] = is_string( $value ) ? sanitize_text_field( $value ) : '';
+		}
+		return $clean;
 	}
 }

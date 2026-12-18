@@ -56,48 +56,60 @@ export default function Edit( props ) {
 			return '';
 		}
 
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}',
 			getWrapperCSS( attributes ),
 			getWrapperCSS( attributes, 'Tablet' ),
-			getWrapperCSS( attributes, 'Mobile' )
+			getWrapperCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getWrapperCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block-container',
 			getCountDownItemsCSS( attributes ),
 			getCountDownItemsCSS( attributes, 'Tablet' ),
-			getCountDownItemsCSS( attributes, 'Mobile' )
+			getCountDownItemsCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getCountDownItemsCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-countdown__item',
 			getCountDownItemCSS( attributes ),
 			getCountDownItemCSS( attributes, 'Tablet' ),
-			getCountDownItemCSS( attributes, 'Mobile' )
+			getCountDownItemCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getCountDownItemCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-countdown__item:hover',
 			getCountDownItemHoverCSS( attributes ),
 			getCountDownItemHoverCSS( attributes, 'Tablet' ),
-			getCountDownItemHoverCSS( attributes, 'Mobile' )
+			getCountDownItemHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getCountDownItemHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-countdown__item .ablocks-countdown-label',
 			getLabelCSS( attributes ),
 			getLabelCSS( attributes, 'Tablet' ),
-			getLabelCSS( attributes, 'Mobile' )
+			getLabelCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getLabelCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-countdown__item .ablocks-countdown-value',
 			getNumberCSS( attributes ),
 			getNumberCSS( attributes, 'Tablet' ),
-			getNumberCSS( attributes, 'Mobile' )
+			getNumberCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getNumberCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-countdown__separator',
 			getSeparatorCSS( attributes ),
 			getSeparatorCSS( attributes, 'Tablet' ),
-			getSeparatorCSS( attributes, 'Mobile' )
+			getSeparatorCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getSeparatorCSS( attributes, device ) )
 		);
 
 		// eslint-disable-next-line

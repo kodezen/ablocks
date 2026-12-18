@@ -61,18 +61,25 @@ export default function Edit( props ) {
 			return '';
 		}
 		// Generate wrapper CSS
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}',
 			getWrapperCSS( attributes, '' ),
 			getWrapperCSS( attributes, 'Tablet' ),
-			getWrapperCSS( attributes, 'Mobile' )
+			getWrapperCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getWrapperCSS( attributes, device ) )
 		);
 		// Generate button CSS
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-button',
 			getButtonCSS( attributes ),
 			getButtonCSS( attributes, 'Tablet' ),
-			getButtonCSS( attributes, 'Mobile' )
+			getButtonCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getButtonCSS( attributes, device ) )
 		);
 
 		// Generate button hover CSS
@@ -80,57 +87,66 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .ablocks-button:hover',
 			getButtonHoverCSS( attributes, '' ),
 			getButtonHoverCSS( attributes, 'Tablet' ),
-			getButtonHoverCSS( attributes, 'Mobile' )
+			getButtonHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getButtonHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-button:hover .ablocks-icon-wrap svg.ablocks-svg-icon',
 			getIconHoverCSS( attributes, '' ),
 			getIconHoverCSS( attributes, 'Tablet' ),
-			getIconHoverCSS( attributes, 'Mobile' )
+			getIconHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getIconHoverCSS( attributes, device ) )
 		);
 		// Generate button text CSS
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-button .ablocks-button__text',
 			getButtonTextCSS( attributes, '' ),
 			getButtonTextCSS( attributes, 'Tablet' ),
-			getButtonTextCSS( attributes, 'Mobile' )
+			getButtonTextCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getButtonTextCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-icon-wrap',
 			getIconWrapperCSS( attributes ),
 			getIconWrapperCSS( attributes, 'Tablet' ),
-			getIconWrapperCSS( attributes, 'Mobile' )
+			getIconWrapperCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getIconWrapperCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-icon-wrap:hover',
 			getIconWrapperHoverCSS( attributes ),
 			getIconWrapperHoverCSS( attributes, 'Tablet' ),
-			getIconWrapperHoverCSS( attributes, 'Mobile' )
+			getIconWrapperHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getIconWrapperHoverCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}  .ablocks-icon-wrap img.ablocks-image-icon',
 			getIconElementImageCSS( attributes ),
 			getIconElementImageCSS( attributes, 'Tablet' ),
-			getIconElementImageCSS( attributes, 'Mobile' )
+			getIconElementImageCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getIconElementImageCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-icon-wrap img.ablocks-image-icon:hover',
 			getElementImageHoverCSS( attributes ),
 			getElementImageHoverCSS( attributes, 'Tablet' ),
-			getElementImageHoverCSS( attributes, 'Mobile' )
+			getElementImageHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getElementImageHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}  .ablocks-icon-wrap svg.ablocks-svg-icon',
 			getIconElementCSS( attributes ),
 			getIconElementCSS( attributes, 'Tablet' ),
-			getIconElementCSS( attributes, 'Mobile' )
+			getIconElementCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getIconElementCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-icon-wrap svg.ablocks-svg-icon:hover',
 			getElementImageHoverCSS( attributes ),
 			getElementImageHoverCSS( attributes, 'Tablet' ),
-			getElementImageHoverCSS( attributes, 'Mobile' )
+			getElementImageHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getElementImageHoverCSS( attributes, device ) )
 		);
 
 		// eslint-disable-next-line

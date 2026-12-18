@@ -16,6 +16,7 @@ import ABlocksDimensions from '@Controls/dimensions';
 import Separator from '@Components/separator';
 import { IncludeExcludeOptions } from './includeExcludeOptions';
 import ControlLabel from '@Components/control-label';
+import ABlocksAlignmentControl from '@Controls/alignment';
 import {
 	products_column_options,
 	order_by_options,
@@ -39,6 +40,7 @@ export default function Settings( props ) {
 		price_color,
 		card_background,
 		card_border,
+		cart_border,
 		card_margin,
 		card_hover_margin,
 		card_padding,
@@ -49,6 +51,8 @@ export default function Settings( props ) {
 		cart_button_text_hover_color,
 		cart_button_text_color,
 		buttonWidth,
+		titleTextAlign,
+		priceTextAlign,
 	} = attributes;
 
 	const includeExcludeProps = {
@@ -58,7 +62,7 @@ export default function Settings( props ) {
 	};
 	const includeExcludeTabs = [
 		{
-			title: 'Include',
+			title: __( 'Include', 'ablocks' ),
 			name: 'include',
 			render: (
 				<IncludeExcludeOptions
@@ -68,7 +72,7 @@ export default function Settings( props ) {
 			),
 		},
 		{
-			title: 'Exclude',
+			title: __( 'Exclude', 'ablocks' ),
 			name: 'exclude',
 			render: (
 				<IncludeExcludeOptions
@@ -99,7 +103,7 @@ export default function Settings( props ) {
 						/>
 						<ABlocksToggleControl
 							isResponsive={ false }
-							label="Show Pagination"
+							label={ __( 'Show Pagination', 'ablocks' ) }
 							attributeValue={ show_pagination }
 							setAttributes={ setAttributes }
 							attributeName="show_pagination"
@@ -107,7 +111,7 @@ export default function Settings( props ) {
 					</ABlocksPanelBody>
 
 					<ABlocksPanelBody
-						title={ __( 'Product Query', 'storeEngine-blocks' ) }
+						title={ __( 'Product Query', 'ablocks' ) }
 						initialOpen={ false }
 					>
 						<ABlocksRangeControl
@@ -139,13 +143,20 @@ export default function Settings( props ) {
 						<ABlocksTabsControl tabs={ includeExcludeTabs } />
 					</ABlocksPanelBody>
 					<ABlocksPanelBody
-						title={ __( 'Products Card', 'storeEngine-blocks' ) }
+						title={ __( 'Products Card', 'ablocks' ) }
 						initialOpen={ false }
 					>
 						<ControlLabel
-							label="Product Title"
+							label={ __( 'Product Title', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
+						/>
+						<ABlocksAlignmentControl
+							label={ __( 'Text Align', 'ablocks' ) }
+							attributeName="titleTextAlign"
+							attributeValue={ titleTextAlign }
+							setAttributes={ setAttributes }
+							isInline={ false }
 						/>
 						<ABlocksTypography
 							label={ __( 'Typography', 'ablocks' ) }
@@ -157,7 +168,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -187,9 +198,16 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Price"
+							label={ __( 'Price', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
+						/>
+						<ABlocksAlignmentControl
+							label={ __( 'Text Align', 'ablocks' ) }
+							attributeName="priceTextAlign"
+							attributeValue={ priceTextAlign }
+							setAttributes={ setAttributes }
+							isInline={ false }
 						/>
 						<ABlocksTypography
 							label={ __( 'Typography', 'ablocks' ) }
@@ -208,7 +226,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Margin , Padding"
+							label={ __( 'Margin , Padding', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -217,14 +235,14 @@ export default function Settings( props ) {
 								<>
 									<ABlocksDimensions
 										label={ __( 'Margin', 'ablocks' ) }
-										isResponsive={ false }
+										isResponsive={ true }
 										attributeName="card_margin"
 										attributeValue={ card_margin }
 										setAttributes={ setAttributes }
 									/>
 									<ABlocksDimensions
 										label={ __( 'Padding', 'ablocks' ) }
-										isResponsive={ false }
+										isResponsive={ true }
 										attributeName="card_padding"
 										attributeValue={ card_padding }
 										setAttributes={ setAttributes }
@@ -235,14 +253,14 @@ export default function Settings( props ) {
 								<>
 									<ABlocksDimensions
 										label={ __( 'Margin', 'ablocks' ) }
-										isResponsive={ false }
+										isResponsive={ true }
 										attributeName="card_hover_margin"
 										attributeValue={ card_hover_margin }
 										setAttributes={ setAttributes }
 									/>
 									<ABlocksDimensions
 										label={ __( 'Padding', 'ablocks' ) }
-										isResponsive={ false }
+										isResponsive={ true }
 										attributeName="card_hover_padding"
 										attributeValue={ card_hover_padding }
 										setAttributes={ setAttributes }
@@ -254,7 +272,7 @@ export default function Settings( props ) {
 					<ABlocksPanelBody
 						title={ __(
 							'Products Background',
-							'storeEngine-blocks'
+							'ablocks'
 						) }
 						initialOpen={ false }
 					>
@@ -266,11 +284,11 @@ export default function Settings( props ) {
 						/>
 					</ABlocksPanelBody>
 					<ABlocksPanelBody
-						title={ __( 'Products Border', 'storeEngine-blocks' ) }
+						title={ __( 'Products Border', 'ablocks' ) }
 						initialOpen={ false }
 					>
 						<ControlLabel
-							label="Border"
+							label={ __( 'Border', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -283,7 +301,7 @@ export default function Settings( props ) {
 					<ABlocksPanelBody
 						title={ __(
 							'Products Cart Button',
-							'storeEngine-blocks'
+							'ablocks'
 						) }
 						initialOpen={ false }
 					>
@@ -298,6 +316,16 @@ export default function Settings( props ) {
 							attributeValue={ buttonWidth }
 							setAttributes={ setAttributes }
 						/>
+						<ControlLabel
+							label={ __( 'Border', 'ablocks' ) }
+							isResponsive={ false }
+							isHeader={ true }
+						/>
+						<ABlocksBorderControl
+							attributeName="cart_border"
+							attributeValue={ cart_border }
+							setAttributes={ setAttributes }
+						/>
 
 						<ABlocksTypography
 							label={ __( 'Button Typography', 'ablocks' ) }
@@ -309,7 +337,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>

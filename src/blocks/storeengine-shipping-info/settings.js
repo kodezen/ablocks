@@ -34,7 +34,7 @@ export default function Settings( props ) {
 						title={ __( 'Shipping Info Style', 'ablocks' ) }
 					>
 						<ControlLabel
-							label="Heading Style"
+							label={ __( 'Heading Style', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -48,7 +48,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -82,7 +82,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Address Style"
+							label={ __( 'Address Style', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -96,7 +96,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>

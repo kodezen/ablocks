@@ -4,6 +4,7 @@ import RenderContainer from '@Components/block-container/render2';
 import './style.css';
 import { socialShareIcon } from './helper.js';
 import { getCSS as getTextColorCSS } from '@Controls/color/helper';
+import { __ } from '@wordpress/i18n';
 
 export default function Render( props ) {
 	const { attributes } = props;
@@ -55,8 +56,8 @@ export default function Render( props ) {
 			>
 				{ shareBar && (
 					<button
-						aria-label="Share on social media"
-						title="Share on social media"
+						aria-label={ __( 'Share on social media', 'ablocks' ) }
+						title={ __( 'Share on social media', 'ablocks' ) }
 						className="ablocks-social-share"
 					>
 						{ socialShareIcon }

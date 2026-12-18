@@ -17,6 +17,7 @@ export default function Render( props ) {
 		errorMsg,
 		customName,
 		inputWidth,
+		textAreaRow,
 	} = attributes;
 
 	const deviceType = GetDeviceType();
@@ -116,7 +117,7 @@ export default function Render( props ) {
 				) }
 				<textarea
 					className="ablocks-form-builder__input ablocks-form-builder__field__text"
-					rows={ attributes?.textAreaRow }
+					rows={ textAreaRow }
 					placeholder={ placeholder }
 					name={ name === 'custom' ? customName : name }
 					id={ block_id }

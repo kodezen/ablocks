@@ -56,11 +56,17 @@ export default function Edit( props ) {
 		if ( cssGenerator === null ) {
 			return '';
 		}
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}.ablocks-block--social-shares .ablocks-block-container',
 			getShareCSS( attributes ),
 			getShareCSS( attributes, 'Tablet' ),
-			getShareCSS( attributes, 'Mobile' )
+			getShareCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getShareCSS( attributes, device ) )
 		);
 		// social button hover color
 		cssGenerator.addClassStyles(
@@ -90,13 +96,15 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .ablocks-social-share-item',
 			getItemBorderCSS( attributes ),
 			getItemBorderCSS( attributes, 'Tablet' ),
-			getItemBorderCSS( attributes, 'Mobile' )
+			getItemBorderCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getItemBorderCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}  .ablocks-social-share-item:hover',
 			getItemBorderHoverCSS( attributes ),
 			getItemBorderHoverCSS( attributes, 'Tablet' ),
-			getItemBorderHoverCSS( attributes, 'Mobile' )
+			getItemBorderHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getItemBorderHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}  .ablocks-social-share-item--icon',
@@ -106,13 +114,15 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .ablocks-social-share-item--icon>.ablocks-svg-icon',
 			shareItemIconSVG( attributes ),
 			shareItemIconSVG( attributes, 'Tablet' ),
-			shareItemIconSVG( attributes, 'Mobile' )
+			shareItemIconSVG( attributes, 'Mobile' ),
+			customStyles( ( device ) => shareItemIconSVG( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-social-share-item--text',
 			getItemTextCSS( attributes ),
 			getItemTextCSS( attributes, 'Tablet' ),
-			getItemTextCSS( attributes, 'Mobile' )
+			getItemTextCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getItemTextCSS( attributes, device ) )
 		);
 		return cssGenerator.generateCSS();
 	}, [ attributes ] );

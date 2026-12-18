@@ -87,7 +87,7 @@ export default function Settings( props ) {
 		  } ) )
 		: [];
 	courseOptions.unshift( {
-		label: 'Select a Course',
+		label: __( 'Select a Course', 'ablocks' ),
 		value: 0,
 	} );
 
@@ -125,7 +125,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -159,7 +159,7 @@ export default function Settings( props ) {
 						initialOpen={ false }
 					>
 						<ControlLabel
-							label={ __( 'Color' ) }
+							label={ __( 'Color', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -204,7 +204,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Padding"
+							label={ __( 'Padding', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -217,7 +217,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Boz Shadow"
+							label={ __( 'Boz Shadow', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -229,7 +229,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Border"
+							label={ __( 'Border', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -240,7 +240,7 @@ export default function Settings( props ) {
 						/>
 					</ABlocksPanelBody>
 					<ABlocksPanelBody
-						title={ __( 'Average Rating', 'academy-blocks' ) }
+						title={ __( 'Average Rating', 'ablocks' ) }
 						initialOpen={ false }
 					>
 						<ContentStyleTabs
@@ -334,7 +334,7 @@ export default function Settings( props ) {
 									/>
 									<Separator />
 									<ControlLabel
-										label="Color"
+										label={ __( 'Color', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -396,7 +396,7 @@ export default function Settings( props ) {
 										}
 									/>
 									<ControlLabel
-										label="Rating Icon Color"
+										label={ __( 'Rating Icon Color', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -464,7 +464,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Rating Text"
+							label={ __( 'Rating Text', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -478,7 +478,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -523,12 +523,12 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Rating Fill Style"
+							label={ __( 'Rating Fill Style', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -573,12 +573,12 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Rating Active Style"
+							label={ __( 'Rating Active Style', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -623,7 +623,7 @@ export default function Settings( props ) {
 						/>
 					</ABlocksPanelBody>
 					<ABlocksPanelBody
-						title={ __( 'Feedback Overview', 'academy-blocks' ) }
+						title={ __( 'Feedback Overview', 'ablocks' ) }
 						initialOpen={ false }
 					>
 						<ContentStyleTabs
@@ -654,7 +654,7 @@ export default function Settings( props ) {
 									/>
 									<Separator />
 									<ControlLabel
-										label="Color"
+										label={ __( 'Color', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -713,7 +713,7 @@ export default function Settings( props ) {
 									/>
 									<Separator />
 									<ControlLabel
-										label="Icon Color"
+										label={ __( 'Icon Color', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>

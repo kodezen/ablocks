@@ -603,19 +603,19 @@ export const stripeCurrencyOptions = [
 
 export const billingMonthOptions = [
 	{
-		label: 'Daily',
+		label: __( 'Daily', 'ablocks' ),
 		value: 'D',
 	},
 	{
-		label: 'Weekly',
+		label: __( 'Weekly', 'ablocks' ),
 		value: 'W',
 	},
 	{
-		label: 'Monthly',
+		label: __( 'Monthly', 'ablocks' ),
 		value: 'M',
 	},
 	{
-		label: 'Yearly',
+		label: __( 'Yearly', 'ablocks' ),
 		value: 'Y',
 	},
 ];

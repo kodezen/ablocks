@@ -9,8 +9,6 @@ import {
 	getWrapperSzie,
 } from './styling';
 
-import './editor.scss';
-
 export default function Edit( props ) {
 	const { isSelected, attributes, setAttributes, clientId } = props;
 	const { pageOrientation, imageOptions, backgroundImage, block_id } =
@@ -30,22 +28,24 @@ export default function Edit( props ) {
 
 			let options = [];
 			if ( pageOrientation === 'L' ) {
-				options = Object.keys( certImages.landscape ).map(
-					( key ) => ( {
+				options = Object.keys( certImages.landscape )
+					.filter( ( key ) => key !== 'custom_image' )
+					.map( ( key ) => ( {
 						label: key,
 						value: certImages.landscape[ key ],
-					} )
-				);
+					} ) );
 			} else {
-				options = Object.keys( certImages.protrait ).map( ( key ) => ( {
-					label: key,
-					value: certImages.protrait[ key ],
-				} ) );
+				options = Object.keys( certImages.protrait )
+					.filter( ( key ) => key !== 'custom_image' )
+					.map( ( key ) => ( {
+						label: key,
+						value: certImages.protrait[ key ],
+					} ) );
 			}
 
 			setAttributes( { imageOptions: options } );
 		}
-	}, [ backgroundImage, pageOrientation ] );
+	}, [ pageOrientation ] );
 
 	useEffect( () => {
 		if ( ! backgroundImage && imageOptions.length > 0 ) {
@@ -59,20 +59,23 @@ export default function Edit( props ) {
 		`{{WRAPPER}}`,
 		getWrapperSzie( attributes ),
 		getWrapperSzie( attributes, 'Tablet' ),
-		getWrapperSzie( attributes, 'Mobile' )
+		getWrapperSzie( attributes, 'Mobile' ),
+		cssGenerator.customDeviceMap( ( device ) => getWrapperSzie( attributes, device ) )
 	);
 	cssGenerator.addClassStyles(
 		`{{WRAPPER}} .ablocks-block--certificate__background-image`,
 		getCertificateBGImage( attributes ),
 		getCertificateBGImage( attributes, 'Tablet' ),
-		getCertificateBGImage( attributes, 'Mobile' )
+		getCertificateBGImage( attributes, 'Mobile' ),
+		cssGenerator.customDeviceMap( ( device ) => getCertificateBGImage( attributes, device ) )
 	);
 
 	cssGenerator.addClassStyles(
 		'{{WRAPPER}} .ablocks-block--certificate__background-image-inner-block',
 		getInnerBlockCss( attributes ),
 		getInnerBlockCss( attributes, 'Tablet' ),
-		getInnerBlockCss( attributes, 'Mobile' )
+		getInnerBlockCss( attributes, 'Mobile' ),
+		cssGenerator.customDeviceMap( ( device ) => getInnerBlockCss( attributes, device ) )
 	);
 
 	const generatedCSS = cssGenerator.generateCSS();

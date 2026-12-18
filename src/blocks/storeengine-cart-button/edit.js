@@ -63,7 +63,8 @@ export default function Edit( props ) {
 			{{WRAPPER}} .storeengine-btn--view-options`,
 			getButtonCSS( attributes ),
 			getButtonCSS( attributes, 'Tablet' ),
-			getButtonCSS( attributes, 'Mobile' )
+			getButtonCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getButtonCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-btn--add-to-cart:hover,
@@ -72,26 +73,30 @@ export default function Edit( props ) {
 			{{WRAPPER}} .storeengine-btn--view-options:hover`,
 			getButtonHoverCSS( attributes ),
 			getButtonHoverCSS( attributes, 'Tablet' ),
-			getButtonHoverCSS( attributes, 'Mobile' )
+			getButtonHoverCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getButtonHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-single-product-quantity-wrap`,
 			getButtonAlignmentCSS( attributes ),
 			getButtonAlignmentCSS( attributes, 'Tablet' ),
-			getButtonAlignmentCSS( attributes, 'Mobile' )
+			getButtonAlignmentCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getButtonAlignmentCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-add-to-cart-shortcode .storeengine-price.amount`,
 			getPriceStyleCSS( attributes ),
 			getPriceStyleCSS( attributes, 'Tablet' ),
-			getPriceStyleCSS( attributes, 'Mobile' )
+			getPriceStyleCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getPriceStyleCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-single-product-price-name,
 			{{WRAPPER}} .storeengine-loop-product-price-summery .storeengine-loop-product-price-label`,
 			getPriceNameCSS( attributes ),
 			getPriceNameCSS( attributes, 'Tablet' ),
-			getPriceNameCSS( attributes, 'Mobile' )
+			getPriceNameCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getPriceNameCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-single__amount .storeengine-product__multi-prices,
@@ -101,25 +106,29 @@ export default function Edit( props ) {
 			{{WRAPPER}} .storeengine-dropdown.open .storeengine-dropdown-content .storeengine-product__multi-price label`,
 			getBoxCSS( attributes ),
 			getBoxCSS( attributes, 'Tablet' ),
-			getBoxCSS( attributes, 'Mobile' )
+			getBoxCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getBoxCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-single-product-price-summery .storeengine-single-product-price-label input[type=radio]`,
 			getRadioCSS( attributes ),
 			getRadioCSS( attributes, 'Tablet' ),
-			getRadioCSS( attributes, 'Mobile' )
+			getRadioCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getRadioCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-single__amount`,
 			getAlignmentCSS( attributes ),
 			getAlignmentCSS( attributes, 'Tablet' ),
-			getAlignmentCSS( attributes, 'Mobile' )
+			getAlignmentCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getAlignmentCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-add-to-cart-shortcode`,
 			getGapCSS( attributes ),
 			getGapCSS( attributes, 'Tablet' ),
-			getGapCSS( attributes, 'Mobile' )
+			getGapCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getGapCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-single-product-prices .storeengine-single-product-price,
@@ -127,7 +136,8 @@ export default function Edit( props ) {
 			{{WRAPPER}} .storeengine-single__amount .storeengine-product__multi-prices`,
 			getPriceBoxCSS( attributes, '' ),
 			getPriceBoxCSS( attributes, 'Tablet' ),
-			getPriceBoxCSS( attributes, 'Mobile' )
+			getPriceBoxCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getPriceBoxCSS( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

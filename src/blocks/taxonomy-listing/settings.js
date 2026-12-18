@@ -20,9 +20,14 @@ import NormalHoverTabs from '@Components/normal-hover-tabs';
 import { PanelBody } from '@wordpress/components';
 import ABlocksBoxShadowControl from '@Controls/box-shadow';
 import ABlocksTextControl from '@Controls/text';
+import ABlocksIconUploader from '@Controls/icon-upload';
 import Select from 'react-select';
+import { getSelectI18nProps } from '@Utils/select-i18n';
 import { postCountWidth as postWidthDefaultVale } from '../taxonomy-listing/attributes';
-import { iconsSize as iconsSizeDefaultVale } from '../taxonomy-listing/attributes';
+import {
+	iconsSize as iconsSizeDefaultVale,
+	collapseIconSize as collapseIconSizeDefaultValue,
+} from '../taxonomy-listing/attributes';
 import { useEffect, useMemo } from '@wordpress/element';
 import { parse } from '@wordpress/blocks';
 import { useRef } from '@wordpress/element';
@@ -48,6 +53,10 @@ export default function Settings( props ) {
 		postCountBorder,
 		postCountBgColor,
 		postCountColor,
+		postCountActiveBgColor,
+		postCountActiveBorderColor,
+		collapSible,
+		collapseIconColor,
 		taxonomyTitlePadding,
 		taxonomyTitletBgColor,
 		taxonomyTitleDirection,
@@ -133,13 +142,23 @@ export default function Settings( props ) {
 			},
 		} );
 	};
+	const selectedPostTypeObj =
+		Array.isArray( postTypes ) && selectedPostType
+			? postTypes.find( ( type ) => type.slug === selectedPostType )
+			: null;
+	const supportsMenuOrder =
+		!! selectedPostTypeObj?.supports?.[ 'page-attributes' ] ||
+		!! selectedPostTypeObj?.hierarchical;
 	const supportedOrderBy = [
-		{ label: 'Date', value: 'date' },
-		{ label: 'Title', value: 'title' },
+		{ label: __( 'Date', 'ablocks' ), value: 'date' },
+		{ label: __( 'Title', 'ablocks' ), value: 'title' },
 	];
 
-	if ( selectedPostType === 'page' || selectedPostType === '' ) {
-		supportedOrderBy.push( { label: 'Menu Order', value: 'menu_order' } );
+	if ( supportsMenuOrder || ! selectedPostType ) {
+		supportedOrderBy.push( {
+			label: __( 'Menu Order', 'ablocks' ),
+			value: 'menu_order',
+		} );
 	}
 
 	const availableTaxonomies = taxonomiesWithTerms.map( ( t ) => ( {
@@ -323,6 +342,13 @@ export default function Settings( props ) {
 		result.splice( endIndex, 0, removed );
 		return result;
 	};
+	const mergeSelectedIds = ( prevIds = [], nextIds = [] ) => {
+		const nextSet = new Set( nextIds );
+		return [
+			...prevIds.filter( ( id ) => nextSet.has( id ) ),
+			...nextIds.filter( ( id ) => ! prevIds.includes( id ) ),
+		];
+	};
 
 	const dragIndexRef = useRef( null );
 	return (
@@ -429,21 +455,19 @@ export default function Settings( props ) {
 											} )
 										);
 
-										const selectedValues = Array.isArray(
-											selectedTerms?.[ taxonomy.slug ]
-										)
-											? termOptions.filter( ( option ) =>
-													selectedTerms[
-														taxonomy.slug
-													].includes( option.value )
-											  )
-											: [];
-
 										const selectedIds = Array.isArray(
 											selectedTerms?.[ taxonomy.slug ]
 										)
 											? selectedTerms[ taxonomy.slug ]
 											: [];
+										const selectedValues = selectedIds
+											.map( ( id ) =>
+												termOptions.find(
+													( option ) =>
+														option.value === id
+												)
+											)
+											.filter( Boolean );
 
 										return (
 											<div key={ taxonomy.slug }>
@@ -456,6 +480,7 @@ export default function Settings( props ) {
 												</label>
 
 												<Select
+													{ ...getSelectI18nProps() }
 													isMulti
 													isSearchable
 													options={ termOptions }
@@ -468,7 +493,10 @@ export default function Settings( props ) {
 														);
 														updateSelectedTerms(
 															taxonomy.slug,
-															values
+															mergeSelectedIds(
+																selectedIds,
+																values
+															)
 														);
 													} }
 												/>
@@ -622,10 +650,10 @@ export default function Settings( props ) {
 											>
 												<i>
 													{ ' ' }
-													Frontend: show all taxonomy
-													titles as links. Editor:
-													show only the taxonomy title
-													as a link.
+													{ __(
+														'Frontend: show all taxonomy titles as links. Editor: show only the taxonomy title as a link.',
+														'ablocks'
+													) }
 												</i>
 											</div>
 										) }
@@ -676,7 +704,7 @@ export default function Settings( props ) {
 												}
 												setAttributes={ setAttributes }
 												isInline={ false }
-												placeholder={ __( 'Items' ) }
+												placeholder={ __( 'Items', 'ablocks' ) }
 												disableDynamicContent={ true }
 											/>
 										) }
@@ -716,7 +744,10 @@ export default function Settings( props ) {
 												} }
 											>
 												<i>
-													Tab View Show Only FrontEnd
+													{ __(
+														'Tab View Show Only FrontEnd',
+														'ablocks'
+													) }
 												</i>
 											</u>
 										) }
@@ -793,11 +824,17 @@ export default function Settings( props ) {
 												setAttributes={ setAttributes }
 												options={ [
 													{
-														label: 'Descending',
+														label: __(
+															'Descending',
+															'ablocks'
+														),
 														value: 'desc',
 													},
 													{
-														label: 'Ascending',
+														label: __(
+															'Ascending',
+															'ablocks'
+														),
 														value: 'asc',
 													},
 												] }
@@ -858,7 +895,8 @@ export default function Settings( props ) {
 												setAttributes={ setAttributes }
 												isInline={ false }
 												placeholder={ __(
-													'View More'
+													'View More',
+													'ablocks'
 												) }
 												disableDynamicContent={ true }
 											/>
@@ -885,7 +923,12 @@ export default function Settings( props ) {
 										display: 'block',
 									} }
 								>
-									<i>Taxonomy Card Style</i>
+									<i>
+										{ __(
+											'Taxonomy Card Style',
+											'ablocks'
+										) }
+									</i>
 								</u>
 								<ABlocksAlignmentControl
 									label={ __( 'Alignment', 'ablocks' ) }
@@ -915,7 +958,7 @@ export default function Settings( props ) {
 									setAttributes={ setAttributes }
 								/>
 								<ControlLabel
-									label="Card Border"
+									label={ __( 'Card Border', 'ablocks' ) }
 									isResponsive={ true }
 									isHeader={ true }
 								/>
@@ -932,7 +975,7 @@ export default function Settings( props ) {
 									setAttributes={ setAttributes }
 								/>
 								<ControlLabel
-									label="Card Box shadow"
+									label={ __( 'Card Box shadow', 'ablocks' ) }
 									isHeader={ true }
 									isResponsive={ false }
 								/>
@@ -957,22 +1000,22 @@ export default function Settings( props ) {
 						setAttributes={ setAttributes }
 						options={ [
 							{
-								label: 'Start',
+								label: __( 'Start', 'ablocks' ),
 								value: 'start',
 								icon: 'arrow-left',
 							},
 							{
-								label: 'Space Between',
+								label: __( 'Space Between', 'ablocks' ),
 								value: 'space-between',
 								icon: 'wrap',
 							},
 							{
-								label: 'Space Around',
+								label: __( 'Space Around', 'ablocks' ),
 								value: 'space-around',
 								icon: 'wrap',
 							},
 							{
-								label: 'right',
+								label: __( 'right', 'ablocks' ),
 								value: 'right',
 								icon: 'arrow-right',
 							},
@@ -986,12 +1029,12 @@ export default function Settings( props ) {
 						setAttributes={ setAttributes }
 						options={ [
 							{
-								label: 'Row',
+								label: __( 'Row', 'ablocks' ),
 								value: 'row',
 								icon: 'arrow-left',
 							},
 							{
-								label: 'Column',
+								label: __( 'Column', 'ablocks' ),
 								value: 'column',
 								icon: 'wrap',
 							},
@@ -1038,7 +1081,7 @@ export default function Settings( props ) {
 						setAttributes={ setAttributes }
 					/>
 					<ControlLabel
-						label="Border"
+						label={ __( 'Border', 'ablocks' ) }
 						isResponsive={ false }
 						isHeader={ true }
 					/>
@@ -1090,7 +1133,7 @@ export default function Settings( props ) {
 							attributeDefaultValue={ postWidthDefaultVale }
 						/>
 						<ControlLabel
-							label="Border"
+							label={ __( 'Border', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -1099,6 +1142,81 @@ export default function Settings( props ) {
 							attributeValue={ postCountBorder }
 							setAttributes={ setAttributes }
 						/>
+						<u
+							style={ {
+								paddingBottom: '20px',
+								display: 'block',
+							} }
+						>
+							<i>{ __( 'Active Style', 'ablocks' ) }</i>
+						</u>
+						<ABlocksColorControl
+							label={ __( 'Background Color', 'ablocks' ) }
+							isGradient={ true }
+							attributeName="postCountActiveBgColor"
+							attributeValue={ postCountActiveBgColor }
+							setAttributes={ setAttributes }
+						/>
+						<ABlocksColorControl
+							label={ __( 'Border Color', 'ablocks' ) }
+							attributeName="postCountActiveBorderColor"
+							attributeValue={ postCountActiveBorderColor }
+							setAttributes={ setAttributes }
+						/>
+					</PanelBody>
+				) }
+				{ attributes.taxonomyLayout === 'list' && showTab && (
+					<PanelBody
+						title={ __( 'Collapsible Settings', 'ablocks' ) }
+						initialOpen={ false }
+					>
+						<ABlocksToggleControl
+							isResponsive={ false }
+							label={ __( 'Show Collapsible Icon', 'ablocks' ) }
+							attributeValue={ collapSible }
+							setAttributes={ setAttributes }
+							attributeName="collapSible"
+						/>
+						{ collapSible && (
+							<>
+								<ABlocksRangeControl
+									label={ __( 'Icon Size', 'ablocks' ) }
+									min={ 1 }
+									max={ 100 }
+									hasUit={ false }
+									isInlnine={ false }
+									isResponsive={ false }
+									attributeName={ 'collapseIconSize' }
+									attributeValue={
+										attributes?.collapseIconSize
+									}
+									setAttributes={ setAttributes }
+									attributeDefaultValue={
+										collapseIconSizeDefaultValue
+									}
+								/>
+								<ABlocksColorControl
+									label={ __( 'Icon Color', 'ablocks' ) }
+									attributeName="collapseIconColor"
+									attributeValue={ collapseIconColor }
+									setAttributes={ setAttributes }
+								/>
+								<ABlocksIconUploader
+									label={ __( 'Open Icon', 'ablocks' ) }
+									attributes={ attributes }
+									setAttributes={ setAttributes }
+									attributePrefix="openIcon"
+									legacySupport={ true }
+								/>
+								<ABlocksIconUploader
+									label={ __( 'Close Icon', 'ablocks' ) }
+									attributes={ attributes }
+									setAttributes={ setAttributes }
+									attributePrefix="closeIcon"
+									legacySupport={ true }
+								/>
+							</>
+						) }
 					</PanelBody>
 				) }
 				{ showPost && (
@@ -1141,7 +1259,7 @@ export default function Settings( props ) {
 										setAttributes={ setAttributes }
 									/>
 									<ControlLabel
-										label="Border"
+										label={ __( 'Border', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -1156,7 +1274,9 @@ export default function Settings( props ) {
 											display: 'block',
 										} }
 									>
-										<i>Active Style</i>
+										<i>
+											{ __( 'Active Style', 'ablocks' ) }
+										</i>
 									</u>
 									<ABlocksColorControl
 										label={ __(
@@ -1179,7 +1299,7 @@ export default function Settings( props ) {
 										setAttributes={ setAttributes }
 									/>
 									<ControlLabel
-										label="Border"
+										label={ __( 'Border', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -1230,12 +1350,12 @@ export default function Settings( props ) {
 							setAttributes={ setAttributes }
 							options={ [
 								{
-									label: 'Full Width',
+									label: __( 'Full Width', 'ablocks' ),
 									value: 'block',
 									icon: 'arrow-left',
 								},
 								{
-									label: 'Inline',
+									label: __( 'Inline', 'ablocks' ),
 									value: 'inline',
 									icon: 'wrap',
 								},
@@ -1291,7 +1411,7 @@ export default function Settings( props ) {
 							}
 						/>
 						<ControlLabel
-							label="Border"
+							label={ __( 'Border', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>

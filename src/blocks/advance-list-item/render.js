@@ -10,6 +10,7 @@ import { useSelect } from '@wordpress/data';
 import ABlocksToolbarAlignment from '@Toolbar/alignment';
 import metadata from './block.json';
 import AblocksRichText from '@Components/rich-text';
+import { getAnchorKeyValueAttributes } from '@Controls/link-control/helper';
 const propTypes = {};
 
 const DividerComp = ( {
@@ -53,7 +54,16 @@ export default function Render( props ) {
 		color,
 		size,
 		weight,
+		link = {},
 	} = attributes;
+
+	const { href = '', linkTarget, noFollow, keyValue } = link;
+	let anchorTagAttributes = { className: 'ablocks-advance-list-item-link' };
+	if ( href ) anchorTagAttributes.href = href;
+	if ( linkTarget ) anchorTagAttributes.target = '_blank';
+	if ( noFollow ) anchorTagAttributes.rel = linkTarget ? 'nofollow noreferrer noopener' : 'nofollow';
+	else anchorTagAttributes.rel = 'noopener';
+	if ( keyValue ) anchorTagAttributes = { ...anchorTagAttributes, ...getAnchorKeyValueAttributes( keyValue ) };
 	const newDevice = GetDeviceType();
 	useEffect( () => {
 		setAttributes( { device: newDevice } );
@@ -191,6 +201,7 @@ export default function Render( props ) {
 					},
 				] }
 			>
+				<a { ...anchorTagAttributes }>
 				{ renderContent() }
 				<AblocksRichText
 					tagName={ advanceListItemTextTag }
@@ -210,6 +221,7 @@ export default function Render( props ) {
 					}
 					placeholder={ __( 'Add your paragraph text', 'ablocks' ) }
 				/>
+				</a>
 				{ ! isLastChild && (
 					<DividerComp
 						allowDivider={ allowDivider }

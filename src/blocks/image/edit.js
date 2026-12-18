@@ -58,11 +58,17 @@ export default function Edit( props ) {
 
 		// Image wrapper css
 
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}',
 			getWrapperCSS( attributes ),
 			getWrapperCSS( attributes, 'Tablet' ),
-			getWrapperCSS( attributes, 'Mobile' )
+			getWrapperCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getWrapperCSS( attributes, device ) )
 		);
 
 		// Image container css
@@ -70,7 +76,8 @@ export default function Edit( props ) {
 			'{{WRAPPER}}',
 			getImageContainerCSS( attributes ),
 			getImageContainerCSS( attributes, 'Tablet' ),
-			getImageContainerCSS( attributes, 'Mobile' )
+			getImageContainerCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getImageContainerCSS( attributes, device ) )
 		);
 
 		// Image css
@@ -78,7 +85,8 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .ablocks-image-figure img',
 			getImageCSS( attributes ),
 			getImageCSS( attributes, 'Tablet' ),
-			getImageCSS( attributes, 'Mobile' )
+			getImageCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getImageCSS( attributes, device ) )
 		);
 
 		// Image hover css
@@ -86,7 +94,8 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .ablocks-image-figure img:hover',
 			getImageHoverCSS( attributes ),
 			getImageHoverCSS( attributes, 'Tablet' ),
-			getImageHoverCSS( attributes, 'Mobile' )
+			getImageHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getImageHoverCSS( attributes, device ) )
 		);
 
 		// Image caption css
@@ -94,7 +103,8 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .ablocks-image-figure .ablocks-image-caption',
 			getImageCaptionCSS( attributes ),
 			getImageCaptionCSS( attributes, 'Tablet' ),
-			getImageCaptionCSS( attributes, 'Mobile' )
+			getImageCaptionCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getImageCaptionCSS( attributes, device ) )
 		);
 
 		// Image caption hover css
@@ -102,7 +112,8 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .ablocks-image-figure .ablocks-image-caption:hover',
 			getImageCaptionHoverCSS( attributes ),
 			getImageCaptionHoverCSS( attributes, 'Tablet' ),
-			getImageCaptionHoverCSS( attributes, 'Mobile' )
+			getImageCaptionHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getImageCaptionHoverCSS( attributes, device ) )
 		);
 
 		// eslint-disable-next-line

@@ -1,4 +1,152 @@
-function ablocksCarousel( element, isFrontend ) {
+const isFilled = ( val ) => val !== undefined && val !== null && val !== '';
+
+// Swiper option => [ responsive attribute key, fallback, normaliser ].
+const LAYOUT_OPTIONS = {
+	slidesPerView: [ 'slidesPerView', 1, ( v ) => parseFloat( v ) || 1 ],
+	spaceBetween: [ 'gap', 0, ( v ) => parseFloat( v ) || 0 ],
+	slidesPerGroup: [
+		'slidesPerGroup',
+		1,
+		( v ) => Math.max( 1, Math.round( parseFloat( v ) ) || 1 ),
+	],
+};
+
+/**
+ * The site's devices, base (Desktop) first then widest first — the order of
+ * `sortDevices()` in `@Utils/helper`, which is too heavy for the view bundle.
+ *
+ * @return {Array} Devices with numeric `min` / `max` / `width`.
+ */
+function getDevices() {
+	const globals = window.ABlocksGlobal || {};
+	const tablet = parseInt( globals.breakpoints?.tablet, 10 ) || 800;
+	const mobile = parseInt( globals.breakpoints?.mobile, 10 ) || 480;
+	const list = globals.responsive_devices?.length
+		? globals.responsive_devices
+		: [
+				{ id: 'Desktop', suffix: '' },
+				{ id: 'Tablet', suffix: 'Tablet', width: tablet, max: tablet },
+				{ id: 'Mobile', suffix: 'Mobile', width: mobile, max: mobile },
+		  ];
+	const isBase = ( d ) => ! d.min && ! d.max;
+	return list
+		.map( ( d ) => ( {
+			id: d.id,
+			suffix: d.suffix || '',
+			width: Number( d.width ) || 0,
+			min: Number( d.min ) || 0,
+			max: Number( d.max ) || 0,
+		} ) )
+		.sort( ( a, b ) => {
+			if ( isBase( a ) !== isBase( b ) ) {
+				return isBase( a ) ? -1 : 1;
+			}
+			return (
+				b.width - a.width ||
+				String( a.id ).localeCompare( String( b.id ) )
+			);
+		} );
+}
+
+// Whether a device's range applies at `width` (open-ended bounds allowed).
+const containsWidth = ( device, width ) =>
+	( ! device.min || width >= device.min ) &&
+	( ! device.max || width <= device.max );
+
+/**
+ * Swiper breakpoints (min-width keyed) built from every configured device —
+ * Tablet, Mobile and custom max-only, min-only or banded breakpoints — so the
+ * layout switches at the same widths as the block's responsive CSS.
+ *
+ * Each threshold uses the device active at that width (the narrowest device
+ * containing it, else Desktop). A device without its own value inherits from
+ * the wider devices containing its width, then Desktop — the same rule as
+ * `getDeviceAncestors()`, so editor and frontend resolve the same values.
+ *
+ * @param {Object} responsive Responsive attributes keyed as in LAYOUT_OPTIONS.
+ * @return {Object} Swiper breakpoints map.
+ */
+function getSwiperBreakpoints( responsive = {} ) {
+	const devices = getDevices();
+	const base = devices.find( ( d ) => ! d.min && ! d.max ) || {
+		suffix: '',
+	};
+	const ranged = devices.filter( ( d ) => d.min || d.max );
+
+	const resolveFor = ( device ) => {
+		const chain = [ device ];
+		if ( device !== base ) {
+			const index = ranged.indexOf( device );
+			const width = device.max || device.min;
+			for ( let i = index - 1; i >= 0; i-- ) {
+				if ( containsWidth( ranged[ i ], width ) ) {
+					chain.push( ranged[ i ] );
+				}
+			}
+			chain.push( base );
+		}
+		const options = {};
+		Object.entries( LAYOUT_OPTIONS ).forEach(
+			( [ option, [ key, fallback, normalise ] ] ) => {
+				const owner = chain.find( ( d ) =>
+					isFilled( responsive[ key ]?.[ 'value' + d.suffix ] )
+				);
+				options[ option ] = normalise(
+					owner
+						? responsive[ key ][ 'value' + owner.suffix ]
+						: fallback
+				);
+			}
+		);
+		return options;
+	};
+
+	const thresholds = new Set( [ 0 ] );
+	ranged.forEach( ( d ) => {
+		if ( d.min ) {
+			thresholds.add( d.min );
+		}
+		if ( d.max ) {
+			thresholds.add( d.max + 1 );
+		}
+	} );
+
+	const breakpoints = {};
+	thresholds.forEach( ( width ) => {
+		const active =
+			[ ...ranged ]
+				.reverse()
+				.find( ( d ) => containsWidth( d, width ) ) || base;
+		breakpoints[ width ] = resolveFor( active );
+	} );
+	return breakpoints;
+}
+
+/**
+ * Read a JSON data attribute, tolerating its absence.
+ *
+ * @param {Element} el   Element holding the attribute.
+ * @param {string}  name Attribute name.
+ * @return {Object} Parsed value or an empty object.
+ */
+const readJSON = ( el, name ) => {
+	try {
+		return JSON.parse( el?.getAttribute( name ) ) || {};
+	} catch ( e ) {
+		return {};
+	}
+};
+
+/**
+ * Initialise a carousel element.
+ *
+ * @param {Element} element      Block wrapper.
+ * @param {boolean} isFrontend   Frontend (breakpoints, saved options) or editor.
+ * @param {Object}  editorLayout Editor only: layout already resolved for the
+ *                               device selected in the editor.
+ * @return {Object|null} Swiper instance.
+ */
+function ablocksCarousel( element, isFrontend, editorLayout = {} ) {
 	if ( ! element ) {
 		return null;
 	}
@@ -21,12 +169,17 @@ function ablocksCarousel( element, isFrontend ) {
 	const swiperFrontendOptions = swiperContainer?.getAttribute(
 		'data-swiper-frontend-options'
 	);
-	const swiperSlidesPerView = JSON.parse(
-		swiperContainer?.getAttribute( 'data-swiper-slides-per-view' )
-	);
-	const swiperGap = JSON.parse(
-		swiperContainer?.getAttribute( 'data-swiper-gap' )
-	);
+	const responsiveLayout = {
+		slidesPerView: readJSON(
+			swiperContainer,
+			'data-swiper-slides-per-view'
+		),
+		gap: readJSON( swiperContainer, 'data-swiper-gap' ),
+		slidesPerGroup: readJSON(
+			swiperContainer,
+			'data-swiper-slides-per-group'
+		),
+	};
 	const progressCircle = element?.querySelector(
 		'.ablocks-carousel-autoplay-progress svg'
 	);
@@ -48,29 +201,27 @@ function ablocksCarousel( element, isFrontend ) {
 		},
 	};
 
+	// In the editor, pointer drags inside a slide belong to the blocks in it
+	// (selecting, moving, resizing) — they must never swipe the carousel.
+	const editorOptions = isFrontend
+		? {}
+		: {
+				allowTouchMove: false,
+				simulateTouch: false,
+				...editorLayout,
+		  };
+
 	if ( swiperContainer ) {
 		// eslint-disable-next-line
 		const swiperInstance = new Swiper(swiperContainer, {
 			observer: true,
 			observeParents: true,
+			...editorOptions,
 			...newParsedSwiperOptions,
 			...parsedSwiperFrontendOptions,
 			breakpoints:
 				isFrontend && parsedSwiperFrontendOptions?.effect === 'slide'
-					? {
-							0: {
-								slidesPerView: swiperSlidesPerView.valueMobile,
-								spaceBetween: swiperGap.valueMobile,
-							},
-							480: {
-								slidesPerView: swiperSlidesPerView.valueTablet,
-								spaceBetween: swiperGap.valueTablet,
-							},
-							840: {
-								slidesPerView: swiperSlidesPerView.value,
-								spaceBetween: swiperGap.value,
-							},
-					  }
+					? getSwiperBreakpoints( responsiveLayout )
 					: {},
 			on: {
 				autoplayTimeLeft( s, time, progress ) {

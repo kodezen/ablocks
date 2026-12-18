@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { __ } from '@wordpress/i18n';
 import RenderChildContainer from '@Components/block-container/childRender';
 import { useInnerBlocksProps, BlockControls } from '@wordpress/block-editor';
 import classNames from 'classnames';
@@ -6,13 +7,21 @@ import Tooltip from '@Components/tooltip';
 import { createBlock } from '@wordpress/blocks';
 import { dispatch, useSelect } from '@wordpress/data';
 import { dropDownIcon } from './helper';
+import RenderIcon from '@Controls/icon-upload/render-icon';
 import metadata from './block.json';
 
 const propTypes = {};
 
 export default function Render( props ) {
 	const { attributes, setAttributes } = props;
-	const { block_id, label, hasMegaMenu, isSubMenu } = attributes;
+	const { block_id, label, hasMegaMenu, isSubMenu, showIcon, iconPosition } =
+		attributes;
+	const icon = (
+		<RenderIcon
+			attributes={ attributes }
+			wrapperProps={ { 'aria-hidden': 'true' } }
+		/>
+	);
 	const [ showSubMenu, setShowSubMenu ] = useState( false );
 	const [ rotateIcon, setRotateIcon ] = useState( false );
 	const allowedBlocks = [
@@ -81,7 +90,12 @@ export default function Render( props ) {
 							onClick={ handleAddSubMenu }
 							className="ablocks-menu-item-toolbar-dropdown-icon"
 						>
-							<Tooltip tooltipText="Add Submenu">
+							<Tooltip
+								tooltipText={ __(
+									'Add Submenu',
+									'ablocks'
+								) }
+							>
 								<span className="ablocks-icon ablocks-icon--submenu"></span>
 							</Tooltip>
 						</div>
@@ -92,7 +106,12 @@ export default function Render( props ) {
 								onClick={ handleAddMegaMenu }
 								className="ablocks-menu-item-toolbar-dropdown-icon"
 							>
-								<Tooltip tooltipText="Add Mega Menu">
+								<Tooltip
+									tooltipText={ __(
+										'Add Mega Menu',
+										'ablocks'
+									) }
+								>
 									<span className="ablocks-icon ablocks-icon--megamenu"></span>
 								</Tooltip>
 							</div>
@@ -121,7 +140,7 @@ export default function Render( props ) {
 					onClick: handleShowSubMenu,
 				} }
 			>
-				<a href='#' className="ablocks-menu-item__link">{label}</a> {/* eslint-disable-line */}
+				<a href='#' className={ classNames( 'ablocks-menu-item__link', { 'ablocks-menu-item__link--has-icon': showIcon } ) }>{ showIcon && iconPosition !== 'right' && icon }{label}{ showIcon && iconPosition === 'right' && icon }</a> {/* eslint-disable-line */}
 				{ hasChildBlocks && (
 					<div
 						className={ classNames(

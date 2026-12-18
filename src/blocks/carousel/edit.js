@@ -5,6 +5,8 @@ import CSSGenerator from '@Utils/css-generator';
 import CSSGenerator2 from '@Utils/css-generator2';
 import {
 	getCarouselCSS,
+	getSlideCSS,
+	getActiveSlideCSS,
 	getNavigationButtonCSS,
 	getNavigationIconCSS,
 	getNavigationIconSvgCSS,
@@ -85,81 +87,136 @@ export default function Edit( props ) {
 			return '';
 		}
 
+		// Custom-breakpoint overrides (e.g. a 1024px device). Only the v2 generator
+		// emits them; the legacy one has no custom-breakpoint output.
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-carousel-swiper .swiper-wrapper  ',
 			getCarouselCSS( attributes ),
 			getCarouselCSS( attributes, 'Tablet' ),
-			getCarouselCSS( attributes, 'Mobile' )
+			getCarouselCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getCarouselCSS( attributes, device ) )
+		);
+		cssGenerator.addClassStyles(
+			'{{WRAPPER}} .ablocks-carousel-swiper > .swiper-wrapper > .swiper-slide',
+			getSlideCSS( attributes ),
+			getSlideCSS( attributes, 'Tablet' ),
+			getSlideCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getSlideCSS( attributes, device ) )
+		);
+		cssGenerator.addClassStyles(
+			'{{WRAPPER}} .ablocks-carousel-swiper > .swiper-wrapper > .swiper-slide-active',
+			getActiveSlideCSS( attributes ),
+			getActiveSlideCSS( attributes, 'Tablet' ),
+			getActiveSlideCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) =>
+				getActiveSlideCSS( attributes, device )
+			)
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-carousel-navigation__button',
 			getNavigationButtonCSS( attributes ),
 			getNavigationButtonCSS( attributes, 'Tablet' ),
-			getNavigationButtonCSS( attributes, 'Mobile' )
+			getNavigationButtonCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) =>
+				getNavigationButtonCSS( attributes, device )
+			)
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-carousel-navigation__button--next',
 			getNavigationNextButtonCSS( attributes ),
 			getNavigationNextButtonCSS( attributes, 'Tablet' ),
-			getNavigationNextButtonCSS( attributes, 'Mobile' )
+			getNavigationNextButtonCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) =>
+				getNavigationNextButtonCSS( attributes, device )
+			)
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-carousel-navigation__button--prev',
 			getNavigationPrevButtonCSS( attributes ),
 			getNavigationPrevButtonCSS( attributes, 'Tablet' ),
-			getNavigationPrevButtonCSS( attributes, 'Mobile' )
+			getNavigationPrevButtonCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) =>
+				getNavigationPrevButtonCSS( attributes, device )
+			)
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-carousel-navigation__button .ablocks-icon-wrap',
 			getNavigationIconCSS( attributes ),
 			getNavigationIconCSS( attributes, 'Tablet' ),
-			getNavigationIconCSS( attributes, 'Mobile' )
+			getNavigationIconCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) =>
+				getNavigationIconCSS( attributes, device )
+			)
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-carousel-pagination',
 			getPaginationParentCSS( attributes ),
 			getPaginationParentCSS( attributes, 'Tablet' ),
-			getPaginationParentCSS( attributes, 'Mobile' )
+			getPaginationParentCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) =>
+				getPaginationParentCSS( attributes, device )
+			)
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}  .swiper-pagination-bullet.swiper-pagination-bullet-active',
 			getPaginationActiveCSS( attributes ),
 			getPaginationActiveCSS( attributes, 'Tablet' ),
-			getPaginationActiveCSS( attributes, 'Mobile' )
+			getPaginationActiveCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) =>
+				getPaginationActiveCSS( attributes, device )
+			)
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}  .swiper-pagination-bullet.swiper-pagination-bullet-active:hover',
 			getPaginationActiveHoverCSS( attributes ),
 			getPaginationActiveHoverCSS( attributes, 'Tablet' ),
-			getPaginationActiveHoverCSS( attributes, 'Mobile' )
+			getPaginationActiveHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) =>
+				getPaginationActiveHoverCSS( attributes, device )
+			)
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .swiper-pagination-bullet',
 			getPaginationCSS( attributes ),
 			getPaginationCSS( attributes, 'Tablet' ),
-			getPaginationCSS( attributes, 'Mobile' )
+			getPaginationCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getPaginationCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .swiper-pagination-bullet:hover',
 			getPaginationHoverCSS( attributes ),
 			getPaginationHoverCSS( attributes, 'Tablet' ),
-			getPaginationHoverCSS( attributes, 'Mobile' )
+			getPaginationHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) =>
+				getPaginationHoverCSS( attributes, device )
+			)
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-carousel-navigation__button .ablocks-svg-icon',
 			getNavigationIconSvgCSS( attributes ),
 			getNavigationIconSvgCSS( attributes, 'Tablet' ),
-			getNavigationIconSvgCSS( attributes, 'Mobile' )
+			getNavigationIconSvgCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) =>
+				getNavigationIconSvgCSS( attributes, device )
+			)
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-carousel-navigation__button .ablocks-svg-icon:hover',
 			getNavigationIconSvgHoverCSS( attributes ),
 			getNavigationIconSvgHoverCSS( attributes, 'Tablet' ),
-			getNavigationIconSvgHoverCSS( attributes, 'Mobile' )
+			getNavigationIconSvgHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) =>
+				getNavigationIconSvgHoverCSS( attributes, device )
+			)
 		);
 		return cssGenerator.generateCSS();
 	}, [ attributes ] );

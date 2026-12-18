@@ -5,9 +5,10 @@ import metadata from './block.json';
 import DeprecatedSave from './deprecated/save';
 import deprecatedMetadata from './deprecated/block.json';
 import { isEnabledBlock } from '@Utils/helper';
+import { __ } from '@wordpress/i18n';
 if ( isEnabledBlock( metadata.name ) ) {
 	registerBlockType( metadata.name, {
-		title: 'Content Timeline',
+		title: __( 'Content Timeline', 'ablocks' ),
 		icon: (
 			<span className="ablocks-icon  ablocks-icon--block-timeline"></span>
 		),

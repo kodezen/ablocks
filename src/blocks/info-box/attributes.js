@@ -9,6 +9,7 @@ import desAttributes from './components/description/attributes';
 import ratingAttributes from './components/star-rating/attributes';
 import subHeadingAttributes from './components/sub-heading/attributes';
 import { getAttribute as buttonGroupAttributes } from '@Components/button-group/helper';
+import { getAttribute as linkAttributes } from '@Controls/link-control/helper';
 
 export const iconGap = getRangeAttributes( {
 	attributeName: 'iconGap',
@@ -103,6 +104,11 @@ const attributes = {
 		type: 'boolean',
 		default: true,
 	},
+	allowLink: {
+		type: 'boolean',
+		default: false,
+	},
+	...linkAttributes( 'link' ),
 	//badge
 	...badgeAttributes,
 

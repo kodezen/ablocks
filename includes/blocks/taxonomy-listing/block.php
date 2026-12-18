@@ -14,6 +14,7 @@ use ABlocks\Controls\Dimensions;
 use ABlocks\Controls\Icon;
 use ABlocks\Controls\Border;
 use ABlocks\Controls\BoxShadow;
+use ABlocks\Helper;
 
 use WP_Query;
 
@@ -30,7 +31,8 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}}',
 			$wrapper_styles,
 			$this->get_wrapper_css( $attributes, 'Tablet' ),
-			$this->get_wrapper_css( $attributes, 'Mobile' )
+			$this->get_wrapper_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_wrapper_css( $attributes, $device ); } )
 		);
 
 		$card_styles = $this->get_card_css( $attributes );
@@ -38,7 +40,8 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}} .ablocks-taxonomy-listing-item',
 			$card_styles,
 			$this->get_card_css( $attributes, 'Tablet' ),
-			$this->get_card_css( $attributes, 'Mobile' )
+			$this->get_card_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_card_css( $attributes, $device ); } )
 		);
 
 		$card_hover_styles = $this->get_card_hover_css( $attributes );
@@ -46,7 +49,8 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}} .ablocks-taxonomy-listing-item:hover',
 			$card_hover_styles,
 			$this->get_card_hover_css( $attributes, 'Tablet' ),
-			$this->get_card_hover_css( $attributes, 'Mobile' )
+			$this->get_card_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_card_hover_css( $attributes, $device ); } )
 		);
 
 		$card_padding_styles = $this->get_card_padding_css( $attributes );
@@ -54,7 +58,8 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}} .ablocks-taxonomy-listing-item_content',
 			$card_padding_styles,
 			$this->get_card_padding_css( $attributes, 'Tablet' ),
-			$this->get_card_padding_css( $attributes, 'Mobile' )
+			$this->get_card_padding_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_card_padding_css( $attributes, $device ); } )
 		);
 
 		$taxonomy_title_styles = $this->get_taxonomy_title_css( $attributes );
@@ -62,14 +67,16 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}} .ablocks-taxonomy-title',
 			$taxonomy_title_styles,
 			$this->get_taxonomy_title_css( $attributes, 'Tablet' ),
-			$this->get_taxonomy_title_css( $attributes, 'Mobile' )
+			$this->get_taxonomy_title_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_taxonomy_title_css( $attributes, $device ); } )
 		);
 		$taxonomy_title_hover_styles = $this->get_taxonomy_hover_title_css( $attributes );
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-taxonomy-title:hover',
 			$taxonomy_title_hover_styles,
 			$this->get_taxonomy_hover_title_css( $attributes, 'Tablet' ),
-			$this->get_taxonomy_hover_title_css( $attributes, 'Mobile' )
+			$this->get_taxonomy_hover_title_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_taxonomy_hover_title_css( $attributes, $device ); } )
 		);
 		// Icon style
 		$icons_style = $this->get_icons( $attributes );
@@ -77,7 +84,8 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}} .ablocks-taxonomy-icon',
 			$icons_style,
 			$this->get_icons( $attributes, 'Tablet' ),
-			$this->get_icons( $attributes, 'Mobile' )
+			$this->get_icons( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_icons( $attributes, $device ); } )
 		);
 		// Icon style
 		$icons_svg_style = $this->get_icons_svg( $attributes );
@@ -85,7 +93,8 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}} .ablocks-taxonomy-icon svg',
 			$icons_svg_style,
 			$this->get_icons_svg( $attributes, 'Tablet' ),
-			$this->get_icons_svg( $attributes, 'Mobile' )
+			$this->get_icons_svg( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_icons_svg( $attributes, $device ); } )
 		);
 		// Icon style
 		$icon_svg_path_style = $this->get_icon_svg_path( $attributes );
@@ -93,7 +102,8 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}} .ablocks-taxonomy-icon svg path',
 			$icon_svg_path_style,
 			$this->get_icon_svg_path( $attributes, 'Tablet' ),
-			$this->get_icon_svg_path( $attributes, 'Mobile' )
+			$this->get_icon_svg_path( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_icon_svg_path( $attributes, $device ); } )
 		);
 		// Post Title Start
 		$post_title_styles = $this->get_post_title_css( $attributes );
@@ -101,7 +111,8 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}} .ablocks-taxonomy-posts a',
 			$post_title_styles,
 			$this->get_post_title_css( $attributes, 'Tablet' ),
-			$this->get_post_title_css( $attributes, 'Mobile' )
+			$this->get_post_title_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_post_title_css( $attributes, $device ); } )
 		);
 
 		$post_hover_styles = $this->get_post_hover_title_css( $attributes );
@@ -109,14 +120,16 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}} .ablocks-taxonomy-posts a:hover',
 			$post_hover_styles,
 			$this->get_post_hover_title_css( $attributes, 'Tablet' ),
-			$this->get_post_hover_title_css( $attributes, 'Mobile' )
+			$this->get_post_hover_title_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_post_hover_title_css( $attributes, $device ); } )
 		);
 		$post_active_styles = $this->get_post_active_title_css( $attributes );
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-taxonomy-posts a.active-post-link',
 			$post_active_styles,
 			$this->get_post_active_title_css( $attributes, 'Tablet' ),
-			$this->get_post_active_title_css( $attributes, 'Mobile' )
+			$this->get_post_active_title_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_post_active_title_css( $attributes, $device ); } )
 		);
 		// Post Title End
 
@@ -125,7 +138,8 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}} .ablocks-taxonomy-title__post-count',
 			$post_count_styles,
 			$this->get_post_title_count_css( $attributes, 'Tablet' ),
-			$this->get_post_title_count_css( $attributes, 'Mobile' )
+			$this->get_post_title_count_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_post_title_count_css( $attributes, $device ); } )
 		);
 
 		$post_count_hover_styles = $this->get_post_title_hover_count_css( $attributes );
@@ -133,7 +147,18 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}} .ablocks-taxonomy-title__post-count:hover',
 			$post_count_hover_styles,
 			$this->get_post_title_hover_count_css( $attributes, 'Tablet' ),
-			$this->get_post_title_hover_count_css( $attributes, 'Mobile' )
+			$this->get_post_title_hover_count_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_post_title_hover_count_css( $attributes, $device ); } )
+		);
+
+		$css_generator->add_class_styles(
+			'{{WRAPPER}} .ablocks-taxonomy-listing-item--active .ablocks-taxonomy-title__post-count',
+			$this->get_post_count_active_css( $attributes )
+		);
+
+		$css_generator->add_class_styles(
+			'{{WRAPPER}} .ablocks-taxonomy-collapse-icon svg',
+			$this->get_collapse_icon_css( $attributes )
 		);
 
 		$button_styles = $this->get_button_css( $attributes );
@@ -141,7 +166,8 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}} .ablocks-reload-button',
 			$button_styles,
 			$this->get_button_css( $attributes, 'Tablet' ),
-			$this->get_button_css( $attributes, 'Mobile' )
+			$this->get_button_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_button_css( $attributes, $device ); } )
 		);
 
 		$button_hover_styles = $this->get_button_hover_css( $attributes );
@@ -149,7 +175,8 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}} .ablocks-reload-button:hover',
 			$button_hover_styles,
 			$this->get_button_hover_css( $attributes, 'Tablet' ),
-			$this->get_button_hover_css( $attributes, 'Mobile' )
+			$this->get_button_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_button_hover_css( $attributes, $device ); } )
 		);
 		// Icon Style
 
@@ -157,14 +184,16 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}}  .ablocks-icon-wrap',
 			Icon::get_wrapper_css( $attributes ),
 			Icon::get_wrapper_css( $attributes, 'Tablet' ),
-			Icon::get_wrapper_css( $attributes, 'Mobile' )
+			Icon::get_wrapper_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return Icon::get_wrapper_css( $attributes, $device ); } )
 		);
 
 		$css_generator->add_class_styles(
 			'{{WRAPPER}}  .ablocks-icon-wrap img.ablocks-image-icon',
 			Icon::get_element_image_css( $attributes ),
 			Icon::get_element_image_css( $attributes, 'Tablet' ),
-			Icon::get_element_image_css( $attributes, 'Mobile' )
+			Icon::get_element_image_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return Icon::get_element_image_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-icon-wrap img.ablocks-image-icon:hover',
@@ -176,13 +205,15 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}}  .ablocks-icon-wrap svg.ablocks-svg-icon',
 			Icon::get_element_css( $attributes ),
 			Icon::get_element_css( $attributes, 'Tablet' ),
-			Icon::get_element_css( $attributes, 'Mobile' )
+			Icon::get_element_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return Icon::get_element_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-icon-wrap svg.ablocks-svg-icon:hover',
 			Icon::get_element_image_hover_css( $attributes ),
 			Icon::get_element_image_hover_css( $attributes, 'Tablet' ),
-			Icon::get_element_image_hover_css( $attributes, 'Mobile' )
+			Icon::get_element_image_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return Icon::get_element_image_hover_css( $attributes, $device ); } )
 		);
 		// Layout grid
 
@@ -192,7 +223,8 @@ class Block extends BlockBaseAbstract {
 				'{{WRAPPER}} .ablocks-taxonomy-listing_flex',
 				$main_wrapper_css,
 				$this->get_card_wrapper( $attributes, 'Tablet' ),
-				$this->get_card_wrapper( $attributes, 'Mobile' )
+				$this->get_card_wrapper( $attributes, 'Mobile' ),
+				$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_card_wrapper( $attributes, $device ); } )
 			);
 		}
 
@@ -276,6 +308,29 @@ class Block extends BlockBaseAbstract {
 		return array_merge(
 			$post_count_hover_border_style
 		);
+	}
+
+	public function get_post_count_active_css( $attributes ) {
+		$css = [];
+		if ( ! empty( $attributes['postCountActiveBgColor'] ) ) {
+			$css['background'] = $attributes['postCountActiveBgColor'];
+		}
+		if ( ! empty( $attributes['postCountActiveBorderColor'] ) ) {
+			$css['border-color'] = $attributes['postCountActiveBorderColor'];
+		}
+		return $css;
+	}
+
+	public function get_collapse_icon_css( $attributes ) {
+		$css = [];
+		if ( ! empty( $attributes['collapseIconSize'] ) ) {
+			$css['width'] = $attributes['collapseIconSize'] . 'px';
+			$css['height'] = $attributes['collapseIconSize'] . 'px';
+		}
+		if ( ! empty( $attributes['collapseIconColor'] ) ) {
+			$css['fill'] = $attributes['collapseIconColor'];
+		}
+		return $css;
 	}
 
 	public function get_card_css( $attributes, $device = '' ) {
@@ -536,6 +591,7 @@ class Block extends BlockBaseAbstract {
 	protected function build_term_query( string $taxonomy, int $term_id, string $post_type, int $per_page, string $orderby, string $order ): \WP_Query {
 		return new \WP_Query([
 			'post_type' => $post_type,
+			'post_status' => 'publish',
 			'posts_per_page' => $per_page,
 			'orderby' => $orderby,
 			'order' => $order,
@@ -600,6 +656,27 @@ class Block extends BlockBaseAbstract {
 	}
 
 
+	/**
+	 * Collapsible icon. Both states are printed; style.css swaps them from the accordion checkbox.
+	 */
+	protected function render_collapse_icon( array $attributes ): string {
+		$html = '<span class="ablocks-taxonomy-collapse-icon" aria-hidden="true">';
+		foreach ( [ 'open', 'close' ] as $state ) {
+			$prefix = $state . 'Icon';
+			if ( ( $attributes[ $prefix . 'Class' ] ?? '' ) === 'Empty' || empty( $attributes[ $prefix . 'SvgPath' ] ) ) {
+				continue;
+			}
+			$html .= '<span class="ablocks-taxonomy-collapse-icon__' . $state . '">';
+			$html .= Helper::render_svg_icon_using_attr( [
+				'path'      => $attributes[ $prefix . 'SvgPath' ],
+				'viewBox'   => $attributes[ $prefix . 'SvgViewBox' ] ?? '',
+				'className' => $attributes[ $prefix . 'Class' ] ?? '',
+			] );
+			$html .= '</span>';
+		}
+		return $html . '</span>';
+	}
+
 	public function render_block_content( $attributes, $content, $block_instance ) {
 		$taxonomy_layout = $attributes['taxonomyLayout'] ?? 'list';
 		$page_links = $attributes['pageLinks'] ?? 'singlePagelink';
@@ -632,19 +709,42 @@ class Block extends BlockBaseAbstract {
 
 		$inline_style = '';
 		$use_accordion = ( $taxonomy_layout === 'list' && $tab_view );
+		$show_collapse_icon = $use_accordion && ! empty( $attributes['collapSible'] );
 
 		$current_post_id = get_queried_object_id();
+		$current_term_id = 0;
+		$current_taxonomy = '';
+		if ( is_category() || is_tag() || is_tax() ) {
+			$current_term = get_queried_object();
+			if ( $current_term && ! is_wp_error( $current_term ) ) {
+				$current_term_id = (int) $current_term->term_id;
+				$current_taxonomy = (string) $current_term->taxonomy;
+			}
+		}
 
 		$showTabScrollingtrue = $showTabScrolling ? 'ablocks-taxonomy-listing-scrolling' : '';
 
 		?>
-		<div class="ablocks-taxonomy-listing_<?php echo esc_attr( $taxonomy_layout ); ?> <?php echo esc_attr( $showTabScrollingtrue ); ?>" <?php 
+		<div class="ablocks-taxonomy-listing_<?php echo esc_attr( $taxonomy_layout ); ?> <?php echo esc_attr( $showTabScrollingtrue ); ?>" <?php
 		// phpcs:ignore  WordPress.Security.EscapeOutput.OutputNotEscaped 
 		echo $inline_style; ?>>
 
 			<?php
 			$accordion_index = 1;
 			$accordion_name  = 'ablocks-blower-group-' . ( $attributes['block_id'] ?? '' );
+
+			// Prime term caches for every listed term in one query so the per-term
+			// get_term()/get_term_link()/get_taxonomy() calls below are served from
+			// cache instead of hitting the DB per term.
+			$all_term_ids = [];
+			foreach ( $active_taxonomy as $prime_taxonomy ) {
+				foreach ( ( $selected_terms[ $prime_taxonomy ] ?? [] ) as $prime_term_id ) {
+					$all_term_ids[] = (int) $prime_term_id;
+				}
+			}
+			if ( ! empty( $all_term_ids ) ) {
+				_prime_term_caches( array_values( array_unique( $all_term_ids ) ) );
+			}
 
 			foreach ( $active_taxonomy as $taxonomy ) :
 				$term_ids = $selected_terms[ $taxonomy ] ?? [];
@@ -656,9 +756,24 @@ class Block extends BlockBaseAbstract {
 						continue; }
 
 					$query = $this->build_term_query( $taxonomy, (int) $term_id, $selected_post_type, (int) $number_of_posts, $post_order_by, $post_order );
+					$term_public_count = (int) $query->found_posts;
 
 					$input_id    = 'ablocks-blower-' . $accordion_index++;
 					$should_open = $this->should_open_section( $query, (int) $current_post_id );
+					// Active term: the archive being viewed, otherwise the term listing the current post.
+					$is_active_term = $current_term_id
+						? ( $current_taxonomy === $taxonomy && (int) $term_id === $current_term_id )
+						: $should_open;
+					$active_class = $is_active_term ? ' ablocks-taxonomy-listing-item--active' : '';
+					if (
+						$use_accordion &&
+						$showTabScrolling &&
+						$current_term_id &&
+						$current_taxonomy === $taxonomy &&
+						(int) $term_id === $current_term_id
+					) {
+						$should_open = true;
+					}
 
 					$term_link  = get_term_link( $term );
 
@@ -673,8 +788,8 @@ class Block extends BlockBaseAbstract {
 						'fields'              => 'ids',
 						'post_status'         => 'publish',
 						'posts_per_page'      => 1,
-						'orderby'             => 'date',
-						'order'               => 'ASC',
+						'orderby'             => $post_order_by,
+						'order'               => $post_order,
 						'ignore_sticky_posts' => true,
 						'no_found_rows'       => true,
 						'tax_query'           => [
@@ -700,13 +815,13 @@ class Block extends BlockBaseAbstract {
 					?>
 
 					<?php if ( $use_accordion ) : ?>
-						<div class="ablocks-taxonomy-blower ablocks-taxonomy-listing-item">
+						<div class="ablocks-taxonomy-blower ablocks-taxonomy-listing-item<?php echo esc_attr( $active_class ); ?>">
 						<input type="checkbox" name="<?php echo esc_attr( $accordion_name ); ?>" id="<?php echo esc_attr( $input_id ); ?>" <?php echo $should_open ? 'checked' : ''; ?>>
 						<?php if ( $link_url ) :
 							?><a class="ablocks-taxonomy-title__link" href="<?php echo esc_url( $link_url ); ?>"><?php endif; ?>
 						<label for="<?php echo esc_attr( $input_id ); ?>" class="ablocks-taxonomy-blower__label ablocks-taxonomy-title">
 					<?php else : ?>
-						<div class="ablocks-taxonomy-listing-item">
+						<div class="ablocks-taxonomy-listing-item<?php echo esc_attr( $active_class ); ?>">
 						<?php if ( $link_url ) :
 							?><a class="ablocks-taxonomy-title__link" href="<?php echo esc_url( $link_url ); ?>"><?php endif; ?>
 						<h3 class="ablocks-taxonomy-title">
@@ -719,6 +834,12 @@ class Block extends BlockBaseAbstract {
 						<?php endif; ?>
 
 						<span class="<?php echo $showIconDffent === true ? 'ablocks-taxonomy-listing_direction' : ''; ?>">
+							<?php
+							if ( $show_collapse_icon ) {
+								// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by Helper::render_svg_icon_using_attr().
+								echo $this->render_collapse_icon( $attributes );
+							}
+							?>
 							<?php if ( $allow_icon && ( $showIconDffent == false ) ) : ?>
 								<span class="ablocks-taxonomy-icon">
 									<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="#000000" viewBox="0 0 256 256"><path d="M245,110.64A16,16,0,0,0,232,104H216V88a16,16,0,0,0-16-16H130.67L102.94,51.2a16.14,16.14,0,0,0-9.6-3.2H40A16,16,0,0,0,24,64V208h0a8,8,0,0,0,8,8H211.1a8,8,0,0,0,7.59-5.47l28.49-85.47A16.05,16.05,0,0,0,245,110.64ZM93.34,64,123.2,86.4A8,8,0,0,0,128,88h72v16H69.77a16,16,0,0,0-15.18,10.94L40,158.7V64Zm112,136H43.1l26.67-80H232Z"></path></svg>
@@ -731,7 +852,8 @@ class Block extends BlockBaseAbstract {
 							if ( $show_term_count && ( $showIconDffent == true ) ) :
 								?>
 								<span class="ablocks-taxonomy-title__post-count">
-								<?php echo intval( $term->count ); ?><?php if ( $show_Count_Prefix ) : ?>
+									
+								<?php echo $term_public_count; ?><?php if ( $show_Count_Prefix ) : ?>
 										<span><?php echo esc_html( $count_prefix_text ); ?></span>
 									<?php endif; ?>
 								</span>
@@ -740,7 +862,7 @@ class Block extends BlockBaseAbstract {
 
 						<?php if ( $show_term_count && ( $showIconDffent == false ) ) : ?>
 							<span class="ablocks-taxonomy-title__post-count">
-								<?php echo intval( $term->count ); ?><?php if ( $show_Count_Prefix ) : ?>
+								<?php echo $term_public_count; ?><?php if ( $show_Count_Prefix ) : ?>
 									<span><?php echo esc_html( $count_prefix_text ); ?></span>
 								<?php endif; ?>
 							</span>

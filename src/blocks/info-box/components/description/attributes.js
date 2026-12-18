@@ -2,14 +2,17 @@ import { getAttribute as typographyAttributes } from '@Controls/typography/helpe
 import { getAttribute as textShadowAttributes } from '@Controls/textShadow/helper';
 import { getAttribute as textStrokeAttributes } from '@Controls/textStroke/helper';
 import { getAttribute as getDimensionsAttributes } from '@Controls/dimensions/helper';
+import { __ } from '@wordpress/i18n';
 
 const desAttributes = {
 	des: {
 		type: 'string',
 		source: 'html',
 		selector: '.ablocks-info-box-text',
-		default:
+		default: __(
 			'Showcase details with style and precision! Customize captivating visuals and text for an engaging, attention-grabbing display!',
+			'ablocks'
+		),
 	},
 	desDropCaps: {
 		type: 'boolean',

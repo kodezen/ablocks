@@ -28,7 +28,8 @@ export default function Edit( props ) {
 			'{{WRAPPER}}.ablocks-block--advance-lists .ablocks-block-container .block-editor-inner-blocks .block-editor-block-list__layout',
 			getContainerCSS( attributes ),
 			getContainerCSS( attributes, 'Tablet' ),
-			getContainerCSS( attributes, 'Mobile' )
+			getContainerCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getContainerCSS( attributes, device ) )
 		);
 
 		//text
@@ -36,13 +37,15 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .ablocks-block-container .ablocks-advance-list-item-text',
 			getParagraphTextCSS( attributes ),
 			getParagraphTextCSS( attributes, 'Tablet' ),
-			getParagraphTextCSS( attributes, 'Mobile' )
+			getParagraphTextCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getParagraphTextCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block-container .ablocks-advance-list-item-text-drop-caps::first-letter',
 			getParagraphDropTextCSS( attributes ),
 			getParagraphDropTextCSS( attributes, 'Tablet' ),
-			getParagraphDropTextCSS( attributes, 'Mobile' )
+			getParagraphDropTextCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getParagraphDropTextCSS( attributes, device ) )
 		);
 
 		//divider
@@ -52,7 +55,8 @@ export default function Edit( props ) {
 			}`,
 			get_divider_css( attributes ),
 			get_divider_css( attributes, 'Tablet' ),
-			get_divider_css( attributes, 'Mobile' )
+			get_divider_css( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => get_divider_css( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

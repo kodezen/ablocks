@@ -1,15 +1,17 @@
 import ablocksToggle from './toggle';
+import initOnce from '@Utils/init-once';
 
-function initializeCounters() {
-	const toggleElements = document.querySelectorAll(
-		'.ablocks-block--toggle'
+function initializeToggle() {
+	initOnce(
+		document.querySelectorAll( '.ablocks-block--toggle' ),
+		( element ) => {
+			ablocksToggle( element );
+		},
+		'ablocksToggleInit'
 	);
-	toggleElements.forEach( ( element ) => {
-		ablocksToggle( element );
-	} );
 }
 
-// Initialize counters when the DOM is fully loaded
+// Initialize when the DOM is fully loaded
 document.addEventListener( 'DOMContentLoaded', () => {
-	initializeCounters();
+	initializeToggle();
 } );

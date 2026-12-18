@@ -60,7 +60,7 @@ export default function Settings( props ) {
 		  } ) )
 		: [];
 	courseOptions.unshift( {
-		label: 'Select a Course',
+		label: __( 'Select a Course', 'ablocks' ),
 		value: 0,
 	} );
 
@@ -97,7 +97,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -155,7 +155,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -254,7 +254,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Margin"
+							label={ __( 'Margin', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -267,7 +267,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Border"
+							label={ __( 'Border', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>

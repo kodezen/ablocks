@@ -1,3 +1,4 @@
+import { __ } from '@wordpress/i18n';
 import globalAttributes from '@Global/AdvancedSettings/attributes';
 import { getAttribute as getRangeAttributes } from '@Controls/range/helper';
 import { getAttribute as typographyAttributes } from '@Controls/typography/helper';
@@ -163,6 +164,26 @@ const attributes = {
 		default: 'Seconds',
 	},
 
+	evergreen: {
+		type: 'boolean',
+		default: false,
+	},
+	evergreenHours: {
+		type: 'number',
+		default: 0,
+	},
+	evergreenMinutes: {
+		type: 'number',
+		default: 0,
+	},
+	evergreenDays: {
+		type: 'number',
+		default: 0,
+	},
+	evergreenRestart: {
+		type: 'boolean',
+		default: false,
+	},
 	isAction: {
 		type: 'bool',
 		default: true,
@@ -176,7 +197,7 @@ const attributes = {
 	},
 	actionMessage: {
 		type: 'string',
-		default: 'Time Expire',
+		default: __( 'Time Expire', 'ablocks' ),
 		copyStyle: true,
 	},
 	actionMessageColor: {

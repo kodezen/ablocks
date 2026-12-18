@@ -1,7 +1,6 @@
 <?php
 namespace ABlocks\Blocks\Divider;
 
-
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }

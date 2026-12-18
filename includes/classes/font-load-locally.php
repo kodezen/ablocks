@@ -10,6 +10,69 @@ class FontLoadLocally {
 	const FONTS_FOLDER = 'ablocks-fonts';
 
 	/**
+	 * Families shipped in assets/fonts because Google Fonts does not serve them,
+	 * as family => [ folder, weight => file ]. Mirrors BUNDLED_FONT_FAMILIES in
+	 * src/controls/typography/systemFonts.js.
+	 */
+	const BUNDLED_FONTS = [
+		'Inter Display' => [
+			'folder' => 'inter-display',
+			'files'  => [
+				'100' => 'InterDisplay-Thin.woff2',
+				'200' => 'InterDisplay-ExtraLight.woff2',
+				'300' => 'InterDisplay-Light.woff2',
+				'400' => 'InterDisplay-Regular.woff2',
+				'500' => 'InterDisplay-Medium.woff2',
+				'600' => 'InterDisplay-SemiBold.woff2',
+				'700' => 'InterDisplay-Bold.woff2',
+				'800' => 'InterDisplay-ExtraBold.woff2',
+				'900' => 'InterDisplay-Black.woff2',
+			],
+		],
+	];
+
+	/**
+	 * @font-face rules for every bundled family, for the block editor. Faces are
+	 * lazy, so a weight no block uses is never downloaded.
+	 *
+	 * @return string
+	 */
+	public static function get_bundled_font_face_css() {
+		$css = '';
+		foreach ( self::BUNDLED_FONTS as $family => $font ) {
+			foreach ( self::get_bundled_font_faces( $family ) as $face ) {
+				$css .= sprintf(
+					'@font-face{font-family:%s;font-style:normal;font-weight:%s;font-display:swap;src:url("%s") format("woff2");}',
+					FontStack::quote( $family ),
+					$face['weight'],
+					esc_url( $face['src'] )
+				);
+			}
+		}
+		return $css;
+	}
+
+	/**
+	 * @param string $family
+	 * @param array  $weights Requested weights; empty for all of them.
+	 * @return array [ [ 'weight' => '400', 'src' => 'https://.../file.woff2' ], ... ]
+	 */
+	protected static function get_bundled_font_faces( $family, $weights = [] ) {
+		$font  = self::BUNDLED_FONTS[ $family ];
+		$faces = [];
+		foreach ( $font['files'] as $weight => $file ) {
+			if ( ! empty( $weights ) && ! in_array( (string) $weight, array_map( 'strval', $weights ), true ) ) {
+				continue;
+			}
+			$faces[] = [
+				'weight' => (string) $weight,
+				'src'    => ABLOCKS_ASSETS_URL . 'fonts/' . $font['folder'] . '/' . $file,
+			];
+		}
+		return $faces;
+	}
+
+	/**
 	 * Process a list of fonts and weights
 	 *
 	 * @param array $fonts Example: ["Roboto" => ["400","700"]]
@@ -17,10 +80,6 @@ class FontLoadLocally {
 	public function process_font_queue( $fonts ) {
 		if ( ! is_array( $fonts ) || empty( $fonts ) ) {
 			return;
-		}
-		if ( defined( 'WP_DEBUG_LOG' ) && WP_DEBUG_LOG ) {
-			// phpcs:ignore  WordPress.PHP.DevelopmentFunctions.error_log_error_log, WordPress.PHP.DevelopmentFunctions.error_log_print_r 
-			error_log( print_r( $fonts, true ) );
 		}
 		foreach ( $fonts as $family => $weights ) {
 			if ( ! is_array( $weights ) ) {
@@ -49,6 +108,11 @@ class FontLoadLocally {
 	 * @return bool
 	 */
 	public function is_font_weight_available( $family, $weight ) {
+		// Already local, and there is nothing to fetch from Google for any weight.
+		if ( isset( self::BUNDLED_FONTS[ $family ] ) ) {
+			return true;
+		}
+
 		$upload_dir = wp_upload_dir();
 		$folder     = trailingslashit( $upload_dir['basedir'] ) . self::FONTS_FOLDER . '/' . $this->sanitize_family( $family );
 
@@ -101,7 +165,7 @@ class FontLoadLocally {
 			}
 
 			file_put_contents( $filepath, wp_remote_retrieve_body( $response ) );
-		}
+		}//end foreach
 	}
 
 	/**
@@ -220,8 +284,7 @@ class FontLoadLocally {
 						$font_weight = '400';
 					}
 
-					$css .= "
-					@font-face {
+					$css .= "@font-face {
 						font-family: '{$family}';
 						font-style: normal;
 						font-weight: {$font_weight};
@@ -238,7 +301,7 @@ class FontLoadLocally {
 		if ( ! empty( $css ) ) {
 			wp_register_style( 'ablocks-local-fonts', false );
 			wp_enqueue_style( 'ablocks-local-fonts' );
-			wp_add_inline_style( 'ablocks-local-fonts', $css );
+			wp_add_inline_style( 'ablocks-local-fonts', AssetsGenerator::minify_css( $css ) );
 		}
 
 		/**
@@ -266,12 +329,72 @@ class FontLoadLocally {
 
 
 	/**
+	 * Return locally-available @font-face descriptors for a family.
+	 *
+	 * @param string $family
+	 * @param array  $weights Requested weights.
+	 * @return array [ [ 'weight' => '400', 'src' => 'https://.../400-xxx.woff2' ], ... ]
+	 */
+	public function get_local_font_faces( $family, $weights = [] ) {
+		if ( isset( self::BUNDLED_FONTS[ $family ] ) ) {
+			return self::get_bundled_font_faces( $family, $weights );
+		}
+
+		$upload_dir = wp_upload_dir();
+		$dir        = trailingslashit( $upload_dir['basedir'] ) . self::FONTS_FOLDER . '/' . $this->sanitize_family( $family );
+		$url_base   = trailingslashit( $upload_dir['baseurl'] ) . self::FONTS_FOLDER . '/' . $this->sanitize_family( $family );
+
+		if ( ! is_dir( $dir ) ) {
+			return [];
+		}
+
+		$faces = [];
+		foreach ( (array) glob( $dir . '/*.woff2' ) as $file_path ) {
+			$file_name   = basename( $file_path );
+			$font_weight = preg_match( '/^(\d+)-/', $file_name, $m ) ? $m[1] : '400';
+
+			// If specific weights were requested, only include those.
+			if ( ! empty( $weights ) && ! in_array( (string) $font_weight, array_map( 'strval', $weights ), true ) ) {
+				continue;
+			}
+
+			$faces[] = [
+				'weight' => (string) $font_weight,
+				'src'    => $url_base . '/' . $file_name,
+			];
+		}
+
+		return $faces;
+	}
+
+	/**
+	 * From a [family => weights] map, return the subset not available locally.
+	 *
+	 * @param array $fonts
+	 * @return array [family => [missing weights]]
+	 */
+	public function get_missing( $fonts ) {
+		$missing = [];
+		if ( ! is_array( $fonts ) ) {
+			return $missing;
+		}
+		foreach ( $fonts as $family => $weights ) {
+			foreach ( (array) $weights as $weight ) {
+				if ( ! $this->is_font_weight_available( $family, $weight ) ) {
+					$missing[ $family ][] = (string) $weight;
+				}
+			}
+		}
+		return $missing;
+	}
+
+	/**
 	 * Sanitize font family for folder names
 	 *
 	 * @param string $family
 	 * @return string
 	 */
-	private function sanitize_family( $family ) {
+	public function sanitize_family( $family ) {
 		return str_replace( ' ', '-', strtolower( $family ) );
 	}
 }

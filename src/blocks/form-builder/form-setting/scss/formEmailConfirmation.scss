@@ -121,3 +121,569 @@
 		}
 	}
 }
+
+.ablocks-form-builder__email-notifications__delete-modal
+	.ablocks-form-builder__email-notifications__delete-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+	margin-top: 16px;
+}
+
+.ablocks-form-builder__email-notifications.ablocks-form-builder__email-notifications--panel {
+	max-width: 100%;
+	margin: 0;
+	padding: 0;
+	background: transparent;
+	border-radius: 0;
+	box-shadow: none;
+
+	.ablocks-form-builder__email-notifications__panel {
+		border-radius: 8px;
+		overflow: visible;
+		background: #ffffff;
+	}
+
+	.ablocks-form-builder__email-notifications__config-header {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 12px 16px;
+		border-bottom: 1px solid #e5e7eb;
+		background: #ffffff;
+	}
+
+	.ablocks-form-builder__email-notifications__panel-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 14px 16px;
+		border: 0;
+		border-bottom: 1px solid #e5e7eb;
+		width: 100%;
+		background: #ffffff;
+		cursor: pointer;
+		text-align: left;
+
+		&.is-collapsed {
+			border-bottom: 0;
+		}
+	}
+
+	.ablocks-form-builder__email-notifications__panel-title {
+		margin: 0;
+		font-size: 14px;
+		font-weight: 600;
+		color: #111827;
+	}
+
+	.ablocks-form-builder__email-notifications__panel-chevron {
+		width: 18px;
+		height: 18px;
+		position: relative;
+
+		&::before {
+			content: '';
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			width: 8px;
+			height: 8px;
+			border-right: 2px solid #6b7280;
+			border-bottom: 2px solid #6b7280;
+			transform: translate(-50%, -60%) rotate(45deg);
+		}
+	}
+
+	.ablocks-form-builder__email-notifications__panel-header.is-collapsed
+		.ablocks-form-builder__email-notifications__panel-chevron::before {
+		transform: translate(-50%, -40%) rotate(-135deg);
+	}
+
+	.ablocks-form-builder__email-notifications__panel-body {
+		padding: 0;
+		overflow: visible;
+
+		&[hidden] {
+			display: none;
+		}
+	}
+
+	.ablocks-form-builder__email-notifications__table {
+		border-top: 1px solid #e5e7eb;
+	}
+
+	.ablocks-form-builder__email-templates-list {
+		margin: 0;
+
+		table {
+			width: 100%;
+			border-collapse: collapse;
+			table-layout: fixed;
+		}
+
+		thead th {
+			background: #f3f4f6;
+			border-top: 0;
+			border-bottom: 1px solid #e5e7eb;
+			padding: 16px 14px;
+			font-size: 14px;
+			font-weight: 600;
+			color: #667085;
+			text-align: left;
+		}
+
+		tbody td {
+			padding: 24px 14px;
+			border-bottom: 1px solid #e5e7eb;
+			font-size: 14px;
+			color: #101828;
+			text-align: left;
+			vertical-align: middle;
+		}
+
+		tbody tr:last-child td {
+			border-bottom: 0;
+		}
+	}
+
+	.ablocks-form-builder__email-notifications__loading-cell {
+		padding: 32px 14px;
+	}
+
+	.ablocks-form-builder__email-notifications__loading-cell
+		.kzui-table__loader {
+		min-height: 180px;
+	}
+
+	.ablocks-form-builder__email-templates-list thead th:nth-child(3),
+	.ablocks-form-builder__email-templates-list tbody td:nth-child(3) {
+		text-align: left;
+	}
+
+	.ablocks-form-builder__email-templates-list thead th:nth-child(4),
+	.ablocks-form-builder__email-templates-list tbody td:nth-child(4) {
+		text-align: left;
+	}
+
+		.ablocks-form-builder__email-templates-list thead th:nth-child(1),
+		.ablocks-form-builder__email-templates-list tbody td:nth-child(1) {
+			width: 32%;
+		}
+
+		.ablocks-form-builder__email-templates-list thead th:nth-child(2),
+		.ablocks-form-builder__email-templates-list tbody td:nth-child(2) {
+			width: 32%;
+		}
+
+		.ablocks-form-builder__email-templates-list thead th:nth-child(3),
+		.ablocks-form-builder__email-templates-list tbody td:nth-child(3) {
+			width: 18%;
+		}
+
+		.ablocks-form-builder__email-templates-list thead th:nth-child(4),
+		.ablocks-form-builder__email-templates-list tbody td:nth-child(4) {
+			width: 18%;
+		}
+
+		.ablocks-form-builder__email-templates-list td.ablocks-form-builder__email-notifications__name,
+		.ablocks-form-builder__email-templates-list td.ablocks-form-builder__email-notifications__subject {
+			font-size: 14px;
+			font-weight: 600;
+			color: #101828;
+		}
+
+	.ablocks-form-builder__email-notifications__status-select {
+		margin: 0;
+		display: inline-flex;
+		vertical-align: middle;
+
+		.ablocks-component-control-label {
+			display: none;
+		}
+
+		&.ablocks-control {
+			margin-bottom: 0;
+		}
+
+		.ablocks-custom-select--container {
+			width: auto;
+			min-height: 20px;
+			min-width: 20px;
+			padding-right: 0;
+			display: inline-flex;
+		}
+
+		.ablocks-custom-select--inner-content {
+			border: 0;
+			padding: 0px 4px;
+			border-radius: 8px;
+			min-height: 20px;
+			box-shadow: none;
+			display: inline-flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 4px;
+		}
+
+		.ablocks-custom-select--box {
+			font-size: 14px;
+			font-weight: 600;
+			line-height: 18px;
+			padding: 0;
+			min-height: 18px;
+		}
+
+		.ablocks-custom-select--single-value {
+			padding: 0;
+			font-size: 12px;
+		}
+
+		.ablocks-custom-select--indicator {
+			margin: 0;
+			display: inline-flex;
+			align-items: center;
+		}
+
+		.ablocks-custom-select--indicator .ablocks-icon {
+			font-size: 12px;
+			line-height: 1;
+			color: inherit;
+			opacity: 0.9;
+		}
+
+		&.is-enabled .ablocks-custom-select--container {
+			background: #dff7ec;
+			color: #12b76a;
+		}
+
+		&.is-disabled .ablocks-custom-select--inner-content {
+			background: #f2f4f7;
+			color: #667085;
+		}
+
+		.ablocks-custom-select--inner-content:focus-visible {
+			outline: none;
+		}
+
+		.ablocks-custom-select--options{
+			padding: 0;
+		}
+
+		.ablocks-custom-select--toggle {
+			display: flex;
+			gap: 5px;;
+		}
+
+		.ablocks-custom-select--option{
+			font-size: 10px;
+		}
+	}
+
+		.ablocks-form-builder__email-notifications__actions {
+			white-space: nowrap;
+		}
+
+		.ablocks-form-builder__email-templates-list .ablocks-form-builder__email-notifications__icon-btn {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 20px;
+			height: 20px;
+			border: 1px solid #d0d5dd;
+			background: #ffffff;
+			border-radius: 4px;
+			cursor: pointer;
+			color: #667085;
+			padding: 0;
+
+		&:hover {
+			background: #f9fafb;
+		}
+	}
+
+		.ablocks-form-builder__email-templates-list .ablocks-form-builder__email-notifications__icon-btn .dashicons {
+			font-size: 16px;
+			width: 16px;
+			height: 16px;
+		}
+
+		.ablocks-form-builder__email-templates-list .ablocks-form-builder__email-notifications__icon-btn + .ablocks-form-builder__email-notifications__icon-btn {
+			margin-left: 10px;
+		}
+
+	.ablocks-form-builder__email-notifications__icon-btn.is-danger {
+		color: #667085;
+	}
+
+	.ablocks-form-builder__email-notifications__empty {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 10px;
+		padding: 48px 16px;
+		color: #6b7280;
+	}
+
+	.ablocks-form-builder__email-notifications__empty-icon {
+		width: 36px;
+		height: 36px;
+		display: grid;
+		place-items: center;
+		color: #6b7280;
+		font-size: 0;
+		line-height: 0;
+
+		&::before {
+			content: '\2709';
+			font-size: 28px;
+			line-height: 1;
+		}
+	}
+
+	.ablocks-form-builder__email-notifications__empty strong {
+		font-size: 14px;
+		font-weight: 600;
+		color: #111827;
+	}
+
+	.ablocks-form-builder__email-notifications__empty span {
+		font-size: 13px;
+		line-height: 18px;
+		text-align: center;
+		max-width: 520px;
+	}
+
+	.ablocks-form-builder__email-notifications__footer {
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+		padding: 20px 14px;
+		border-top: 1px solid #e5e7eb;
+		background: #ffffff;
+	}
+
+	.ablocks-form-builder__email-notifications__add-button {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		padding: 14px 18px;
+		border-radius: 12px;
+		min-width: 280px;
+		background: #e5e7eb;
+		border: 1px solid #e5e7eb;
+		color: #111827;
+		font-size: 14px;
+		font-weight: 500;
+		cursor: pointer;
+
+		&:hover {
+			background: #d1d5db;
+			border-color: #d1d5db;
+		}
+	}
+
+	.ablocks-form-builder__email-templates-list .button.button-small {
+		background: #ffffff;
+		border: 1px solid #e5e7eb;
+		border-radius: 8px;
+		padding: 6px 6px 4px;
+		line-height: 1;
+	}
+
+	.ablocks-form-builder__email-templates-list .button.button-small + .button.button-small {
+		margin-left: 8px;
+	}
+
+	.ablocks-form-builder__email-notifications__editor {
+		background: #ffffff;
+	}
+
+	.ablocks-form-builder__email-notifications__back {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 32px;
+		height: 32px;
+		border-radius: 8px;
+		border: 1px solid transparent;
+		background: transparent;
+		cursor: pointer;
+		color: #111827;
+
+		&:hover {
+			background: #f3f4f6;
+			border-color: #e5e7eb;
+		}
+	}
+
+	.ablocks-form-builder__email-notifications__editor-body {
+		padding: 16px;
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		background: #ffffff;
+	}
+
+	.ablocks-form-builder__email-notifications__grid {
+		display: grid;
+		grid-template-columns: 1fr 180px;
+		gap: 16px;
+		align-items: end;
+	}
+
+	.ablocks-form-builder__email-notifications__grid
+		.ablocks-form-builder-form-group {
+		margin-bottom: 0;
+	}
+
+	.ablocks-form-builder__email-notifications__grid
+		.ablocks-form-builder-form-input {
+		background-color: #ffffff;
+		min-height: 40px;
+	}
+
+	.ablocks-form-builder__email-notifications__send-as {
+		.ablocks-form-builder__email-notifications__send-as-select.ablocks-custom-select {
+			margin: 0;
+			display: flex !important;
+			flex-direction: column !important;
+			align-items: stretch !important;
+			justify-content: flex-start !important;
+			gap: 6px !important;
+
+			.ablocks-component-control-label {
+				margin-bottom: 4px;
+				justify-content: flex-start;
+				align-items: center;
+				width: 100%;
+
+				.ablocks-component-control-label__label {
+					font-size: 14px;
+					font-weight: 600;
+					color: #111827;
+				}
+			}
+
+			.ablocks-custom-select--container {
+				width: 100%;
+				border: 1px solid #d1d5db;
+				border-radius: 8px;
+				background-color: #ffffff;
+				box-shadow: none;
+				min-height: 40px;
+				padding-right: 12px;
+			}
+
+			.ablocks-custom-select--inner-content {
+				font-size: 14px;
+				line-height: 20px;
+				color: #111827;
+				box-shadow: none;
+				min-height: 40px;
+				align-items: center;
+			}
+
+			.ablocks-custom-select--single-value {
+				padding: 9px 0 9px 12px;
+			}
+
+			.ablocks-custom-select--search-option {
+				outline: none !important;
+				box-shadow: none !important;
+			}
+		}
+	}
+
+	.ablocks-form-builder__email-notifications__card {
+		background: #f3f4f6;
+		border-radius: 8px;
+		padding: 16px;
+	}
+
+	.ablocks-form-builder__email-notifications__card
+		.ablocks-form-builder-form-input,
+	.ablocks-form-builder__email-notifications__card
+		.ablocks-form-builder-form-select,
+	.ablocks-form-builder__email-notifications__card
+		.ablocks-form-builder-form-textarea {
+		background-color: #ffffff;
+	}
+
+	.ablocks-form-builder__email-notifications__card
+		.ablocks-form-builder-form-group {
+		margin-bottom: 14px;
+	}
+
+	.ablocks-form-builder__email-notifications__card
+		.ablocks-form-builder-form-group:last-child {
+		margin-bottom: 0;
+	}
+
+	.ablocks-form-builder__email-notifications__card
+		.ablocks-form-builder-editor-label
+		.ablocks-form-builder-action-button {
+		width: fit-content;
+		margin-left: auto;
+		display: block;
+	}
+
+	.ablocks-form-builder__email-notifications__from-email {
+		position: relative;
+		margin-bottom: 14px;
+	}
+
+	.ablocks-form-builder__email-notifications__from-email
+		.ablocks-form-builder-form-label {
+		padding-right: 60px;
+	}
+
+	.ablocks-form-builder__email-notifications__ccbcc-toggle {
+		position: absolute;
+		top: 2px;
+		right: 0;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: #2563eb;
+		font-size: 12px;
+		font-weight: 600;
+		cursor: pointer;
+
+		&:hover {
+			text-decoration: underline;
+		}
+	}
+
+	.ablocks-form-builder__email-notifications__ccbcc {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 12px;
+	}
+
+	.ablocks-form-builder__email-notifications__editor-footer {
+		padding: 14px 16px;
+		border-top: 1px solid #e5e7eb;
+		background: #ffffff;
+	}
+
+	.ablocks-form-builder__email-notifications__save {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		padding: 10px 16px;
+		border-radius: 10px;
+		background: #e5e7eb;
+		border: 1px solid #e5e7eb;
+		color: #111827;
+		font-size: 13px;
+		font-weight: 600;
+		cursor: pointer;
+
+		&:hover {
+			background: #d1d5db;
+			border-color: #d1d5db;
+		}
+	}
+}

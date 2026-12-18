@@ -59,7 +59,7 @@ export default function Edit( props ) {
 			window.ajaxurl,
 			{
 				action: 'ablocks/get_academy_terms',
-				security: window.ABlocksGlobal.nonce,
+				security: window.ABlocksGlobal.ablocks_nonce,
 			},
 			( data, status ) => {
 				if ( 'success' === status ) {
@@ -102,11 +102,17 @@ export default function Edit( props ) {
 			return '';
 		}
 
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .academy-courses--grid .academy-course .academy-course__meta--categroy a',
 			getCourseCardCategoryCss( attributes ),
 			getCourseCardCategoryCss( attributes, 'Tablet' ),
-			getCourseCardCategoryCss( attributes, 'Mobile' )
+			getCourseCardCategoryCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getCourseCardCategoryCss( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
@@ -118,7 +124,8 @@ export default function Edit( props ) {
 			{{WRAPPER}} .academy-courses--grid .academy-course .academy-course__title a`,
 			getCourseCardTitleCss( attributes ),
 			getCourseCardTitleCss( attributes, 'Tablet' ),
-			getCourseCardTitleCss( attributes, 'Mobile' )
+			getCourseCardTitleCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getCourseCardTitleCss( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
@@ -132,7 +139,8 @@ export default function Edit( props ) {
 			{{WRAPPER}} .academy-courses--grid .academy-course .academy-course__author .author a`,
 			getCourseCardAuthorCss( attributes ),
 			getCourseCardAuthorCss( attributes, 'Tablet' ),
-			getCourseCardAuthorCss( attributes, 'Mobile' )
+			getCourseCardAuthorCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getCourseCardAuthorCss( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-courses--grid .academy-course .academy-course__author:hover, 
@@ -147,7 +155,8 @@ export default function Edit( props ) {
 			{{WRAPPER}} .academy-courses--grid .academy-course .academy-course__rating .academy-course__rating-count`,
 			getCourseCardRatingCss( attributes, 'Tablet' ),
 			getCourseCardRatingCss( attributes, 'Tablet' ),
-			getCourseCardRatingCss( attributes, 'Mobile' )
+			getCourseCardRatingCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getCourseCardRatingCss( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-courses--grid .academy-course .academy-course__rating:hover,
@@ -164,7 +173,8 @@ export default function Edit( props ) {
 			{{WRAPPER}} .academy-courses--grid .academy-row .academy-course`,
 			getCourseCardCss( attributes ),
 			getCourseCardCss( attributes, 'Tablet' ),
-			getCourseCardCss( attributes, 'Tablet' )
+			getCourseCardCss( attributes, 'Tablet' ),
+			customStyles( ( device ) => getCourseCardCss( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
@@ -174,14 +184,16 @@ export default function Edit( props ) {
 			{{WRAPPER}} .academy-courses--grid .academy-row .academy-course:hover`,
 			getCourseCardHoverCss( attributes ),
 			getCourseCardHoverCss( attributes, 'Tablet' ),
-			getCourseCardHoverCss( attributes, 'Tablet' )
+			getCourseCardHoverCss( attributes, 'Tablet' ),
+			customStyles( ( device ) => getCourseCardHoverCss( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .academy-courses--grid .academy-course .academy-course__price',
 			getCourseCardPriceCss( attributes ),
 			getCourseCardPriceCss( attributes, 'Tablet' ),
-			getCourseCardPriceCss( attributes, 'Mobile' )
+			getCourseCardPriceCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getCourseCardPriceCss( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .academy-courses--grid .academy-course .academy-course__price:hover',
@@ -192,14 +204,16 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .academy-courses .academy-course__header .academy-course-header-meta .academy-course__wishlist',
 			getWishListIconCss( attributes ),
 			getWishListIconCss( attributes, 'Tablet' ),
-			getWishListIconCss( attributes, 'Mobile' )
+			getWishListIconCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getWishListIconCss( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .academy-courses .academy-course__header .academy-course-header-meta .academy-course__wishlist:hover',
 			getWishListIconHoverCss( attributes ),
 			getWishListIconHoverCss( attributes, 'Tablet' ),
-			getWishListIconHoverCss( attributes, 'Mobile' )
+			getWishListIconHoverCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getWishListIconHoverCss( attributes, device ) )
 		);
 
 		// eslint-disable-next-line

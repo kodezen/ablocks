@@ -162,3 +162,28 @@ export const getCounterCircleProgressCSS = ( attributes ) => {
 		} ),
 	};
 };
+
+// Icon Gap: margin on the side of the icon that faces the number/title.
+// Mirrors get_icon_gap_css() in includes/blocks/counter/block.php.
+const ICON_GAP_PROPERTY = {
+	top: 'margin-bottom',
+	bottom: 'margin-top',
+	leftOfNumber: 'margin-right',
+	rightOfNumber: 'margin-left',
+};
+
+export const getIconGapCSS = ( attributes, device = '' ) => {
+	const property = ICON_GAP_PROPERTY[ attributes?.mediaPosition || 'top' ];
+	if ( ! property || attributes?.layout === 'bar' ) {
+		return {};
+	}
+	return getRangeCSS( {
+		attributeValue: attributes?.iconGap,
+		attributeObjectKey: 'value',
+		isResponsive: true,
+		hasUnit: true,
+		unitDefaultValue: 'px',
+		property,
+		device,
+	} );
+};

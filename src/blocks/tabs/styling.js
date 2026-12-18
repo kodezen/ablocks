@@ -14,6 +14,10 @@ import {
 import { parseArgs, getResponsiveValue } from '@Utils/helper';
 import { getCSS as getRangeCSS } from '@Controls/range/helper';
 import { getCSS as getTextColorCSS } from '@Controls/color/helper';
+import { getElementImageCSS as getIconElementImageCSS } from '@Controls/icon-upload/helper';
+
+const isGradientValue = ( value ) =>
+	typeof value === 'string' && value.includes( 'gradient(' );
 
 export const getTabsCSS = ( attributes, device = '' ) => {
 	const tabsCSS = {};
@@ -192,9 +196,17 @@ export const getTabsMenuContentActiveCSS = ( attributes, device = '' ) => {
 	const tabsMenuContentActiveCSS = {};
 
 	if ( attributes?.activeColorOptions === 'background' ) {
-		tabsMenuContentActiveCSS[ 'background-color' ] = `${ getTextColorCSS(
+		const activeBackground = getTextColorCSS(
 			attributes?.tabActiveBackgroundColor
-		) } !important`;
+		);
+		// A gradient is a background image, so it needs the shorthand;
+		// solid colours keep the original background-color output.
+		const property = isGradientValue( activeBackground )
+			? 'background'
+			: 'background-color';
+		tabsMenuContentActiveCSS[
+			property
+		] = `${ activeBackground } !important`;
 	} else if ( attributes?.activeColorOptions === 'border' ) {
 		tabsMenuContentActiveCSS[ 'border-color' ] = `${ getTextColorCSS(
 			attributes?.activeBorderColor
@@ -238,6 +250,32 @@ export const getTabsActiveTitleCSS = ( attributes ) => {
 	return {
 		...css,
 	};
+};
+// The active tab's icon uses the icon Active colour, falling back to the
+// title active colour (the behaviour before the icon Active colour existed).
+export const getTabsActiveIconCSS = ( attributes ) => {
+	const css = {};
+	const activeColor =
+		attributes?.iconActiveColor || attributes?.titleTextActiveColor;
+	if ( activeColor ) {
+		css.fill = getTextColorCSS( activeColor );
+	}
+	return css;
+};
+
+// Image icons are stored per tab (tabIconImages), so the block-level
+// iconImageUrl the shared helper checks is always empty here. Size them
+// from the icon Size control, the same value SVG icons use.
+export const getTabsIconImageCSS = ( attributes, device = '' ) => {
+	const css = { ...getIconElementImageCSS( attributes, device ) };
+	delete css.width;
+	const sizing = attributes?.iconSizing || {};
+	const value = sizing[ 'value' + device ];
+	if ( value !== undefined && value !== null && value !== '' ) {
+		const unit = sizing[ 'valueUnit' + device ] || sizing.valueUnit || 'px';
+		css.width = `${ value }${ unit }`;
+	}
+	return css;
 };
 export const getTabsSubtitleCSS = ( attributes, device = '' ) => {
 	const tabsSubtitleCSS = {};

@@ -7,7 +7,11 @@ import {
 	get_title_text_css,
 	get_description_text_css,
 	get_divider_css,
+	get_divider_width_css,
+	get_item_width_css,
+	get_price_row_css,
 } from './styling';
+import { getUsedPlacements, getSlotClassName, getSlotCSS } from './placement';
 import {
 	getWrapperCSS as getIconWrapperCSS,
 	getWrapperHoverCSS as getIconWrapperHoverCSS,
@@ -35,50 +39,58 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .ablocks-icon-wrap',
 			getIconWrapperCSS( attributes ),
 			getIconWrapperCSS( attributes, 'Tablet' ),
-			getIconWrapperCSS( attributes, 'Mobile' )
+			getIconWrapperCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getIconWrapperCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-icon-wrap:hover',
 			getIconWrapperHoverCSS( attributes ),
 			getIconWrapperHoverCSS( attributes, 'Tablet' ),
-			getIconWrapperHoverCSS( attributes, 'Mobile' )
+			getIconWrapperHoverCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getIconWrapperHoverCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-icon-wrap img.ablocks-image-icon',
 			getIconElementImageCSS( attributes ),
 			getIconElementImageCSS( attributes, 'Tablet' ),
-			getIconElementImageCSS( attributes, 'Mobile' )
+			getIconElementImageCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getIconElementImageCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-icon-wrap img.ablocks-image-icon:hover',
 			getElementImageHoverCSS( attributes ),
 			getElementImageHoverCSS( attributes, 'Tablet' ),
-			getElementImageHoverCSS( attributes, 'Mobile' )
+			getElementImageHoverCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getElementImageHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-icon-wrap svg.ablocks-svg-icon',
 			getIconElementCSS( attributes ),
 			getIconElementCSS( attributes, 'Tablet' ),
-			getIconElementCSS( attributes, 'Mobile' )
+			getIconElementCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getIconElementCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-icon-wrap svg.ablocks-svg-icon:hover',
 			getElementImageHoverCSS( attributes ),
 			getElementImageHoverCSS( attributes, 'Tablet' ),
-			getElementImageHoverCSS( attributes, 'Mobile' )
+			getElementImageHoverCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getElementImageHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-price-menu-item-details-title',
 			get_title_text_css( attributes ),
 			get_title_text_css( attributes, 'Tablet' ),
-			get_title_text_css( attributes, 'Mobile' )
+			get_title_text_css( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => get_title_text_css( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-price-menu-item-details-des',
 			get_description_text_css( attributes ),
 			get_description_text_css( attributes, 'Tablet' ),
-			get_description_text_css( attributes, 'Mobile' )
+			get_description_text_css( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => get_description_text_css( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .ablocks-price-menu-divider__pattern-${
@@ -86,13 +98,48 @@ export default function Edit( props ) {
 			}`,
 			get_divider_css( attributes ),
 			get_divider_css( attributes, 'Tablet' ),
-			get_divider_css( attributes, 'Mobile' )
+			get_divider_css( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => get_divider_css( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-price-menu-item-price',
 			get_price_text_css( attributes ),
 			get_price_text_css( attributes, 'Tablet' ),
-			get_price_text_css( attributes, 'Mobile' )
+			get_price_text_css( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => get_price_text_css( attributes, device ) )
+		);
+		cssGenerator.addClassStyles(
+			'{{WRAPPER}} .ablocks-divider',
+			get_divider_width_css( attributes ),
+			get_divider_width_css( attributes, 'Tablet' ),
+			get_divider_width_css( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => get_divider_width_css( attributes, device ) )
+		);
+		cssGenerator.addClassStyles(
+			'{{WRAPPER}} .ablocks-price-menu-item',
+			get_item_width_css( attributes ),
+			get_item_width_css( attributes, 'Tablet' ),
+			get_item_width_css( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => get_item_width_css( attributes, device ) )
+		);
+		cssGenerator.addClassStyles(
+			'{{WRAPPER}} .ablocks-price-menu-item-details-brief > .ablocks-price-menu-item-price',
+			get_price_row_css( attributes )
+		);
+		// Responsive placements: hide the slots not used on each device.
+		[
+			[ 'divider', attributes.placeDivider ],
+			[ 'price', attributes.placePrice ],
+		].forEach( ( [ kind, placement ] ) =>
+			getUsedPlacements( placement ).forEach( ( slot ) =>
+				cssGenerator.addClassStyles(
+					`{{WRAPPER}} .${ getSlotClassName( kind, slot ) }`,
+					getSlotCSS( placement, slot ),
+					getSlotCSS( placement, slot, 'Tablet' ),
+					getSlotCSS( placement, slot, 'Mobile' ),
+					cssGenerator.customDeviceMap( ( device ) => getSlotCSS( placement, slot, device ) )
+				)
+			)
 		);
 
 		return cssGenerator.generateCSS();

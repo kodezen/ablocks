@@ -18,6 +18,8 @@ import Separator from '@Components/separator';
 import { IncludeExcludeOptions } from './includeExcludeOptions';
 import {
 	course_column_options,
+	course_layout_options,
+	result_count_options,
 	course_difficulty_level_options,
 	price_type_options,
 	order_by_options,
@@ -30,6 +32,9 @@ export default function Settings( props ) {
 	const { attributes, setAttributes, academyTerms } = props;
 	const {
 		course_columns,
+		course_layout,
+		show_layout_switcher,
+		result_count,
 		show_pagination,
 		difficulty_levels = '',
 		price_types = '',
@@ -69,7 +74,7 @@ export default function Settings( props ) {
 
 	const includeExcludeTabs = [
 		{
-			title: 'Include',
+			title: __( 'Include', 'ablocks' ),
 			name: 'include',
 			render: (
 				<IncludeExcludeOptions
@@ -79,7 +84,7 @@ export default function Settings( props ) {
 			),
 		},
 		{
-			title: 'Exclude',
+			title: __( 'Exclude', 'ablocks' ),
 			name: 'exclude',
 			render: (
 				<IncludeExcludeOptions
@@ -101,15 +106,38 @@ export default function Settings( props ) {
 						initialOpen={ true }
 					>
 						<ABlocksSelectControl
-							options={ course_column_options }
-							label={ __( 'Course Columns', 'ablocks' ) }
-							attributeValue={ course_columns }
-							attributeName={ 'course_columns' }
+							options={ course_layout_options }
+							label={ __( 'Layout', 'ablocks' ) }
+							attributeValue={ course_layout }
+							attributeName={ 'course_layout' }
+							setAttributes={ setAttributes }
+						/>
+						{ 'list' !== course_layout && (
+							<ABlocksSelectControl
+								options={ course_column_options }
+								label={ __( 'Course Columns', 'ablocks' ) }
+								attributeValue={ course_columns }
+								attributeName={ 'course_columns' }
+								setAttributes={ setAttributes }
+							/>
+						) }
+						<ABlocksToggleControl
+							isResponsive={ false }
+							label={ __( 'Show Layout Switcher', 'ablocks' ) }
+							attributeValue={ show_layout_switcher }
+							setAttributes={ setAttributes }
+							attributeName="show_layout_switcher"
+						/>
+						<ABlocksSelectControl
+							options={ result_count_options }
+							label={ __( 'Result Count', 'ablocks' ) }
+							attributeValue={ result_count }
+							attributeName={ 'result_count' }
 							setAttributes={ setAttributes }
 						/>
 						<ABlocksToggleControl
 							isResponsive={ false }
-							label="Show Pagination"
+							label={ __( 'Show Pagination', 'ablocks' ) }
 							attributeValue={ show_pagination }
 							setAttributes={ setAttributes }
 							attributeName="show_pagination"
@@ -117,7 +145,7 @@ export default function Settings( props ) {
 					</ABlocksPanelBody>
 
 					<ABlocksPanelBody
-						title={ __( 'Course Query', 'academy-blocks' ) }
+						title={ __( 'Course Query', 'ablocks' ) }
 						initialOpen={ true }
 					>
 						<ABlocksRangeControl
@@ -165,11 +193,11 @@ export default function Settings( props ) {
 						<ABlocksTabsControl tabs={ includeExcludeTabs } />
 					</ABlocksPanelBody>
 					<ABlocksPanelBody
-						title={ __( 'Course Card', 'academy-blocks' ) }
+						title={ __( 'Course Card', 'ablocks' ) }
 						initialOpen={ false }
 					>
 						<ControlLabel
-							label="Category"
+							label={ __( 'Category', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -197,7 +225,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Title"
+							label={ __( 'Title', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -225,7 +253,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Author"
+							label={ __( 'Author', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -253,7 +281,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Rating"
+							label={ __( 'Rating', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -281,7 +309,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Price"
+							label={ __( 'Price', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -309,7 +337,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Margin Padding"
+							label={ __( 'Margin Padding', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -353,7 +381,7 @@ export default function Settings( props ) {
 						/>
 					</ABlocksPanelBody>
 					<ABlocksPanelBody
-						title={ __( 'Course Style', 'academy-blocks' ) }
+						title={ __( 'Course Style', 'ablocks' ) }
 						initialOpen={ false }
 					>
 						<ABlocksBackgroundControl
@@ -364,7 +392,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Border"
+							label={ __( 'Border', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -375,11 +403,11 @@ export default function Settings( props ) {
 						/>
 					</ABlocksPanelBody>
 					<ABlocksPanelBody
-						title={ __( 'Wishlist Style', 'academy-blocks' ) }
+						title={ __( 'Wishlist Style', 'ablocks' ) }
 						initialOpen={ false }
 					>
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -404,7 +432,7 @@ export default function Settings( props ) {
 							}
 						/>
 						<ControlLabel
-							label="Background"
+							label={ __( 'Background', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>

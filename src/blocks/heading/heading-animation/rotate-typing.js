@@ -20,9 +20,12 @@ class ABHeadingRotateTyping {
 		);
 
 		this.showNextText();
+		// Keep the bound handler so destroy() can remove it; otherwise a
+		// replaced instance restarts itself whenever the tab becomes visible.
+		this.onVisibilityChange = this.handleVisibilityChange.bind( this );
 		document.addEventListener(
 			'visibilitychange',
-			this.handleVisibilityChange.bind( this )
+			this.onVisibilityChange
 		);
 	}
 
@@ -33,29 +36,41 @@ class ABHeadingRotateTyping {
 			text.classList.remove( 'ablocks-headline-text-active' );
 			text.querySelectorAll( '.ablocks-dynamic-letter' ).forEach(
 				( letter ) => {
-					letter.classList.remove( 'ablocks-animation-in' );
+					letter.classList.remove(
+						'ablocks-animation-in',
+						'ablocks-typing-caret'
+					);
 				}
 			);
 		} );
 
 		const currentText = this.texts[ this.currentIndex ];
-		const letters = currentText.querySelectorAll(
-			'.ablocks-dynamic-letter'
-		);
+		// The saved markup pads each phrase with empty letter spans; skip
+		// them so they don't show up as blank pauses while typing.
+		const letters = Array.from(
+			currentText.querySelectorAll( '.ablocks-dynamic-letter' )
+		).filter( ( letter ) => letter.textContent !== '' );
 
+		// Type over most of the duration, then hold the full phrase.
 		if ( letters.length > 0 ) {
-			this.typeSpeed = this.highlightDuration / letters.length;
+			this.typeSpeed = ( this.highlightDuration * 0.6 ) / letters.length;
 		} else {
 			this.typeSpeed = this.highlightDuration;
 		}
 
 		let i = 0;
-		const typeInterval = setInterval( () => {
+		this.typeInterval = setInterval( () => {
 			if ( i < letters.length ) {
-				letters[ i ].classList.add( 'ablocks-animation-in' );
+				// The caret is drawn after the last typed letter.
+				letters[ i - 1 ]?.classList.remove( 'ablocks-typing-caret' );
+				letters[ i ].classList.add(
+					'ablocks-animation-in',
+					'ablocks-typing-caret'
+				);
 				i++;
 			} else {
-				clearInterval( typeInterval );
+				clearInterval( this.typeInterval );
+				this.typeInterval = null;
 			}
 		}, this.typeSpeed );
 
@@ -78,7 +93,23 @@ class ABHeadingRotateTyping {
 			clearTimeout( this.timeoutId );
 			this.timeoutId = null;
 		}
+		if ( this.typeInterval ) {
+			clearInterval( this.typeInterval );
+			this.typeInterval = null;
+		}
 	}
+
+	destroy() {
+		this.stopRotation();
+		if ( this.onVisibilityChange ) {
+			document.removeEventListener(
+				'visibilitychange',
+				this.onVisibilityChange
+			);
+			this.onVisibilityChange = null;
+		}
+	}
+
 	handleVisibilityChange() {
 		if ( document.hidden ) {
 			this.stopRotation();

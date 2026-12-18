@@ -607,43 +607,73 @@ export default function Settings( props ) {
 													) }
 													options={ [
 														{
-															label: 'Circle',
+															label: __(
+																'Circle',
+																'ablocks'
+															),
 															value: 'circle',
 														},
 														{
-															label: 'Cross',
+															label: __(
+																'Cross',
+																'ablocks'
+															),
 															value: 'cross',
 														},
 														{
-															label: 'Cross Rot',
+															label: __(
+																'Cross Rot',
+																'ablocks'
+															),
 															value: 'crossRot',
 														},
 														{
-															label: 'Dash',
+															label: __(
+																'Dash',
+																'ablocks'
+															),
 															value: 'dash',
 														},
 														{
-															label: 'Line',
+															label: __(
+																'Line',
+																'ablocks'
+															),
 															value: 'line',
 														},
 														{
-															label: 'Rect',
+															label: __(
+																'Rect',
+																'ablocks'
+															),
 															value: 'rect',
 														},
 														{
-															label: 'Rect Rounded',
+															label: __(
+																'Rect Rounded',
+																'ablocks'
+															),
 															value: 'rectRounded',
 														},
 														{
-															label: 'Rect Rot',
+															label: __(
+																'Rect Rot',
+																'ablocks'
+															),
 															value: 'rectRot',
 														},
 														{
-															label: 'Star',
+															label: __(
+																'Star',
+																'ablocks'
+															),
 															value: 'star',
 														},
 														{
-															label: 'Triangle',
+															label: __(
+																'Triangle',
+																'ablocks'
+															),
 															value: 'triangle',
 														},
 													] }
@@ -773,7 +803,7 @@ export default function Settings( props ) {
 										datasets: [
 											...data.datasets,
 											{
-												label: 'Test',
+												label: __( 'Test', 'ablocks' ),
 												data: Array.from(
 													{
 														length: data.labels
@@ -809,7 +839,7 @@ export default function Settings( props ) {
 							} }
 						>
 							<span className="ablocks-icon ablocks-icon--plus"></span>
-							Add dataset value
+							{ __( 'Add dataset value', 'ablocks' ) }
 						</button>
 					</ABlocksPanelBody>
 
@@ -824,23 +854,29 @@ export default function Settings( props ) {
 										label={ __( 'Chart type', 'ablocks' ) }
 										options={ [
 											{
-												label: 'Bar',
+												label: __( 'Bar', 'ablocks' ),
 												value: 'bar',
 											},
 											{
-												label: 'Line',
+												label: __( 'Line', 'ablocks' ),
 												value: 'line',
 											},
 											{
-												label: 'Pie',
+												label: __( 'Pie', 'ablocks' ),
 												value: 'pie',
 											},
 											{
-												label: 'Polar area',
+												label: __(
+													'Polar area',
+													'ablocks'
+												),
 												value: 'polarArea',
 											},
 											{
-												label: 'Radar',
+												label: __(
+													'Radar',
+													'ablocks'
+												),
 												value: 'radar',
 											},
 										] }
@@ -850,7 +886,7 @@ export default function Settings( props ) {
 									/>
 									<ABlocksToggleControl
 										isResponsive={ false }
-										label="Allow title"
+										label={ __( 'Allow title', 'ablocks' ) }
 										attributeValue={
 											options.plugins.title.display
 										}
@@ -873,7 +909,10 @@ export default function Settings( props ) {
 									/>
 									<ABlocksToggleControl
 										isResponsive={ false }
-										label="Allow subtitle"
+										label={ __(
+											'Allow subtitle',
+											'ablocks'
+										) }
 										attributeValue={
 											options.plugins.subtitle.display
 										}
@@ -896,7 +935,10 @@ export default function Settings( props ) {
 									/>
 									<ABlocksToggleControl
 										isResponsive={ false }
-										label="Allow X-axis Title"
+										label={ __(
+											'Allow X-axis Title',
+											'ablocks'
+										) }
 										attributeValue={
 											options.scales.x.title.display
 										}
@@ -922,7 +964,10 @@ export default function Settings( props ) {
 									/>
 									<ABlocksToggleControl
 										isResponsive={ false }
-										label="Allow Y-axis Title"
+										label={ __(
+											'Allow Y-axis Title',
+											'ablocks'
+										) }
 										attributeValue={
 											options.scales.y.title.display
 										}
@@ -989,7 +1034,10 @@ export default function Settings( props ) {
 
 									<ABlocksToggleControl
 										isResponsive={ false }
-										label="Allow X-axis grid"
+										label={ __(
+											'Allow X-axis grid',
+											'ablocks'
+										) }
 										attributeValue={
 											options.scales.x.grid.display
 										}
@@ -1104,7 +1152,10 @@ export default function Settings( props ) {
 									) }
 									<ABlocksToggleControl
 										isResponsive={ false }
-										label="Allow Y-axis grid"
+										label={ __(
+											'Allow Y-axis grid',
+											'ablocks'
+										) }
 										attributeValue={
 											options.scales.y.grid.display
 										}
@@ -1257,7 +1308,8 @@ export default function Settings( props ) {
 												} );
 											} }
 											placeholder={ __(
-												'Enter your title'
+												'Enter your title',
+												'ablocks'
 											) }
 											disableDynamicContent={ true }
 										/>
@@ -1406,19 +1458,31 @@ export default function Settings( props ) {
 											) }
 											options={ [
 												{
-													label: 'Normal',
+													label: __(
+														'Normal',
+														'ablocks'
+													),
 													value: 'normal',
 												},
 												{
-													label: 'Bold',
+													label: __(
+														'Bold',
+														'ablocks'
+													),
 													value: 'bold',
 												},
 												{
-													label: 'Lighter',
+													label: __(
+														'Lighter',
+														'ablocks'
+													),
 													value: 'lighter',
 												},
 												{
-													label: 'Bolder',
+													label: __(
+														'Bolder',
+														'ablocks'
+													),
 													value: 'bolder',
 												},
 											] }
@@ -1495,7 +1559,8 @@ export default function Settings( props ) {
 												} );
 											} }
 											placeholder={ __(
-												'Enter your title'
+												'Enter your title',
+												'ablocks'
 											) }
 											disableDynamicContent={ true }
 										/>
@@ -1644,19 +1709,31 @@ export default function Settings( props ) {
 											) }
 											options={ [
 												{
-													label: 'Normal',
+													label: __(
+														'Normal',
+														'ablocks'
+													),
 													value: 'normal',
 												},
 												{
-													label: 'Bold',
+													label: __(
+														'Bold',
+														'ablocks'
+													),
 													value: 'bold',
 												},
 												{
-													label: 'Lighter',
+													label: __(
+														'Lighter',
+														'ablocks'
+													),
 													value: 'lighter',
 												},
 												{
-													label: 'Bolder',
+													label: __(
+														'Bolder',
+														'ablocks'
+													),
 													value: 'bolder',
 												},
 											] }
@@ -1729,7 +1806,8 @@ export default function Settings( props ) {
 												} );
 											} }
 											placeholder={ __(
-												'Enter your title'
+												'Enter your title',
+												'ablocks'
 											) }
 											disableDynamicContent={ true }
 										/>
@@ -1862,19 +1940,31 @@ export default function Settings( props ) {
 											) }
 											options={ [
 												{
-													label: 'Normal',
+													label: __(
+														'Normal',
+														'ablocks'
+													),
 													value: 'normal',
 												},
 												{
-													label: 'Bold',
+													label: __(
+														'Bold',
+														'ablocks'
+													),
 													value: 'bold',
 												},
 												{
-													label: 'Lighter',
+													label: __(
+														'Lighter',
+														'ablocks'
+													),
 													value: 'lighter',
 												},
 												{
-													label: 'Bolder',
+													label: __(
+														'Bolder',
+														'ablocks'
+													),
 													value: 'bolder',
 												},
 											] }
@@ -1972,7 +2062,8 @@ export default function Settings( props ) {
 												} );
 											} }
 											placeholder={ __(
-												'Enter your title'
+												'Enter your title',
+												'ablocks'
 											) }
 											disableDynamicContent={ true }
 										/>
@@ -2105,19 +2196,31 @@ export default function Settings( props ) {
 											) }
 											options={ [
 												{
-													label: 'Normal',
+													label: __(
+														'Normal',
+														'ablocks'
+													),
 													value: 'normal',
 												},
 												{
-													label: 'Bold',
+													label: __(
+														'Bold',
+														'ablocks'
+													),
 													value: 'bold',
 												},
 												{
-													label: 'Lighter',
+													label: __(
+														'Lighter',
+														'ablocks'
+													),
 													value: 'lighter',
 												},
 												{
-													label: 'Bolder',
+													label: __(
+														'Bolder',
+														'ablocks'
+													),
 													value: 'bolder',
 												},
 											] }

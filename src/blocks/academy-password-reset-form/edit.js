@@ -16,7 +16,6 @@ import {
 	getResetFormInputHoverCss,
 	getResetFormButtonHoverCss,
 } from './styling';
-import './editor.scss';
 
 export default function Edit( props ) {
 	const { isSelected, attributes, setAttributes, clientId } = props;
@@ -56,62 +55,76 @@ export default function Edit( props ) {
 			return '';
 		}
 
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .academy-password-reset-form-wrapper',
 			getResetFormCss( attributes ),
 			getResetFormCss( attributes, 'Tablet' ),
-			getResetFormCss( attributes, 'Mobile' )
+			getResetFormCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getResetFormCss( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .academy-password-reset-form-wrapper:hover',
 			getResetFormHoverCss( attributes ),
 			getResetFormHoverCss( attributes, 'Tablet' ),
-			getResetFormHoverCss( attributes, 'Mobile' )
+			getResetFormHoverCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getResetFormHoverCss( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .academy-password-reset-form-wrapper .academy-password-reset-form .academy-form-group label',
 			getResetFormLabelCss( attributes ),
 			getResetFormLabelCss( attributes, 'Tablet' ),
-			getResetFormLabelCss( attributes, 'Mobile' )
+			getResetFormLabelCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getResetFormLabelCss( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .academy-password-reset-form-wrapper .academy-password-reset-form .academy-form-group input',
 			getResetFormInputCss( attributes ),
 			getResetFormInputCss( attributes, 'Tablet' ),
-			getResetFormInputCss( attributes, 'Mobile' )
+			getResetFormInputCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getResetFormInputCss( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .academy-password-reset-form-wrapper .academy-password-reset-form .academy-form-group input:hover',
 			getResetFormInputHoverCss( attributes ),
 			getResetFormInputHoverCss( attributes, 'Tablet' ),
-			getResetFormInputHoverCss( attributes, 'Mobile' )
+			getResetFormInputHoverCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getResetFormInputHoverCss( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .academy-password-reset-form-wrapper .academy-password-reset-form .academy-form-group button',
 			getResetFormButtonCss( attributes ),
 			getResetFormButtonCss( attributes, 'Tablet' ),
-			getResetFormButtonCss( attributes, 'Mobile' )
+			getResetFormButtonCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getResetFormButtonCss( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .academy-password-reset-form-wrapper .academy-password-reset-form .academy-form-group button:hover',
 			getResetFormButtonHoverCss( attributes ),
 			getResetFormButtonHoverCss( attributes, 'Tablet' ),
-			getResetFormButtonHoverCss( attributes, 'Mobile' )
+			getResetFormButtonHoverCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getResetFormButtonHoverCss( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .academy-password-reset-form-wrapper h2.academy-password-reset-form-heading',
 			getResetFormHeaderCss( attributes ),
 			getResetFormHeaderCss( attributes, 'Tablet' ),
-			getResetFormHeaderCss( attributes, 'Mobile' )
+			getResetFormHeaderCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getResetFormHeaderCss( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .academy-password-reset-form-wrapper .academy-password-reset-form-info a',
 			getResetFormFooterCss( attributes ),
 			getResetFormFooterCss( attributes, 'Tablet' ),
-			getResetFormFooterCss( attributes, 'Mobile' )
+			getResetFormFooterCss( attributes, 'Mobile' ),
+			customStyles( ( device ) => getResetFormFooterCss( attributes, device ) )
 		);
 
 		// eslint-disable-next-line

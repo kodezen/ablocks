@@ -3,10 +3,12 @@ import { InspectorControls } from '@wordpress/block-editor';
 import InspectorTabs from '@Components/inspector-tabs';
 import { PanelBody } from '@wordpress/components';
 import './style.css';
+import './editor.scss';
 import ABlocksButtonGroupControl from '@Components/button-group';
 import { __ } from '@wordpress/i18n';
 import ContentStyleTabs from '@Components/content-style-tabs';
 import ABlocksIconUploader from '@Controls/icon-upload';
+import ABlocksIconStyleSettings from '@Controls/icon-upload/settings';
 import ABlocksRangeControl from '@Controls/range';
 import ABlocksColorControl from '@Controls/color';
 import ABlocksSelectControl from '@Controls/select';
@@ -20,18 +22,16 @@ import {
 	thickness as thicknessDefaultAttributeValue,
 	iconSize as iconSizeDefaultAttributeValue,
 	itemGap as itemGapDefaultAttributeValue,
-	iconBackgroundSize as iconBackgroundSizeDefaultAttributeValue,
-	lineLeft as lineLeftDefaultAttributeValue,
-	lineRight as lineRightDefaultAttributeValue,
+	lineContentGap as lineContentGapDefaultAttributeValue,
 } from './attributes';
-import { dateAlignmentOptions } from './helper';
+import { contentPositionOptions, dateAlignmentOptions } from './helper';
+import { isHorizontalTimeline } from './styling';
 import { dateOptions } from '@Utils/helper.js';
 
 const Settings = ( { attributes, setAttributes } ) => {
 	const {
 		arrowAlignment,
 		contentPosition,
-		iconBackgroundColor,
 		iconColor,
 		thicknessColor,
 		dateFormat,
@@ -49,6 +49,16 @@ const Settings = ( { attributes, setAttributes } ) => {
 		showAnimation,
 	} = attributes;
 	const deviceType = GetDeviceType();
+	const isHorizontal = isHorizontalTimeline( attributes );
+	// Date visibility is stored per built-in device in showDate,
+	// showDateTablet and showDateMobile.
+	const dateDevice = [ '', 'Tablet', 'Mobile' ].includes( deviceType )
+		? deviceType
+		: null;
+	const isDateShownOnAnyDevice =
+		showDate !== false ||
+		showDateTablet !== false ||
+		showDateMobile !== false;
 
 	return (
 		<React.Fragment>
@@ -67,81 +77,93 @@ const Settings = ( { attributes, setAttributes } ) => {
 						<ContentStyleTabs
 							content={
 								<>
-									<ABlocksButtonGroupControl
-										isResponsive={ false }
-										allowDeselect={ false }
-										label={ __(
-											'Content Position',
-											'ablocks'
-										) }
-										options={ [
-											{ label: 'Left', value: 'left' },
-											{
-												label: 'Center',
-												value: 'center',
-											},
-											{ label: 'Right', value: 'right' },
-										] }
-										attributeName="contentPosition"
-										attributeValue={ contentPosition }
-										setAttributes={ setAttributes }
-									/>
-									<ABlocksButtonGroupControl
-										isResponsive={ false }
-										allowDeselect={ false }
-										label={ __(
-											'Arrow Alignment',
-											'ablocks'
-										) }
-										options={ [
-											{ label: 'Top', value: 'top' },
-											{
-												label: 'Center',
-												value: 'center',
-											},
-											{
-												label: 'Bottom',
-												value: 'bottom',
-											},
-										] }
-										attributeName="arrowAlignment"
-										attributeValue={ arrowAlignment }
-										setAttributes={ setAttributes }
-									/>
-									{ deviceType === '' && (
-										<ABlocksToggleControl
+									{ /* Icon buttons with tooltips (same group and
+										icons as the other alignment controls). The
+										group sends '' when the active button is
+										clicked again; ignore it so a position
+										always stays selected. */ }
+									<div className="ablocks-content-timeline-settings__button-group">
+										<ABlocksButtonGroupControl
 											isResponsive={ false }
+											allowDeselect={ false }
 											label={ __(
-												'Show Date',
+												'Content Position',
 												'ablocks'
 											) }
-											attributeValue={ showDate }
+											options={ contentPositionOptions }
+											attributeName="contentPosition"
+											attributeValue={ contentPosition }
 											setAttributes={ setAttributes }
-											attributeName="showDate"
+											onChangeHandler={ ( value ) =>
+												value &&
+												setAttributes( {
+													contentPosition: value,
+												} )
+											}
 										/>
-									) }
-									{ deviceType === 'Tablet' && (
-										<ABlocksToggleControl
+									</div>
+									<div className="ablocks-content-timeline-settings__button-group ablocks-content-timeline-settings__button-group--arrow-alignment">
+										<ABlocksButtonGroupControl
 											isResponsive={ false }
+											allowDeselect={ false }
 											label={ __(
-												'Show Date',
+												'Arrow Alignment',
 												'ablocks'
 											) }
-											attributeValue={ showDateTablet }
+											options={ [
+												{
+													label: isHorizontal
+														? __( 'Start', 'ablocks' )
+														: __( 'Top', 'ablocks' ),
+													value: 'top',
+												},
+												{
+													label: __(
+														'Center',
+														'ablocks'
+													),
+													value: 'center',
+												},
+												{
+													label: isHorizontal
+														? __( 'End', 'ablocks' )
+														: __( 'Bottom', 'ablocks' ),
+													value: 'bottom',
+												},
+											] }
+											attributeName="arrowAlignment"
+											attributeValue={ arrowAlignment }
 											setAttributes={ setAttributes }
-											attributeName="showDateTablet"
+											onChangeHandler={ ( value ) =>
+												value &&
+												setAttributes( {
+													arrowAlignment: value,
+												} )
+											}
 										/>
-									) }
-									{ deviceType === 'Mobile' && (
+									</div>
+									{ dateDevice !== null && (
 										<ABlocksToggleControl
-											isResponsive={ false }
+											isResponsive={ true }
 											label={ __(
 												'Show Date',
 												'ablocks'
 											) }
-											attributeValue={ showDateMobile }
+											attributeName={ `showDate${ dateDevice }` }
+											attributeValue={
+												attributes[
+													`showDate${ dateDevice }`
+												] !== false
+											}
 											setAttributes={ setAttributes }
-											attributeName="showDateMobile"
+											onChangeHandler={ (
+												isEnabled
+											) =>
+												setAttributes( {
+													[ `showDate${ dateDevice }` ]:
+														isEnabled,
+												} )
+											}
 										/>
 									) }
 								</>
@@ -177,6 +199,32 @@ const Settings = ( { attributes, setAttributes } ) => {
 											itemGapDefaultAttributeValue
 										}
 									/>
+									<ABlocksRangeControl
+										label={ __(
+											'Line to Content Gap',
+											'ablocks'
+										) }
+										attributeName="lineContentGap"
+										attributeObjectKey="value"
+										attributeValue={
+											attributes?.lineContentGap
+										}
+										setAttributes={ setAttributes }
+										hasUnit={ true }
+										isResponsive={ true }
+										step={ 1 }
+										min={ 0 }
+										max={ 100 }
+										unitOptions={ [
+											{ value: 'px', label: 'px' },
+											{ value: 'rem', label: 'rem' },
+											{ value: 'em', label: 'em' },
+										] }
+										isInline={ false }
+										attributeDefaultValue={
+											lineContentGapDefaultAttributeValue
+										}
+									/>
 									<ABlocksDimensions
 										label={ __( 'Padding', 'ablocks' ) }
 										isResponsive={ true }
@@ -188,7 +236,7 @@ const Settings = ( { attributes, setAttributes } ) => {
 							}
 						/>
 					</PanelBody>
-					{ attributes[ `showDate${ deviceType }` ] && (
+					{ isDateShownOnAnyDevice && (
 						<PanelBody
 							title={ __( 'Date', 'ablocks' ) }
 							initialOpen={ false }
@@ -276,7 +324,10 @@ const Settings = ( { attributes, setAttributes } ) => {
 													}
 												/>
 												<ControlLabel
-													label="Border"
+													label={ __(
+														'Border',
+														'ablocks'
+													) }
 													isResponsive={ true }
 													isHeader={ true }
 												/>
@@ -309,6 +360,9 @@ const Settings = ( { attributes, setAttributes } ) => {
 										attributes={ attributes }
 										setAttributes={ setAttributes }
 										legacySupport={ true }
+										imageSupport={ true }
+										viewSupport={ true }
+										recolorSupport={ true }
 									/>
 									<ABlocksRangeControl
 										label={ __( 'Icon Size', 'ablocks' ) }
@@ -325,70 +379,6 @@ const Settings = ( { attributes, setAttributes } ) => {
 											iconSizeDefaultAttributeValue
 										}
 									/>
-									<ABlocksRangeControl
-										label={ __(
-											'Icon Background Size',
-											'ablocks'
-										) }
-										min={ 0 }
-										max={ 100 }
-										isInline={ false }
-										isResponsive={ false }
-										attributeName="iconBackgroundSize"
-										attributeValue={
-											attributes?.iconBackgroundSize
-										}
-										setAttributes={ setAttributes }
-										attributeDefaultValue={
-											iconBackgroundSizeDefaultAttributeValue
-										}
-									/>
-									{ contentPosition !== 'right' && (
-										<ABlocksRangeControl
-											label={ __(
-												'Line Left',
-												'ablocks'
-											) }
-											min={ -100 }
-											max={ 100 }
-											step={ 1 }
-											isInline={ false }
-											isResponsive={ true }
-											hasUnit={ true }
-											attributeName="lineLeft"
-											attributeValue={
-												attributes?.lineLeft
-											}
-											setAttributes={ setAttributes }
-											attributeDefaultValue={
-												lineLeftDefaultAttributeValue
-											}
-											autoSyncRange={ false }
-										/>
-									) }
-									{ contentPosition === 'right' && (
-										<ABlocksRangeControl
-											label={ __(
-												'Right Line',
-												'ablocks'
-											) }
-											min={ -100 }
-											max={ 100 }
-											step={ 1 }
-											isInline={ false }
-											isResponsive={ true }
-											hasUnit={ true }
-											attributeName="lineRight"
-											attributeValue={
-												attributes?.lineRight
-											}
-											setAttributes={ setAttributes }
-											attributeDefaultValue={
-												lineRightDefaultAttributeValue
-											}
-											autoSyncRange={ false }
-										/>
-									) }
 									<ABlocksRangeControl
 										label={ __(
 											'Connector Thickness',
@@ -440,14 +430,7 @@ const Settings = ( { attributes, setAttributes } ) => {
 													connectorAnimationColor
 												}
 												setAttributes={ setAttributes }
-											/>
-											<span className="ablocks-control-field-description">
-												{ __(
-													'Animation color only work at frontend.',
-													'ablocks'
-												) }
-											</span>
-										</>
+											/>										</>
 									) }
 
 									<ABlocksColorControl
@@ -456,14 +439,13 @@ const Settings = ( { attributes, setAttributes } ) => {
 										attributeValue={ iconColor }
 										setAttributes={ setAttributes }
 									/>
-									<ABlocksColorControl
-										label={ __(
-											'Icon Background Color',
-											'ablocks'
-										) }
-										attributeName="iconBackgroundColor"
-										attributeValue={ iconBackgroundColor }
+									{ /* Icon Color above is the glyph colour. */ }
+									<ABlocksIconStyleSettings
+										attributePrefix="contentTimeLineIcon"
+										attributes={ attributes }
 										setAttributes={ setAttributes }
+										isHoverColor={ true }
+										primaryColorSupport={ false }
 									/>
 								</>
 							}

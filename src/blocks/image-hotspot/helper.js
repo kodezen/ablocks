@@ -85,3 +85,9 @@ export const ImageSizeOptions = [
 	{ label: __( 'Medium', 'ablocks' ), value: 'medium' },
 	{ label: __( 'Thumbnail', 'ablocks' ), value: 'thumbnail' },
 ];
+
+// A hotspot icon removed via the icon uploader keeps `iconClass: 'Empty'`.
+export const hasHotspotIcon = ( icon ) =>
+	!! icon &&
+	icon.iconClass !== 'Empty' &&
+	!! ( icon.iconSvgPath || icon.iconImageUrl );

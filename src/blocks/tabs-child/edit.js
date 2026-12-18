@@ -23,7 +23,8 @@ export default function Edit( props ) {
 			'{{WRAPPER}}',
 			getWrapperCSS( attributes ),
 			getWrapperCSS( attributes, 'Tablet' ),
-			getWrapperCSS( attributes, 'Mobile' )
+			getWrapperCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getWrapperCSS( attributes, device ) )
 		);
 
 		// eslint-disable-next-line

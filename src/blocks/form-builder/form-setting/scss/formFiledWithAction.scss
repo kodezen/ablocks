@@ -14,6 +14,21 @@
       gap: 6px;
      }
     }
+
+    .ablocks-form-builder-form-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+
+      .ablocks-form-builder-form-label {
+        margin: 0;
+      }
+
+      .ablocks-form-builder-action-button__trigger {
+        margin-top: 0;
+      }
+    }
      .ablocks-form-builder-form-label
   {
     font-size: 14px;
@@ -50,4 +65,74 @@
       color: #6B7280;
       font-size: 13px;
     }
+
+  /* ABlocksSelectControl (custom select) inside form settings */
+  .ablocks-form-builder-form-select-control.ablocks-custom-select,
+  &.ablocks-custom-select {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 6px;
+    margin: 0;
+
+    .ablocks-component-control-label {
+      margin: 0 0 4px 0;
+      justify-content: flex-start;
+
+      .ablocks-component-control-label__label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #111827;
+      }
+    }
+
+    .ablocks-custom-select--container {
+      width: 100%;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      background-color: #f9fafb;
+      box-shadow: none;
+      min-height: 40px;
+      padding-right: 12px;
+
+      &:focus-within {
+        border-color: #d1d5db;
+        outline: none;
+        box-shadow: none;
+      }
+    }
+
+    .ablocks-custom-select--inner-content {
+      min-height: 40px;
+      align-items: center;
+      color: #111827;
+      font-size: 14px;
+      line-height: 20px;
+      box-shadow: none;
+      border-radius: 8px;
+
+      &:focus,
+      &:focus-visible {
+        outline: none;
+        box-shadow: none;
+      }
+    }
+
+    .ablocks-custom-select--single-value {
+      padding: 9px 0 9px 12px;
+    }
+
+    .ablocks-custom-select--multi-value {
+      padding: 9px 0 9px 12px;
+    }
+
+    .ablocks-custom-select--search-option {
+      &:focus,
+      &:focus-visible {
+        outline: none !important;
+        box-shadow: none !important;
+      }
+    }
+  }
   }

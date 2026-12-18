@@ -12,8 +12,6 @@ import {
 	getDescriptionHoverCSS,
 } from './styling';
 
-import './editor.scss';
-
 export default function Edit( props ) {
 	const { isSelected, attributes, setAttributes, clientId } = props;
 	const { block_id } = attributes;
@@ -40,32 +38,41 @@ export default function Edit( props ) {
 		if ( ! cssGenerator ) {
 			return '';
 		}
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-single-course__content-item--description-title`,
 			getOverviewHeadingCSS( attributes, '' ),
 			getOverviewHeadingCSS( attributes, 'Tablet' ),
-			getOverviewHeadingCSS( attributes, 'Mobile' )
+			getOverviewHeadingCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getOverviewHeadingCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-single-course__content-item--description-title:hover`,
 			getOverviewHeadingHoverCSS( attributes, '' ),
 			getOverviewHeadingHoverCSS( attributes, 'Tablet' ),
-			getOverviewHeadingHoverCSS( attributes, 'Mobile' )
+			getOverviewHeadingHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getOverviewHeadingHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-single-course__content-item--description p
 			{{WRAPPER}} .academy-single-course__content-item--description `,
 			getDescriptionCSS( attributes, '' ),
 			getDescriptionCSS( attributes, 'Tablet' ),
-			getDescriptionCSS( attributes, 'Mobile' )
+			getDescriptionCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getDescriptionCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .academy-single-course__content-item--description p:hover
 			{{WRAPPER}} .academy-single-course__content-item--description:hover`,
 			getDescriptionHoverCSS( attributes, '' ),
 			getDescriptionHoverCSS( attributes, 'Tablet' ),
-			getDescriptionHoverCSS( attributes, 'Mobile' )
+			getDescriptionHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getDescriptionHoverCSS( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

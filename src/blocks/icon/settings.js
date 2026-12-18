@@ -43,17 +43,17 @@ export default function Settings( props ) {
 										isInline={ false }
 										options={ [
 											{
-												label: 'left',
+												label: __( 'left', 'ablocks' ),
 												value: 'flex-start',
 												icon: 'left',
 											},
 											{
-												label: 'center',
+												label: __( 'center', 'ablocks' ),
 												value: 'center',
 												icon: 'center',
 											},
 											{
-												label: 'right',
+												label: __( 'right', 'ablocks' ),
 												value: 'flex-end',
 												icon: 'right',
 											},
@@ -71,6 +71,7 @@ export default function Settings( props ) {
 								<ABlocksIconStyleSettings
 									attributes={ attributes }
 									setAttributes={ setAttributes }
+									isHoverColor={ true }
 								/>
 							}
 						/>

@@ -14,7 +14,8 @@
     "textdomain": "ablocks",
     "editorStyle": [
         "ablocks-animate-style",
-        "ablocks-common-style"
+        "ablocks-common-style",
+        "file:./style.css"
     ],
     "editorScript": [
         "ablocks-common-script",
@@ -65,6 +66,14 @@
             "type": "number",
             "default": 1.5
         },
+        "pinIconColor": {
+            "type": "string",
+            "default": "#ffffff"
+        },
+        "pinIconSize": {
+            "type": "number",
+            "default": 60
+        },
         "lists": {
             "type": "array",
             "default": [
@@ -73,6 +82,10 @@
                     "text": "Your title here 0",
                     "xAxis": 35,
                     "yAxis": 32,
+                    "xAxisTab": 30,
+                    "yAxisTab": 28,
+                    "xAxisMob": 22,
+                    "yAxisMob": 16,
                     "isOpen": false,
                     "pinColor": "",
                     "pinColorEffect": "",
@@ -558,7 +571,7 @@
                 "xPosition": "",
                 "xPositionTablet": "0",
                 "xPositionMobile": "0",
-                "yPositionUnit": "0",
+                "yPositionUnit": "px",
                 "yPositionUnitTablet": "px",
                 "yPositionUnitMobile": "px",
                 "yPosition": "0",
@@ -635,6 +648,10 @@
         "_hide_on_mobile": {
             "type": "boolean",
             "default": false
+        },
+        "_hide_on_custom": {
+            "type": "object",
+            "default": []
         },
         "_custom_css": {
             "type": "string",

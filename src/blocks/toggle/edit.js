@@ -57,11 +57,17 @@ export default function Edit( props ) {
 			return '';
 		}
 
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-toggle__topbar',
 			getToggleBarCSS( attributes ),
 			getToggleBarCSS( attributes, 'Tablet' ),
-			getToggleBarCSS( attributes, 'Mobile' )
+			getToggleBarCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getToggleBarCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-toggle__topbar:hover',
@@ -76,13 +82,15 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .ablocks-toggle__topbar-wrapper',
 			getToggleBarWrapperCSS( attributes ),
 			getToggleBarWrapperCSS( attributes, 'Tablet' ),
-			getToggleBarWrapperCSS( attributes, 'Mobile' )
+			getToggleBarWrapperCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getToggleBarWrapperCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-toggle__label',
 			getToggleLabelCSS( attributes ),
 			getToggleLabelCSS( attributes, 'Tablet' ),
-			getToggleLabelCSS( attributes, 'Mobile' )
+			getToggleLabelCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getToggleLabelCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-toggle__label--active',

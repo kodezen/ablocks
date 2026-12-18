@@ -6,9 +6,10 @@ import deprecatedSave from './deprecated/save';
 import deprecatedMetadata from './deprecated/block.json';
 import { isEnabledBlock } from '@Utils/helper';
 import './styles.scss';
+import { __ } from '@wordpress/i18n';
 if ( isEnabledBlock( metadata.name ) ) {
 	registerBlockType( metadata.name, {
-		title: 'Dual Button',
+		title: __( 'Dual Button', 'ablocks' ),
 		attributes: metadata.attributes,
 		icon: (
 			<>

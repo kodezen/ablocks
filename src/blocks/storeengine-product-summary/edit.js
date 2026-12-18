@@ -54,25 +54,29 @@ export default function Edit( props ) {
 			`{{WRAPPER}} .storeengine-single__title`,
 			getProductTitleCSS( attributes ),
 			getProductTitleCSS( attributes, 'Tablet' ),
-			getProductTitleCSS( attributes, 'Mobile' )
+			getProductTitleCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getProductTitleCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-single-product-simple-price .storeengine-price`,
 			getProductPriceCSS( attributes ),
 			getProductPriceCSS( attributes, 'Tablet' ),
-			getProductPriceCSS( attributes, 'Mobile' )
+			getProductPriceCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getProductPriceCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-single-product-quantity input[type=number]`,
 			getInputBoxCSS( attributes ),
 			getInputBoxCSS( attributes, 'Tablet' ),
-			getInputBoxCSS( attributes, 'Mobile' )
+			getInputBoxCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getInputBoxCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-btn--direct-checkout`,
 			getBuyButtonCSS( attributes ),
 			getBuyButtonCSS( attributes, 'Tablet' ),
-			getBuyButtonCSS( attributes, 'Mobile' )
+			getBuyButtonCSS( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getBuyButtonCSS( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

@@ -55,9 +55,9 @@ export const weight = getRangeAttributes( {
 export const markerSize = getRangeAttributes( {
 	attributeName: 'markerSize',
 	attributeObjectKey: 'value',
+	isResponsive: true,
 	defaultValue: 10,
-	defaultValueMobile: 10,
-	defaultValueTablet: 10,
+	hasUnit: false,
 	copyStyle: true,
 } );
 const attributes = {

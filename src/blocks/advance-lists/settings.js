@@ -36,49 +36,49 @@ import { dividerPatternUrlOptions } from './data';
 
 export const markerTypeOptions = [
 	{
-		label: 'None',
+		label: __( 'None', 'ablocks' ),
 		value: 'none',
 	},
 	{
-		label: 'Icon',
+		label: __( 'Icon', 'ablocks' ),
 		value: 'Icon',
 	},
 	{
-		label: 'Shapes',
+		label: __( 'Shapes', 'ablocks' ),
 		value: 'Shapes',
 	},
 	{
-		label: 'Emoji',
+		label: __( 'Emoji', 'ablocks' ),
 		value: 'Emoji',
 	},
 ];
 export const shapeTypeOptions = [
 	{
-		label: 'None',
+		label: __( 'None', 'ablocks' ),
 		value: 'none',
 	},
 	{
-		label: 'Square',
+		label: __( 'Square', 'ablocks' ),
 		value: 'solid',
 	},
 	{
-		label: 'Circle',
+		label: __( 'Circle', 'ablocks' ),
 		value: 'dotted',
 	},
 	{
-		label: 'Double',
+		label: __( 'Double', 'ablocks' ),
 		value: 'double',
 	},
 	{
-		label: 'Ridge',
+		label: __( 'Ridge', 'ablocks' ),
 		value: 'ridge',
 	},
 	{
-		label: 'Inset',
+		label: __( 'Inset', 'ablocks' ),
 		value: 'inset',
 	},
 	{
-		label: 'Outset',
+		label: __( 'Outset', 'ablocks' ),
 		value: 'outset',
 	},
 ];
@@ -264,12 +264,12 @@ export default function Settings( props ) {
 										isResponsive={ true }
 										options={ [
 											{
-												label: 'left',
+												label: __( 'left', 'ablocks' ),
 												value: 'row',
 												icon: 'left',
 											},
 											{
-												label: 'right',
+												label: __( 'right', 'ablocks' ),
 												value: 'row-reverse',
 												icon: 'right',
 											},
@@ -328,12 +328,12 @@ export default function Settings( props ) {
 										isResponsive={ true }
 										options={ [
 											{
-												label: 'left',
+												label: __( 'left', 'ablocks' ),
 												value: 'row',
 												icon: 'left',
 											},
 											{
-												label: 'right',
+												label: __( 'right', 'ablocks' ),
 												value: 'row-reverse',
 												icon: 'right',
 											},
@@ -395,11 +395,11 @@ export default function Settings( props ) {
 							label={ __( 'Layout', 'ablocks' ) }
 							options={ [
 								{
-									label: 'Vertical',
+									label: __( 'Vertical', 'ablocks' ),
 									value: 'row',
 								},
 								{
-									label: 'Horizontal',
+									label: __( 'Horizontal', 'ablocks' ),
 									value: 'column',
 								},
 							] }
@@ -417,7 +417,7 @@ export default function Settings( props ) {
 									icon: 'left',
 								},
 								{
-									label: 'center',
+									label: __( 'center', 'ablocks' ),
 									value: 'center',
 									icon: 'center',
 								},
@@ -443,7 +443,7 @@ export default function Settings( props ) {
 							'column' && (
 							<ABlocksToggleControl
 								isResponsive={ false }
-								label="Allow divider"
+								label={ __( 'Allow divider', 'ablocks' ) }
 								attributeValue={ allowDivider }
 								setAttributes={ setAttributes }
 								attributeName="allowDivider"
@@ -516,7 +516,7 @@ export default function Settings( props ) {
 							onClick={ handleNewMenuItem }
 						>
 							<span className="ablocks-icon ablocks-icon--plus"></span>
-							Create new item
+							{ __( 'Create new item', 'ablocks' ) }
 						</button>
 					</ABlocksPanelBody>
 					{ renderSettings() }
@@ -542,11 +542,11 @@ export default function Settings( props ) {
 										label={ __( 'Sizes', 'ablocks' ) }
 										isResponsive={ false }
 										options={ [
-											{ label: 'Small', value: 'sm' },
-											{ label: 'Medium', value: 'md' },
-											{ label: 'Large', value: 'lg' },
+											{ label: __( 'Small', 'ablocks' ), value: 'sm' },
+											{ label: __( 'Medium', 'ablocks' ), value: 'md' },
+											{ label: __( 'Large', 'ablocks' ), value: 'lg' },
 											{
-												label: 'Extra Large',
+												label: __( 'Extra Large', 'ablocks' ),
 												value: 'xl',
 											},
 										] }

@@ -333,14 +333,14 @@ export default function Settings( props ) {
 									/>
 									<ABlocksToggleControl
 										isResponsive={ false }
-										label="windows PopUp"
+										label={ __( 'windows PopUp', 'ablocks' ) }
 										attributeValue={ windowsPopUp }
 										setAttributes={ setAttributes }
 										attributeName="windowsPopUp"
 									/>
 									<ABlocksToggleControl
 										isResponsive={ false }
-										label="Share Bar"
+										label={ __( 'Share Bar', 'ablocks' ) }
 										attributeValue={ shareBar }
 										setAttributes={ setAttributes }
 										attributeName="shareBar"
@@ -1057,7 +1057,7 @@ export default function Settings( props ) {
 										viewButton === 'Icon' ) && (
 										<>
 											<ControlLabel
-												label="Icon Label Settings"
+												label={ __( 'Icon Label Settings', 'ablocks' ) }
 												isResponsive={ false }
 												isHeader={ true }
 											/>
@@ -1142,7 +1142,7 @@ export default function Settings( props ) {
 										viewButton === 'Text' ) && (
 										<>
 											<ControlLabel
-												label="Text Label Settings"
+												label={ __( 'Text Label Settings', 'ablocks' ) }
 												isResponsive={ false }
 												isHeader={ true }
 											/>
@@ -1256,7 +1256,7 @@ export default function Settings( props ) {
 
 									<Separator />
 									<ControlLabel
-										label="Border"
+										label={ __( 'Border', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -1269,7 +1269,7 @@ export default function Settings( props ) {
 										hasTransition={ false }
 									/>
 									<ControlLabel
-										label="Box shadow"
+										label={ __( 'Box shadow', 'ablocks' ) }
 										isHeader={ true }
 										isResponsive={ false }
 									/>

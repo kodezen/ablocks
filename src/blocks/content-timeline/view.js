@@ -1,13 +1,15 @@
 import ABlocksContentTimeline from './content-timeline';
 
 function initializeContentTimeline() {
-	const accordionElements = document.querySelectorAll(
+	const timelineElements = document.querySelectorAll(
 		'.ablocks-block--content-timeline'
 	);
-	accordionElements.forEach( ( element ) => {
+	timelineElements.forEach( ( element ) => {
 		new ABlocksContentTimeline( element, false );
 	} );
 }
-document.addEventListener( 'DOMContentLoaded', () => {
+if ( document.readyState === 'loading' ) {
+	document.addEventListener( 'DOMContentLoaded', initializeContentTimeline );
+} else {
 	initializeContentTimeline();
-} );
+}

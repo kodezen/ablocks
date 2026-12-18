@@ -241,7 +241,11 @@ export default function PostTemplateEdit( {
 	}
 
 	if ( ! posts.length ) {
-		return <div { ...blockProps }> { __( 'No results found.' ) }</div>;
+		return (
+			<div { ...blockProps }>
+				{ __( 'No results found.', 'ablocks' ) }
+			</div>
+		);
 	}
 
 	const setDisplayLayout = ( newDisplayLayout ) =>
@@ -252,13 +256,21 @@ export default function PostTemplateEdit( {
 	const displayLayoutControls = [
 		{
 			icon: list,
-			title: _x( 'List view', 'Post template block display setting' ),
+			title: _x(
+				'List view',
+				'Post template block display setting',
+				'ablocks'
+			),
 			onClick: () => setDisplayLayout( { type: 'default' } ),
 			isActive: layoutType === 'default' || layoutType === 'constrained',
 		},
 		{
 			icon: grid,
-			title: _x( 'Grid view', 'Post template block display setting' ),
+			title: _x(
+				'Grid view',
+				'Post template block display setting',
+				'ablocks'
+			),
 			onClick: () =>
 				setDisplayLayout( {
 					type: 'grid',

@@ -2,7 +2,8 @@ import ABlocksNav from './nav';
 function initializeMenu() {
 	const menuElements = document.querySelectorAll( '.ablocks-block--menu' );
 	menuElements.forEach( ( element ) => {
-		new ABlocksNav( element, true );
+		const nav = new ABlocksNav( element, true );
+		nav.init();
 	} );
 }
 

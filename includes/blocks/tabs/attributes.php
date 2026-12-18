@@ -33,6 +33,11 @@ $attributes = [
 		'type' => 'array',
 		'default' => [],
 	],
+	// Per-tab image icons: [ { iconImageUrl, iconImageID, iconImageSize } ].
+	'tabIconImages' => [
+		'type' => 'array',
+		'default' => [],
+	],
 	'clickedTabIndex' => [
 		'type' => 'number',
 		'default' => 0

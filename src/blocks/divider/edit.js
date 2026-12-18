@@ -60,32 +60,41 @@ export default function Edit( props ) {
 			return '';
 		}
 
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}',
 			getWrapperCSS( attributes ),
 			getWrapperCSS( attributes, 'Tablet' ),
-			getWrapperCSS( attributes, 'Mobile' )
+			getWrapperCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getWrapperCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block-container',
 			getDividerContainerCSS( attributes ),
 			getDividerContainerCSS( attributes, 'Tablet' ),
-			getDividerContainerCSS( attributes, 'Mobile' )
+			getDividerContainerCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getDividerContainerCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-divider',
 			getDividerCSS( attributes ),
 			getDividerCSS( attributes, 'Tablet' ),
-			getDividerCSS( attributes, 'Mobile' )
+			getDividerCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getDividerCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-divider__element-text',
 			getDividerElementTextCSS( attributes ),
 			getDividerElementTextCSS( attributes, 'Tablet' ),
-			getDividerElementTextCSS( attributes, 'Mobile' )
+			getDividerElementTextCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getDividerElementTextCSS( attributes, device ) )
 		);
 
 		// element icon css
@@ -120,7 +129,8 @@ export default function Edit( props ) {
 			'{{WRAPPER}}  .ablocks-divider__element-icon .ablocks-icon-wrap',
 			dividerElementIconWrapperStyles,
 			getIconWrapperCSS( attributes, 'Tablet' ),
-			getIconWrapperCSS( attributes, 'Mobile' )
+			getIconWrapperCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getIconWrapperCSS( attributes, device ) )
 		);
 		const dividerElementIconWrapperHoverStyles = {
 			...getIconWrapperHoverCSS( attributes ),
@@ -131,32 +141,37 @@ export default function Edit( props ) {
 			'{{WRAPPER}}  .ablocks-divider__element-icon .ablocks-icon-wrap:hover',
 			dividerElementIconWrapperHoverStyles,
 			getIconWrapperHoverCSS( attributes, 'Tablet' ),
-			getIconWrapperHoverCSS( attributes, 'Mobile' )
+			getIconWrapperHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getIconWrapperHoverCSS( attributes, device ) )
 		);
 
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}  .ablocks-divider__element-icon .ablocks-icon-wrap img.ablocks-image-icon',
 			getIconElementImageCSS( attributes ),
 			getIconElementImageCSS( attributes, 'Tablet' ),
-			getIconElementImageCSS( attributes, 'Mobile' )
+			getIconElementImageCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getIconElementImageCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}}  .ablocks-divider__element-icon .ablocks-icon-wrap img.ablocks-image-icon:hover',
 			getElementImageHoverCSS( attributes ),
 			getElementImageHoverCSS( attributes, 'Tablet' ),
-			getElementImageHoverCSS( attributes, 'Mobile' )
+			getElementImageHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getElementImageHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-divider__element-icon .ablocks-icon-wrap svg.ablocks-svg-icon',
 			getIconElementCSS( attributes ),
 			getIconElementCSS( attributes, 'Tablet' ),
-			getIconElementCSS( attributes, 'Mobile' )
+			getIconElementCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getIconElementCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-divider__element-icon .ablocks-icon-wrap svg.ablocks-svg-icon:hover',
 			getElementImageHoverCSS( attributes ),
 			getElementImageHoverCSS( attributes, 'Tablet' ),
-			getElementImageHoverCSS( attributes, 'Mobile' )
+			getElementImageHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getElementImageHoverCSS( attributes, device ) )
 		);
 
 		// eslint-disable-next-line

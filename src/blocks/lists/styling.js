@@ -170,6 +170,7 @@ export const getMarkerCSS = ( attributes, device ) => {
 		css[ 'max-height' ] = size;
 		css[ 'min-width' ] = size;
 		css[ 'min-height' ] = size;
+		css[ 'margin-top' ] = `calc((1lh - ${ size }) / 2)`;
 	}
 
 	return css;

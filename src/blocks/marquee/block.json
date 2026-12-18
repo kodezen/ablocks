@@ -13,9 +13,12 @@
     },
     "textdomain": "ablocks",
     "editorStyle": [
+        "ablocks-animate-style",
+        "ablocks-common-style",
         "file:./style.css"
     ],
     "editorScript": [
+        "ablocks-common-script",
         "file:./view.js"
     ],
     "attributes": {
@@ -61,6 +64,17 @@
                 "value": 12,
                 "valueTablet": "",
                 "valueMobile": ""
+            }
+        },
+        "marqueeHeight": {
+            "type": "object",
+            "default": {
+                "value": 200,
+                "valueTablet": "",
+                "valueMobile": "",
+                "valueUnit": "px",
+                "valueUnitTablet": "",
+                "valueUnitMobile": ""
             }
         },
         "_margin": {
@@ -486,7 +500,7 @@
                 "xPosition": "",
                 "xPositionTablet": "0",
                 "xPositionMobile": "0",
-                "yPositionUnit": "0",
+                "yPositionUnit": "px",
                 "yPositionUnitTablet": "px",
                 "yPositionUnitMobile": "px",
                 "yPosition": "0",
@@ -563,6 +577,10 @@
         "_hide_on_mobile": {
             "type": "boolean",
             "default": false
+        },
+        "_hide_on_custom": {
+            "type": "object",
+            "default": []
         },
         "_custom_css": {
             "type": "string",

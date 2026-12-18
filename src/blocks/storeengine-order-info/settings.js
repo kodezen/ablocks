@@ -37,7 +37,7 @@ export default function Settings( props ) {
 						title={ __( 'Order Info', 'ablocks' ) }
 					>
 						<ControlLabel
-							label="Status Title Style"
+							label={ __( 'Status Title Style', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -51,7 +51,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -81,7 +81,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Details Title Style"
+							label={ __( 'Details Title Style', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -95,7 +95,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -125,7 +125,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Email Style"
+							label={ __( 'Email Style', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -139,7 +139,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>

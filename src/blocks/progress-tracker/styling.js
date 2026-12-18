@@ -9,17 +9,10 @@ import {
 import { getCSS as getTextColorCSS } from '@Controls/color/helper';
 import { parseArgs } from '@Utils/helper';
 export const getWrapperCSS = ( attributes, device = '' ) => {
-	const alignmentMobileValue =
-		device === 'Mobile'
-			? attributes?.alignment?.valueMobile
-			: attributes?.alignment?.value;
-
-	let alignmentValue =
-		device === 'Tablet'
-			? attributes?.alignment?.valueTablet
-			: alignmentMobileValue;
-
-	alignmentValue = alignmentValue || 'center';
+	// The device's own alignment (custom breakpoints included), as PHP
+	// get_wrapper_css() reads it.
+	const alignmentValue =
+		attributes?.alignment?.[ 'value' + device ] || 'center';
 	let justifyContentValue;
 
 	switch ( alignmentValue ) {

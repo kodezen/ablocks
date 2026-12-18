@@ -1,18 +1,20 @@
+import { __ } from '@wordpress/i18n';
+
 export const videoSourceOption = [
 	{
-		label: 'Youtube',
+		label: __( 'Youtube', 'ablocks' ),
 		value: 'youtube',
 	},
 	{
-		label: 'Audio',
+		label: __( 'Audio', 'ablocks' ),
 		value: 'audio',
 	},
 	{
-		label: 'Self hosted',
+		label: __( 'Self hosted', 'ablocks' ),
 		value: 'selfHosted',
 	},
 	{
-		label: 'Vimeo',
+		label: __( 'Vimeo', 'ablocks' ),
 		value: 'vimeo',
 	},
 ];

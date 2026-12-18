@@ -5,7 +5,7 @@ import { InnerBlocks, BlockControls } from '@wordpress/block-editor';
 import { createBlock } from '@wordpress/blocks';
 import { MyToolbar } from './toolbar';
 import { dispatch, useDispatch, select } from '@wordpress/data';
-import './style.css';
+
 const propTypes = {};
 const defaultProps = {};
 

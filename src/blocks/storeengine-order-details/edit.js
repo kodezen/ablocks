@@ -42,61 +42,75 @@ export default function Edit( props ) {
 			return '';
 		}
 
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .storeengine-order-details-shortcode .storeengine-order-item__content .storeengine-order-item__title p',
 			getOrderDetalisCSS( attributes ),
 			getOrderDetalisCSS( attributes, 'Tablet' ),
-			getOrderDetalisCSS( attributes, 'Mobile' )
+			getOrderDetalisCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getOrderDetalisCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .storeengine-order-details-shortcode .storeengine-order-item__content .storeengine-order-item__title p:hover',
 			getOrderDetalisHoverCSS( attributes ),
 			getOrderDetalisHoverCSS( attributes, 'Tablet' ),
-			getOrderDetalisHoverCSS( attributes, 'Mobile' )
+			getOrderDetalisHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getOrderDetalisHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .storeengine-order-details-shortcode .storeengine-order-item__content img',
 			getOrderDetalisImageCSS( attributes ),
 			getOrderDetalisImageCSS( attributes, 'Tablet' ),
-			getOrderDetalisImageCSS( attributes, 'Mobile' )
+			getOrderDetalisImageCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getOrderDetalisImageCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .storeengine-order-details-shortcode .storeengine-order-item__content .storeengine-order-item__title h6',
 			getOrderDetalisPoductTitleCSS( attributes ),
 			getOrderDetalisPoductTitleCSS( attributes, 'Tablet' ),
-			getOrderDetalisPoductTitleCSS( attributes, 'Mobile' )
+			getOrderDetalisPoductTitleCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getOrderDetalisPoductTitleCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .storeengine-order-details-shortcode .storeengine-order-item__content .storeengine-order-item__title h6:hover',
 			getOrderDetalisPoductTitleHoverCSS( attributes ),
 			getOrderDetalisPoductTitleHoverCSS( attributes, 'Tablet' ),
-			getOrderDetalisPoductTitleHoverCSS( attributes, 'Mobile' )
+			getOrderDetalisPoductTitleHoverCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getOrderDetalisPoductTitleHoverCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .storeengine-order-details-shortcode .storeengine-order-item__price',
 			getOrderDetalisPriceCSS( attributes ),
 			getOrderDetalisPriceCSS( attributes, 'Tablet' ),
-			getOrderDetalisPriceCSS( attributes, 'Mobile' )
+			getOrderDetalisPriceCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getOrderDetalisPriceCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .storeengine-order-summary-shortcode .storeengine-order-summary__item .storeengine-order-item-entry-right .storeengine-order-item__price .storeengine-order-item__price-regular',
 			getOrderDetalisRegularPriceCSS( attributes ),
 			getOrderDetalisRegularPriceCSS( attributes, 'Tablet' ),
-			getOrderDetalisRegularPriceCSS( attributes, 'Mobile' )
+			getOrderDetalisRegularPriceCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getOrderDetalisRegularPriceCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-order-details-shortcode .storeengine-order-item__content .storeengine-order-item__title p,
 			 {{WRAPPER}} .storeengine-order-details-shortcode .storeengine-order-item__content .storeengine-order-item__title p span`,
 			getOrderDetalisQualityCSS( attributes ),
 			getOrderDetalisQualityCSS( attributes, 'Tablet' ),
-			getOrderDetalisQualityCSS( attributes, 'Mobile' )
+			getOrderDetalisQualityCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getOrderDetalisQualityCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			`{{WRAPPER}} .storeengine-order-details-shortcode .storeengine-thankyou-summery--item p,
 			 {{WRAPPER}} .storeengine-order-details-shortcode .storeengine-thankyou-summery--item p span`,
 			getTableTextCSS( attributes ),
 			getTableTextCSS( attributes, 'Tablet' ),
-			getTableTextCSS( attributes, 'Mobile' )
+			getTableTextCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getTableTextCSS( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

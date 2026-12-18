@@ -62,7 +62,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Button Hover Effect"
+							label={ __( 'Button Hover Effect', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -76,7 +76,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Color"
+							label={ __( 'Color', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>
@@ -97,7 +97,7 @@ export default function Settings( props ) {
 									/>
 									<Separator />
 									<ControlLabel
-										label="Padding"
+										label={ __( 'Padding', 'ablocks' ) }
 										isHeader={ true }
 										isResponsive={ false }
 									/>
@@ -132,7 +132,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Border"
+							label={ __( 'Border', 'ablocks' ) }
 							isResponsive={ false }
 							isHeader={ true }
 						/>
@@ -143,7 +143,7 @@ export default function Settings( props ) {
 						/>
 						<Separator />
 						<ControlLabel
-							label="Box shadow"
+							label={ __( 'Box shadow', 'ablocks' ) }
 							isHeader={ true }
 							isResponsive={ false }
 						/>

@@ -3,7 +3,7 @@ import { plugin_root_url } from '../../utils/helper';
 const variations = [
 	{
 		name: 'normal-loo',
-		title: __( 'Normal Loop' ),
+		title: __( 'Normal Loop', 'ablocks' ),
 		icon: (
 			<img
 				src={
@@ -64,7 +64,7 @@ const variations = [
 	},
 	{
 		name: 'filterable-loop',
-		title: __( 'Filterable Loop' ),
+		title: __( 'Filterable Loop', 'ablocks' ),
 		icon: (
 			<img
 				src={

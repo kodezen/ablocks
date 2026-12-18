@@ -1,4 +1,5 @@
 import React from 'react';
+import { __ } from '@wordpress/i18n';
 const tableInputFormIcon = (
 	<>
 		<svg
@@ -48,15 +49,15 @@ export const TableInputForm = ( {
 				<span className="ablocks-table-input-form--icon">
 					{ tableInputFormIcon }
 				</span>
-				<span className="ablocks-table-input-form--text">Table</span>
+				<span className="ablocks-table-input-form--text">{ __( 'Table', 'ablocks' ) }</span>
 			</div>
 
 			<p className="ablocks-table-input-form--title">
-				Start creating a custom table for your content
+				{ __( 'Start creating a custom table for your content', 'ablocks' ) }
 			</p>
 			<div className="ablocks-table-input-from--input-container">
 				<div className="ablocks-table-input">
-					<label htmlFor="numRows">Rows</label>
+					<label htmlFor="numRows">{ __( 'Rows', 'ablocks' ) }</label>
 					<input
 						id="numRows"
 						type="number"
@@ -69,7 +70,7 @@ export const TableInputForm = ( {
 					/>
 				</div>
 				<div className="ablocks-table-input">
-					<label htmlFor="numTds">Columns</label>
+					<label htmlFor="numTds">{ __( 'Columns', 'ablocks' ) }</label>
 					<input
 						id="numTds"
 						type="number"
@@ -92,7 +93,7 @@ export const TableInputForm = ( {
 							setIncludeHeader( e.target.checked )
 						}
 					/>
-					<label htmlFor="includeHeader">Include Header</label>
+					<label htmlFor="includeHeader">{ __( 'Include Header', 'ablocks' ) }</label>
 				</div>
 				<div>
 					<input
@@ -103,14 +104,14 @@ export const TableInputForm = ( {
 							setIncludeFooter( e.target.checked )
 						}
 					/>
-					<label htmlFor="includeFooter">Include Footer</label>
+					<label htmlFor="includeFooter">{ __( 'Include Footer', 'ablocks' ) }</label>
 				</div>
 			</div>
 			<button
 				onClick={ createTable }
 				className="ablocks-table-input-form-button"
 			>
-				Generate Table
+				{ __( 'Generate Table', 'ablocks' ) }
 			</button>
 		</div>
 	);

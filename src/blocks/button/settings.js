@@ -71,17 +71,17 @@ export default function Settings( props ) {
 										setAttributes={ setAttributes }
 										options={ [
 											{
-												label: 'left',
+												label: __( 'left', 'ablocks' ),
 												value: 'left',
 												icon: 'arrow-left',
 											},
 											{
-												label: 'center',
+												label: __( 'center', 'ablocks' ),
 												value: 'center',
 												icon: 'wrap',
 											},
 											{
-												label: 'right',
+												label: __( 'right', 'ablocks' ),
 												value: 'right',
 												icon: 'arrow-right',
 											},
@@ -104,17 +104,17 @@ export default function Settings( props ) {
 											setAttributes={ setAttributes }
 											options={ [
 												{
-													label: 'start',
+													label: __( 'start', 'ablocks' ),
 													value: 'start',
 													icon: 'left',
 												},
 												{
-													label: 'center',
+													label: __( 'center', 'ablocks' ),
 													value: 'center',
 													icon: 'center',
 												},
 												{
-													label: 'end',
+													label: __( 'end', 'ablocks' ),
 													value: 'end',
 													icon: 'right',
 												},
@@ -131,31 +131,52 @@ export default function Settings( props ) {
 										label={ __( 'Type', 'ablocks' ) }
 										options={ [
 											{
-												label: 'Default',
+												label: __(
+													'Default',
+													'ablocks'
+												),
 												value: 'default',
 											},
 											{
-												label: 'Link',
+												label: __(
+													'Link',
+													'ablocks'
+												),
 												value: 'link',
 											},
 											{
-												label: 'Danger',
+												label: __(
+													'Danger',
+													'ablocks'
+												),
 												value: '#dc3545',
 											},
 											{
-												label: 'Info',
+												label: __(
+													'Info',
+													'ablocks'
+												),
 												value: '#0dcaf0',
 											},
 											{
-												label: 'Success',
+												label: __(
+													'Success',
+													'ablocks'
+												),
 												value: '#198754',
 											},
 											{
-												label: 'Warning',
+												label: __(
+													'Warning',
+													'ablocks'
+												),
 												value: '#fd7e14',
 											},
 											{
-												label: 'Primary',
+												label: __(
+													'Primary',
+													'ablocks'
+												),
 												value: '#0d6efd',
 											},
 										] }
@@ -180,17 +201,38 @@ export default function Settings( props ) {
 										label={ __( 'Sizes', 'ablocks' ) }
 										options={ [
 											{
-												label: 'Extra small',
+												label: __(
+													'Extra small',
+													'ablocks'
+												),
 												value: 'xs',
 											},
-											{ label: 'Small', value: 'sm' },
 											{
-												label: 'Medium',
+												label: __(
+													'Small',
+													'ablocks'
+												),
+												value: 'sm',
+											},
+											{
+												label: __(
+													'Medium',
+													'ablocks'
+												),
 												value: 'md',
 											},
-											{ label: 'Large', value: 'lg' },
 											{
-												label: 'Extra large',
+												label: __(
+													'Large',
+													'ablocks'
+												),
+												value: 'lg',
+											},
+											{
+												label: __(
+													'Extra large',
+													'ablocks'
+												),
 												value: 'xl',
 											},
 										] }
@@ -205,6 +247,7 @@ export default function Settings( props ) {
 										attributeName="link"
 										attributeValue={ link }
 										setAttributes={ setAttributes }
+										context={ context }
 									/>
 									{ buttonType !== 'link' && (
 										<ABlocksToggleControl
@@ -239,7 +282,7 @@ export default function Settings( props ) {
 									/>
 									<Separator />
 									<ControlLabel
-										label="Color"
+										label={ __( 'Color', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -336,7 +379,7 @@ export default function Settings( props ) {
 
 									<Separator />
 									<ControlLabel
-										label="Border"
+										label={ __( 'Border', 'ablocks' ) }
 										isResponsive={ false }
 										isHeader={ true }
 									/>
@@ -355,7 +398,7 @@ export default function Settings( props ) {
 									/>
 									<Separator />
 									<ControlLabel
-										label="Box shadow"
+										label={ __( 'Box shadow', 'ablocks' ) }
 										isHeader={ true }
 										isResponsive={ false }
 									/>
@@ -390,11 +433,17 @@ export default function Settings( props ) {
 											) }
 											options={ [
 												{
-													label: 'Before',
+													label: __(
+														'Before',
+														'ablocks'
+													),
 													value: 'left',
 												},
 												{
-													label: 'After',
+													label: __(
+														'After',
+														'ablocks'
+													),
 													value: 'right',
 												},
 											] }

@@ -69,68 +69,78 @@ export default function Edit( props ) {
 			'{{WRAPPER}} .ablocks-frontend-dashboard-sidebar',
 			getSettingStyle( attributes, '' ),
 			getSettingStyle( attributes, 'Tablet' ),
-			getSettingStyle( attributes, 'Mobile' )
+			getSettingStyle( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getSettingStyle( attributes, device ) )
 		);
 		// Generate wrapper CSS
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-frontend-dashboard-user',
 			getUserSettingStyle( attributes, '' ),
 			getUserSettingStyle( attributes, 'Tablet' ),
-			getUserSettingStyle( attributes, 'Mobile' )
+			getUserSettingStyle( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getUserSettingStyle( attributes, device ) )
 		);
 		// Generate wrapper CSS
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-frontend-dashboard-menu__item a',
 			getMenuListStyle( attributes, '' ),
 			getMenuListStyle( attributes, 'Tablet' ),
-			getMenuListStyle( attributes, 'Mobile' )
+			getMenuListStyle( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getMenuListStyle( attributes, device ) )
 		);
 		// Generate wrapper CSS
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-frontend-dashboard-menu__item a:hover',
 			getMenuHoverListStyle( attributes, '' ),
 			getMenuHoverListStyle( attributes, 'Tablet' ),
-			getMenuHoverListStyle( attributes, 'Mobile' )
+			getMenuHoverListStyle( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getMenuHoverListStyle( attributes, device ) )
 		);
 		// Generate wrapper CSS
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-frontend-dashboard-menu__item--current a',
 			getMenuActiveListStyle( attributes, '' ),
 			getMenuActiveListStyle( attributes, 'Tablet' ),
-			getMenuActiveListStyle( attributes, 'Mobile' )
+			getMenuActiveListStyle( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getMenuActiveListStyle( attributes, device ) )
 		);
 		// Content Setting
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-frontend-dashboard-content',
 			getContentStyle( attributes, '' ),
 			getContentStyle( attributes, 'Tablet' ),
-			getContentStyle( attributes, 'Mobile' )
+			getContentStyle( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getContentStyle( attributes, device ) )
 		);
 		// Content Setting
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-frontend-dashboard-content:hover',
 			getContentHoverStyle( attributes, '' ),
 			getContentHoverStyle( attributes, 'Tablet' ),
-			getContentHoverStyle( attributes, 'Mobile' )
+			getContentHoverStyle( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getContentHoverStyle( attributes, device ) )
 		);
 		// Content Setting
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-frontend-dashboard-breadcrumb li',
 			getBreadcrumbStyle( attributes, '' ),
 			getBreadcrumbStyle( attributes, 'Tablet' ),
-			getBreadcrumbStyle( attributes, 'Mobile' )
+			getBreadcrumbStyle( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getBreadcrumbStyle( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-frontend-dashboard-breadcrumb li + li::before',
 			getBreadcrumbStyle( attributes, '' ),
 			getBreadcrumbStyle( attributes, 'Tablet' ),
-			getBreadcrumbStyle( attributes, 'Mobile' )
+			getBreadcrumbStyle( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getBreadcrumbStyle( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .ablocks-block--frontend-dashboard',
 			getGapCss( attributes, '' ),
 			getGapCss( attributes, 'Tablet' ),
-			getGapCss( attributes, 'Mobile' )
+			getGapCss( attributes, 'Mobile' ),
+			cssGenerator.customDeviceMap( ( device ) => getGapCss( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

@@ -13,7 +13,9 @@ use ABlocks\Classes\CssGenerator;
 use ABlocks\Controls\Range;
 use ABlocks\Controls\BoxShadow;
 use ABlocks\Classes\CssGeneratorV2;
+use ABlocks\Classes\BlockGlobal;
 use ABlocks\Controls\Color;
+use ABlocks\Controls\Alignment;
 
 class Block extends BlockBaseAbstract {
 	protected $block_name = 'menu';
@@ -24,37 +26,62 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}} .ablocks-menu',
 			$this->get_menu_css( $attributes, '' ),
 			$this->get_menu_css( $attributes, 'Tablet' ),
-			$this->get_menu_css( $attributes, 'Mobile' )
+			$this->get_menu_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_menu_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}}.ablocks-menu',
 			$this->get_menu_css( $attributes, '' ),
 			$this->get_menu_css( $attributes, 'Tablet' ),
-			$this->get_menu_css( $attributes, 'Mobile' )
+			$this->get_menu_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_menu_css( $attributes, $device ); } )
+		);
+		// The saved <nav> also carries the block's ablocks-block-<id> class (the
+		// mobile/tablet panel clone needs it once moved to <body>), so the
+		// Advanced-tab wrapper styles (padding, border, background, width...)
+		// were painted a second time on the in-place nav: a double frame on the
+		// frontend that the editor never shows. Undo them on the nested nav only;
+		// :where() keeps this at 0-1-1 so the menu's own rules above still win.
+		$css_generator->add_class_styles(
+			':where({{WRAPPER}}) nav{{WRAPPER}}',
+			$this->get_nested_nav_reset_css( $attributes, '' ),
+			$this->get_nested_nav_reset_css( $attributes, 'Tablet' ),
+			$this->get_nested_nav_reset_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_nested_nav_reset_css( $attributes, $device ); } )
+		);
+		$css_generator->add_class_styles(
+			':where({{WRAPPER}}) nav{{WRAPPER}}:hover',
+			$this->get_nested_nav_reset_css( $attributes, '', true ),
+			$this->get_nested_nav_reset_css( $attributes, 'Tablet', true ),
+			$this->get_nested_nav_reset_css( $attributes, 'Mobile', true )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-main-menu > .ablocks-menu-item',
 			$this->get_menu_item_css( $attributes ),
 			$this->get_menu_item_css( $attributes, 'Tablet' ),
-			$this->get_menu_item_css( $attributes, 'Mobile' )
+			$this->get_menu_item_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_menu_item_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-main-menu > .ablocks-menu-item .ablocks-menu-item__link',
 			$this->get_menu_item_css( $attributes ),
 			$this->get_menu_item_css( $attributes, 'Tablet' ),
-			$this->get_menu_item_css( $attributes, 'Mobile' )
+			$this->get_menu_item_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_menu_item_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-main-menu > .ablocks-menu-item:hover',
 			$this->get_menu_item_hover_css( $attributes, '' ),
 			$this->get_menu_item_hover_css( $attributes, 'Tablet' ),
-			$this->get_menu_item_hover_css( $attributes, 'Mobile' )
+			$this->get_menu_item_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_menu_item_hover_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-main-menu > .ablocks-menu-item > .ablocks-menu-item__link:hover',
 			$this->get_menu_item_hover_css( $attributes, '' ),
 			$this->get_menu_item_hover_css( $attributes, 'Tablet' ),
-			$this->get_menu_item_hover_css( $attributes, 'Mobile' )
+			$this->get_menu_item_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_menu_item_hover_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-block--menu-child-sub',
@@ -88,13 +115,15 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}} .ablocks-menu-child-mega',
 			$this->getMegaMenuCSS( $attributes ),
 			$this->getMegaMenuCSS( $attributes, 'Tablet' ),
-			$this->getMegaMenuCSS( $attributes, 'Mobile' )
+			$this->getMegaMenuCSS( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->getMegaMenuCSS( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-main-menu > .ablocks-menu-item > .ablocks-menu-item__link',
 			$this->get_menu_item_link_css( $attributes, '' ),
 			$this->get_menu_item_link_css( $attributes, 'Tablet' ),
-			$this->get_menu_item_link_css( $attributes, 'Mobile' )
+			$this->get_menu_item_link_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_menu_item_link_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-main-menu > .ablocks-menu-item:hover > .ablocks-menu-item__link ',
@@ -103,7 +132,8 @@ class Block extends BlockBaseAbstract {
 		$css_generator->add_class_styles( '{{WRAPPER}} .ablocks-main-menu  > .ablocks-menu-item > .ablocks-menu-item__dropdown-icon svg',
 			$this->get_menu_item_dropdown_icon_css( $attributes ),
 			$this->get_menu_item_dropdown_icon_css( $attributes, 'Tablet' ),
-			$this->get_menu_item_dropdown_icon_css( $attributes, 'Mobile' )
+			$this->get_menu_item_dropdown_icon_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_menu_item_dropdown_icon_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles( '{{WRAPPER}} .ablocks-main-menu  > .ablocks-menu-item:hover > .ablocks-menu-item__dropdown-icon svg', $this->get_menu_item_dropdown_icon_hover_css( $attributes ) );
 		$css_generator->add_class_styles( '{{WRAPPER}} .ablocks-menu__trigger-wrapper', $this->get_hamburger_menu_wrapper_css( $attributes ) );
@@ -128,55 +158,85 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}} .ablocks-menu',
 			$this->get_menu_css( $attributes, '' ),
 			$this->get_menu_css( $attributes, 'Tablet' ),
-			$this->get_menu_css( $attributes, 'Mobile' )
+			$this->get_menu_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_menu_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}}.ablocks-menu',
 			$this->get_menu_css( $attributes, '' ),
 			$this->get_menu_css( $attributes, 'Tablet' ),
-			$this->get_menu_css( $attributes, 'Mobile' )
+			$this->get_menu_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_menu_css( $attributes, $device ); } )
+		);
+		// The saved <nav> also carries the block's ablocks-block-<id> class (the
+		// mobile/tablet panel clone needs it once moved to <body>), so the
+		// Advanced-tab wrapper styles (padding, border, background, width...)
+		// were painted a second time on the in-place nav: a double frame on the
+		// frontend that the editor never shows. Undo them on the nested nav only;
+		// :where() keeps this at 0-1-1 so the menu's own rules above still win.
+		$css_generator->add_class_styles(
+			':where({{WRAPPER}}) nav{{WRAPPER}}',
+			$this->get_nested_nav_reset_css( $attributes, '' ),
+			$this->get_nested_nav_reset_css( $attributes, 'Tablet' ),
+			$this->get_nested_nav_reset_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_nested_nav_reset_css( $attributes, $device ); } )
+		);
+		$css_generator->add_class_styles(
+			':where({{WRAPPER}}) nav{{WRAPPER}}:hover',
+			$this->get_nested_nav_reset_css( $attributes, '', true ),
+			$this->get_nested_nav_reset_css( $attributes, 'Tablet', true ),
+			$this->get_nested_nav_reset_css( $attributes, 'Mobile', true )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-main-menu > .ablocks-menu-item',
 			$this->get_menu_item_css( $attributes ),
 			$this->get_menu_item_css( $attributes, 'Tablet' ),
-			$this->get_menu_item_css( $attributes, 'Mobile' )
+			$this->get_menu_item_css( $attributes, 'Mobile' ),
+			$this->get_menu_tablet_hamburger_css( $attributes, $this->get_menu_responsive_background_only_css( $attributes ) ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_menu_item_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-main-menu > .ablocks-menu-item .ablocks-menu-item__link',
 			$this->get_menu_item_css( $attributes ),
 			$this->get_menu_item_css( $attributes, 'Tablet' ),
-			$this->get_menu_item_css( $attributes, 'Mobile' )
+			$this->get_menu_item_css( $attributes, 'Mobile' ),
+			$this->get_menu_tablet_hamburger_css( $attributes, $this->get_menu_responsive_background_only_css( $attributes ) ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_menu_item_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-main-menu > .ablocks-menu-item:hover',
 			$this->get_menu_item_hover_css( $attributes, '' ),
 			$this->get_menu_item_hover_css( $attributes, 'Tablet' ),
-			$this->get_menu_item_hover_css( $attributes, 'Mobile' )
+			$this->get_menu_item_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_menu_item_hover_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-main-menu > .ablocks-menu-item .ablocks-menu-item__link:hover',
 			$this->get_menu_item_hover_css( $attributes, '' ),
 			$this->get_menu_item_hover_css( $attributes, 'Tablet' ),
-			$this->get_menu_item_hover_css( $attributes, 'Mobile' )
+			$this->get_menu_item_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_menu_item_hover_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-block--menu-child-sub',
 			$this->get_sub_menu_css( $attributes, '' ),
 			$this->get_sub_menu_css( $attributes, 'Tablet' ),
 			$this->get_sub_menu_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_sub_menu_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-block--menu-child-sub:hover',
 			$this->get_sub_menu_hover_css( $attributes, '' ),
 			$this->get_sub_menu_hover_css( $attributes, 'Tablet' ),
 			$this->get_sub_menu_hover_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_sub_menu_hover_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-block--menu-child-sub .ablocks-block--menu-item',
 			$this->get_subMenu_responsive_css( $attributes, '' ),
 			$this->get_subMenu_responsive_css( $attributes, 'Tablet' ),
 			$this->get_subMenu_responsive_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_subMenu_responsive_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-block--menu-child-sub .ablocks-block--menu-item:hover',
@@ -187,6 +247,7 @@ class Block extends BlockBaseAbstract {
 			$this->get_subMenu_responsive_text_css( $attributes, '' ),
 			$this->get_subMenu_responsive_text_css( $attributes, 'Tablet' ),
 			$this->get_subMenu_responsive_text_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_subMenu_responsive_text_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-block--menu-child-sub .ablocks-menu-item:hover .ablocks-menu-item__link',
@@ -196,13 +257,16 @@ class Block extends BlockBaseAbstract {
 			'{{WRAPPER}} .ablocks-menu-child-mega',
 			$this->getMegaMenuCSS( $attributes ),
 			$this->getMegaMenuCSS( $attributes, 'Tablet' ),
-			$this->getMegaMenuCSS( $attributes, 'Mobile' )
+			$this->getMegaMenuCSS( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->getMegaMenuCSS( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-main-menu > .ablocks-menu-item > .ablocks-menu-item__link',
 			$this->get_menu_item_link_css( $attributes, '' ),
 			$this->get_menu_item_link_css( $attributes, 'Tablet' ),
-			$this->get_menu_item_link_css( $attributes, 'Mobile' )
+			$this->get_menu_item_link_css( $attributes, 'Mobile' ),
+			$this->get_menu_tablet_hamburger_css( $attributes, $this->get_menu_item_link_css( $attributes, 'Mobile' ) ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_menu_item_link_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles(
 			'{{WRAPPER}} .ablocks-main-menu > .ablocks-menu-item:hover > .ablocks-menu-item__link ',
@@ -211,7 +275,9 @@ class Block extends BlockBaseAbstract {
 		$css_generator->add_class_styles( '{{WRAPPER}} .ablocks-main-menu  > .ablocks-menu-item > .ablocks-menu-item__dropdown-icon svg',
 			$this->get_menu_item_dropdown_icon_css( $attributes ),
 			$this->get_menu_item_dropdown_icon_css( $attributes, 'Tablet' ),
-			$this->get_menu_item_dropdown_icon_css( $attributes, 'Mobile' )
+			$this->get_menu_item_dropdown_icon_css( $attributes, 'Mobile' ),
+			$this->get_menu_tablet_hamburger_css( $attributes, $this->get_menu_item_dropdown_icon_css( $attributes, 'Mobile' ) ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_menu_item_dropdown_icon_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles( '{{WRAPPER}} .ablocks-main-menu  > .ablocks-menu-item:hover > .ablocks-menu-item__dropdown-icon svg', $this->get_menu_item_dropdown_icon_hover_css( $attributes ) );
 		$css_generator->add_class_styles( '{{WRAPPER}} .ablocks-menu__trigger-wrapper', $this->get_hamburger_menu_wrapper_css( $attributes ) );
@@ -219,14 +285,36 @@ class Block extends BlockBaseAbstract {
 			$this->get_hamburger_menu_css( $attributes ),
 			$this->get_hamburger_menu_css( $attributes, 'Tablet' ),
 			$this->get_hamburger_menu_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_hamburger_menu_css( $attributes, $device ); } )
 		);
 		$css_generator->add_class_styles( '{{WRAPPER}} .ablocks-menu__trigger-wrapper .ablocks-menu__trigger:hover ',
 			$this->get_hamburgerHoverCSS( $attributes ),
 			$this->get_hamburgerHoverCSS( $attributes, 'Tablet' ),
 			$this->get_hamburgerHoverCSS( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_hamburgerHoverCSS( $attributes, $device ); } )
 		);
-		$css_generator->add_class_styles( '{{WRAPPER}} .ablocks-menu__trigger-wrapper .ablocks-menu__trigger .ablocks-menu__trigger-item ', $this->get_hamburger_menu_item_css( $attributes ) );
-
+		$css_generator->add_class_styles( '{{WRAPPER}} .ablocks-menu__trigger-wrapper .ablocks-menu__trigger .ablocks-menu__trigger-item ',
+			$this->get_hamburger_menu_item_css( $attributes )
+		);
+		// menu active syle
+		$css_generator->add_class_styles( '{{WRAPPER}} .ablocks-main-menu .ablocks-menu-item.ablocks-block--menu-item-active',
+			$this->get_menu_active_styles_css( $attributes ),
+			$this->get_menu_active_styles_css( $attributes, 'Tablet' ),
+			$this->get_menu_active_styles_css( $attributes, 'Mobile' ),
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return $this->get_menu_active_styles_css( $attributes, $device ); } )
+		);
+		$css_generator->add_class_styles( '{{WRAPPER}} .ablocks-main-menu .ablocks-menu-item.ablocks-block--menu-item-active > .ablocks-menu-item__link',
+			[ 'color' => $this->get_menu_active_color_value( $attributes, '' ) ],
+			[ 'color' => $this->get_menu_active_color_value( $attributes, 'Tablet' ) ],
+			[ 'color' => $this->get_menu_active_color_value( $attributes, 'Mobile' ) ],
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return [ 'color' => $this->get_menu_active_color_value( $attributes, $device ) ]; } )
+		);
+		$css_generator->add_class_styles( '{{WRAPPER}} .ablocks-main-menu .ablocks-menu-item.ablocks-block--menu-item-active > .ablocks-menu-item__dropdown-icon svg',
+			[ 'fill' => $this->get_menu_active_color_value( $attributes, '' ) ],
+			[ 'fill' => $this->get_menu_active_color_value( $attributes, 'Tablet' ) ],
+			[ 'fill' => $this->get_menu_active_color_value( $attributes, 'Mobile' ) ],
+			$css_generator->custom_device_map( function ( $device ) use ( $attributes ) { return [ 'fill' => $this->get_menu_active_color_value( $attributes, $device ) ]; } )
+		);
 		return $css_generator->generate_css();
 	}
 
@@ -234,13 +322,46 @@ class Block extends BlockBaseAbstract {
 		$css = [];
 		$padding = isset( $attributes['padding'] ) ? $attributes['padding'] : '';
 
-		if ( ! empty( $attributes['alignment'] ) ) {
-			$css['justify-content'] = $attributes['alignment'];
+		$alignment = isset( $attributes['alignment'] ) ? $attributes['alignment'] : '';
+		if ( is_string( $alignment ) ) {
+			// `alignment` became a responsive object; a menu saved before that
+			// still has the old plain string, which only ever applied to desktop.
+			if ( '' === $device && '' !== $alignment ) {
+				$css['justify-content'] = $alignment;
+			}
+		} else {
+			$css = array_merge( $css, Alignment::get_css( $alignment, 'justify-content', $device ) );
 		}
+
 		return array_merge(
 			Dimensions::get_css( $padding, 'padding', $device ),
 			$css
 		);
+	}
+	/**
+	 * Resets, on the nested <nav>, the Advanced-tab wrapper properties that
+	 * BlockGlobal emits for `{{WRAPPER}}` (and `{{WRAPPER}}:hover`), so they
+	 * only paint on the outer block wrapper - as in the editor, where the nav
+	 * has no ablocks-block-<id> class. Only properties the wrapper actually
+	 * sets are reset. Positioning/stacking/transition are left alone: they
+	 * don't draw a second frame and existing submenu offsets may rely on them.
+	 */
+	private function get_nested_nav_reset_css( $attributes, $device = '', $hover = false ) {
+		if ( ! isset( $attributes['_margin'] ) ) {
+			return [];
+		}
+		$wrapper_css = $hover
+			? BlockGlobal::get_wrapper_hover_css( $attributes, $device )
+			: BlockGlobal::get_wrapper_css( $attributes, $device );
+		$keep = [ 'position', 'top', 'right', 'bottom', 'left', 'z-index', 'transition' ];
+		$css = [];
+		foreach ( (array) $wrapper_css as $property => $value ) {
+			if ( '' === $value || null === $value || in_array( $property, $keep, true ) ) {
+				continue;
+			}
+			$css[ $property ] = 'initial';
+		}
+		return $css;
 	}
 	public function build_css( $attributes ) {
 		if ( isset( $attributes['blockVersion'] ) && (int) $attributes['blockVersion'] === 2 ) {
@@ -461,5 +582,59 @@ class Block extends BlockBaseAbstract {
 				'device' => $device,
 			])
 		);
+	}
+	// menu active color syle
+	public function get_menu_active_styles_css( $attributes, $device = '' ) {
+		return array_merge(
+			[ 'color' => Color::get_css( isset( $attributes['menuActveColor'] ) ? $attributes['menuActveColor'] : '' ) ],
+			[ 'background' => Color::get_css( isset( $attributes['menuActveColorBg'] ) ? $attributes['menuActveColorBg'] : '' ) ],
+		);
+	}
+	// The responsive text color is emitted with !important on these devices, so the active color needs it too to win over it.
+	private function get_menu_active_color_value( $attributes, $device = '' ) {
+		$color = Color::get_css( isset( $attributes['menuActveColor'] ) ? $attributes['menuActveColor'] : '' );
+		if (
+			'' !== $color &&
+			( ( $attributes['sideBarMenuDevice'] ?? null ) === 'tablet' && in_array( $device, [ 'Tablet', 'Mobile' ], true ) ||
+			( ( $attributes['sideBarMenuDevice'] ?? null ) !== 'tablet' && $device === 'Mobile' ) )
+		) {
+			return $color . ' !important';
+		}
+		return $color;
+	}
+
+	/**
+	 * Just the "Menu Responsive" background, with none of get_menu_item_css()'s
+	 * other declarations (border, padding, direction, ...) that don't belong in
+	 * the tablet-hamburger custom breakpoint below.
+	 */
+	private function get_menu_responsive_background_only_css( $attributes ) {
+		if ( empty( $attributes['menuResponsiveBackground'] ) ) {
+			return [];
+		}
+		return [ 'background' => Color::get_css( $attributes['menuResponsiveBackground'] ) ];
+	}
+
+	/**
+	 * "Enable Tablet Hamburger Menu" shows a hamburger in the 768px-1024px range
+	 * (see style.css) independently of the Tablet(800)/Mobile(480) breakpoints the
+	 * responsive controls use, and independently of "Hamburger Menu Device". The
+	 * "Menu Responsive" colors were only ever emitted for those two breakpoints,
+	 * so they never reached this range. This adds them there too, as a custom
+	 * breakpoint on the same selector, without touching the standard Tablet/Mobile
+	 * output.
+	 */
+	private function get_menu_tablet_hamburger_css( $attributes, $styles ) {
+		if ( empty( $attributes['enableTabletHamburger'] ) || empty( $styles ) ) {
+			return [];
+		}
+		return [
+			'tabletHamburger' => [
+				'width' => 1024,
+				'min' => 768,
+				'max' => 1024,
+				'styles' => $styles,
+			],
+		];
 	}
 }

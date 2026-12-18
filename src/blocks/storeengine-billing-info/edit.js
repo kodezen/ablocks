@@ -33,17 +33,24 @@ export default function Edit( props ) {
 			return '';
 		}
 
+		const customStyles = ( builder ) =>
+			typeof cssGenerator.customDeviceMap === 'function'
+				? cssGenerator.customDeviceMap( builder )
+				: {};
+
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .storeengine-order-billing-shortcode .storeengine-order-billing-heading',
 			getBillingHeadingCSS( attributes ),
 			getBillingHeadingCSS( attributes, 'Tablet' ),
-			getBillingHeadingCSS( attributes, 'Mobile' )
+			getBillingHeadingCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getBillingHeadingCSS( attributes, device ) )
 		);
 		cssGenerator.addClassStyles(
 			'{{WRAPPER}} .storeengine-order-billing-shortcode .storeengine-order-billing-address p',
 			getBillingAddressCSS( attributes ),
 			getBillingAddressCSS( attributes, 'Tablet' ),
-			getBillingAddressCSS( attributes, 'Mobile' )
+			getBillingAddressCSS( attributes, 'Mobile' ),
+			customStyles( ( device ) => getBillingAddressCSS( attributes, device ) )
 		);
 
 		return cssGenerator.generateCSS();

@@ -3,6 +3,7 @@ import { getAttribute as getBorderAttributes } from '@Controls/border/helper';
 import { getAttribute as getAlignmentAttributes } from '@Controls/alignment/helper';
 import { getAttribute as getCSSFilterAttributes } from '@Controls/css-filter/helper';
 import { getAttribute as getRangeAttributes } from '@Controls/range/helper';
+import { getAttribute as getLinkAttributes } from '@Controls/link-control/helper';
 
 export const iconFontSize = getRangeAttributes( {
 	attributeName: 'iconFontSize',
@@ -20,6 +21,15 @@ export const scrollHeight = getRangeAttributes( {
 	attributeObjectKey: 'value',
 	isResponsive: true,
 	defaultValue: 200,
+	copyStyle: true,
+} );
+export const scrollWidth = getRangeAttributes( {
+	attributeName: 'scrollWidth',
+	attributeObjectKey: 'value',
+	isResponsive: true,
+	defaultValue: 100,
+	hasUnit: true,
+	unitDefaultValue: '%',
 	copyStyle: true,
 } );
 export const opacity = getRangeAttributes( {
@@ -111,6 +121,7 @@ const attributes = {
 		copyStyle: true,
 	},
 	...scrollHeight,
+	...scrollWidth,
 	...opacity,
 	...opacityH,
 	...iconFontSize,
@@ -188,6 +199,7 @@ const attributes = {
 	...getCSSFilterAttributes( 'cssFilter' ),
 	...getCSSFilterAttributes( 'cssHoverFilter' ),
 	...getBorderAttributes( 'border', true ),
+	...getLinkAttributes( 'link' ),
 	...globalAttributes,
 };
 export default attributes;

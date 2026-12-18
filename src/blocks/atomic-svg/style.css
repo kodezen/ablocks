@@ -1,0 +1,48 @@
+/* max-width: 100% is the classic responsive-media guard — plain, not
+   !important. See the note in atomic-div/style.css for what importance here
+   cost: it out-ranked the theme's own content-width cap and made every atomic
+   block full-bleed. Losing to that cap is the correct outcome for a graphic;
+   an explicit width that must not overflow is handled by the compiler, which
+   emits max-width alongside the width itself. */
+/* `width: fit-content` is what stops the graphic exploding when an author
+   picks a different display.
+
+   The wrapper defaults to `inline-flex`, which shrink-wraps, so the graphic
+   below could safely be `width: 100%` — 100% of a box that is already the
+   icon's own size. Choosing `display: block` or `display: flex` makes the
+   wrapper a BLOCK-level box, which fills the line, and the graphic then filled
+   it too: measured, a 24×24 icon rendered 800px wide in the editor and 1140px
+   on the front end the moment either display was set.
+
+   `fit-content` keeps the shrink-wrap in every display mode, so the two
+   controls stop interacting. A width the author typed still wins outright —
+   the compiler emits it at 0-2-0 against this rule's 0-1-0 — so sizing the
+   icon by width keeps working exactly as before. */
+.ablocks-atomic-svg {
+	display: inline-flex;
+	line-height: 0;
+	max-width: 100%;
+	width: fit-content;
+}
+
+/* height:auto, not 100%. The wrapper's height is normally indefinite, where a
+   percentage height resolves to auto anyway — but as soon as it becomes
+   definite (an explicit height, or the block stretching as a flex item inside
+   an Atomic Flex) height:100% forced the graphic to that height instead of
+   scaling from its own width. That is what made a % width behave unlike a px
+   one. Scaling from width keeps the aspect ratio in both cases; max-height
+   still honours an explicit height on the wrapper. */
+.ablocks-atomic-svg svg { display: block; width: 100%; height: auto; max-height: 100%; }
+
+/* Restores the block-gap two top-level Atomic blocks lose on a classic
+   theme's front end (the editor canvas always shows it via its own
+   `.is-layout-flow` wrapper). See the full note in atomic-div/style.css,
+   whose copy of this rule this mirrors exactly, including the guards that
+   keep it from ever doubling up spacing a Flex/Grid row's own `gap` or
+   WordPress's own block-gap mechanism already provides. */
+:where(.ablocks-atomic-div, .ablocks-atomic-flex, .ablocks-atomic-grid, .ablocks-atomic-text, .ablocks-atomic-image, .ablocks-atomic-svg)
++ :where(.ablocks-atomic-div, .ablocks-atomic-flex, .ablocks-atomic-grid, .ablocks-atomic-text, .ablocks-atomic-image, .ablocks-atomic-svg):not(
+	:is(.ablocks-atomic-div, .ablocks-atomic-flex, .ablocks-atomic-grid, .ablocks-block--container, .is-layout-flow, .is-layout-constrained) > *
+) {
+	margin-top: var(--wp--style--block-gap);
+}

@@ -1,7 +1,15 @@
 import React from 'react';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { InspectorControls } from '@wordpress/block-editor';
+import { Button } from '@wordpress/components';
 import ABlocksRangeControl from '@Controls/range';
+import ABlocksToggleControl from '@Controls/toggleButton';
+import ABlocksColorControl from '@Controls/color';
+import ABlocksBorderControl from '@Controls/border';
+import ABlocksDimensions from '@Controls/dimensions';
+import ControlLabel from '@Components/control-label';
+import Separator from '@Components/separator';
+import ABlocksControlNote from '@Components/ABlocksControlNote';
 import ABlocksPanelBody from '@Components/panel-body';
 import GetDeviceType from '@Utils/get-device-type';
 import SelectParentBlockButton from '@Components/select-parent-block';
@@ -10,6 +18,7 @@ const defaultProps = {};
 import {
 	width as widthDefaultValueAttribute,
 	positionX as positionXDefaultValueAttribute,
+	contentWidth as contentWidthDefaultValueAttribute,
 } from './attributes';
 import {
 	getMaxValueForUnit,
@@ -19,12 +28,39 @@ import {
 } from './helper';
 
 export default function Settings( props ) {
-	const { attributes, setAttributes } = props;
-	const { positionX, width, height } = attributes;
+	const { attributes, setAttributes, layout } = props;
+	const {
+		fullWidth,
+		contentWidth,
+		positionX,
+		width,
+		height,
+		background,
+		border,
+		padding,
+		margin,
+	} = attributes;
 
 	const deviceType = GetDeviceType();
 	const widthUnit = width[ 'valueUnit' + deviceType ] || '%';
 	const positionXUnit = positionX[ 'valueUnit' + deviceType ] || '%';
+	const contentWidthUnit = contentWidth?.[ 'valueUnit' + deviceType ] || 'px';
+	// Measured in the canvas by full-width.js (content box of the panel).
+	const actualContentWidth = fullWidth && layout ? layout.contentWidth : null;
+	// The range control cannot be emptied by clearing its input, so emptying
+	// Content Width (back to lining up with the menu's container, or to the
+	// wider device's value) needs its own action.
+	const hasContentWidth =
+		contentWidth?.[ 'value' + deviceType ] !== '' &&
+		contentWidth?.[ 'value' + deviceType ] !== undefined;
+	const resetContentWidth = () =>
+		setAttributes( {
+			contentWidth: {
+				...contentWidth,
+				[ 'value' + deviceType ]: '',
+				[ 'valueUnit' + deviceType ]: deviceType ? '' : 'px',
+			},
+		} );
 	return (
 		<React.Fragment>
 			<InspectorControls>
@@ -51,19 +87,88 @@ export default function Settings( props ) {
 					title={ __( 'Mega Menu', 'ablocks' ) }
 					initialOpen={ true }
 				>
-					<ABlocksRangeControl
-						label={ __( 'Width', 'ablocks' ) }
-						min={ getMinValueForUnit( widthUnit ) }
-						max={ getMaxValueForUnit( widthUnit ) }
-						unitValue={ width }
-						hasUnit={ true }
-						isInline={ false }
-						isResponsive={ true }
-						attributeName="width"
-						attributeValue={ width }
+					<ABlocksToggleControl
+						label={ __( 'Full Width', 'ablocks' ) }
+						isResponsive={ false }
+						attributeName="fullWidth"
+						attributeValue={ fullWidth }
 						setAttributes={ setAttributes }
-						attributeDefaultValue={ widthDefaultValueAttribute }
 					/>
+					{ fullWidth ? (
+						<>
+							<ABlocksRangeControl
+								label={ __( 'Content Width', 'ablocks' ) }
+								min={ 0 }
+								max={ getMaxValueForUnit( contentWidthUnit ) }
+								hasUnit={ true }
+								unitOptions={ [
+									{ value: 'px', label: 'px' },
+									{ value: '%', label: '%' },
+									{ value: 'vw', label: 'vw' },
+								] }
+								isInline={ false }
+								isResponsive={ true }
+								attributeName="contentWidth"
+								attributeValue={ contentWidth }
+								setAttributes={ setAttributes }
+								attributeDefaultValue={
+									contentWidthDefaultValueAttribute
+								}
+							/>
+							<div
+								className="ablocks-menu-child-mega__content-width-meta"
+								style={ {
+									display: 'flex',
+									alignItems: 'center',
+									justifyContent: 'space-between',
+									gap: '8px',
+									marginBottom: '12px',
+								} }
+							>
+								{ actualContentWidth !== null && (
+									<span className="ablocks-control-field-description ablocks-menu-child-mega__actual-width">
+										{ sprintf(
+											/* translators: %s: width in pixels */
+											__(
+												'Actual width: %spx',
+												'ablocks'
+											),
+											Math.round( actualContentWidth )
+										) }
+									</span>
+								) }
+								{ hasContentWidth && (
+									<Button
+										variant="link"
+										className="ablocks-menu-child-mega__content-width-reset"
+										onClick={ resetContentWidth }
+									>
+										{ __( 'Reset', 'ablocks' ) }
+									</Button>
+								) }
+							</div>
+							<ABlocksControlNote
+								note={ __(
+									"The panel spans the full window width. Its content stays within Content Width, or lines up with the menu's container when Content Width is empty. Use Panel Style › Background to color the whole width.",
+									'ablocks'
+								) }
+							/>
+						</>
+					) : (
+						<ABlocksRangeControl
+							label={ __( 'Width', 'ablocks' ) }
+							min={ getMinValueForUnit( widthUnit ) }
+							max={ getMaxValueForUnit( widthUnit ) }
+							unitValue={ width }
+							hasUnit={ true }
+							isInline={ false }
+							isResponsive={ true }
+							attributeName="width"
+							attributeValue={ width }
+							setAttributes={ setAttributes }
+							attributeDefaultValue={ widthDefaultValueAttribute }
+						/>
+					) }
 					<ABlocksRangeControl
 						label={ __( 'height', 'ablocks' ) }
 						min={ 0 }
@@ -94,18 +199,59 @@ export default function Settings( props ) {
 						attributeValue={ height }
 						setAttributes={ setAttributes }
 					/>
-					<ABlocksRangeControl
-						label={ __( 'PositionX', 'ablocks' ) }
-						min={ getPositionMinValueForUnit( positionXUnit ) }
-						max={ PositionGetMaxValueForUnit( positionXUnit ) }
-						unitValue={ positionX }
-						hasUnit={ true }
-						isInline={ false }
-						isResponsive={ true }
-						attributeName="positionX"
-						attributeValue={ positionX }
+					{ ! fullWidth && (
+						<ABlocksRangeControl
+							label={ __( 'PositionX', 'ablocks' ) }
+							min={ getPositionMinValueForUnit( positionXUnit ) }
+							max={ PositionGetMaxValueForUnit( positionXUnit ) }
+							unitValue={ positionX }
+							hasUnit={ true }
+							isInline={ false }
+							isResponsive={ true }
+							attributeName="positionX"
+							attributeValue={ positionX }
+							setAttributes={ setAttributes }
+							attributeDefaultValue={
+								positionXDefaultValueAttribute
+							}
+						/>
+					) }
+				</ABlocksPanelBody>
+				<ABlocksPanelBody
+					title={ __( 'Panel Style', 'ablocks' ) }
+					initialOpen={ false }
+				>
+					<ABlocksColorControl
+						label={ __( 'Background', 'ablocks' ) }
+						isGradient={ true }
+						attributeName="background"
+						attributeValue={ background }
 						setAttributes={ setAttributes }
-						attributeDefaultValue={ positionXDefaultValueAttribute }
+					/>
+					<Separator />
+					<ControlLabel
+						label={ __( 'Border', 'ablocks' ) }
+						isResponsive={ false }
+					/>
+					<ABlocksBorderControl
+						attributeName="border"
+						attributeValue={ border }
+						setAttributes={ setAttributes }
+					/>
+					<Separator />
+					<ABlocksDimensions
+						label={ __( 'Padding', 'ablocks' ) }
+						isResponsive={ true }
+						attributeName="padding"
+						attributeValue={ padding }
+						setAttributes={ setAttributes }
+					/>
+					<ABlocksDimensions
+						label={ __( 'Margin', 'ablocks' ) }
+						isResponsive={ true }
+						attributeName="margin"
+						attributeValue={ margin }
+						setAttributes={ setAttributes }
 					/>
 				</ABlocksPanelBody>
 			</InspectorControls>

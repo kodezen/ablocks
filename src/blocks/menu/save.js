@@ -5,7 +5,13 @@ import metadata from './block.json';
 const propTypes = {};
 export default function Save( props ) {
 	const { attributes } = props;
-	const { block_id, sideBarMenuDevice } = attributes;
+	const {
+		block_id,
+		sideBarMenuDevice,
+		subMenuTrigger,
+		mobileMenuPosition,
+		enableTabletHamburger,
+	} = attributes;
 	const { innerBlocksProps, children } = useInnerBlocksProps.save();
 	return (
 		<React.Fragment>
@@ -15,6 +21,22 @@ export default function Save( props ) {
 				attributes={ attributes }
 				blockProps={ {
 					'data-menu-device': sideBarMenuDevice,
+					// Only emit the attribute in click mode so hover menus (and
+					// menus saved before this feature) produce identical markup
+					// and don't trigger a block-validation error.
+					...( subMenuTrigger === 'click'
+						? { 'data-submenu-trigger': 'click' }
+						: {} ),
+					// Only emit when non-default so menus saved before this
+					// feature keep validating without a resave.
+					...( mobileMenuPosition === 'overlay-header'
+						? { 'data-mobile-menu-position': 'overlay-header' }
+						: {} ),
+					// Only emit when on, so menus saved before this feature
+					// keep validating without a resave.
+					...( enableTabletHamburger
+						? { 'data-tablet-hamburger': 'true' }
+						: {} ),
 				} }
 			>
 				<div className="ablocks-menu__trigger-wrapper">
@@ -32,6 +54,9 @@ export default function Save( props ) {
 				</div>
 				<nav
 					className={ ` ablocks-block-${ block_id } ablocks-menu ablocks-menu-${ sideBarMenuDevice }` }
+					{ ...( enableTabletHamburger
+						? { 'data-tablet-hamburger': 'true' }
+						: {} ) }
 				>
 					<ul className="ablocks-main-menu" { ...innerBlocksProps }>
 						{ children }

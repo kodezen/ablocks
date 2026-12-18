@@ -32,11 +32,6 @@
   border-radius: 4px;
 }
 
-/* form secleted */
-.ablocks-block--form-builder .wp-block-ablocks-form-select {
-  width: 100%;
-}
-
 .ablocks-editor-select__content-wrapper {
   display: flex;
   gap: 10px;
@@ -77,15 +72,12 @@
   border-radius: 5px;
 }
 
-.ablocks-block--form-builder .wp-block-ablocks-form-textarea {
-  width: 100%;
-}
-
 .ablocks-form-builder-modal {
-  width: 100%;
+  width: 60%;
+  max-width: calc(100vw - 48px);
   height: auto;
-  margin: 24px;
-  max-height: 95%;
+  margin: 24px auto;
+  max-height: calc(100vh - 130px);
 
 }
 .ablocks-form-builder-block-variation-picker {
