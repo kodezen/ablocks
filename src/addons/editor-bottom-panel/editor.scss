@@ -1,0 +1,47 @@
+#ablocks-add-section.ablocks-add-section {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	height: 153px;
+	color: #fff;
+	border: 1px dashed #a2a6a7;
+	border-radius: 4px;
+	margin-top: 50px;
+
+	.ablocks-add-section-wrapper {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		gap: 16px;
+
+		button {
+			padding: 8px;
+			background: #dddddf;
+			cursor: pointer;
+			border: none;
+			border-radius: 999px;
+			transition: 0.4s;
+
+			.ablocks-icon {
+				height: 100%;
+				width: 100%;
+				display: block;
+				font-size: 20px;
+
+				&:before {
+					color: #1c1010;
+				}
+			}
+			&:hover {
+				background-color: #f4f4f5;
+				color: #454d54;
+			}
+		}
+
+		span.ablocks-footer-section--pipe {
+			background: #f3f3f3;
+			height: 25px;
+			width: 3px;
+		}
+	}
+}

@@ -1,0 +1,126 @@
+.ablocks-image-wrapper {
+	position: relative;
+	margin-bottom: 12px;
+	.ablocks-image {
+		width: 100%;
+		height: 180px;
+		object-fit: cover;
+		border-radius: 8px;
+		border: 1px solid #dddddf;
+	}
+	.ablocks-btn {
+		opacity: 0;
+		transition: all 0.3s;
+		.ablocks-icon::before {
+			position: absolute;
+			top: 10px;
+			right: 10px;
+			font-size: 18px;
+			color: var(--ablocks-primary-color);
+			background: #fff;
+			padding: 4px;
+			border-radius: 4px;
+			transition: color 0.03s ease;
+		}
+		&:hover .ablocks-icon::before {
+			color: #ff4d4d;
+		}
+	}
+	&:hover {
+		.ablocks-btn {
+			opacity: 1;
+			transition: all 0.3s;
+		}
+	}
+}
+
+.ablocks-placeholder-image-wrapper {
+	width: 100%;
+	height: 180px;
+	border-radius: 8px;
+	border: 1px solid #dddddf;
+	position: relative;
+	overflow: hidden;
+	margin-bottom: 12px;
+	.ablocks-placeholder-image {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+}
+
+.ablocks-background-image--upload__replace {
+	.ablocks-btn {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%);
+		color: #fff;
+		background: var(--ablocks-primary-color);
+		border-radius: 8px;
+		padding: 6px 12px;
+		font-size: 12px;
+		font-weight: 400;
+		line-height: 150%;
+		transition:
+			opacity 0.3s ease,
+			background 0.3s ease;
+	}
+	&:hover {
+		opacity: 0.9;
+		background: var(--ablocks-primary-color);
+	}
+}
+
+.ablocks-media-upload-field-wrapper {
+	position: relative;
+	margin-bottom: 16px;
+
+	.ablocks-dynamic-content-enabled-field-wrapper {
+		width: 100%;
+	}
+
+	// The media field keeps the overlay treatment: it sits on a thumbnail, not
+	// on a text input, so there is nothing to type into and nothing to cover.
+	// It positions its own trigger because the shared rule no longer does.
+	//
+	// The affordance wrapper is what carries the position now. The old rule
+	// here selected `span:nth-child(2)`, which stopped matching the moment the
+	// trigger moved inside a wrapper — the failure mode being silent, the
+	// selector simply doing nothing.
+	.ablocks-dynamic-content-affordance {
+		position: absolute;
+		right: 10px;
+		bottom: 10px;
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		margin-left: 0;
+	}
+
+	.ablocks-dynamic-content-trigger {
+		width: 26px;
+		height: 26px;
+		color: #000;
+		background: #fff;
+		border: 1px solid #dddddf;
+		border-radius: 4px;
+
+		&.ablocks-dynamic-content-trigger--clear {
+			background: #fff;
+		}
+	}
+
+	// Bound, the thumbnail gives way to a 30px chip. The corner overlay above
+	// then sat on top of the chip's right end and 6px above it, so the chip
+	// and its buttons go back into one row.
+	&--bound {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+
+		.ablocks-dynamic-content-affordance {
+			position: static;
+		}
+	}
+}

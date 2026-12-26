@@ -1,0 +1,51 @@
+.ablocks-richtext-dynamic-content--settings-popover {
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    border-radius: 8px;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.15);
+    // Same width as the block-level picker, so the shared row layout in
+    // editor/global.scss fits both.
+    min-width: 300px;
+    max-width: 300px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    position: relative;
+    // No `overflow: visible` override: the select menus are portalled, and
+    // overriding the popover's own `overflow: auto` pushed the Apply button
+    // below the window on short screens with no way to scroll to it.
+    .components-popover__content {
+        width: 100%;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+   
+   
+    .components-button {
+        width: 100%;
+        padding: 8px 12px;
+        font-size: 14px;
+        font-weight: 600;
+        border-radius: 6px;
+        transition: all 0.2s ease-in-out;
+        margin-top: 16px;
+        justify-content: center;
+
+        &.is-primary {
+            background: rgb(19, 25, 27);
+            color: #fff;
+            border: none;
+            &:hover{
+                background:#2C3A3F
+            }
+        }
+        &:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+        }
+    }
+}

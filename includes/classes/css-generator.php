@@ -18,7 +18,7 @@ class CssGenerator {
 		if ( ! isset( $attributes['block_id'] ) ) {
 			return;
 		}
-		$this->parent_class = '.ablocks-block-' . $attributes['block_id'];
+		$this->parent_class = '.ablocks-block-' . sanitize_html_class( (string) $attributes['block_id'] );
 		if ( isset( $attributes['_custom_css'] ) ) {
 			$this->custom_css = $attributes['_custom_css'];
 		}
@@ -224,7 +224,7 @@ class CssGenerator {
 		return preg_replace( '/\s+/', ' ', $css_output );
 	}
 	public function get_custom_css() {
-		return preg_replace( '/\bselector\b/', $this->parent_class, $this->custom_css );
+		return \ABlocks\Helper::scope_custom_css( $this->custom_css, $this->parent_class );
 	}
 	public function generate_css_for_media_query( $media_query, $styles ) {
 		if ( empty( $styles ) ) {

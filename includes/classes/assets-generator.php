@@ -16,7 +16,19 @@ class AssetsGenerator {
 		$seen_refs = [];
 		$global_classes = [];
 
-		self::recursive_block_parser( $parse_blocks_content, $aBlocks, $style_depends, $scripts_depends, $seen_refs, $global_classes );
+		// Custom CSS must not end up in the file written below. It is set aside
+		// here and printed inline by Assets::enqueue_frontend_assets().
+		CustomCss::start_collecting();
+		try {
+			self::recursive_block_parser( $parse_blocks_content, $aBlocks, $style_depends, $scripts_depends, $seen_refs, $global_classes );
+
+			// Global classes, narrowed to the ones this page uses.
+			$global_css = GlobalClasses::compiled_css_for(
+				array_values( array_unique( $global_classes ) )
+			);
+		} finally {
+			$custom_css = CustomCss::stop_collecting();
+		}
 
 		// Dedupe once, after the whole block tree has been walked.
 		$style_depends = array_unique( $style_depends );
@@ -65,18 +77,21 @@ class AssetsGenerator {
 			$dynamic_css = CssDedupe::process( $dynamic_css );
 		}
 
-		// Global classes, narrowed to the ones this page uses. They sit between
-		// the blocks' static CSS and their per-instance rules so a block's own
-		// styles still win over a class it carries.
-		$global_css = GlobalClasses::compiled_css_for(
-			array_values( array_unique( $global_classes ) )
-		);
-
 		$FileUpload = new FileUpload();
 		$destination_folder = $FileUpload->get_upload_dir();
 		self::copy_build_image_folder_to_uploads( $destination_folder );
-		$FileUpload->create_file( $file_name . '.min.css', $library_css . $static_css . $global_css . $dynamic_css );
-		$FileUpload->create_file( $file_name . '.min.js', $library_js . $static_js );
+		// The global classes sit between the blocks' static CSS and their
+		// per-instance rules so a block's own styles still win over a class.
+		CustomCss::save_for_page( $file_name, $custom_css );
+		$FileUpload->create_file( $file_name . '.min.css', CustomCss::escape_end_tags( $library_css . $static_css . $global_css . $dynamic_css ) );
+
+		// Writing executable code (JavaScript) to the uploads folder is not
+		// allowed by the WordPress.org review. Each block's static JS is
+		// still enqueued at render time through the per-block script
+		// registry; the combined .min.js bundle was a performance
+		// optimisation only, and this call is now a no-op. The $static_js
+		// accumulator is kept so the pipeline above still runs unchanged.
+		unset( $library_js, $static_js );
 
 		return $aBlocks;
 	}

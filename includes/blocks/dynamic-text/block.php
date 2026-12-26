@@ -115,7 +115,7 @@ class Block extends BlockBaseAbstract {
 		if ( empty( $terms ) || is_wp_error( $terms ) ) {
 			return '';
 		}
-		return implode( ', ', wp_list_pluck( $terms, 'name' ) );
+		return implode( ', ', array_map( 'esc_html', wp_list_pluck( $terms, 'name' ) ) );
 	}
 	private function is_editor_preview() {
 			return Helper::is_gutenberg_editor();

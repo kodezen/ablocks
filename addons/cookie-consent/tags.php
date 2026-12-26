@@ -280,24 +280,22 @@ class Tags {
 	}
 
 	/**
-	 * The snippet bodies, with `%2$s` standing in for the ID.
+	 * The snippet bodies, with `%s` standing in for the ID.
 	 *
-	 * Held as constants so each one can be printed through a single `printf`
-	 * with its dynamic parts escaped in the same call — the alternative is
-	 * echoing a built-up string, which no reader (or sniff) can verify at a
-	 * glance is safe.
+	 * Constants, so the ID is the only dynamic part. It is checked against a
+	 * strict pattern in id() and escaped in print_inline().
 	 */
 	const GTM_BODY = "/* aBlocks — Google Tag Manager */\n" .
 		"(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});\n" .
 		"var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';\n" .
 		"j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);\n" .
-		"})(window,document,'script','dataLayer','%2\$s');";
+		"})(window,document,'script','dataLayer','%s');";
 
 	const GA4_BODY = "/* aBlocks — Google Analytics 4 */\n" .
 		"window.dataLayer = window.dataLayer || [];\n" .
 		"function gtag(){dataLayer.push(arguments);}\n" .
 		"gtag('js', new Date());\n" .
-		"gtag('config', '%2\$s');";
+		"gtag('config', '%s');";
 
 	const PIXEL_BODY = "/* aBlocks — Meta Pixel */\n" .
 		"!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?\n" .
@@ -305,7 +303,7 @@ class Tags {
 		"n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;\n" .
 		"t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,\n" .
 		"document,'script','https://connect.facebook.net/en_US/fbevents.js');\n" .
-		"fbq('init', '%2\$s');\n" .
+		"fbq('init', '%s');\n" .
 		"fbq('track', 'PageView');";
 
 	/**
@@ -316,20 +314,14 @@ class Tags {
 	 * @param string $id       The measurement ID.
 	 */
 	private function print_inline( $category, $body, $id ) {
-		if ( $this->should_gate( $category ) ) {
-			printf(
-				'<script type="text/plain" data-ablocks-consent="%1$s">' . "\n" . $body . "\n</script>\n", // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped -- $body is a class constant, and both substitutions below are escaped.
-				esc_attr( $category ),
-				esc_js( $id )
-			);
-			return;
-		}
+		$attributes = $this->should_gate( $category )
+			? [
+				'type'                 => 'text/plain',
+				'data-ablocks-consent' => $category,
+			]
+			: [];
 
-		printf(
-			'<script>' . "\n" . $body . "\n</script>\n", // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped -- As above.
-			esc_attr( $category ),
-			esc_js( $id )
-		);
+		wp_print_inline_script_tag( sprintf( $body, esc_js( $id ) ), $attributes );
 	}
 
 	public function print_tags() {
@@ -370,15 +362,18 @@ class Tags {
 		$category = self::TAGS['tag_ga4']['category'];
 		$src      = 'https://www.googletagmanager.com/gtag/js?id=' . rawurlencode( $id );
 
-		if ( $this->should_gate( $category ) ) {
-			printf(
-				'<script type="text/plain" data-ablocks-consent="%1$s" src="%2$s"></script>' . "\n",
-				esc_attr( $category ),
-				esc_url( $src )
-			);
-		} else {
-			printf( '<script async src="%s"></script>' . "\n", esc_url( $src ) );
-		}
+		wp_print_script_tag(
+			$this->should_gate( $category )
+				? [
+					'type'                 => 'text/plain',
+					'data-ablocks-consent' => $category,
+					'src'                  => $src,
+				]
+				: [
+					'async' => true,
+					'src'   => $src,
+				]
+		);
 
 		$this->print_inline( $category, self::GA4_BODY, $id );
 	}

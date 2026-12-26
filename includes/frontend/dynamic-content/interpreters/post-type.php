@@ -306,9 +306,13 @@ class PostType extends Abstracts\Interpreter {
 		$bag = [];
 		if ( is_array( $terms ) ) {
 			foreach ( $terms as $term ) {
-				$bag[] = $term->name;
+				// Term names are editor-authored content, so they need the
+				// same HTML-context escape as the Dynamic Text renderer
+				// applies in `get_escaped_post_terms()`. The wrapping
+				// `render_callback` echoes the result unescaped.
+				$bag[] = $this->esc_value( $term->name );
 			}
-			return implode( $sep, $bag );
+			return implode( $this->esc_label( $sep ), $bag );
 		}
 		return '';
 	}

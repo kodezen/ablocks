@@ -117,12 +117,17 @@ class LinkPassthrough {
 			return;
 		}
 
-		// The payload is sub-1KB gzipped and already needs an inline config
-		// block, so it's printed inline rather than as an extra HTTP request.
-		// The readable source file stays the single source of truth.
 		$handle = 'ablocks-link-passthrough';
-		wp_register_script( $handle, false, [], ABLOCKS_VERSION, [ 'in_footer' => true ] );
-		wp_enqueue_script( $handle );
+		wp_enqueue_script(
+			$handle,
+			ABLOCKS_ASSETS_URL . 'js/link-passthrough.js',
+			[],
+			ABLOCKS_VERSION,
+			[
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			]
+		);
 
 		$config = [
 			'keys'      => $keys,
@@ -133,13 +138,10 @@ class LinkPassthrough {
 			'cookieDays' => max( 0, (int) Helper::get_settings( 'param_passthrough_cookie_days', 30 ) ),
 		];
 
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-		$body = (string) file_get_contents( $path );
-
 		wp_add_inline_script(
 			$handle,
-			'window.ABlocksLinkPassthrough = ' . wp_json_encode( $config ) . ";\n" . $body,
-			'after'
+			'window.ABlocksLinkPassthrough = ' . wp_json_encode( $config, JSON_HEX_TAG | JSON_HEX_AMP ) . ';',
+			'before'
 		);
 	}
 }

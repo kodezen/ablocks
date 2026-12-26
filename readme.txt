@@ -2,9 +2,9 @@
 Contributors: kodezen, academylms, tusharimran
 Tags: block, blocks, editor, gutenberg, gutenberg blocks
 Requires at least: 6.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.21.1
+Stable tag: 2.22.1
 License: GPLv3
 License URI: https://opensource.org/licenses/GPL-3.0
 
@@ -248,7 +248,7 @@ If you like aBlocks, then consider checking out our other WordPress Plugins for 
 
 <strong>WANT TO CONTRIBUTE TO THE PLUGIN? 🙋</strong>
 
-You may now contribute to the plugin on Github: <a href="https://github.com/kodezen/ablocks" target="_blank" rel="">aBlocks on Github</a>
+You may now contribute to the plugin on Github: [aBlocks source code](https://github.com/kodezen/ablocks/tree/main/src)
 
 == Frequently Asked Questions ==
 
@@ -291,9 +291,17 @@ Terms: https://kodezen.com/terms-and-conditions/
 Privacy: https://kodezen.com/privacy-policy/
 
 = Google Fonts =
-The editor and, where the site uses Google-hosted fonts, the front end load font CSS and font files from Google Fonts. Sites that turn on "Load fonts locally" in the aBlocks settings fetch each Google-Fonts stylesheet once from the server to store the font files on the site, after which no further request reaches Google.
+Off by default. An administrator can turn it on from the aBlocks Performance settings (or by filter), at which point the editor and front end load font CSS and font files from Google Fonts for any family a page uses. Sites that also turn on "Load fonts locally" fetch each Google-Fonts stylesheet once from the server to store the font files on the site, after which no further request reaches Google.
 Data sent: the visitor's IP address, the fonts being requested, and the usual browser headers the visitor's browser sends to any website.
-When sent: on each page that uses a Google font, and once per font family during the one-time local cache build.
+When sent: on each page that uses a Google font, and once per font family during the one-time local cache build. Nothing is sent unless an administrator has turned Google Fonts on.
+Service provider: Google LLC.
+Terms: https://policies.google.com/terms
+Privacy: https://policies.google.com/privacy
+
+= Google Docs images =
+When content is pasted from Google Docs into the editor, the images in it are copied to your media library so they do not keep loading from Google.
+Data sent: a request from your server for each image's address (googleusercontent.com, google.com or gstatic.com).
+When sent: only when an editor pastes content that contains such images.
 Service provider: Google LLC.
 Terms: https://policies.google.com/terms
 Privacy: https://policies.google.com/privacy
@@ -305,17 +313,41 @@ Service provider: Stripe, Inc.
 Terms: https://stripe.com/legal
 Privacy: https://stripe.com/privacy
 
+= PayPal =
+Used by the PayPal Button block. The button is a form that opens PayPal's own checkout page; the plugin does not contact PayPal by itself.
+Data sent: the PayPal account e-mail, item name, price, currency and return address set in the block, and the usual browser headers.
+When sent: only when a visitor clicks the button.
+Service provider: PayPal.
+Terms: https://www.paypal.com/us/legalhub/paypal/useragreement-full
+Privacy: https://www.paypal.com/us/legalhub/paypal/privacy-full
+
+= Mailchimp =
+Used by the Form Builder to add form submitters to a Mailchimp audience. Off until an administrator saves a Mailchimp API key and adds the Mailchimp action to a form.
+Data sent: the API key and, for each submission, the form fields mapped to Mailchimp (such as e-mail address and name). In the editor, the API key is sent to load your audiences, groups and fields.
+When sent: when a visitor submits such a form, and when an editor configures the action.
+Service provider: Intuit Mailchimp.
+Terms: https://mailchimp.com/legal/terms/
+Privacy: https://www.intuit.com/privacy/statement/
+
 = Map Services =
-The plugin uses Leaflet to display maps, loading tiles from the following providers:
+The Map block uses Leaflet to display maps. The map tiles come from the provider chosen in the block, and only on pages that contain a Map block.
 
 *OpenStreetMap:*
-When maps are loaded, the user's IP address and browser data may be sent to OpenStreetMap servers.
-Terms: https://wiki.osmfoundation.org/wiki/Terms_of_Use
-Privacy: https://wiki.osmfoundation.org/wiki/Privacy_Policy
+Map tiles are loaded by the visitor's browser, which sends their IP address, the area being viewed and the usual browser headers. When an editor searches for a place in the block settings, the search text is sent to OpenStreetMap's Nominatim service (nominatim.openstreetmap.org).
+Terms: https://osmfoundation.org/wiki/Terms_of_Use
+Privacy: https://osmfoundation.org/wiki/Privacy_Policy
 
 *Google Maps:*
-When maps are loaded, the user's IP address and browser data may be sent to Google servers to load map tiles.
+Map tiles are loaded by the visitor's browser from maps.googleapis.com, which sends their IP address, the area being viewed and the usual browser headers.
 Terms: https://maps.google.com/help/terms_maps/
+Privacy: https://policies.google.com/privacy
+
+= Google Tag Manager and Google Analytics =
+If an administrator enters a Google Tag Manager container ID or a Google Analytics 4 measurement ID in the Cookie Consent settings, the plugin loads that tag from www.googletagmanager.com. Both are empty by default, and nothing is loaded from Google unless one is filled in.
+Data sent: the ID, the visitor's IP address, the page and referring URL, the usual browser headers, and whatever the container itself is set up to collect.
+When sent: on each front-end page view, only after a visitor has consented to the "analytics" cookie category (or on sites running in "notice" mode).
+Service provider: Google LLC.
+Terms: https://marketingplatform.google.com/about/analytics/terms/us/ and https://marketingplatform.google.com/about/analytics/tag-manager/use-policy/
 Privacy: https://policies.google.com/privacy
 
 = Meta (Facebook) Pixel =
@@ -329,29 +361,58 @@ Privacy: https://www.facebook.com/privacy/policy
 = Kodezen Store (deactivation feedback and optional usage data) =
 The plugin includes the StoreEngine SDK, which talks to store.kodezen.com in two cases only.
 1. Deactivation feedback: when an administrator deactivates the plugin, a dialog asks why. Only if they click "Submit & Deactivate" are the chosen reason, any message they typed, the site name and URL, their name and email, and the same environment details described below are sent. "Skip & Deactivate" sends nothing.
-2. Optional usage data: after a few days of use an admin notice asks whether to share usage data. It is off by default and nothing is sent unless an administrator clicks to allow it; it can be turned off again at any time. If allowed, it sends the site name and URL, the administrator's name and email, the server IP address, the WordPress, PHP, database and server versions, the active theme, and the lists of active and inactive plugins, about once a week.
+2. Optional usage data: after a few days of use an admin notice asks whether to share usage data. It is off by default and nothing is sent unless an administrator clicks to allow it; it can be turned off again at any time. If allowed, it sends the site name and URL, the administrator's name and email, the server IP address (looked up once per report from icanhazip.com, which receives nothing but the request itself), the WordPress, PHP, database and server versions, the active theme, and the lists of active and inactive plugins, about once a week.
 Service provider: Kodezen.
 Terms: https://kodezen.com/terms-and-conditions/
 Privacy: https://store.kodezen.com/privacy-policy/
+icanhazip.com is run by Cloudflare. Terms: https://www.cloudflare.com/website-terms/ Privacy: https://www.cloudflare.com/privacypolicy/
 
-= Plyr (video player) =
-The Player block renders audio and video using the Plyr media library, bundled with the plugin. Plyr itself does not phone home for playback; however, when the block is pointed at a remote media URL (YouTube, Vimeo, or a direct media file hosted on another domain), the visitor's browser loads that media from the third-party host. The plugin does not enable Plyr's optional advertising (VAST/VPAID) feature; the ad-related URL that appears in the bundled Plyr source is only used by that feature.
-Data sent: the usual browser headers the visitor's browser sends to the media host.
-When sent: on each front-end page where a Player block uses a remote source.
+= YouTube and Vimeo =
+The Player and Video blocks can show a YouTube or Vimeo video. The players are loaded with the Plyr library, which is bundled with the plugin.
+Data sent: the video ID, the visitor's IP address and the usual browser headers, sent by the visitor's browser to YouTube (youtube.com, youtube-nocookie.com, i.ytimg.com) or Vimeo (vimeo.com). For YouTube videos in the Player block, Plyr also asks noembed.com for the video's title, sending the video ID.
+When sent: on pages where one of these blocks is used. Audio and video files play from wherever they are hosted.
+The bundled Plyr source also mentions advertising URLs (imasdk.googleapis.com, go.aniview.com). They belong to a Plyr feature this plugin does not turn on.
+YouTube terms: https://www.youtube.com/t/terms Privacy: https://policies.google.com/privacy
+Vimeo terms: https://vimeo.com/terms Privacy: https://vimeo.com/privacy
+Noembed: https://noembed.com/
+
+= WordPress.org =
+The dashboard can install Academy LMS, StoreEngine and Easy Content Manager, and the template importer can install the plugins or theme a template needs.
+Data sent: the plugin or theme name, through WordPress's own installer.
+When sent: only when an administrator with permission to install them clicks the button.
+Terms and privacy: https://wordpress.org/about/privacy/
+
+= aBlocks website =
+The editor and dashboard contain links to documentation, demos and pricing on ablocks.pro. They are ordinary links: nothing is loaded from or sent to the site unless you click one.
+Service provider: Kodezen.
+Terms: https://ablocks.pro/terms-and-conditions/
+Privacy: https://ablocks.pro/privacy-policy/
+
+= Social sharing links =
+The Social Shares block prints ordinary links to the networks you choose (Facebook, X, LinkedIn, WhatsApp and others). Nothing is sent to a network until a visitor clicks its link, which passes on the address and title of the page being shared. Each network's own terms and privacy policy apply.
 
 == Source Code ==
 
-aBlocks is open source. The compressed JavaScript and CSS under `assets/build/` is generated from the source in `src/` using npm and webpack, and the dependencies needed to rebuild it are listed in `package.json` and `composer.json` (both shipped with this plugin).
+aBlocks is open source. The compressed JavaScript and CSS under `assets/build/` is generated from the source in the `src/` folder with npm and webpack.
 
-The full, uncompressed source (including the original SCSS, JS and build configuration) is maintained on GitHub:
+The full, uncompressed source is public:
 
-https://github.com/kodezen/ablocks/
+* JavaScript and SCSS: https://github.com/kodezen/ablocks/tree/main/src
+* Build configuration: https://github.com/kodezen/ablocks/blob/main/webpack.config.js
 
-To rebuild the production assets locally:
+Where to find the source of a built file:
 
-    npm install
-    composer install
-    npm run build
+* `assets/build/blocks.js` and `blocks.css`: `src/blocks.js` and the folders under `src/blocks/`
+* `assets/build/blocks/<block>/view.js`: `src/blocks/<block>/view.js`
+* `assets/build/dashboard.js`, `demo-import.js` and `cookie-consent.js`: `src/dashboard/`, `src/demo-importer/` and `src/cookie-consent/`
+* `assets/build/106.js` and the `ablocks-*.js` files: npm packages split out by webpack (Chart.js, CodeMirror, Leaflet, Lottie), listed in `package.json`
+
+To rebuild the files you need Node.js 20 or later:
+
+    git clone https://github.com/kodezen/ablocks.git
+    cd ablocks
+    npm install --legacy-peer-deps
+    npx wp-scripts build
 
 Third-party libraries bundled under `assets/library/` (Plyr, Leaflet, Swiper, Prism, FontAwesome, animate.css, Chart.js) are published, versioned builds of their respective upstream projects; the links in the Credits section point to each one.
 
@@ -360,6 +421,62 @@ Third-party libraries bundled under `assets/library/` (Plyr, Leaflet, Swiper, Pr
 Our external packages use [Lottie](https://github.com/chenqingspring/react-lottie) and [Striptags](https://github.com/ericnorris/striptags) is distributed under the terms of the MIT. Additionally, we incorporate [FontAwesome v6](https://fontawesome.com/license/free) under the CC BY 4.0 License, and [dnd kit](https://github.com/clauderic/dnd-kit) licensed under the MIT License.
 
 == Changelog ==
+= 2.22.1 - 26/12/2026 =
+
+* Security – The dashboard's plugin installers now also require permission to activate plugins.
+* Security – Theme Builder templates (header, footer, before footer, popup and the `[ablocks_template]` shortcode) are escaped with `wp_kses()` before they are printed. Event handler attributes such as `onclick` are removed; the `ablocks/theme_builder/allowed_html` and `ablocks/theme_builder/keep_script` filters can allow more.
+* Security – Creating a Theme Builder template now requires the Theme Builder permission, as editing one already did.
+* Security – Block IDs are reduced to plain class names before they are used in CSS.
+* Changed – Custom CSS is no longer written to the generated stylesheet files. It is printed inline on the pages that use it.
+* Changed – "Consolidate inline CSS" only moves stylesheets shipped with WordPress, themes and plugins into cached files. Additional CSS and other hand-written CSS stays inline.
+* Changed – The template importer no longer switches themes. It installs a theme a demo needs and asks you to activate it.
+* Changed – Demo Customizer files can only set options that belong to the active theme.
+* Changed – The page cache, style consolidation and Cookie Consent use WordPress 6.9's template output buffer instead of opening their own.
+* Changed – The Player block loads its control icons from the plugin instead of cdn.plyr.io.
+* Fixed – Image backups no longer depend on the WordPress security keys, so rotating the keys or moving the site keeps them restorable.
+* Fixed – Restoring a quarantined image no longer overwrites a newer upload with the same name.
+* Fixed – A before-footer template no longer removes the theme's own footer, and header and footer templates no longer clear other plugins' `wp_head` and `wp_footer` actions.
+* Fixed – Pages stored by the page cache now always have scripts held back for cookie consent.
+* Fixed – Custom CSS that uses the `selector` keyword applies to the block again.
+* Updated – External Services and Source Code sections of the readme.
+
+= 2.22.0 - 23/12/2026 =
+
+Guideline fixes
+* Changed – Google Fonts is now off by default. The editor Roboto stylesheet is gone (the editor uses the system font stack), and the front-end fallback and local-font download both wait on a per-site opt-in (`ablocks/use_remote_google_fonts` filter or the matching Performance setting). Sites that never turn it on make no request to fonts.googleapis.com.
+* Changed – Dashboard plugin installs now talk to WordPress.org only over HTTPS and only through `plugins_api()`, and refuse any download URL outside `downloads.wordpress.org`.
+* Changed – Demo-import theme installs check `install_themes` and `switch_themes` (not just `install_plugins`) and are restricted to the WordPress.org CDN.
+* Changed – Block "Custom CSS" rules are now wrapped in `@scope` so free-form CSS cannot reach outside the block wrapper; `@import` and `</style` sequences are stripped.
+* Removed – The combined `.min.js` bundle in uploads. Per-block scripts are already registered individually, so no executable code is written to the uploads directory.
+* Updated – StoreEngine SDK bumped to 1.6.6.
+* Removed – Unused `wp-admin/includes/media.php` include from the paste REST controller.
+
+Security fixes
+* Security – Dynamic-content fingerprint ignores WordPress authentication, session and WooCommerce cookies, so authentication material is never hashed into a request-local structure.
+* Security – Form-builder submit and loop-builder render now treat a password-required published post as not readable, so a logged-in user without the password cannot reach forms or loops the author intended to keep private.
+* Security – Shortcode-based dynamic content only renders registered shortcodes; an unregistered shortcode falls back to the author-supplied default rather than being echoed verbatim.
+* Security – Term names in the Dynamic Text renderer are escaped before they reach the outer `echo`.
+* Security – Table-of-Contents heading IDs are run through `esc_attr()` in the injected `id=""` attribute.
+* Security – Block CSS strip is case-insensitive, so `</STYLE` cannot escape the inline `<style>` element.
+* Security – Global colors, typography and design tokens are run through `esc_css_declaration()` before they are written into the inline stylesheet, closing the `}` / `@import` injection vectors flagged in review.
+* Security – Image quarantine and the compressor's backup store now sit in Apache-denied folders with unguessable per-file hashes, so the pre-compression bytes no longer resurface at the original public URL.
+* Security – WebP siblings are written to the plugin's own `uploads/ablocks-webp/` folder instead of beside core attachments.
+* Security – Settings save now re-applies the saved value for every field the caller lacks permission on, including fields that were omitted from the request. A crafted payload can no longer reset maintenance mode or any other guarded setting to its default.
+* Security – `StyleConsolidator`, `PageCache` and the Cookie Consent buffer each pair their `ob_start()` with an explicit `ob_end_flush()` on shutdown, so the output-buffer stack stays balanced.
+* Security – The Frontend Dashboard only renders pages the current visitor is allowed to view.
+* Security – Editing a dashboard page is limited to the dashboard's own pages, and to users who may edit that page.
+* Security – Author e-mail addresses and private posts' featured image details are no longer returned to users without permission.
+* Security – Changing breakpoints now needs the settings permission, and a global class can only be changed by its creator or an editor.
+* Security – Custom CSS is parsed before output, so it cannot leave its block or load external stylesheets.
+* Security – Form submission CSV exports no longer contain values a spreadsheet would run as a formula.
+* Security – E-mail verification links expire after 24 hours.
+* Security – Dismissing the offer notice in the dashboard now requires a valid nonce.
+* Security – Demo library requests, including the files and images a demo pulls in, no longer send the site's address in the user agent.
+* Fixed – Image backups made by earlier versions can be restored again.
+* Fixed – Block scripts load when asset generation is on.
+* Fixed – `>` in Custom CSS, `@` in image URLs and SVG icons in imported demos are kept.
+* Improved – Page-cache sitemap probe asks `wp_sitemaps_get_server()` first, so plain-permalink sites resolve the core sitemap URL correctly.
+
 = 2.21.1 - 18/12/2026 =
 
 * Fixed – Cookie Consent custom script rules and consent records are available to every site, with no feature gating in the code.

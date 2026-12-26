@@ -83,6 +83,13 @@ class SettingsGuard {
 	/**
 	 * Replace values the current user may not change with the saved ones.
 	 *
+	 * The walk covers the whole stored settings set, not only the keys in
+	 * the request. A payload that omits a field the caller lacks permission
+	 * to change would otherwise fall through to the save call's own
+	 * `$payload[$k] ?? $default[$k]` fallback — the default, which silently
+	 * resets a locked setting (maintenance mode, security knobs). Forcing
+	 * the saved value back in makes the omission harmless.
+	 *
 	 * @param array $payload
 	 *
 	 * @return array
@@ -96,18 +103,19 @@ class SettingsGuard {
 		$saved   = BaseSettings::get_saved_data();
 		$default = BaseSettings::get_default_data();
 		$allowed = [];
-
-		foreach ( $payload as $key => $value ) {
-			$capability = self::capability_for_key( $key );
-
+		$can     = static function ( $capability ) use ( &$allowed ) {
 			if ( ! isset( $allowed[ $capability ] ) ) {
 				$allowed[ $capability ] = current_user_can( $capability );
 			}
+			return $allowed[ $capability ];
+		};
 
-			if ( $allowed[ $capability ] ) {
+		// First pass: for every key already in the payload, replace it with the
+		// stored value when the user lacks permission.
+		foreach ( $payload as $key => $value ) {
+			if ( $can( self::capability_for_key( $key ) ) ) {
 				continue;
 			}
-
 			if ( array_key_exists( $key, $saved ) ) {
 				$payload[ $key ] = $saved[ $key ];
 			} elseif ( array_key_exists( $key, $default ) ) {
@@ -115,6 +123,20 @@ class SettingsGuard {
 			} else {
 				unset( $payload[ $key ] );
 			}
+		}
+
+		// Second pass: any key the user lacks permission on but omitted from
+		// the payload is re-added with its saved value, so the downstream
+		// `$payload[$k] ?? $default[$k]` fallback cannot reset it.
+		$keyed = $saved + $default;
+		foreach ( $keyed as $key => $value ) {
+			if ( array_key_exists( $key, $payload ) ) {
+				continue;
+			}
+			if ( $can( self::capability_for_key( $key ) ) ) {
+				continue;
+			}
+			$payload[ $key ] = array_key_exists( $key, $saved ) ? $saved[ $key ] : $value;
 		}
 
 		return $payload;

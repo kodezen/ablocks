@@ -43,8 +43,9 @@ class AtomicStyles {
 	 * 5: the Div/Flex/Grid static style.css drops `min-height: 0`, so a child
 	 *    of a stretched (definite-height) column is no longer squeezed below
 	 *    its own content and painted out of its card.
+	 * 6: Custom CSS is scoped to its block, and keeps `>` and `@` in URLs.
 	 */
-	const OUTPUT_REVISION = 5;
+	const OUTPUT_REVISION = 7;
 
 	/**
 	 * Compile a full bucket tree for one selector base into CSS.
@@ -745,14 +746,9 @@ class AtomicStyles {
 	public static function advanced_css( $base, $attributes ) {
 		$css = '';
 
-		// Custom CSS — `selector` resolves to this block; strip any </style> so
-		// authored CSS can't break out of the inline <style> tag.
-		$custom = isset( $attributes['customCSS'] ) ? (string) $attributes['customCSS'] : '';
-		if ( '' !== trim( $custom ) ) {
-			$custom = str_replace( 'selector', $base, $custom );
-			$custom = preg_replace( '#</\s*style#i', '', $custom );
-			$css   .= $custom;
-		}
+		// Custom CSS — `selector` resolves to this block, and the rules are
+		// confined to it exactly as the classic blocks' custom CSS is.
+		$css .= Helper::scope_custom_css( isset( $attributes['customCSS'] ) ? (string) $attributes['customCSS'] : '', $base );
 
 		/*
 		 * Responsive visibility — hide on desktop / tablet / mobile ranges.

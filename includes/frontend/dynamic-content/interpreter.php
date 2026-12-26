@@ -207,7 +207,15 @@ class Interpreter {
 		// phpcs:disable WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput
 		$collect( wp_unslash( $_GET ) );
 		$collect( wp_unslash( $_POST ) );
-		$collect( wp_unslash( $_COOKIE ) );
+		// Authentication cookies (keys, salts, logged-in, session) never
+		// contribute to the fingerprint. They cannot reflect visitor-chosen
+		// text, and retaining normalized forms of their contents would create
+		// an avoidable audit trail of authentication material.
+		$cookies = wp_unslash( $_COOKIE );
+		if ( is_array( $cookies ) ) {
+			$cookies = self::strip_auth_cookies( $cookies );
+		}
+		$collect( $cookies );
 		$values[] = wp_unslash( $_SERVER['REQUEST_URI'] ?? '' );
 		// phpcs:enable
 
@@ -241,6 +249,38 @@ class Interpreter {
 	private static function skeleton( string $text ) : string {
 		$text = html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		return (string) preg_replace( '/[^a-z0-9]/', '', strtolower( $text ) );
+	}
+
+	/**
+	 * Remove WordPress authentication cookies before the fingerprint collects
+	 * them. The keys and salts sign `wp_cookie_constants()` cookie names
+	 * (auth, secure auth, logged-in, test) and WooCommerce session cookies,
+	 * and processing their contents into normalized skeletons is both
+	 * pointless (they never carry visitor-chosen text) and risky (it keeps
+	 * authentication material in a request-scoped structure).
+	 *
+	 * @param array<string,mixed> $cookies Cookies.
+	 * @return array<string,mixed>
+	 */
+	private static function strip_auth_cookies( array $cookies ) : array {
+		$prefixes = [
+			'wordpress_',          // Core auth / logged-in / test cookies.
+			'wp-',                  // wp-postpass, wp-settings, etc.
+			'wp_',                  // wp_woocommerce_session_*, Jetpack SSO.
+			'woocommerce_session_', // WooCommerce session identifier.
+			'comment_author_',      // Comment identity.
+			'phpsessid',            // PHP session identifier.
+		];
+		foreach ( array_keys( $cookies ) as $name ) {
+			$lower = is_string( $name ) ? strtolower( $name ) : '';
+			foreach ( $prefixes as $prefix ) {
+				if ( 0 === strpos( $lower, $prefix ) ) {
+					unset( $cookies[ $name ] );
+					continue 2;
+				}
+			}
+		}
+		return $cookies;
 	}
 
 	/**

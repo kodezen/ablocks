@@ -853,7 +853,7 @@ class Block extends BlockBaseAbstract {
 								?>
 								<span class="ablocks-taxonomy-title__post-count">
 									
-								<?php echo $term_public_count; ?><?php if ( $show_Count_Prefix ) : ?>
+								<?php echo esc_html( $term_public_count ); ?><?php if ( $show_Count_Prefix ) : ?>
 										<span><?php echo esc_html( $count_prefix_text ); ?></span>
 									<?php endif; ?>
 								</span>
@@ -862,7 +862,7 @@ class Block extends BlockBaseAbstract {
 
 						<?php if ( $show_term_count && ( $showIconDffent == false ) ) : ?>
 							<span class="ablocks-taxonomy-title__post-count">
-								<?php echo $term_public_count; ?><?php if ( $show_Count_Prefix ) : ?>
+								<?php echo esc_html( $term_public_count ); ?><?php if ( $show_Count_Prefix ) : ?>
 									<span><?php echo esc_html( $count_prefix_text ); ?></span>
 								<?php endif; ?>
 							</span>

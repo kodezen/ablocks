@@ -7,7 +7,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use ABlocks\Helper as CoreHelper;
 use ABlocks\Classes\FileUpload;
-use ABlocks\Assets as CoreAssets;
 
 class Assets {
 
@@ -251,15 +250,8 @@ class Assets {
 					// Combine CSS
 					wp_enqueue_style( 'ablocks-blocks-' . $template_type . '-' . $post_id . '-combine-style', $css_file_url, array(), filemtime( $css_file_path ), 'all' );
 				}
-				$js_file_path = $FileUpload->get_file_path( $post_id . '.min.js' );
-				if ( file_exists( $js_file_path ) ) {
-					$js_file_url = $FileUpload->get_file_url( $post_id . '.min.js' );
-					// One shared ABlocksGlobal for the whole page: without this each
-					// template type (header/footer/single/archive) printed its own
-					// identical copy on top of the page combine script's.
-					wp_enqueue_script( 'ablocks-blocks-' . $template_type . '-' . $post_id . '-combine-script', $js_file_url, array( 'ablocks-globals' ), filemtime( $js_file_path ), true );
-					CoreAssets::localize_globals_once();
-				}
+				// No combined script: blocks enqueue their own. A `.min.js` left in
+				// uploads by an older version must not run alongside them.
 			}
 		}//end foreach
 	}

@@ -68,6 +68,15 @@ class CustomizerImporter {
 		// Setup global vars.
 		global $wp_customize;
 
+		// Theme mods and theme options are the Customizer's, so the same
+		// permission the Customizer asks for applies here.
+		if ( ! current_user_can( 'edit_theme_options' ) ) {
+			return new WP_Error(
+				'customizer_import_forbidden',
+				__( 'You are not allowed to change theme options.', 'ablocks' )
+			);
+		}
+
 		// Setup internal vars.
 		$template = get_template();
 
@@ -101,7 +110,7 @@ class CustomizerImporter {
 		$data = unserialize( $raw, array( 'allowed_classes' => false ) );
 
 		// Data checks.
-		if ( ! is_array( $data ) && ( ! isset( $data['template'] ) || ! isset( $data['mods'] ) ) ) {
+		if ( ! is_array( $data ) || ! isset( $data['template'], $data['mods'] ) || ! is_array( $data['mods'] ) ) {
 			return new WP_Error(
 				'customizer_import_data_error',
 				esc_html__( 'Error: The customizer import file is not in a correct format. Please make sure to use the correct customizer import file.', 'ablocks' )
@@ -120,13 +129,17 @@ class CustomizerImporter {
 		}
 
 		// Import custom options.
-		if ( isset( $data['options'] ) ) {
+		if ( isset( $data['options'] ) && is_array( $data['options'] ) ) {
 			// Require modified customizer options class.
 			if ( ! class_exists( '\WP_Customize_Setting' ) ) {
 				require_once ABSPATH . 'wp-includes/class-wp-customize-setting.php';
 			}
 
 			foreach ( $data['options'] as $option_key => $option_value ) {
+				if ( ! self::is_importable_option( (string) $option_key ) ) {
+					continue;
+				}
+
 				$option = new CustomizerOption( $wp_customize, $option_key, array(
 					'default'    => '',
 					'type'       => 'option',
@@ -156,6 +169,69 @@ class CustomizerImporter {
 		if ( $use_wp_customize_save_hooks ) {
 			do_action( 'customize_save_after', $wp_customize );
 		}
+	}
+
+	/**
+	 * Whether an option from an import file may be written.
+	 *
+	 * The file comes from outside the site, so it only gets to set options that
+	 * belong to the active theme (`astra-settings` for Astra). Everything else,
+	 * above all the options that decide which theme and plugins are active and
+	 * who may do what, is skipped.
+	 *
+	 * @param string $option_key Option name, possibly with a `[sub][key]`.
+	 *
+	 * @return bool
+	 */
+	public static function is_importable_option( string $option_key ): bool {
+		$normalize = static function ( $name ) {
+			return str_replace( '-', '_', strtolower( (string) $name ) );
+		};
+
+		$option = (string) strtok( $option_key, '[' );
+		$name   = $normalize( $option );
+
+		$is_theme_option = false;
+		foreach ( array_unique( [ get_template(), get_stylesheet() ] ) as $theme ) {
+			$theme = $normalize( $theme );
+			if ( '' !== $theme && ( $name === $theme || 0 === strpos( $name, $theme . '_' ) ) ) {
+				$is_theme_option = true;
+			}
+		}
+
+		/**
+		 * Filters whether a theme demo may import an option, for themes that
+		 * store settings under a name that does not start with their own.
+		 *
+		 * @param bool   $is_theme_option Whether the option is named after the active theme.
+		 * @param string $option          Option name.
+		 */
+		$allowed = (bool) apply_filters( 'ablocks/customizer_import_allow_option', $is_theme_option, $option );
+
+		// Never importable, whatever the theme is called or the filter returns.
+		$protected = [
+			'template',
+			'stylesheet',
+			'template_root',
+			'stylesheet_root',
+			'current_theme',
+			'theme_switched',
+			'theme_switched_via_customizer',
+			'active_plugins',
+			'active_sitewide_plugins',
+			'recently_activated',
+			'uninstall_plugins',
+			'default_role',
+			'users_can_register',
+			'admin_email',
+			'siteurl',
+			'home',
+		];
+		if ( in_array( $name, $protected, true ) || 'user_roles' === substr( $name, -10 ) ) {
+			return false;
+		}
+
+		return $allowed;
 	}
 
 	/**

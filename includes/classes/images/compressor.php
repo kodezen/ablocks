@@ -37,6 +37,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Compressor {
 
 	const BACKUP_DIR = 'ablocks-originals';
+
+	/** Option holding the random key behind stored file names. */
+	const NAME_KEY_OPTION = 'ablocks_image_name_key';
 	const META_KEY   = '_ablocks_image_optimized';
 
 	/**
@@ -234,7 +237,7 @@ class Compressor {
 		// stronger one restores the larger-but-better file rather than being
 		// rejected for being bigger than the current one.
 		if ( $after > 0 && $after < $before ) {
-			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Return value checked; a racing writer must not warn into output.
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename,WordPress.PHP.NoSilencedErrors.Discouraged -- Return value checked; a racing writer must not warn into output.
 			if ( @rename( $save['path'], $path ) ) {
 				$out['after']   = $after;
 				$out['changed'] = true;
@@ -283,9 +286,21 @@ class Compressor {
 			return false;
 		}
 
-		$target = preg_replace( '/\.(jpe?g|png)$/i', '', $path ) . '.webp';
+		// Store the WebP sibling under the plugin's own folder inside uploads,
+		// so nothing is written beside another plugin's or core's attachment
+		// files. The serve-side swap still works because `webp_target_for()`
+		// is deterministic.
+		$target = self::webp_target_for( $path );
+		if ( null === $target ) {
+			return false;
+		}
 		if ( $target === $path ) {
 			return false; // Already a webp.
+		}
+
+		$dir = dirname( $target );
+		if ( ! is_dir( $dir ) && ! wp_mkdir_p( $dir ) ) {
+			return false;
 		}
 
 		$editor = wp_get_image_editor( $source );
@@ -316,7 +331,7 @@ class Compressor {
 			return false;
 		}
 
-		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Return value checked.
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename,WordPress.PHP.NoSilencedErrors.Discouraged -- Return value checked.
 		if ( ! @rename( $saved['path'], $target ) ) {
 			wp_delete_file( $saved['path'] );
 			return false;
@@ -337,6 +352,57 @@ class Compressor {
 	}
 
 	/**
+	 * Where the .webp sibling for a given uploads file lives. The path lands
+	 * under the plugin's own folder inside uploads, mirroring the live
+	 * attachment's relative path so delivery code can still compute it.
+	 *
+	 * @param string $path Live file path inside uploads.
+	 * @return string|null
+	 */
+	public static function webp_target_for( $path ) {
+		$upload = wp_upload_dir();
+		if ( ! empty( $upload['error'] ) ) {
+			return null;
+		}
+		$base = trailingslashit( $upload['basedir'] );
+		if ( 0 !== strpos( $path, $base ) ) {
+			return null; // Only touch files that live inside uploads.
+		}
+		$relative     = substr( $path, strlen( $base ) );
+		$relative_dir = dirname( $relative );
+		$filename     = preg_replace( '/\.(jpe?g|png)$/i', '', basename( $relative ) ) . '.webp';
+
+		$folder = $base . self::WEBP_DIR;
+		self::protect_webp_root( $folder );
+
+		if ( '.' === $relative_dir || '' === $relative_dir ) {
+			return $folder . '/' . $filename;
+		}
+		return $folder . '/' . $relative_dir . '/' . $filename;
+	}
+
+	const WEBP_DIR = 'ablocks-webp';
+
+	/**
+	 * Keep the WebP root from being browsed; the files themselves are served
+	 * by the swap filter, so Apache's `Require all denied` would block that
+	 * too. The index stub is enough: nothing here is sensitive, it just
+	 * shouldn't sit beside core attachments.
+	 *
+	 * @param string $dir WebP root.
+	 */
+	private static function protect_webp_root( $dir ) {
+		if ( ! is_dir( $dir ) && ! wp_mkdir_p( $dir ) ) {
+			return;
+		}
+		$index = $dir . '/index.php';
+		if ( ! file_exists( $index ) ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_read_file_put_contents
+			@file_put_contents( $index, "<?php\n// Silence is golden.\n", LOCK_EX ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+		}
+	}
+
+	/**
 	 * Copy a file into the originals store the first time it is touched.
 	 *
 	 * @param string $path          Live file path.
@@ -344,13 +410,14 @@ class Compressor {
 	 * @return string|null Path to the pristine copy.
 	 */
 	public static function ensure_backup( $path, $attachment_id ) {
+		$existing = self::find_backup( $path, $attachment_id );
+		if ( $existing ) {
+			return $existing;
+		}
+
 		$backup = self::backup_path( $path, $attachment_id );
 		if ( ! $backup ) {
 			return null;
-		}
-
-		if ( file_exists( $backup ) ) {
-			return $backup;
 		}
 
 		$dir = dirname( $backup );
@@ -363,7 +430,84 @@ class Compressor {
 	}
 
 	/**
+	 * A file's stored original, if there is one.
+	 *
+	 * Versions before 2.22.0 stored it under the file's own name. Such a copy is
+	 * moved to its hashed name the first time it is needed; missing it would
+	 * make a restore do nothing, and a re-compress adopt the already compressed
+	 * file as the original.
+	 *
+	 * @param string $path          Live file path.
+	 * @param int    $attachment_id Owning attachment.
+	 * @return string|null
+	 */
+	private static function find_backup( $path, $attachment_id ) {
+		$backup = self::backup_path( $path, $attachment_id );
+		if ( ! $backup ) {
+			return null;
+		}
+
+		$legacy = dirname( $backup ) . '/' . basename( $path );
+		if ( $legacy !== $backup && is_file( $legacy ) ) {
+			return self::adopt_legacy_backup( $legacy, $backup );
+		}
+
+		return is_file( $backup ) ? $backup : null;
+	}
+
+	/**
+	 * Move a plain-named backup to its hashed name.
+	 *
+	 * When both exist, the hashed one was taken after an upgrade, possibly from
+	 * an already compressed file. Compression only ever keeps a smaller file, so
+	 * the larger of the two is the original.
+	 *
+	 * @param string $legacy Plain-named backup.
+	 * @param string $backup Hashed path.
+	 * @return string The path that now holds the original.
+	 */
+	private static function adopt_legacy_backup( $legacy, $backup ) {
+		if ( is_file( $backup ) && filesize( $backup ) >= filesize( $legacy ) ) {
+			wp_delete_file( $legacy );
+			return $backup;
+		}
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename,WordPress.PHP.NoSilencedErrors.Discouraged -- Same folder; the plain name still works if this fails.
+		return @rename( $legacy, $backup ) ? $backup : $legacy;
+	}
+
+	/**
+	 * Rename every plain-named backup, so none keeps a guessable URL.
+	 */
+	public static function migrate_legacy_backups() {
+		$upload = wp_upload_dir( null, false );
+		if ( ! empty( $upload['error'] ) ) {
+			return;
+		}
+
+		$base = trailingslashit( $upload['basedir'] ) . self::BACKUP_DIR;
+		foreach ( self::ids_with_originals() as $attachment_id ) {
+			foreach ( (array) glob( $base . '/' . $attachment_id . '/*' ) as $file ) {
+				// Hashed names are 32 hex characters. An upload that happens to be
+				// named that way is left for find_backup(), which knows its name.
+				if ( ! is_file( $file ) || preg_match( '/^[0-9a-f]{32}(?:\.\w+)?$/', basename( $file ) ) ) {
+					continue;
+				}
+				$backup = self::backup_path( $file, $attachment_id );
+				if ( $backup ) {
+					self::adopt_legacy_backup( $file, $backup );
+				}
+			}
+		}
+	}
+
+	/**
 	 * Where a file's pristine copy lives.
+	 *
+	 * The backup is stored under an unguessable per-file hash so visitors
+	 * can't construct a URL to the original — the public URL (the one the
+	 * compressor overwrote) must not resurface the pre-compression bytes.
+	 * The per-directory `.htaccess` adds Apache deny-all as defence in depth
+	 * for shared hosts that don't rewrite uploads.
 	 *
 	 * @param string $path          Live file path.
 	 * @param int    $attachment_id Owning attachment.
@@ -376,8 +520,73 @@ class Compressor {
 		}
 
 		$base = trailingslashit( $upload['basedir'] ) . self::BACKUP_DIR;
+		self::protect_backup_root( $base );
 
-		return $base . '/' . (int) $attachment_id . '/' . basename( $path );
+		return $base . '/' . (int) $attachment_id . '/' . self::stored_name( $path, $attachment_id );
+	}
+
+	/**
+	 * An unguessable but repeatable file name for a stored original.
+	 *
+	 * Repeatable so a restore can find it again, unguessable so it cannot be
+	 * worked out from the attachment's public URL. The extension is preserved
+	 * so an image editor can still read the file.
+	 *
+	 * @param string $path          Live file path.
+	 * @param int    $attachment_id Owning attachment.
+	 * @return string
+	 */
+	public static function stored_name( $path, $attachment_id ) {
+		$ext  = pathinfo( $path, PATHINFO_EXTENSION );
+		$ext  = $ext ? '.' . strtolower( preg_replace( '/[^a-zA-Z0-9]/', '', $ext ) ) : '';
+		$hash = hash_hmac( 'sha256', basename( $path ), self::name_key() . '|' . (int) $attachment_id );
+
+		return substr( $hash, 0, 32 ) . $ext;
+	}
+
+	/**
+	 * The random key stored names are derived from.
+	 *
+	 * The plugin's own, kept in the database. It protects nothing but these
+	 * file names, moves with the site when it is migrated, and never changes,
+	 * so a stored original stays findable.
+	 *
+	 * @return string
+	 */
+	private static function name_key() {
+		$key = get_option( self::NAME_KEY_OPTION );
+		if ( is_string( $key ) && '' !== $key ) {
+			return $key;
+		}
+
+		// add_option() does not overwrite, so when two requests get here together
+		// both read back whichever key was saved first.
+		add_option( self::NAME_KEY_OPTION, bin2hex( random_bytes( 32 ) ), '', false );
+		wp_cache_delete( self::NAME_KEY_OPTION, 'options' );
+
+		return (string) get_option( self::NAME_KEY_OPTION );
+	}
+
+	/**
+	 * Ensure the backup root blocks direct access on Apache, and plants an
+	 * `index.php` so a directory listing does not reveal filenames.
+	 *
+	 * @param string $dir Backup root directory.
+	 */
+	private static function protect_backup_root( $dir ) {
+		if ( ! is_dir( $dir ) && ! wp_mkdir_p( $dir ) ) {
+			return;
+		}
+		$htaccess = $dir . '/.htaccess';
+		if ( ! file_exists( $htaccess ) ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_read_file_put_contents -- Plugin owns this dir; WP_Filesystem is heavier than needed.
+			@file_put_contents( $htaccess, "Require all denied\n", LOCK_EX ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+		}
+		$index = $dir . '/index.php';
+		if ( ! file_exists( $index ) ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_read_file_put_contents
+			@file_put_contents( $index, "<?php\n// Silence is golden.\n", LOCK_EX ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+		}
 	}
 
 	/**
@@ -393,8 +602,8 @@ class Compressor {
 		$failed        = false;
 
 		foreach ( self::files_for( $attachment_id ) as $path ) {
-			$backup = self::backup_path( $path, $attachment_id );
-			if ( ! $backup || ! file_exists( $backup ) ) {
+			$backup = self::find_backup( $path, $attachment_id );
+			if ( ! $backup ) {
 				continue;
 			}
 			$expected++;
@@ -405,8 +614,8 @@ class Compressor {
 				$failed = true;
 			}
 
-			$webp = preg_replace( '/\.(jpe?g|png)$/i', '', $path ) . '.webp';
-			if ( $webp !== $path && file_exists( $webp ) ) {
+			$webp = self::webp_target_for( $path );
+			if ( $webp && file_exists( $webp ) ) {
 				wp_delete_file( $webp );
 			}
 		}
@@ -449,7 +658,7 @@ class Compressor {
 			}
 			wp_delete_file( $dir . '/' . $entry );
 		}
-		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Best effort.
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir,WordPress.PHP.NoSilencedErrors.Discouraged -- Best effort.
 		@rmdir( $dir );
 	}
 

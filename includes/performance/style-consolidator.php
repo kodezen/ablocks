@@ -7,40 +7,39 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use ABlocks\Helper;
 use ABlocks\Classes\FileUpload;
+use ABlocks\Classes\ResponseFilter;
 
 /**
- * Performance Suite — consolidate render-blocking inline CSS into cached files.
+ * Performance Suite — serve inlined stylesheet files from the browser cache.
  *
- * Block themes emit a large amount of inline CSS into <head>: global styles,
- * the block library, and one <style> per core block used on the page. Measured
- * on Twenty Twenty-Four, that is ~43 KB across 20 blocks — around 40% of the
- * document — and none of it can be reused by the browser across navigations,
- * because it is embedded in the HTML rather than fetched as a file.
+ * WordPress inlines small stylesheets into <head>: the block library and one
+ * <style> per core block on the page. That CSS already exists as files shipped
+ * with core, a theme or a plugin, but once inlined the browser downloads it
+ * again with every page. This moves it into content-addressed files under
+ * uploads, so it is cached once and every cached HTML page shrinks by the same
+ * amount.
  *
- * This moves those blocks into content-addressed files under uploads so the
- * browser caches them once, and every cached HTML page on disk shrinks by the
- * same amount.
+ * ## Only shipped stylesheets
+ *
+ * A <style> can also carry CSS somebody typed: Additional CSS, theme.json
+ * custom CSS, a block's Custom CSS. None of that may be written to a file, and
+ * the markup does not say which is which. So only text that matches the
+ * registered stylesheet file on disk is moved; whatever follows it in the same
+ * <style>, and every other <style>, stays inline.
  *
  * ## Why per contiguous run, and not one bundle
  *
  * WordPress prints each stylesheet's <link> followed by its own inline <style>,
- * so the inline blocks are *interleaved* with <link> tags — on the reference
- * page they form 7 separate runs, not one. Concatenating all of them into a
- * single file would move CSS across those <link> boundaries and silently
- * reorder the cascade, which is exactly the class of bug that is impossible to
- * attribute later.
- *
- * So each maximal run of adjacent <style> blocks is replaced, in place, by one
- * <link> to a file containing exactly that run's CSS in its original order. The
- * resulting cascade is byte-for-byte equivalent to what WordPress emitted.
+ * so the inline blocks are interleaved with <link> tags. Concatenating all of
+ * them would move CSS across those boundaries and silently reorder the cascade.
+ * Each run of adjacent blocks is therefore replaced, in place, by one <link> to
+ * that run's CSS in its original order.
  *
  * Runs below a byte threshold are left inline: below roughly a couple of KB a
- * separate request costs more than the bytes saved, which is the same reasoning
- * behind the existing `perf_inline_css` option.
+ * separate request costs more than the bytes saved.
  *
  * File names are a hash of their contents, so they are immutable and never need
- * invalidating — a change in the CSS simply produces a different file. See
- * docs/PAGE-CACHE-PLAN.md.
+ * invalidating. See docs/PAGE-CACHE-PLAN.md.
  */
 class StyleConsolidator {
 
@@ -73,25 +72,21 @@ class StyleConsolidator {
 
 		$self = new self();
 
-		// Priority 1 puts this buffer *inside* PageCache's (priority 0). Nested
-		// buffers flush inner-first, so consolidation happens before the page
-		// cache sees the output — meaning what gets written to disk is the
-		// already-consolidated document, not the original.
-		add_action( 'template_redirect', [ $self, 'start_buffer' ], 1 );
+		add_action( 'template_redirect', [ $self, 'filter_page' ] );
 	}
 
 	/**
-	 * Begin capturing output.
+	 * Ask for the finished page.
 	 */
-	public function start_buffer() {
+	public function filter_page() {
 		if ( is_feed() || is_robots() || is_trackback() ) {
 			return;
 		}
-		ob_start( [ $this, 'process' ] );
+		ResponseFilter::add( [ $this, 'process' ], ResponseFilter::PRIORITY_STYLES );
 	}
 
 	/**
-	 * Rewrite the document head, replacing large runs of inline CSS with links.
+	 * Rewrite the document head, replacing large runs of inlined stylesheets with links.
 	 *
 	 * Must never throw and must always return usable HTML: a failure here should
 	 * cost the optimisation, not the page.
@@ -132,7 +127,8 @@ class StyleConsolidator {
 				if ( null === $url ) {
 					continue;
 				}
-				$tag  = '<link rel="stylesheet" href="' . esc_url( $url ) . '" media="all" />';
+				// phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- Replaces an enqueued style in the finished page.
+				$tag  = '<link rel="stylesheet" href="' . esc_url( $url ) . '" media="all" />' . $run['tail'];
 				$head = substr_replace( $head, $tag, $run['start'], $run['end'] - $run['start'] );
 			}
 
@@ -146,21 +142,17 @@ class StyleConsolidator {
 	}
 
 	/**
-	 * Locate maximal runs of adjacent <style> blocks within the head.
+	 * Locate maximal runs of adjacent <style> blocks holding shipped CSS.
 	 *
 	 * Two blocks belong to the same run only when nothing but whitespace sits
-	 * between them. Anything else — most importantly a <link> — ends the run,
-	 * because merging across it would change the cascade.
+	 * between them. Anything else — a <link>, or CSS that has to stay inline —
+	 * ends the run, because merging across it would change the cascade.
 	 *
 	 * @param string $head Document head.
-	 * @return array<int, array{start:int, end:int, css:string}>
+	 * @return array<int, array{start:int, end:int, css:string, tail:string}>
 	 */
 	private function find_runs( $head ) {
-		// Only tags carrying an id are considered: those are the ones WordPress
-		// generates from wp_add_inline_style(). A bare <style> is more likely to
-		// be hand-written critical CSS that a theme placed deliberately, and
-		// moving it into a file would defeat its purpose.
-		$pattern = '#<style[^>]*\bid=["\']([^"\']+)["\'][^>]*>(.*?)</style>#is';
+		$pattern = '#(<style[^>]*\bid=["\']([^"\']+)-inline-css["\'][^>]*>)(.*?)</style>#is';
 		if ( ! preg_match_all( $pattern, $head, $matches, PREG_OFFSET_CAPTURE | PREG_SET_ORDER ) ) {
 			return [];
 		}
@@ -172,49 +164,47 @@ class StyleConsolidator {
 		$prev_end = null;
 
 		foreach ( $matches as $match ) {
-			$tag    = $match[0][0];
 			$start  = $match[0][1];
-			$end    = $start + strlen( $tag );
-			$handle = $match[1][0];
-			$css    = $match[2][0];
-
-			$breaks_run = false;
+			$end    = $start + strlen( $match[0][0] );
+			$open   = $match[1][0];
+			$handle = $match[2][0];
 
 			// A media query other than "all" changes when the CSS applies; it
 			// cannot be folded in with unconditional rules.
-			if ( preg_match( '#\bmedia=["\']([^"\']+)["\']#i', $tag, $media ) && 'all' !== strtolower( trim( $media[1] ) ) ) {
-				$breaks_run = true;
-			}
-			if ( in_array( $handle, $skip, true ) ) {
-				$breaks_run = true;
-			}
+			$conditional = preg_match( '#\bmedia=["\']([^"\']+)["\']#i', $open, $media ) && 'all' !== strtolower( trim( $media[1] ) );
 
-			$adjacent = ( null !== $prev_end && '' === trim( substr( $head, $prev_end, $start - $prev_end ) ) );
+			$parts = $conditional || in_array( $handle, $skip, true ) || in_array( $handle . '-inline-css', $skip, true )
+				? null
+				: $this->split_shipped_css( $handle, $match[3][0] );
 
-			if ( $breaks_run ) {
-				if ( null !== $current ) {
-					$runs[]  = $current;
-					$current = null;
-				}
-				$prev_end = $end;
+			$adjacent = null !== $prev_end && '' === trim( substr( $head, $prev_end, $start - $prev_end ) );
+			if ( null !== $current && ( null === $parts || ! $adjacent ) ) {
+				$runs[]  = $current;
+				$current = null;
+			}
+			$prev_end = $end;
+
+			if ( null === $parts ) {
 				continue;
 			}
 
-			if ( null === $current || ! $adjacent ) {
-				if ( null !== $current ) {
-					$runs[] = $current;
-				}
+			if ( null === $current ) {
 				$current = [
 					'start' => $start,
-					'end'   => $end,
-					'css'   => $css,
+					'css'   => '',
 				];
-			} else {
-				$current['end']  = $end;
-				$current['css'] .= "\n" . $css;
 			}
+			$current['end']  = $end;
+			$current['css'] .= $parts['shipped'] . "\n";
+			$current['tail'] = '';
 
-			$prev_end = $end;
+			// The rest of the block is printed right after the link, where it was,
+			// and nothing may be merged past it.
+			if ( '' !== $parts['rest'] ) {
+				$current['tail'] = $open . "\n" . $parts['rest'] . "\n</style>";
+				$runs[]          = $current;
+				$current         = null;
+			}
 		}//end foreach
 
 		if ( null !== $current ) {
@@ -225,13 +215,49 @@ class StyleConsolidator {
 	}
 
 	/**
+	 * Separate a stylesheet WordPress inlined from anything added after it.
+	 *
+	 * @param string $handle Style handle.
+	 * @param string $css    Contents of its <style>.
+	 * @return array{shipped:string, rest:string}|null Null when the block does
+	 *                                                 not begin with the file.
+	 */
+	private function split_shipped_css( $handle, $css ) {
+		$path = wp_styles()->get_data( $handle, 'path' );
+		if ( ! is_string( $path ) || '.css' !== substr( $path, -4 ) || ! is_readable( $path ) ) {
+			return null;
+		}
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local stylesheet.
+		$shipped = trim( (string) file_get_contents( $path ) );
+		$css     = trim( $css );
+
+		// A file whose relative URLs core rewrote no longer matches and stays
+		// inline, which is also what keeps those URLs correct.
+		if ( '' === $shipped || 0 !== strpos( $css, $shipped ) ) {
+			return null;
+		}
+
+		$rest = trim( substr( $css, strlen( $shipped ) ) );
+		// Core notes where inlined CSS came from; on its own that is no CSS.
+		if ( preg_match( '~^/\*# sourceURL=[^*]*\*/$~', $rest ) ) {
+			$rest = '';
+		}
+
+		return [
+			'shipped' => $shipped,
+			'rest'    => $rest,
+		];
+	}
+
+	/**
 	 * Write CSS to a content-addressed file and return its URL.
 	 *
 	 * The name is a hash of the contents, so the file is immutable: changed CSS
 	 * yields a different name rather than a stale file, and no invalidation
 	 * hook is needed anywhere.
 	 *
-	 * @param string $css Stylesheet contents.
+	 * @param string $css Contents of shipped stylesheets, never CSS a user entered.
 	 * @return string|null Public URL, or null on failure.
 	 */
 	private function store_css( $css ) {

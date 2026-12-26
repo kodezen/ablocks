@@ -242,6 +242,10 @@ class Cli {
 		}
 
 		if ( ! empty( $assoc_args['restore'] ) ) {
+			$taken = Quarantine::conflicts( (int) $assoc_args['restore'] );
+			if ( $taken ) {
+				\WP_CLI::error( sprintf( 'Not restored: a newer file now uses the same name (%s).', implode( ', ', $taken ) ) );
+			}
 			$ok = Quarantine::restore( (int) $assoc_args['restore'] );
 			if ( $ok ) {
 				\WP_CLI::success( sprintf( 'Attachment %d restored.', (int) $assoc_args['restore'] ) );

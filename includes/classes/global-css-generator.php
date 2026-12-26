@@ -80,7 +80,7 @@ class GlobalCssGenerator {
 	}
 
 	public function get_custom_css() {
-		return preg_replace( '/\bselector\b/', $this->parent_class, $this->custom_css );
+		return \ABlocks\Helper::scope_custom_css( $this->custom_css, $this->parent_class );
 	}
 	public function generate_css_for_media_query( $media_query, $styles ) {
 		if ( empty( $styles ) ) {
@@ -88,6 +88,14 @@ class GlobalCssGenerator {
 		}
 		$css_string = implode("\n", array_map(
 			function ( $property, $value ) {
+				// Typography and design-token values flow in from block
+				// attributes (and global presets) without a declaration-level
+				// escape. `esc_css_declaration()` strips the characters that
+				// could close the declaration or inject a new one. Property
+				// names come from block code, not user input, but they're
+				// still passed through `esc_css_value()` as a safety net.
+				$property = \ABlocks\Helper::esc_css_value( $property );
+				$value    = \ABlocks\Helper::esc_css_declaration( $value );
 				return "$property: $value;";
 			},
 			array_keys( $styles ),

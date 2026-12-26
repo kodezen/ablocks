@@ -145,12 +145,10 @@ class Caps {
 	/**
 	 * Keep Theme Builder templates behind the Theme Builder permission.
 	 *
-	 * The ablocks_tb post type is registered with capability_type => post, so
-	 * anybody who can edit posts can edit a site's header and footer. That was
-	 * true before this module existed; now that Theme Builder is a permission,
-	 * it should mean something. Denying here rather than changing the post
-	 * type's capability_type keeps existing sites working with no migration and
-	 * no capabilities written to the database.
+	 * The post type itself asks for this permission everywhere, creating a
+	 * template included (see ABlocksThemeBuilder\Database). This is the second
+	 * lock on the templates that exist, for code that changes the post type's
+	 * capabilities.
 	 *
 	 * @param array  $caps
 	 * @param string $cap

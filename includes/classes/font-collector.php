@@ -253,7 +253,6 @@ class FontCollector {
 				'no_found_rows'          => true,
 				'update_post_meta_cache' => false,
 				'update_post_term_cache' => false,
-				'suppress_filters'       => true,
 			]
 		);
 
@@ -343,9 +342,16 @@ class FontCollector {
 
 	/**
 	 * Download any missing font files locally (self-host is the default model).
+	 *
+	 * The fetch itself reaches out to Google, so it is gated on the same opt-in
+	 * that controls the live remote fallback — nothing contacts Google without
+	 * the admin asking for it.
 	 */
 	protected static function download( $fonts ) {
 		if ( empty( $fonts ) ) {
+			return;
+		}
+		if ( ! \ABlocks\Assets::is_remote_google_fonts_enabled() ) {
 			return;
 		}
 		( new FontLoadLocally() )->process_font_queue( $fonts );

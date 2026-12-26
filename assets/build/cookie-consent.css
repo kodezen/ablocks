@@ -1,1 +1,755 @@
-.ablocks-consent{box-sizing:border-box;color:var(--ablocks-cc-text);display:flex;font-family:var(--ablocks-cc-font,inherit);font-size:var(--ablocks-cc-font-size,14px);font-weight:var(--ablocks-cc-weight,400);inset-inline:0;justify-content:center;letter-spacing:normal;line-height:1.55;opacity:0;padding:16px;position:fixed;transform:translateY(12px);transition:opacity .22s cubic-bezier(.2,0,.2,1),transform .22s cubic-bezier(.2,0,.2,1);z-index:999990}.ablocks-consent.is-visible{opacity:1;transform:none}.ablocks-consent *,.ablocks-consent :after,.ablocks-consent :before{box-sizing:border-box}.ablocks-consent [hidden],.ablocks-consent[hidden]{display:none!important}.ablocks-consent--bottom{bottom:0}.ablocks-consent--top{top:0;transform:translateY(-12px)}.ablocks-consent--top.is-visible{transform:none}.ablocks-consent--bottom-left,.ablocks-consent--bottom-right{bottom:0;justify-content:flex-start}.ablocks-consent--bottom-right{justify-content:flex-end}.ablocks-consent--center{align-items:center;inset:0}.ablocks-consent__overlay{background:rgba(11,12,16,.55);inset:0;position:fixed;transition:opacity .22s cubic-bezier(.2,0,.2,1)}.ablocks-consent[data-ablocks-consent-prefs=modal].is-prefs-open>.ablocks-consent__overlay{opacity:0}.ablocks-consent__panel{background:var(--ablocks-cc-bg);border:1px solid var(--ablocks-cc-border);border-radius:var(--ablocks-cc-radius);max-height:calc(100vh - 32px);max-width:var(--ablocks-cc-max-width);overflow-y:auto;padding:20px 22px;position:relative;width:100%}.ablocks-consent--box .ablocks-consent__panel,.ablocks-consent--popup .ablocks-consent__panel{max-width:420px}.ablocks-consent--popup .ablocks-consent__panel{max-width:520px}.ablocks-consent-modal{z-index:999991}.ablocks-consent-modal .ablocks-consent__panel{max-width:var(--ablocks-cc-prefs-max-width)}.ablocks-consent-modal .ablocks-consent__panel,.ablocks-consent.is-prefs-open .ablocks-consent__panel{display:flex;flex-direction:column}.ablocks-consent.has-shadow .ablocks-consent__panel{box-shadow:0 18px 48px rgba(11,12,16,.16)}.ablocks-consent__main{align-items:center;display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between}.ablocks-consent--box .ablocks-consent__main,.ablocks-consent--popup .ablocks-consent__main{display:block}.ablocks-consent__body{flex:1 1 420px;min-width:0}.ablocks-consent__title{color:var(--ablocks-cc-text);font-size:calc(var(--ablocks-cc-font-size, 14px) + 1px);font-weight:var(--ablocks-cc-title-weight,600);line-height:1.4;margin:0 0 4px}.ablocks-consent__message,.ablocks-consent__prefs-intro{color:var(--ablocks-cc-muted)}.ablocks-consent__message p,.ablocks-consent__prefs-intro p{margin:0 0 6px}.ablocks-consent__message p:last-child,.ablocks-consent__prefs-intro p:last-child{margin-bottom:0}.ablocks-consent__message{margin:0}.ablocks-consent__policy{color:var(--ablocks-cc-accent);text-decoration:underline;text-underline-offset:2px}.ablocks-consent__actions{align-items:center;display:flex;flex-shrink:0;flex-wrap:wrap;gap:8px}.ablocks-consent--box .ablocks-consent__actions,.ablocks-consent--popup .ablocks-consent__actions{margin-top:16px}.ablocks-consent__btn{align-items:center;-webkit-appearance:none;-moz-appearance:none;appearance:none;border:1px solid transparent;border-radius:calc(var(--ablocks-cc-radius) - 3px);cursor:pointer;display:inline-flex;font:inherit;font-weight:var(--ablocks-cc-btn-weight,500);justify-content:center;line-height:1;min-height:40px;padding:0 18px;text-transform:none;transition:filter .12s ease,background-color .12s ease;white-space:nowrap}.ablocks-consent__btn:hover{filter:brightness(.96)}.ablocks-consent__btn:focus-visible{outline:2px solid var(--ablocks-cc-accent);outline-offset:2px}.ablocks-consent__btn--primary{background:var(--ablocks-cc-accent);color:var(--ablocks-cc-accent-text)}.ablocks-consent__btn--secondary{background:var(--ablocks-cc-secondary-bg);border-color:var(--ablocks-cc-border);color:var(--ablocks-cc-secondary-text)}.ablocks-consent__btn--save{background:var(--ablocks-cc-save-bg);color:var(--ablocks-cc-save-text)}.ablocks-consent__btn--link{background:none;color:var(--ablocks-cc-muted);padding:0 10px;text-decoration:underline;text-underline-offset:3px}.ablocks-consent__btn--outline{background:none;border-color:var(--ablocks-cc-border);color:var(--ablocks-cc-text)}.ablocks-consent__close--banner{inset-inline-end:10px;margin:0;position:absolute;top:10px;z-index:1}.ablocks-consent__panel.has-close{padding-inline-end:46px}.ablocks-consent--bar .ablocks-consent__panel.has-close .ablocks-consent__actions{padding-top:14px}.ablocks-consent__prefs{display:flex;flex:1 1 auto;flex-direction:column;min-height:0}.ablocks-consent__prefs-head{align-items:flex-start;display:flex;flex-shrink:0;gap:12px;justify-content:space-between}.ablocks-consent__prefs-title{font-size:calc(var(--ablocks-cc-font-size, 14px) + 1px);font-weight:var(--ablocks-cc-title-weight,600);margin:0 0 4px}.ablocks-consent__close{align-items:center;-webkit-appearance:none;-moz-appearance:none;appearance:none;background:none;border:0;border-radius:50%;color:var(--ablocks-cc-muted);cursor:pointer;display:inline-flex;flex-shrink:0;height:28px;justify-content:center;margin:-4px -6px 0 0;padding:0;width:28px}.ablocks-consent__close:hover{background:var(--ablocks-cc-secondary-bg);color:var(--ablocks-cc-text)}.ablocks-consent__close:focus-visible{outline:2px solid var(--ablocks-cc-accent);outline-offset:2px}.ablocks-consent__prefs-intro{flex-shrink:0;margin:0 0 14px}.ablocks-consent__prefs-intro a{color:var(--ablocks-cc-accent);text-decoration:underline;text-underline-offset:2px}.ablocks-consent__policies{display:inline-flex;flex-wrap:wrap;gap:12px}.ablocks-consent__cats{align-content:start;display:grid;flex:1 1 auto;gap:10px;list-style:none;margin:0 0 16px;min-height:0;overflow-y:auto;padding:0}.ablocks-consent__cat{background:var(--ablocks-cc-secondary-bg);border:1px solid var(--ablocks-cc-border);border-radius:calc(var(--ablocks-cc-radius) - 2px);padding:12px 14px}.ablocks-consent__cat-head{align-items:center;display:flex;gap:12px;justify-content:space-between}.ablocks-consent__cat-label{font-weight:var(--ablocks-cc-title-weight,600)}.ablocks-consent__cat-toggle{align-items:center;-webkit-appearance:none;-moz-appearance:none;appearance:none;background:none;border:0;color:inherit;cursor:pointer;display:inline-flex;flex:1 1 auto;font:inherit;gap:8px;min-width:0;padding:0;text-align:start}.ablocks-consent__cat-toggle:focus-visible{border-radius:3px;outline:2px solid var(--ablocks-cc-accent);outline-offset:3px}.ablocks-consent__cat-arrow{color:var(--ablocks-cc-muted);display:inline-flex;flex-shrink:0;transition:transform .14s ease}.ablocks-consent__cat.is-open .ablocks-consent__cat-arrow{transform:rotate(90deg)}.ablocks-consent__cat-locked{color:var(--ablocks-cc-muted);flex-shrink:0;font-size:12px}.ablocks-consent__cat-locked.is-badge{background:var(--ablocks-cc-locked-bg);border-radius:999px;color:var(--ablocks-cc-locked-text);font-weight:600;line-height:1.4;padding:4px 10px}.ablocks-consent__cat-desc{color:var(--ablocks-cc-muted);font-size:13px;margin:6px 0 0}.ablocks-consent__cookies-scroll{margin-top:10px;overflow-x:auto}.ablocks-consent .ablocks-consent__cookies{background:none;border:0;border-collapse:collapse;border-spacing:0;font-size:12px;line-height:1.45;margin:0!important;overflow:visible;width:100%}.ablocks-consent .ablocks-consent__cookies td,.ablocks-consent .ablocks-consent__cookies th{background:none;border:0;border-bottom:1px solid var(--ablocks-cc-border);cursor:auto;font-size:12px;letter-spacing:normal;line-height:1.45;padding:6px 8px!important;text-align:start!important;text-transform:none;vertical-align:top}.ablocks-consent .ablocks-consent__cookies th{color:var(--ablocks-cc-text);font-weight:600;white-space:nowrap}.ablocks-consent .ablocks-consent__cookies td{color:var(--ablocks-cc-muted);font-weight:400}.ablocks-consent .ablocks-consent__cookies tr{background:none;border:0}.ablocks-consent .ablocks-consent__cookies tr:last-child td{border-bottom:0}.ablocks-consent .ablocks-consent__cookies code{background:none;font-size:11px;padding:0;word-break:break-all}.ablocks-consent__prefs-actions{display:flex;flex-shrink:0;flex-wrap:wrap;gap:8px;justify-content:flex-end}.ablocks-consent__switch{cursor:pointer;display:inline-flex;flex-shrink:0;position:relative}.ablocks-consent__switch input{cursor:pointer;height:100%;margin:0;opacity:0;position:absolute;width:100%;z-index:1}.ablocks-consent__switch-track{background:#c9ccd3;border-radius:11px;display:block;height:22px;transition:background-color .14s ease;width:38px}.ablocks-consent__switch-track:after{background:#fff;border-radius:50%;content:"";display:block;height:18px;margin:2px;transition:transform .14s ease;width:18px}.ablocks-consent__switch input:checked+.ablocks-consent__switch-track{background:var(--ablocks-cc-accent)}.ablocks-consent__switch input:checked+.ablocks-consent__switch-track:after{transform:translateX(16px)}.ablocks-consent__switch input:focus-visible+.ablocks-consent__switch-track{outline:2px solid var(--ablocks-cc-accent);outline-offset:2px}.ablocks-consent__switch-box{background:#fff;border:1px solid #b5b9c2;border-radius:4px;display:block;height:20px;position:relative;transition:background-color .14s ease,border-color .14s ease;width:20px}.ablocks-consent__switch-box:after{border:solid #fff;border-width:0 2px 2px 0;content:"";height:10px;inset-inline-start:6px;opacity:0;position:absolute;top:2px;transform:rotate(45deg);transition:opacity .1s ease;width:5px}.ablocks-consent__switch input:checked+.ablocks-consent__switch-box{background:var(--ablocks-cc-accent);border-color:var(--ablocks-cc-accent)}.ablocks-consent__switch input:checked+.ablocks-consent__switch-box:after{opacity:1}.ablocks-consent__switch input:focus-visible+.ablocks-consent__switch-box{outline:2px solid var(--ablocks-cc-accent);outline-offset:2px}.ablocks-consent-reopen{align-items:center;background:var(--ablocks-cc-bg);border:1px solid var(--ablocks-cc-border);border-radius:999px;bottom:18px;box-shadow:0 6px 20px rgba(11,12,16,.14);color:var(--ablocks-cc-text);cursor:pointer;display:inline-flex;font-family:var(--ablocks-cc-font,inherit);font-size:13px;font-weight:var(--ablocks-cc-weight,400);gap:8px;line-height:1;padding:9px 14px;position:fixed;z-index:999989}.ablocks-consent-reopen[hidden]{display:none}.ablocks-consent-reopen--bottom-left{inset-inline-start:18px}.ablocks-consent-reopen--bottom-right{inset-inline-end:18px}.ablocks-consent-reopen__icon{color:var(--ablocks-cc-accent);display:inline-flex}.ablocks-consent-link{-webkit-appearance:none;-moz-appearance:none;appearance:none;background:none;border:0;color:inherit;cursor:pointer;font:inherit;padding:0;text-decoration:underline;text-underline-offset:2px}.ablocks-consent .screen-reader-text{height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;width:1px;clip:rect(0,0,0,0);border:0;white-space:nowrap}@media(max-width:640px){.ablocks-consent{padding:10px}.ablocks-consent__panel{padding:16px}.ablocks-consent__actions{width:100%}.ablocks-consent__actions .ablocks-consent__btn{flex:1 1 auto}}@media(prefers-reduced-motion:reduce){.ablocks-consent{transition:none}}.ablocks-consent-embed{align-items:center;aspect-ratio:16/9;background:#f7f8fa;border:1px dashed #c7ccd6;border-radius:10px;box-sizing:border-box;color:#2b2f38;display:flex;justify-content:center;min-height:180px;padding:20px;text-align:center;width:100%}.ablocks-consent-embed__inner{max-width:420px}.ablocks-consent-embed__title{font-size:15px;font-weight:600;line-height:1.3;margin:0 0 6px}.ablocks-consent-embed__text{font-size:13px;line-height:1.5;margin:0 0 14px;opacity:.8}.ablocks-consent-embed__actions{align-items:center;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.ablocks-consent-embed__btn,.ablocks-consent-embed__link{cursor:pointer;font-family:inherit;font-size:13px;margin:0}.ablocks-consent-embed__btn{background:#2a3bee;border:0;border-radius:6px;color:#fff;font-weight:600;padding:8px 16px}.ablocks-consent-embed__btn:focus-visible,.ablocks-consent-embed__btn:hover{background:#1f2cc4}.ablocks-consent-embed__link{background:none;border:0;color:inherit;opacity:.75;padding:8px 4px;text-decoration:underline}.ablocks-consent-embed__link:focus-visible,.ablocks-consent-embed__link:hover{opacity:1}.fluid-width-video-wrapper .ablocks-consent-embed,.wp-block-embed__wrapper .ablocks-consent-embed{aspect-ratio:auto;height:100%;inset:0;position:absolute}
+/*!*********************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[4].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[4].use[2]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[4].use[3]!./src/cookie-consent/frontend.scss ***!
+  \*********************************************************************************************************************************************************************************************************************************************************/
+@charset "UTF-8";
+/**
+ * The consent banner.
+ *
+ * Every colour, radius and width comes from a custom property the server prints
+ * inline from the settings screen, so this file never learns anything about a
+ * particular site's palette and a theme can override any single value without
+ * fighting specificity.
+ *
+ * The z-index is deliberately near the top of the stack: a consent banner that
+ * a sticky header covers is a consent banner that was never shown.
+ */
+.ablocks-consent {
+  position: fixed;
+  z-index: 999990;
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+  /* Pinned rather than inherited: <body> often carries a weight or family
+     the visible text never uses, and the banner picked that up. */
+  font-family: var(--ablocks-cc-font, inherit);
+  font-size: var(--ablocks-cc-font-size, 14px);
+  font-weight: var(--ablocks-cc-weight, 400);
+  letter-spacing: normal;
+  line-height: 1.55;
+  color: var(--ablocks-cc-text);
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 220ms cubic-bezier(0.2, 0, 0.2, 1), transform 220ms cubic-bezier(0.2, 0, 0.2, 1);
+}
+.ablocks-consent.is-visible {
+  opacity: 1;
+  transform: none;
+}
+.ablocks-consent *,
+.ablocks-consent *::before,
+.ablocks-consent *::after {
+  box-sizing: border-box;
+}
+.ablocks-consent {
+  /* `hidden` is the whole of this component's state model — which view is on
+     screen, which category panel is expanded — so it has to beat everything
+     below it. Several layout rules are `.ablocks-consent--popup
+     .ablocks-consent__main`, which ties with `.ablocks-consent__main[hidden]`
+     on specificity and wins on source order; the result was a banner whose
+     notice would not go away when the preferences opened over it. One
+     authoritative rule is easier to keep true than a per-element one that has
+     to out-rank whatever gets added later. */
+}
+.ablocks-consent[hidden],
+.ablocks-consent [hidden] {
+  display: none !important;
+}
+.ablocks-consent {
+  /* Layout ------------------------------------------------------------- */
+}
+.ablocks-consent--bottom {
+  bottom: 0;
+}
+.ablocks-consent--top {
+  top: 0;
+  transform: translateY(-12px);
+}
+.ablocks-consent--top.is-visible {
+  transform: none;
+}
+.ablocks-consent--bottom-left, .ablocks-consent--bottom-right {
+  bottom: 0;
+  justify-content: flex-start;
+}
+.ablocks-consent--bottom-right {
+  justify-content: flex-end;
+}
+.ablocks-consent--center {
+  inset: 0;
+  align-items: center;
+}
+.ablocks-consent__overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 12, 16, 0.55);
+  transition: opacity 220ms cubic-bezier(0.2, 0, 0.2, 1);
+}
+.ablocks-consent {
+  /* While a dialog is up it owns the "you have to answer this" job, and it
+     brings its own scrim. Two of them stack to near-black and make the notice
+     underneath read as disabled rather than as something still waiting. Only
+     when the preferences are a separate dialog — an inline panel *is* the
+     banner, and still needs its own. */
+}
+.ablocks-consent[data-ablocks-consent-prefs=modal].is-prefs-open > .ablocks-consent__overlay {
+  opacity: 0;
+}
+.ablocks-consent__panel {
+  position: relative;
+  width: 100%;
+  max-width: var(--ablocks-cc-max-width);
+  padding: 20px 22px;
+  background: var(--ablocks-cc-bg);
+  border: 1px solid var(--ablocks-cc-border);
+  border-radius: var(--ablocks-cc-radius);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+.ablocks-consent {
+  /* `box` and `popup` are the same panel at a narrower width; the difference
+     is where it sits, which the position modifier already decides. */
+}
+.ablocks-consent--box .ablocks-consent__panel, .ablocks-consent--popup .ablocks-consent__panel {
+  max-width: 420px;
+}
+.ablocks-consent--popup .ablocks-consent__panel {
+  max-width: 520px;
+}
+.ablocks-consent {
+  /* The preferences as a dialog of their own. It reuses every class the
+     banner uses, so nothing here is a second implementation — only the
+     stacking order and the width are its own. */
+}
+.ablocks-consent-modal {
+  z-index: 999991;
+}
+.ablocks-consent-modal .ablocks-consent__panel {
+  max-width: var(--ablocks-cc-prefs-max-width);
+}
+.ablocks-consent {
+  /* With the preferences up the panel is three bands — heading, categories,
+     buttons — and it is the middle one that should absorb whatever room is
+     left. A fixed cap on the list clips a category mid-sentence on a short
+     viewport and leaves a gap on a tall one. */
+}
+.ablocks-consent-modal .ablocks-consent__panel, .ablocks-consent.is-prefs-open .ablocks-consent__panel {
+  display: flex;
+  flex-direction: column;
+}
+.ablocks-consent.has-shadow .ablocks-consent__panel {
+  box-shadow: 0 18px 48px rgba(11, 12, 16, 0.16);
+}
+.ablocks-consent {
+  /* Content ------------------------------------------------------------ */
+}
+.ablocks-consent__main {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.ablocks-consent--box .ablocks-consent__main, .ablocks-consent--popup .ablocks-consent__main {
+  display: block;
+}
+.ablocks-consent__body {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+.ablocks-consent__title {
+  margin: 0 0 4px;
+  font-size: calc(var(--ablocks-cc-font-size, 14px) + 1px);
+  font-weight: var(--ablocks-cc-title-weight, 600);
+  line-height: 1.4;
+  color: var(--ablocks-cc-text);
+}
+.ablocks-consent__message, .ablocks-consent__prefs-intro {
+  color: var(--ablocks-cc-muted);
+}
+.ablocks-consent__message p, .ablocks-consent__prefs-intro p {
+  margin: 0 0 6px;
+}
+.ablocks-consent__message p:last-child, .ablocks-consent__prefs-intro p:last-child {
+  margin-bottom: 0;
+}
+.ablocks-consent__message {
+  margin: 0;
+}
+.ablocks-consent__policy {
+  color: var(--ablocks-cc-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.ablocks-consent {
+  /* Actions ------------------------------------------------------------ */
+}
+.ablocks-consent__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.ablocks-consent--box .ablocks-consent__actions, .ablocks-consent--popup .ablocks-consent__actions {
+  margin-top: 16px;
+}
+.ablocks-consent__btn {
+  -webkit-appearance: none;
+     -moz-appearance: none;
+          appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: calc(var(--ablocks-cc-radius) - 3px);
+  font: inherit;
+  font-weight: var(--ablocks-cc-btn-weight, 500);
+  line-height: 1;
+  text-transform: none;
+  cursor: pointer;
+  transition: filter 120ms ease, background-color 120ms ease;
+  white-space: nowrap;
+}
+.ablocks-consent__btn:hover {
+  filter: brightness(0.96);
+}
+.ablocks-consent__btn:focus-visible {
+  outline: 2px solid var(--ablocks-cc-accent);
+  outline-offset: 2px;
+}
+.ablocks-consent__btn {
+  /* Reject is a peer of Accept, not a footnote. A refusal that is harder
+     to find than a grant is not a free choice, and styling is where that
+     usually goes wrong. */
+}
+.ablocks-consent__btn--primary {
+  background: var(--ablocks-cc-accent);
+  color: var(--ablocks-cc-accent-text);
+}
+.ablocks-consent__btn--secondary {
+  background: var(--ablocks-cc-secondary-bg);
+  color: var(--ablocks-cc-secondary-text);
+  border-color: var(--ablocks-cc-border);
+}
+.ablocks-consent__btn {
+  /* Save has its own pair rather than borrowing the accent, so a panel
+     showing both "save what I chose" and "accept everything" can tell
+     them apart. Shipped equal to the accent, so a site that never
+     touches the colours sees no change. */
+}
+.ablocks-consent__btn--save {
+  background: var(--ablocks-cc-save-bg);
+  color: var(--ablocks-cc-save-text);
+}
+.ablocks-consent__btn--link {
+  background: none;
+  padding: 0 10px;
+  color: var(--ablocks-cc-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ablocks-consent__btn--outline {
+  background: none;
+  border-color: var(--ablocks-cc-border);
+  color: var(--ablocks-cc-text);
+}
+.ablocks-consent {
+  /* The banner's own close sits in the panel's corner rather than in the
+     button row: it is a way out, not one of the choices, and a bar layout
+     has no room for a fourth control next to Accept anyway. The panel makes
+     space for it so it never lands on top of the text. */
+}
+.ablocks-consent__close--banner {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 10px;
+  margin: 0;
+  z-index: 1;
+}
+.ablocks-consent__panel.has-close {
+  padding-inline-end: 46px;
+}
+.ablocks-consent {
+  /* In a bar the buttons already run to the right edge, so they get out from
+     under the corner rather than the corner moving. */
+}
+.ablocks-consent--bar .ablocks-consent__panel.has-close .ablocks-consent__actions {
+  padding-top: 14px;
+}
+.ablocks-consent {
+  /* Preferences -------------------------------------------------------- */
+}
+.ablocks-consent__prefs {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.ablocks-consent__prefs-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.ablocks-consent__prefs-title {
+  margin: 0 0 4px;
+  font-size: calc(var(--ablocks-cc-font-size, 14px) + 1px);
+  font-weight: var(--ablocks-cc-title-weight, 600);
+}
+.ablocks-consent {
+  /* Closes the preferences, never the banner. Sized to the 24px the WCAG
+     target-size rule asks for rather than to the 16px glyph inside it. */
+}
+.ablocks-consent__close {
+  -webkit-appearance: none;
+     -moz-appearance: none;
+          appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  margin: -4px -6px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ablocks-cc-muted);
+  cursor: pointer;
+}
+.ablocks-consent__close:hover {
+  background: var(--ablocks-cc-secondary-bg);
+  color: var(--ablocks-cc-text);
+}
+.ablocks-consent__close:focus-visible {
+  outline: 2px solid var(--ablocks-cc-accent);
+  outline-offset: 2px;
+}
+.ablocks-consent__prefs-intro {
+  margin: 0 0 14px;
+  flex-shrink: 0;
+}
+.ablocks-consent__prefs-intro a {
+  color: var(--ablocks-cc-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.ablocks-consent {
+  /* Two policy links sitting next to each other need something between them;
+     inline text nodes give them nothing. */
+}
+.ablocks-consent__policies {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.ablocks-consent__cats {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+.ablocks-consent__cat {
+  padding: 12px 14px;
+  border: 1px solid var(--ablocks-cc-border);
+  border-radius: calc(var(--ablocks-cc-radius) - 2px);
+  background: var(--ablocks-cc-secondary-bg);
+}
+.ablocks-consent__cat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ablocks-consent__cat-label {
+  font-weight: var(--ablocks-cc-title-weight, 600);
+}
+.ablocks-consent {
+  /* The whole label is the disclosure target, not just the arrow: a 14px
+     chevron is not a click target anyone should have to hit. */
+}
+.ablocks-consent__cat-toggle {
+  -webkit-appearance: none;
+     -moz-appearance: none;
+          appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.ablocks-consent__cat-toggle:focus-visible {
+  outline: 2px solid var(--ablocks-cc-accent);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+.ablocks-consent__cat-arrow {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--ablocks-cc-muted);
+  transition: transform 140ms ease;
+}
+.ablocks-consent__cat.is-open .ablocks-consent__cat-arrow {
+  transform: rotate(90deg);
+}
+.ablocks-consent__cat-locked {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--ablocks-cc-muted);
+}
+.ablocks-consent__cat-locked.is-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--ablocks-cc-locked-bg);
+  color: var(--ablocks-cc-locked-text);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.ablocks-consent__cat-desc {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--ablocks-cc-muted);
+}
+.ablocks-consent {
+  /* Cookie table ------------------------------------------------------- */
+}
+.ablocks-consent__cookies-scroll {
+  margin-top: 10px;
+  overflow-x: auto;
+}
+.ablocks-consent {
+  /* A table is the most heavily themed element there is, and this one has to
+     render inside whatever the site happens to run. Themes and plugins put
+     blanket `table { ... !important }` rules on the front end — one in this
+     ecosystem sets a 60px bottom margin and forces 7px cell padding — and a
+     consent panel is not the place to lose that argument.
+
+     So: scoped through the root for the specificity, resetting what is
+     likely to have been set rather than only stating what this table wants,
+     and `!important` on the handful of properties that get forced. An
+     `!important` at (0,2,0) beats an `!important` on a bare element, which
+     is the whole reason this works. */
+}
+.ablocks-consent .ablocks-consent__cookies {
+  width: 100%;
+  margin: 0 !important;
+  border: 0;
+  border-collapse: collapse;
+  border-spacing: 0;
+  background: none;
+  font-size: 12px;
+  line-height: 1.45;
+  overflow: visible;
+}
+.ablocks-consent .ablocks-consent__cookies th,
+.ablocks-consent .ablocks-consent__cookies td {
+  padding: 6px 8px !important;
+  border: 0;
+  border-bottom: 1px solid var(--ablocks-cc-border);
+  background: none;
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: start !important;
+  text-transform: none;
+  letter-spacing: normal;
+  vertical-align: top;
+  cursor: auto;
+}
+.ablocks-consent .ablocks-consent__cookies th {
+  color: var(--ablocks-cc-text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ablocks-consent .ablocks-consent__cookies td {
+  color: var(--ablocks-cc-muted);
+  font-weight: 400;
+}
+.ablocks-consent .ablocks-consent__cookies tr {
+  background: none;
+  border: 0;
+}
+.ablocks-consent .ablocks-consent__cookies tr:last-child td {
+  border-bottom: 0;
+}
+.ablocks-consent .ablocks-consent__cookies code {
+  padding: 0;
+  background: none;
+  font-size: 11px;
+  word-break: break-all;
+}
+.ablocks-consent__prefs-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.ablocks-consent {
+  /* Switch ------------------------------------------------------------- */
+}
+.ablocks-consent__switch {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.ablocks-consent__switch input {
+  position: absolute;
+  z-index: 1;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.ablocks-consent__switch-track {
+  display: block;
+  width: 38px;
+  height: 22px;
+  border-radius: 11px;
+  background: #c9ccd3;
+  transition: background-color 140ms ease;
+}
+.ablocks-consent__switch-track::after {
+  content: "";
+  display: block;
+  width: 18px;
+  height: 18px;
+  margin: 2px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 140ms ease;
+}
+.ablocks-consent__switch input:checked + .ablocks-consent__switch-track {
+  background: var(--ablocks-cc-accent);
+}
+.ablocks-consent__switch input:checked + .ablocks-consent__switch-track::after {
+  transform: translateX(16px);
+}
+.ablocks-consent__switch input:focus-visible + .ablocks-consent__switch-track {
+  outline: 2px solid var(--ablocks-cc-accent);
+  outline-offset: 2px;
+}
+.ablocks-consent {
+  /* The same control drawn as a box. Some audiences read a switch as a
+     setting that is already on and a checkbox as one they have to tick, and
+     which of those a consent control should look like is the site owner's
+     call, not this stylesheet's. */
+}
+.ablocks-consent__switch-box {
+  position: relative;
+  display: block;
+  width: 20px;
+  height: 20px;
+  border: 1px solid #b5b9c2;
+  border-radius: 4px;
+  background: #fff;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+.ablocks-consent__switch-box::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  inset-inline-start: 6px;
+  width: 5px;
+  height: 10px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  opacity: 0;
+  transition: opacity 100ms ease;
+}
+.ablocks-consent__switch input:checked + .ablocks-consent__switch-box {
+  border-color: var(--ablocks-cc-accent);
+  background: var(--ablocks-cc-accent);
+}
+.ablocks-consent__switch input:checked + .ablocks-consent__switch-box::after {
+  opacity: 1;
+}
+.ablocks-consent__switch input:focus-visible + .ablocks-consent__switch-box {
+  outline: 2px solid var(--ablocks-cc-accent);
+  outline-offset: 2px;
+}
+/* The way back in ------------------------------------------------------- */
+.ablocks-consent-reopen {
+  position: fixed;
+  z-index: 999989;
+  bottom: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1px solid var(--ablocks-cc-border);
+  border-radius: 999px;
+  background: var(--ablocks-cc-bg);
+  color: var(--ablocks-cc-text);
+  font-family: var(--ablocks-cc-font, inherit);
+  font-size: 13px;
+  font-weight: var(--ablocks-cc-weight, 400);
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(11, 12, 16, 0.14);
+}
+.ablocks-consent-reopen[hidden] {
+  display: none;
+}
+.ablocks-consent-reopen--bottom-left {
+  inset-inline-start: 18px;
+}
+.ablocks-consent-reopen--bottom-right {
+  inset-inline-end: 18px;
+}
+.ablocks-consent-reopen__icon {
+  display: inline-flex;
+  color: var(--ablocks-cc-accent);
+}
+.ablocks-consent-link {
+  -webkit-appearance: none;
+     -moz-appearance: none;
+          appearance: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+/* Themes that do not ship the core screen-reader class would otherwise show
+   the switch's accessible name as loose text next to the toggle. */
+.ablocks-consent .screen-reader-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+@media (max-width: 640px) {
+  .ablocks-consent {
+    padding: 10px;
+  }
+  .ablocks-consent__panel {
+    padding: 16px;
+  }
+  .ablocks-consent__actions {
+    width: 100%;
+  }
+  .ablocks-consent__actions .ablocks-consent__btn {
+    flex: 1 1 auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ablocks-consent {
+    transition: none;
+  }
+}
+/* --------------------------------------------------------------------------
+   Blocked embeds
+
+   This card stands where a video, map or post used to be, so it has to hold a
+   place in the layout that the embed will want back. It is deliberately not
+   styled from the banner's custom properties: those live on the banner root,
+   and this appears in the middle of the content where they do not reach.
+   -------------------------------------------------------------------------- */
+.ablocks-consent-embed {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  /* Matches the shape of the thing it replaced closely enough that restoring
+     the embed does not jump the page. */
+  aspect-ratio: 16/9;
+  width: 100%;
+  min-height: 180px;
+  padding: 20px;
+  border: 1px dashed #c7ccd6;
+  border-radius: 10px;
+  background: #f7f8fa;
+  color: #2b2f38;
+  text-align: center;
+}
+.ablocks-consent-embed__inner {
+  max-width: 420px;
+}
+.ablocks-consent-embed__title {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.ablocks-consent-embed__text {
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  opacity: 0.8;
+}
+.ablocks-consent-embed__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+}
+.ablocks-consent-embed__btn,
+.ablocks-consent-embed__link {
+  margin: 0;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.ablocks-consent-embed__btn {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: #2a3bee;
+  color: #fff;
+  font-weight: 600;
+}
+.ablocks-consent-embed__btn:hover, .ablocks-consent-embed__btn:focus-visible {
+  background: #1f2cc4;
+}
+.ablocks-consent-embed__link {
+  padding: 8px 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  opacity: 0.75;
+}
+.ablocks-consent-embed__link:hover, .ablocks-consent-embed__link:focus-visible {
+  opacity: 1;
+}
+/* A card inside a theme's responsive-embed wrapper is already being sized by
+   that wrapper's padding trick, and its own aspect ratio would fight it. */
+.wp-block-embed__wrapper .ablocks-consent-embed,
+.fluid-width-video-wrapper .ablocks-consent-embed {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  height: 100%;
+}
+
+/*# sourceMappingURL=cookie-consent.css.map*/

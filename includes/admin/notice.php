@@ -22,7 +22,10 @@ class Notice {
 
 		// Build dismissal URL (adds parameter to current page)
 		$dismiss_url = add_query_arg(
-			array( 'ablocks_dismiss_offer_notice' => '1' ),
+			array(
+				'ablocks_dismiss_offer_notice' => '1',
+				'_ablocks_nonce'               => wp_create_nonce( 'ablocks_dismiss_offer_notice' ),
+			),
 			esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) )
 		);
 
@@ -46,12 +49,15 @@ class Notice {
 	}
 
 	public function dismiss_admin_offer_notice() {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended 
-		if ( isset( $_GET['ablocks_dismiss_offer_notice'] ) && $_GET['ablocks_dismiss_offer_notice'] == '1' ) {
+		if (
+			isset( $_GET['ablocks_dismiss_offer_notice'], $_GET['_ablocks_nonce'] ) &&
+			'1' === $_GET['ablocks_dismiss_offer_notice'] &&
+			wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_ablocks_nonce'] ) ), 'ablocks_dismiss_offer_notice' )
+		) {
 			update_user_meta( get_current_user_id(), 'ablocks_dismiss_offer_notice', 1 );
 
 			// Redirect to remove query param
-			wp_redirect( remove_query_arg( 'ablocks_dismiss_offer_notice' ) );
+			wp_safe_redirect( remove_query_arg( array( 'ablocks_dismiss_offer_notice', '_ablocks_nonce' ) ) );
 			exit;
 		}
 	}

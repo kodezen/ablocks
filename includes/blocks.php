@@ -299,6 +299,7 @@ class Blocks {
 		// Drop just this post's cached files; they regenerate on next visit.
 		$uploader->delete_file( $post_id . '.min.css' );
 		$uploader->delete_file( $post_id . '.min.js' );
+		\ABlocks\Classes\CustomCss::save_for_page( (string) $post_id, '' );
 	}
 
 	public function download_google_fonts_locally( $post_id, $post, $update ) {

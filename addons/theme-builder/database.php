@@ -43,6 +43,22 @@ class Database {
 				'rest_namespace'        => ABLOCKS_PLUGIN_SLUG . '/v1',
 				'rest_controller_class' => 'WP_REST_Posts_Controller',
 				'capability_type'       => 'post',
+				// A template can appear on every page, so writing posts is not
+				// enough. Administrators hold this capability; Pro can grant it to
+				// other roles. Permissions\Caps answers it, nothing is stored.
+				'capabilities'          => array(
+					'create_posts'           => 'ablocks_manage_theme_builder',
+					'edit_posts'             => 'ablocks_manage_theme_builder',
+					'edit_others_posts'      => 'ablocks_manage_theme_builder',
+					'edit_private_posts'     => 'ablocks_manage_theme_builder',
+					'edit_published_posts'   => 'ablocks_manage_theme_builder',
+					'publish_posts'          => 'ablocks_manage_theme_builder',
+					'read_private_posts'     => 'ablocks_manage_theme_builder',
+					'delete_posts'           => 'ablocks_manage_theme_builder',
+					'delete_others_posts'    => 'ablocks_manage_theme_builder',
+					'delete_private_posts'   => 'ablocks_manage_theme_builder',
+					'delete_published_posts' => 'ablocks_manage_theme_builder',
+				),
 				'map_meta_cap'          => true,
 			)
 		);

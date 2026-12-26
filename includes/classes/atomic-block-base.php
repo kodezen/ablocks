@@ -62,7 +62,10 @@ abstract class AtomicBlockBase extends BlockBaseAbstract {
 	}
 
 	public function build_css( $attributes ) {
-		$block_id = isset( $attributes['block_id'] ) ? $attributes['block_id'] : '';
+		// The id becomes a selector, so only class-name characters may pass.
+		$block_id = isset( $attributes['block_id'] ) && is_scalar( $attributes['block_id'] )
+			? (string) preg_replace( '/[^A-Za-z0-9_-]/', '', (string) $attributes['block_id'] )
+			: '';
 		if ( '' === $block_id ) {
 			return '';
 		}
@@ -91,7 +94,7 @@ abstract class AtomicBlockBase extends BlockBaseAbstract {
 		$css .= $registered['css'];
 
 		// Transition (smooths hover / focus / active state changes).
-		if ( ! empty( $attributes['transitionDuration'] ) ) {
+		if ( ! empty( $attributes['transitionDuration'] ) && is_numeric( $attributes['transitionDuration'] ) ) {
 			$css .= $base . '{transition:all ' . $attributes['transitionDuration'] . 's ease;}';
 		}
 

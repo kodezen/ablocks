@@ -11,6 +11,7 @@ use ABlocks\Classes\RegisterScripts;
 use ABlocks\Classes\GlobalCssGenerator;
 use ABlocks\Classes\GlobalClasses;
 use ABlocks\Classes\AtomicStyles;
+use ABlocks\Classes\CustomCss;
 use ABlocks\Classes\FontLoadLocally;
 use ABlocks\Admin\Menu;
 use ABlocks\Helper;
@@ -19,6 +20,22 @@ class Assets {
 
 	/** Records which plugin version last generated the page stylesheets. */
 	const BUILD_OPTION = 'ablocks_assets_build';
+
+	/**
+	 * Whether this install may call fonts.googleapis.com from the frontend or
+	 * editor. Google Fonts was moved behind an explicit opt-in in 2.22.0 so
+	 * the plugin complies with WordPress.org's "off by default" rule for
+	 * remote services. Admins turn it on from Performance settings, or via
+	 * the `ablocks/use_remote_google_fonts` filter.
+	 *
+	 * @return bool
+	 */
+	public static function is_remote_google_fonts_enabled() : bool {
+		return (bool) apply_filters(
+			'ablocks/use_remote_google_fonts',
+			(bool) Helper::get_settings( 'use_remote_google_fonts', false )
+		);
+	}
 
 	public $current_page_template_part = [];
 	public $current_page_blocks = [];
@@ -447,7 +464,12 @@ class Assets {
 	public function block_editor_assets() {
 		if ( is_admin() ) {
 			wp_enqueue_style( 'ablocks-editor-font-awesome', ABLOCKS_ASSETS_URL . 'library/font-awesome/css/all.min.css', array(), ABLOCKS_VERSION, 'all' );
-			wp_enqueue_style( 'ablocks-editor-fonts', $this->web_fonts_url( 'Roboto:ital,wght@0,300;0,400;0,500;0,700;1,300&display=swap' ), array(), ABLOCKS_VERSION );
+			// Google Fonts for the editor chrome was removed in 2.22.0 — it
+			// exposed editors' IP addresses to Google before the user had a
+			// chance to opt in. The editor now uses the system font stack;
+			// fonts a post actually uses are still loaded, through
+			// editor_google_fonts(), only when the admin has turned on
+			// `use_remote_google_fonts`.
 			wp_enqueue_style( 'ablocks-editor-icon', ABLOCKS_ASSETS_URL . 'library/css/ablocks-icon/style.css', array( 'wp-components' ), filemtime( ABLOCKS_ASSETS_PATH . 'library/css/ablocks-icon/style.css' ), 'all' );
 			wp_enqueue_style( 'ablocks-editor-style', ABLOCKS_ASSETS_URL . 'build/blocks.css', array( 'wp-components' ), filemtime( ABLOCKS_ASSETS_PATH . 'build/blocks.css' ), 'all' );
 
@@ -497,7 +519,7 @@ class Assets {
 				wp_register_style( 'ablocks-blocks-combine-style', false, array(), ABLOCKS_VERSION );
 				wp_enqueue_style( 'ablocks-blocks-combine-style' );
 				// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-				wp_add_inline_style( 'ablocks-blocks-combine-style', (string) file_get_contents( $css_path ) );
+				wp_add_inline_style( 'ablocks-blocks-combine-style', CustomCss::escape_end_tags( file_get_contents( $css_path ) ) );
 			} else {
 				wp_enqueue_style( 'ablocks-blocks-combine-style', $this->FileUpload->get_file_url( $this->current_page_slug . '.min.css' ), array(), filemtime( $css_path ), 'all' );
 
@@ -533,15 +555,26 @@ class Assets {
 					if ( '' !== trim( (string) $critical ) ) {
 						wp_register_style( 'ablocks-critical-css', false, array(), ABLOCKS_VERSION );
 						wp_enqueue_style( 'ablocks-critical-css' );
-						wp_add_inline_style( 'ablocks-critical-css', $critical );
+						wp_add_inline_style( 'ablocks-critical-css', CustomCss::escape_end_tags( $critical ) );
 					}
 					add_filter( 'style_loader_tag', [ $this, 'async_combined_style_tag' ], 20, 2 );
 				}
 			}
 
-			wp_enqueue_script( 'ablocks-blocks-combine-script', $this->FileUpload->get_file_url( $this->current_page_slug . '.min.js' ), array( 'ablocks-globals' ), filemtime( $this->FileUpload->get_file_path( $this->current_page_slug . '.min.js' ) ), true, [ 'strategy' => $script_loading_strategy ] );
+			// Custom CSS is kept out of the generated file and always printed
+			// inline, after it so that it still overrides the block's own styles.
+			$custom_css = CustomCss::get_for_page( $this->current_page_slug );
+			if ( '' !== $custom_css ) {
+				wp_register_style( 'ablocks-page-custom-css', false, array( 'ablocks-blocks-combine-style' ), ABLOCKS_VERSION );
+				wp_enqueue_style( 'ablocks-page-custom-css' );
+				wp_add_inline_style( 'ablocks-page-custom-css', $custom_css );
+			}
+
+			// The combined `.min.js` bundle used to live here, but writing a
+			// JavaScript file to uploads is not permitted on WordPress.org.
+			// Each block enqueues its own scripts when it renders instead (see
+			// BlockBaseAbstract::enqueue_block_specific_static_assets()).
 			self::localize_globals_once();
-			wp_set_script_translations( 'ablocks-blocks-combine-script', 'ablocks', ABLOCKS_ROOT_DIR_PATH . 'languages' );
 		} else {
 			// fallback if assets not available
 			add_filter( 'ablocks/is_allow_block_inline_assets', '__return_true' );
@@ -636,6 +669,19 @@ class Assets {
 				$register_script['args']
 			);
 		}//end foreach
+
+		// The library's own defaults point at its CDN; use the bundled copies.
+		if ( ! wp_scripts()->get_data( 'ablocks-plyr-script', 'after' ) ) {
+			wp_add_inline_script(
+				'ablocks-plyr-script',
+				'window.Plyr && ( window.Plyr.defaults = Object.assign( {}, window.Plyr.defaults, ' . wp_json_encode(
+					[
+						'iconUrl'    => ABLOCKS_ASSETS_URL . 'library/plyr/plyr.svg',
+						'blankVideo' => ABLOCKS_ASSETS_URL . 'library/plyr/blank.mp4',
+					]
+				) . ' ) );'
+			);
+		}
 	}
 	public function global_css_variable() {
 		wp_register_style( 'ablocks-editor-global-styles', false, array(), ABLOCKS_VERSION );
@@ -646,15 +692,28 @@ class Assets {
 		// ::clear_global_css_cache) instead of looping settings on every request.
 		$css = get_transient( 'ablocks_global_css_vars' );
 		if ( false === $css ) {
-		$container_padding = Helper::get_settings( 'container_padding', 10 ) . 'px';
+		// Every author-settable value below is run through `esc_css_declaration()`
+		// before it reaches the stylesheet: typography and color settings are
+		// freely edited by anyone with `ablocks_manage_global_styles`, and the
+		// declarations are later echoed inside an inline `<style>` block.
+		// Letting `;`, `}` or `@` through would let a value close its
+		// declaration and open another, or inject an `@import`. The id itself
+		// comes from the same editable JSON, so it is run through
+		// `sanitize_html_class()` so a crafted id cannot escape the CSS-variable
+		// name.
+		$container_padding = Helper::esc_css_declaration( Helper::get_settings( 'container_padding', 10 ) . 'px' );
 		$css = ":root, body .editor-styles-wrapper {\n";
-		$css .= "    --ablocks-container-padding: $container_padding;\n";
+		$css .= "    --ablocks-container-padding: {$container_padding};\n";
 
 		// Colors
 		$global_color = (array) Helper::get_settings( 'global_color', [] );
 		foreach ( $global_color as $color ) {
 			if ( isset( $color->id, $color->value ) ) {
-				$css .= "    --ablocks-{$color->id}: {$color->value};\n";
+				$safe_id    = sanitize_html_class( (string) $color->id );
+				$safe_value = Helper::esc_css_declaration( $color->value );
+				if ( '' !== $safe_id ) {
+					$css .= "    --ablocks-{$safe_id}: {$safe_value};\n";
+				}
 			}
 		}
 
@@ -662,8 +721,16 @@ class Assets {
 		$global_typography = (array) Helper::get_settings( 'global_typography', [] );
 		foreach ( $global_typography as $typography ) {
 			if ( isset( $typography->id, $typography->value ) ) {
-				$id    = $typography->id;
+				$id    = sanitize_html_class( (string) $typography->id );
 				$value = $typography->value;
+				if ( '' === $id ) {
+					continue;
+				}
+
+				$sanitize_unit = static function ( $unit ) {
+					$unit = (string) $unit;
+					return preg_match( '/^[a-zA-Z%]{0,6}$/', $unit ) ? $unit : 'px';
+				};
 
 				// Desktop values
 				if ( ! empty( $value->fontFamily ) ) {
@@ -674,72 +741,73 @@ class Assets {
 						isset( $value->fontFallback ) ? $value->fontFallback : ''
 					);
 					if ( '' !== $font_stack ) {
-						$css .= "    --ablocks-{$id}-font-family: {$font_stack};\n";
+						$safe_stack = Helper::esc_css_declaration( $font_stack );
+						$css .= "    --ablocks-{$id}-font-family: {$safe_stack};\n";
 					}
 				}
 				if ( ! empty( $value->weight ) ) {
-					$css .= "    --ablocks-{$id}-weight: {$value->weight};\n";
+					$css .= '    --ablocks-' . $id . '-weight: ' . Helper::esc_css_declaration( $value->weight ) . ";\n";
 				}
 				if ( ! empty( $value->transform ) ) {
-					$css .= "    --ablocks-{$id}-transform: {$value->transform};\n";
+					$css .= '    --ablocks-' . $id . '-transform: ' . Helper::esc_css_declaration( $value->transform ) . ";\n";
 				}
 				if ( ! empty( $value->style ) ) {
-					$css .= "    --ablocks-{$id}-style: {$value->style};\n";
+					$css .= '    --ablocks-' . $id . '-style: ' . Helper::esc_css_declaration( $value->style ) . ";\n";
 				}
 				if ( ! empty( $value->decoration ) ) {
-					$css .= "    --ablocks-{$id}-decoration: {$value->decoration};\n";
+					$css .= '    --ablocks-' . $id . '-decoration: ' . Helper::esc_css_declaration( $value->decoration ) . ";\n";
 				}
 				if ( ! empty( $value->fontSize ) ) {
-					$unit = ! empty( $value->fontSizeUnit ) ? $value->fontSizeUnit : 'px';
-					$css .= "    --ablocks-{$id}-font-size: {$value->fontSize}{$unit};\n";
+					$unit = $sanitize_unit( ! empty( $value->fontSizeUnit ) ? $value->fontSizeUnit : 'px' );
+					$css .= '    --ablocks-' . $id . '-font-size: ' . Helper::esc_css_declaration( $value->fontSize ) . $unit . ";\n";
 				}
 				if ( ! empty( $value->lineHeight ) ) {
-					$unit = ! empty( $value->lineHeightUnit ) ? $value->lineHeightUnit : 'px';
-					$css .= "    --ablocks-{$id}-line-height: {$value->lineHeight}{$unit};\n";
+					$unit = $sanitize_unit( ! empty( $value->lineHeightUnit ) ? $value->lineHeightUnit : 'px' );
+					$css .= '    --ablocks-' . $id . '-line-height: ' . Helper::esc_css_declaration( $value->lineHeight ) . $unit . ";\n";
 				}
 				if ( ! empty( $value->letterSpacing ) ) {
-					$unit = ! empty( $value->letterSpacingUnit ) ? $value->letterSpacingUnit : 'px';
-					$css .= "    --ablocks-{$id}-letter-spacing: {$value->letterSpacing}{$unit};\n";
+					$unit = $sanitize_unit( ! empty( $value->letterSpacingUnit ) ? $value->letterSpacingUnit : 'px' );
+					$css .= '    --ablocks-' . $id . '-letter-spacing: ' . Helper::esc_css_declaration( $value->letterSpacing ) . $unit . ";\n";
 				}
 				if ( ! empty( $value->wordSpacing ) ) {
-					$unit = ! empty( $value->wordSpacingUnit ) ? $value->wordSpacingUnit : 'px';
-					$css .= "    --ablocks-{$id}-word-spacing: {$value->wordSpacing}{$unit};\n";
+					$unit = $sanitize_unit( ! empty( $value->wordSpacingUnit ) ? $value->wordSpacingUnit : 'px' );
+					$css .= '    --ablocks-' . $id . '-word-spacing: ' . Helper::esc_css_declaration( $value->wordSpacing ) . $unit . ";\n";
 				}
 
 				// Tablet values
 				if ( ! empty( $value->fontSizeTablet ) ) {
-					$unit = ! empty( $value->fontSizeUnitTablet ) ? $value->fontSizeUnitTablet : 'px';
-					$css .= "    --ablocks-{$id}-font-size-tablet: {$value->fontSizeTablet}{$unit};\n";
+					$unit = $sanitize_unit( ! empty( $value->fontSizeUnitTablet ) ? $value->fontSizeUnitTablet : 'px' );
+					$css .= '    --ablocks-' . $id . '-font-size-tablet: ' . Helper::esc_css_declaration( $value->fontSizeTablet ) . $unit . ";\n";
 				}
 				if ( ! empty( $value->lineHeightTablet ) ) {
-					$unit = ! empty( $value->lineHeightUnitTablet ) ? $value->lineHeightUnitTablet : 'px';
-					$css .= "    --ablocks-{$id}-line-height-tablet: {$value->lineHeightTablet}{$unit};\n";
+					$unit = $sanitize_unit( ! empty( $value->lineHeightUnitTablet ) ? $value->lineHeightUnitTablet : 'px' );
+					$css .= '    --ablocks-' . $id . '-line-height-tablet: ' . Helper::esc_css_declaration( $value->lineHeightTablet ) . $unit . ";\n";
 				}
 				if ( ! empty( $value->letterSpacingTablet ) ) {
-					$unit = ! empty( $value->letterSpacingUnitTablet ) ? $value->letterSpacingUnitTablet : 'px';
-					$css .= "    --ablocks-{$id}-letter-spacing-tablet: {$value->letterSpacingTablet}{$unit};\n";
+					$unit = $sanitize_unit( ! empty( $value->letterSpacingUnitTablet ) ? $value->letterSpacingUnitTablet : 'px' );
+					$css .= '    --ablocks-' . $id . '-letter-spacing-tablet: ' . Helper::esc_css_declaration( $value->letterSpacingTablet ) . $unit . ";\n";
 				}
 				if ( ! empty( $value->wordSpacingTablet ) ) {
-					$unit = ! empty( $value->wordSpacingUnitTablet ) ? $value->wordSpacingUnitTablet : 'px';
-					$css .= "    --ablocks-{$id}-word-spacing-tablet: {$value->wordSpacingTablet}{$unit};\n";
+					$unit = $sanitize_unit( ! empty( $value->wordSpacingUnitTablet ) ? $value->wordSpacingUnitTablet : 'px' );
+					$css .= '    --ablocks-' . $id . '-word-spacing-tablet: ' . Helper::esc_css_declaration( $value->wordSpacingTablet ) . $unit . ";\n";
 				}
 
 				// Mobile values
 				if ( ! empty( $value->fontSizeMobile ) ) {
-					$unit = ! empty( $value->fontSizeUnitMobile ) ? $value->fontSizeUnitMobile : 'px';
-					$css .= "    --ablocks-{$id}-font-size-mobile: {$value->fontSizeMobile}{$unit};\n";
+					$unit = $sanitize_unit( ! empty( $value->fontSizeUnitMobile ) ? $value->fontSizeUnitMobile : 'px' );
+					$css .= '    --ablocks-' . $id . '-font-size-mobile: ' . Helper::esc_css_declaration( $value->fontSizeMobile ) . $unit . ";\n";
 				}
 				if ( ! empty( $value->lineHeightMobile ) ) {
-					$unit = ! empty( $value->lineHeightUnitMobile ) ? $value->lineHeightUnitMobile : 'px';
-					$css .= "    --ablocks-{$id}-line-height-mobile: {$value->lineHeightMobile}{$unit};\n";
+					$unit = $sanitize_unit( ! empty( $value->lineHeightUnitMobile ) ? $value->lineHeightUnitMobile : 'px' );
+					$css .= '    --ablocks-' . $id . '-line-height-mobile: ' . Helper::esc_css_declaration( $value->lineHeightMobile ) . $unit . ";\n";
 				}
 				if ( ! empty( $value->letterSpacingMobile ) ) {
-					$unit = ! empty( $value->letterSpacingUnitMobile ) ? $value->letterSpacingUnitMobile : 'px';
-					$css .= "    --ablocks-{$id}-letter-spacing-mobile: {$value->letterSpacingMobile}{$unit};\n";
+					$unit = $sanitize_unit( ! empty( $value->letterSpacingUnitMobile ) ? $value->letterSpacingUnitMobile : 'px' );
+					$css .= '    --ablocks-' . $id . '-letter-spacing-mobile: ' . Helper::esc_css_declaration( $value->letterSpacingMobile ) . $unit . ";\n";
 				}
 				if ( ! empty( $value->wordSpacingMobile ) ) {
-					$unit = ! empty( $value->wordSpacingUnitMobile ) ? $value->wordSpacingUnitMobile : 'px';
-					$css .= "    --ablocks-{$id}-word-spacing-mobile: {$value->wordSpacingMobile}{$unit};\n";
+					$unit = $sanitize_unit( ! empty( $value->wordSpacingUnitMobile ) ? $value->wordSpacingUnitMobile : 'px' );
+					$css .= '    --ablocks-' . $id . '-word-spacing-mobile: ' . Helper::esc_css_declaration( $value->wordSpacingMobile ) . $unit . ";\n";
 				}
 			}//end if
 		}//end foreach
@@ -756,6 +824,14 @@ class Assets {
 	}
 
 	public function editor_google_fonts() {
+		// Google Fonts in the editor is off by default: it would expose the
+		// editor's IP address to Google without the admin having opted in.
+		// The `ablocks/use_remote_google_fonts` filter lets a site turn it on,
+		// and the matching Performance setting exposes it in the UI.
+		if ( ! self::is_remote_google_fonts_enabled() ) {
+			return;
+		}
+
 		// Load the fonts already used by the post being edited (plus globals) so
 		// existing content previews correctly on editor load. Live selections are
 		// handled client-side by the typography control.

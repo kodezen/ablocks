@@ -27,7 +27,9 @@ class Astra extends AbstractCompatibilityBase {
 		$this->enabled_footer = $this->enabled_footer();
 		$this->enabled_before_footer = $this->enabled_before_footer();
 
-		if ( $this->enabled_footer || $this->enabled_before_footer ) {
+		// A before-footer template sits above Astra's own footer; only a footer
+		// template replaces it.
+		if ( $this->enabled_footer ) {
 			add_action( 'template_redirect', [ $this, 'astra_setup_footer' ], 10 );
 		}
 
@@ -65,17 +67,17 @@ class Astra extends AbstractCompatibilityBase {
 	}
 
 	public function render_header() {
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped with wp_kses() in TemplateMarkup.
 		echo $this->get_rendered_block_content_by_id( $this->get_settings( 'header' ) );
 	}
 
 	public function render_footer() {
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped with wp_kses() in TemplateMarkup.
 		echo $this->get_rendered_block_content_by_id( $this->get_settings( 'footer' ) );
 	}
 
 	public function render_before_footer() {
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped with wp_kses() in TemplateMarkup.
 		echo $this->get_rendered_block_content_by_id( $this->get_settings( 'before-footer' ) );
 	}
 }

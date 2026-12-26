@@ -353,6 +353,7 @@ class Block extends BlockBaseAbstract {
 		if ( is_author() ) {
 			$breadcrumb_u = get_queried_object();
 			if ( $breadcrumb_u ) {
+				/* translators: %s: author name. */
 				$this->add_item( $breadcrumb_items, sprintf( __( 'Author: %s', 'ablocks' ), $breadcrumb_u->display_name ) );
 				return $breadcrumb_items;
 			}
@@ -366,6 +367,7 @@ class Block extends BlockBaseAbstract {
 
 		// Search
 		if ( is_search() ) {
+			/* translators: %s: search query. */
 			$this->add_item( $breadcrumb_items, sprintf( __( 'Search: %s', 'ablocks' ), get_search_query() ) );
 			return $breadcrumb_items;
 		}

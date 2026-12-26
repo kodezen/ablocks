@@ -7,6 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use ABlocks\Classes\PageCache\Rules;
 use ABlocks\Classes\PageCache\Store;
+use ABlocks\Classes\ResponseFilter;
 
 /**
  * Performance Suite — full-page HTML cache (write path).
@@ -54,19 +55,15 @@ class PageCache {
 
 		$self = new self();
 
-		// Priority 0 on template_redirect: the earliest point at which the main
-		// query has run (so is_404()/is_search() are meaningful) while still
-		// being ahead of anything that renders. Starting first also makes this
-		// the outermost output buffer, and nested buffers flush inner-first —
-		// so the callback receives output after other plugins have transformed
-		// it, which is what we want to store.
-		add_action( 'template_redirect', [ $self, 'start_buffer' ], 0 );
+		// The main query has run by now, so is_404()/is_search() are meaningful,
+		// and nothing has been rendered yet.
+		add_action( 'template_redirect', [ $self, 'capture_page' ], 0 );
 	}
 
 	/**
-	 * Begin capturing output, unless the request is disqualified up front.
+	 * Ask for the finished page, unless the request is disqualified up front.
 	 */
-	public function start_buffer() {
+	public function capture_page() {
 		// Cheap superglobal-only gate. The expensive, WordPress-aware checks run
 		// at write time, when the response is actually known.
 		if ( Rules::should_bypass_request() ) {
@@ -74,13 +71,15 @@ class PageCache {
 			return;
 		}
 
-		ob_start( [ $this, 'maybe_cache' ] );
+		// Last in line, so what is stored is what the visitor gets: consolidated
+		// styles, and scripts already held back for consent.
+		ResponseFilter::add( [ $this, 'maybe_cache' ], ResponseFilter::PRIORITY_CACHE );
 	}
 
 	/**
-	 * Output-buffer callback: decide, write, and always return the buffer intact.
+	 * Decide, write, and always return the page intact.
 	 *
-	 * This runs during shutdown. It must never throw and must never alter the
+	 * This runs once the page is complete. It must never throw and must never alter the
 	 * response — a caching layer that can break the page it is caching is worse
 	 * than no caching layer.
 	 *

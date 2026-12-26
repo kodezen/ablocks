@@ -1,0 +1,283 @@
+.ablocks-colors-panel {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+
+	&__title {
+		font-size: 12px;
+		font-weight: 700;
+		color: #666D75;
+		margin: 20px 0 10px;
+	}
+
+	.ablocks-color-row,
+	.ablocks-color-row-custom {
+		position: relative;
+		display: flex;
+		justify-content: space-between;
+		margin-top: 20px;
+
+		.ablocks-icon--trash-can-slash,
+		.ablocks-icon--delete {
+			opacity: 0;
+			visibility: hidden;
+			transition: opacity 0.2s ease;
+			width: 20px;
+			height: 20px;
+			cursor: pointer;
+
+			&::before {
+				color: #7a7a7a;
+			}
+		}
+
+		&:hover .ablocks-icon--trash-can-slash,
+		&:hover .ablocks-icon--delete {
+			opacity: 1;
+			visibility: visible;
+		}
+
+		input {
+			border: none;
+			box-shadow: none;
+			outline: none;
+			font-size: 12px;
+			color: #515962;
+		}
+
+		&__right {
+			display: flex;
+			align-items: baseline;
+			flex-direction: row-reverse;
+			position: absolute;
+			margin-left: 98px;
+		}
+	}
+
+	.ablocks-add-wrap {
+		display: flex;
+		justify-content: center;
+		margin-top: 20px;
+
+		.ablocks-btn--primary {
+			background-color: #1e1e1e;
+			color: #fff;
+			border: none;
+			padding: 6px 12px;
+			border-radius: 4px;
+			font-size: 12px;
+			font-weight: 500;
+			cursor: pointer;
+			transition: background-color 0.3s;
+
+			&:hover {
+				background-color: #3d3f44;
+			}
+		}
+	}
+}
+
+.ablocks-typography-panel {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+
+	&__title {
+		font-size: 12px;
+		font-weight: 700;
+		color: #666D75;
+		margin: 20px 0 10px;
+	}
+
+	.ablocks-typography-row,
+	.ablocks-typography-row-custom {
+		position: relative;
+		display: flex;
+		justify-content: space-between;
+		margin-top: 20px;
+
+		.ablocks-icon--trash-can-slash,
+		.ablocks-icon--delete {
+			opacity: 0;
+			visibility: hidden;
+			transition: opacity 0.2s ease;
+			width: 20px;
+			height: 20px;
+			cursor: pointer;
+
+			&::before {
+				color: #7a7a7a;
+			}
+		}
+
+		&:hover .ablocks-icon--trash-can-slash,
+		&:hover .ablocks-icon--delete {
+			opacity: 1;
+			visibility: visible;
+		}
+
+		input {
+			border: none;
+			box-shadow: none;
+			outline: none;
+			font-size: 12px;
+			color: #515962;
+		}
+
+		&__right {
+			display: flex;
+			align-items: baseline;
+			flex-direction: row-reverse;
+			position: absolute;
+			margin-left: 98px;
+		}
+	}
+
+	.ablocks-add-wrap {
+		display: flex;
+		justify-content: center;
+		margin-top: 20px;
+
+		.ablocks-btn--primary {
+			background-color: #1e1e1e;
+			color: #fff;
+			border: none;
+			padding: 6px 12px;
+			border-radius: 4px;
+			font-size: 12px;
+			font-weight: 500;
+			cursor: pointer;
+			transition: background-color 0.3s;
+
+			&:hover {
+				background-color: #3d3f44;
+			}
+		}
+	}
+}
+
+.ablocks-typography-fallback {
+	display: flex;
+	justify-content: center;
+	flex-direction: column;
+	margin-top: 10px;
+
+	&__label {
+		font-size: 12px;
+		color: #515962;
+	}
+
+	&__hint {
+		display: block;
+		margin-top: 2px;
+		font-size: 11px;
+		line-height: 1.4;
+		color: #8c8f94;
+	}
+
+	&__input {
+		font-size: 12px;
+		margin-top: 5px;
+	}
+
+	input[type=text]:focus {
+		border-color: unset;
+		box-shadow: none;
+		outline: none;
+	}
+}
+
+
+
+.save-button-header {
+	border: none;
+	padding: 8px 16px;
+	border-radius: 4px;
+	font-size: 12px;
+	font-weight: 500;
+	transition: all 0.2s ease;
+
+	&.enabled {
+		background-color: #007cba;
+		color: #fff;
+		cursor: pointer;
+
+		&:hover {
+			background-color: #005a87;
+		}
+	}
+
+	&.disabled {
+		color: rgba(0, 0, 0, 0.26);
+		box-shadow: none;
+		background-color: rgba(0, 0, 0, 0.12);
+		cursor: not-allowed;
+	}
+}
+
+// ContentStyleTabs integration styles
+.ablocks-global-settings {
+	padding: 10px 10px 60px 15px;
+	overflow-x: hidden;
+}
+
+.interface-complementary-area-header {
+
+	.interface-complementary-area__pin-unpin-item,
+	.components-button[aria-label="Close plugin"] {
+		display: none !important;
+	}
+
+	.interface-complementary-area-header__title {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		width: 100%;
+	}
+}
+
+.save-button-header {
+	border: none;
+	padding: 8px 16px;
+	border-radius: 4px;
+	font-size: 12px;
+	font-weight: 500;
+	transition: all 0.2s ease;
+	flex: 1;
+	text-align: center;
+	margin-left: 10px;
+
+	&.enabled {
+		background-color: #000;
+		color: #fff;
+		cursor: pointer;
+
+		&:hover {
+			background-color: #333;
+		}
+	}
+
+	&.disabled {
+		color: rgba(0, 0, 0, 0.26);
+		box-shadow: none;
+		background-color: rgba(0, 0, 0, 0.12);
+		cursor: not-allowed;
+	}
+}
+
+// **CHANGED**: Window lock overlay styles
+.ablocks-locked-element {
+	position: relative !important;
+}
+
+.ablocks-window-lock-overlay {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background: rgba(0, 0, 0, 0.3);
+	z-index: 999999;
+	pointer-events: auto;
+	cursor: not-allowed;
+}

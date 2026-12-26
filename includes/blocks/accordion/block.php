@@ -42,7 +42,7 @@ class Block extends BlockBaseAbstract {
 			if ( ! $faq_schema_rendered ) {
 				$schema = $this->generate_faq_schema( $block_instance );
 				if ( $schema ) {
-					$content .= '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . '</script>';
+					$content .= '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG ) . '</script>';
 					$faq_schema_rendered = true;
 				}
 			}

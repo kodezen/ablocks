@@ -5,6 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
+use ABlocks\Classes\CustomCss;
 use ABlocks\traits\Importer;
 
 class Helper {
@@ -44,7 +45,8 @@ class Helper {
 	 * level down: they close the rule and let the value choose its own
 	 * selector.
 	 *
-	 * Only those four characters are removed. A declaration value never needs
+	 * Only those four characters, and an `@` that could open an at-rule, are
+	 * removed. A declaration value never needs
 	 * them, and everything a real one does need survives: data URIs (which
 	 * carry `;`), gradients, `calc()` and `var()` (parentheses and commas),
 	 * font stacks (quotes), `content` escapes (backslashes), and shorthand
@@ -62,7 +64,83 @@ class Helper {
 		if ( ! is_scalar( $value ) ) {
 			return '';
 		}
-		return str_replace( [ '<', '>', '{', '}' ], '', (string) $value );
+		$value = str_replace( [ '<', '>', '{', '}' ], '', (string) $value );
+		// `@` can only open an at-rule at the start of a token. Inside a URL it
+		// is ordinary text (`photo@2x.png`, `/npm/@scope/`), so it is dropped
+		// only where it does not follow a URL character.
+		return (string) preg_replace( '#(?<![\w.%\-/])@|(?<=\*/)@#', '', $value );
+	}
+
+	/**
+	 * Sanitize a CSS declaration value with a stricter allowlist than
+	 * `esc_css_value()`. Typography and design-token values flow into the
+	 * global CSS generator, which emits declarations without further
+	 * protection. `esc_css_value()` leaves `;` through so data URIs survive,
+	 * but typography values never need one, so the stricter variant drops it
+	 * along with `@` (prevents `@import` and `@charset` injection) and the
+	 * other brace / tag characters.
+	 *
+	 * @param mixed $value A CSS declaration value.
+	 * @return string
+	 */
+	public static function esc_css_declaration( $value ) {
+		if ( ! is_scalar( $value ) ) {
+			return '';
+		}
+		$value = (string) $value;
+		// Normalise whitespace: a newline inside a declaration lets a value
+		// close the declaration and open another one.
+		$value = str_replace( [ "\r", "\n" ], ' ', $value );
+		return str_replace(
+			[ '<', '>', '{', '}', ';', '@', '`', '\\' ],
+			'',
+			$value
+		);
+	}
+
+	/**
+	 * Scope a block's custom CSS to its wrapper so free-form rules cannot
+	 * reach outside the block. The author convention is to write
+	 * `selector { ... }` — `selector` is replaced with `:scope`, the wrapper.
+	 * Rules that do not carry `selector` are wrapped in CSS `@scope` so they
+	 * also only match descendants of the block.
+	 *
+	 * The CSS is parsed first (see Classes\CustomCss), so a stray `}` cannot
+	 * close the `@scope` block early, `@import` is removed however it is
+	 * spelled, and nothing can end the surrounding `<style>` tag.
+	 *
+	 * @param string $css          The author-entered CSS.
+	 * @param string $parent_class The block wrapper's selector,
+	 *                             e.g. `.ablocks-block-abcd`. Empty string
+	 *                             for the global page scope.
+	 * @return string
+	 */
+	public static function scope_custom_css( $css, $parent_class ) {
+		if ( ! is_string( $css ) || '' === trim( $css ) ) {
+			return '';
+		}
+		$parent_class = CustomCss::wrapper_selector( $parent_class );
+		if ( '' === $parent_class ) {
+			return CustomCss::emit( CustomCss::sanitize( $css ) );
+		}
+
+		// `selector` is the author's placeholder for the block itself. Inside
+		// `@scope` that has to be `:scope`: any other selector, the block's own
+		// class included, only matches what is inside the block. Resolved before
+		// parsing, so what is checked is what is printed.
+		$css = (string) preg_replace(
+			[ '/(?<![\w.#-])selector(?![\w-])/', '/' . preg_quote( $parent_class, '/' ) . '(?![\w-])/' ],
+			':scope',
+			$css
+		);
+		$css = CustomCss::sanitize( $css );
+
+		// `@scope` isolates every remaining rule to descendants of the
+		// wrapper, so rules the author did not prefix (`body { ... }`)
+		// cannot escape the block.
+		$css = "@scope ({$parent_class}) {\n" . $css . "\n}";
+
+		return CustomCss::emit( $css );
 	}
 
 	/**
@@ -952,13 +1030,23 @@ class Helper {
 
 	public static function get_content_by_object_id( string $id_or_fse_slug ) : ?string {
 		if ( is_numeric( $id_or_fse_slug ) ) {
-			if (
-				! current_user_can( 'edit_post', $id_or_fse_slug ) &&
-				get_post_status( $id_or_fse_slug ) !== 'publish'
-			) {
+			$post_id = (int) $id_or_fse_slug;
+			// Editors can always see their drafts. Everyone else needs the
+			// post to be both public (published) and unprotected — a
+			// password-required post has reader-specific content behind
+			// `post_password_required()`, so the parsed block tree must not
+			// be exposed to visitors who have not entered the password.
+			if ( current_user_can( 'edit_post', $post_id ) ) {
+				return get_post_field( 'post_content', $post_id );
+			}
+			if ( get_post_status( $post_id ) !== 'publish' ) {
 				return null;
 			}
-			return get_post_field( 'post_content', intval( $id_or_fse_slug ) );
+			$post = get_post( $post_id );
+			if ( $post && post_password_required( $post ) ) {
+				return null;
+			}
+			return get_post_field( 'post_content', $post_id );
 		} elseif (
 			! empty( $template = get_block_template( $id_or_fse_slug, 'wp_template_part' ) ) ||
 			! empty( $template = get_block_template( $id_or_fse_slug ) )

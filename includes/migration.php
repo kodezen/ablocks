@@ -28,6 +28,7 @@ class Migration {
 			Settings::save_settings();
 			$this->migrate_1_6_3( $ablocks_version );
 			$this->migrate_1_8_0( $ablocks_version );
+			\ABlocks\Classes\Images\Compressor::migrate_legacy_backups();
 			update_option( 'ablocks_version', ABLOCKS_VERSION );
 		}
 	}

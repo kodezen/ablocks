@@ -1,6 +1,6 @@
 {
 	"name": "academy-blocks",
-	"version": "2.21.1",
+	"version": "2.22.1",
 	"description": "academy lms blocks",
 	"author": "aBlocks",
 	"license": "GPL-2.0-or-later",
@@ -36,7 +36,6 @@
 		"test:atomic": "npm run test:atomic-css && npm run test:atomic-parity",
 		"test:consent": "bash tests/consent/run.sh",
 		"test:custom-icons": "bash tests/custom-icons/run.sh",
-		"test:custom-breakpoint-hide": "bash tests/custom-breakpoint-hide/run.sh",
 		"test:markdown-paste": "wp-scripts test-unit-js tests/markdown-paste",
 		"dist": "node build-tools/build.mjs",
 		"dist:zip": "node build-tools/build.mjs --only=zip",

@@ -12,13 +12,12 @@ use Exception;
  */
 class EmailVerification {
 	/** Link expiration time */
-	const EXPIRE_IN = 3600;
+	const EXPIRE_IN = DAY_IN_SECONDS;
 	private int $id;
 	private string $email;
 	private string $verification_token;
 
 	private string $signature;
-	private bool $expiration_check = false;
 	private int $expire_at;
 
 	public function __construct( $id_or_email, ?string $search_key = null ) {
@@ -34,6 +33,7 @@ class EmailVerification {
 		$entry = $wpdb->get_row( $wpdb->prepare( $query, $id_or_email ), ARRAY_A );
 
 		if (
+			! is_array( $entry ) ||
 			! array_key_exists( 'email_verification_token', $entry ) ||
 			$entry['is_email_verified'] === 'yes'
 		) {
@@ -104,11 +104,9 @@ class EmailVerification {
 
 			$verification_obj = new self( $id, 'id' );
 
-			if (
-				$verification_obj->expiration_check &&
-				$verification_obj->expire_at !== $expire &&
-				time() > $expire
-			) {
+			// The stored time is what the signature covers; the one in the link is
+			// only a copy of it.
+			if ( $verification_obj->expire_at !== $expire || time() > $verification_obj->expire_at ) {
 				return 'Link expired.';
 			}
 

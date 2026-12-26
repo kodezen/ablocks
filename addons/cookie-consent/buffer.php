@@ -5,6 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+use ABlocks\Classes\ResponseFilter;
 use ABlocks\Performance\ScriptGate;
 
 /**
@@ -56,17 +57,15 @@ class Buffer {
 		}
 
 		$self = new self();
-		// Started as early as a theme's output can be, so this buffer is the
-		// outermost one and its callback therefore runs on the finished
-		// document — after every inner buffer has flushed into it.
-		add_action( 'template_redirect', [ $self, 'start' ], -9999 );
+		add_action( 'template_redirect', [ $self, 'start' ] );
 	}
 
 	public function start() {
 		if ( is_feed() || is_embed() || is_robots() ) {
 			return;
 		}
-		ob_start( [ $this, 'filter' ] );
+		// Ahead of the page cache, so a stored page is already gated.
+		ResponseFilter::add( [ $this, 'filter' ], ResponseFilter::PRIORITY_CONSENT );
 	}
 
 	/**

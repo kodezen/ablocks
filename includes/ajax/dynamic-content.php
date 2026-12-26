@@ -154,6 +154,9 @@ class DynamicContent extends AbstractAjaxHandler {
 	}
 
 	public function get_terms_for_post( $payload ) {
+		if ( ! $this->can_read_post_meta( (int) ( $payload['post_id'] ?? 0 ) ) ) {
+			wp_send_json_success( [] );
+		}
 		$terms = Helper::get_terms_for_post( $payload['taxonomy'], $payload['post_id'] );
 		wp_send_json_success( $terms );
 	}
@@ -214,7 +217,7 @@ class DynamicContent extends AbstractAjaxHandler {
 	}
 
 	/**
-	 * Whether the current user may see this post's custom fields.
+	 * Whether the current user may see this post's custom fields and other details.
 	 *
 	 * @param int $post_id Post ID.
 	 * @return bool
@@ -295,16 +298,37 @@ class DynamicContent extends AbstractAjaxHandler {
 	}
 
 	public function get_author_data( $payload ) {
-		$post_id = $payload['post_id'] ?? 0;
-		$author_id = $payload['author_id'] ?? 0;
+		$post_id   = (int) ( $payload['post_id'] ?? 0 );
+		$author_id = (int) ( $payload['author_id'] ?? 0 );
 
-		if ( ! $post_id || ! get_post( $post_id ) ) {
+		if ( ! $post_id || ! $this->can_read_post_meta( $post_id ) ) {
 			wp_send_json_error( 'Invalid post ID.', 400 );
 		}
 
+		// The post decides whose details these are. Anyone else's need the
+		// capability that opens the Users screen.
+		$post_author = (int) get_post_field( 'post_author', $post_id );
+		if ( ! $author_id || ! current_user_can( 'list_users' ) ) {
+			$author_id = $post_author;
+		}
+
 		$data = Helper::get_author_data( $post_id, $author_id );
+		if ( ! $this->can_see_email( $author_id ) ) {
+			$data['author_email'] = '';
+		}
 
 		wp_send_json_success( $data );
+	}
+
+	/**
+	 * Whether the current user may see an account's e-mail address: their own,
+	 * or anyone's with the capability that opens the Users screen.
+	 *
+	 * @param int $user_id User ID.
+	 * @return bool
+	 */
+	private function can_see_email( int $user_id ) : bool {
+		return get_current_user_id() === $user_id || current_user_can( 'list_users' );
 	}
 
 	public function get_author_meta( $payload ) {
@@ -325,11 +349,11 @@ class DynamicContent extends AbstractAjaxHandler {
 	}
 
 	public function get_featured_media_data( $payload ) {
-		$postID = $payload['postID'] ?? 0;
+		$postID = (int) ( $payload['postID'] ?? 0 );
 
 		$result = [];
 
-		if ( $postID ) {
+		if ( $postID && $this->can_read_post_meta( $postID ) ) {
 			$attachment_id = get_post_meta( $postID, '_thumbnail_id', true );
 
 			if ( $attachment_id ) {
@@ -447,7 +471,7 @@ class DynamicContent extends AbstractAjaxHandler {
 		foreach ( $users as $user ) {
 			$authors[] = array(
 				'value'    => $user->ID,
-				'label'  => $user->display_name . " ({$user->user_email})",
+				'label'  => $user->display_name . ( $this->can_see_email( (int) $user->ID ) ? " ({$user->user_email})" : " (#{$user->ID})" ),
 			);
 		}
 

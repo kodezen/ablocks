@@ -73,16 +73,27 @@ class Quarantine {
 			return $out;
 		}
 
+		// Protect the quarantine root from being served directly. The .htaccess
+		// is defence in depth on Apache; nginx ignores it, so the real
+		// mitigation is the unguessable filename below.
+		self::protect_directory( dirname( $dir ) );
+
 		$moved = [];
 		foreach ( $files as $path ) {
 			if ( ! file_exists( $path ) ) {
 				continue;
 			}
-			$target = $dir . '/' . basename( $path );
+			// The quarantined file is renamed to something an outsider
+			// cannot guess: hashing the attachment id with the original
+			// filename produces a stable name (so restore can still find it)
+			// that is not derivable from the public URL the attachment used
+			// to have. The extension is preserved so WordPress's image
+			// handling keeps working on restore.
+			$target = $dir . '/' . Compressor::stored_name( $path, $attachment_id );
 
 			$out['bytes'] += (int) filesize( $path );
 
-			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Return value checked.
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename,WordPress.PHP.NoSilencedErrors.Discouraged -- Return value checked.
 			if ( @rename( $path, $target ) ) {
 				$moved[] = [
 					'from' => $path,
@@ -130,6 +141,13 @@ class Quarantine {
 			return false;
 		}
 
+		// A newer upload may have taken one of the original names in the
+		// meantime. Nothing is moved in that case: overwriting would destroy that
+		// upload, and a partial restore would leave the attachment broken.
+		if ( self::conflicts( $attachment_id ) ) {
+			return false;
+		}
+
 		$restored = 0;
 		foreach ( $records[ $attachment_id ]['files'] as $pair ) {
 			if ( empty( $pair['from'] ) || empty( $pair['to'] ) || ! file_exists( $pair['to'] ) ) {
@@ -139,7 +157,7 @@ class Quarantine {
 			if ( ! is_dir( $dir ) && ! wp_mkdir_p( $dir ) ) {
 				continue;
 			}
-			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Return value checked.
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename,WordPress.PHP.NoSilencedErrors.Discouraged -- Return value checked.
 			if ( @rename( $pair['to'], $pair['from'] ) ) {
 				$restored++;
 			}
@@ -166,6 +184,26 @@ class Quarantine {
 		self::cleanup_dir( self::dir_for( $attachment_id ) );
 
 		return true;
+	}
+
+	/**
+	 * File names a restore needs that a newer file is already using.
+	 *
+	 * @param int $attachment_id Attachment ID.
+	 * @return string[]
+	 */
+	public static function conflicts( $attachment_id ) {
+		$records = self::records();
+		$files   = isset( $records[ (int) $attachment_id ]['files'] ) ? (array) $records[ (int) $attachment_id ]['files'] : [];
+		$taken   = [];
+
+		foreach ( $files as $pair ) {
+			if ( ! empty( $pair['from'] ) && ! empty( $pair['to'] ) && file_exists( $pair['to'] ) && file_exists( $pair['from'] ) ) {
+				$taken[] = basename( $pair['from'] );
+			}
+		}
+
+		return $taken;
 	}
 
 	/**
@@ -266,6 +304,32 @@ class Quarantine {
 	}
 
 	/**
+	 * Drop a `.htaccess` + `index.php` into the directory so anything inside
+	 * is not served directly. The `.htaccess` is Apache-only, so the real
+	 * mitigation is still the unguessable filename above; this is defence in
+	 * depth.
+	 *
+	 * @param string $dir Directory to protect.
+	 */
+	private static function protect_directory( $dir ) {
+		if ( ! is_dir( $dir ) && ! wp_mkdir_p( $dir ) ) {
+			return;
+		}
+
+		$htaccess = $dir . '/.htaccess';
+		if ( ! file_exists( $htaccess ) ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_read_file_put_contents -- Plugin owns this dir; WP_Filesystem is heavier than needed.
+			@file_put_contents( $htaccess, "Require all denied\n", LOCK_EX ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+		}
+
+		$index = $dir . '/index.php';
+		if ( ! file_exists( $index ) ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_read_file_put_contents
+			@file_put_contents( $index, "<?php\n// Silence is golden.\n", LOCK_EX ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+		}
+	}
+
+	/**
 	 * Remove a quarantine folder once it is empty.
 	 *
 	 * @param string $dir Directory.
@@ -280,7 +344,7 @@ class Quarantine {
 			return;
 		}
 		if ( 2 === count( $entries ) ) {
-			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Best effort.
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir,WordPress.PHP.NoSilencedErrors.Discouraged -- Best effort.
 			@rmdir( $dir );
 		}
 	}

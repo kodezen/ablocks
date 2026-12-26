@@ -61,4 +61,10 @@ export const canCustomCss = () => can( 'ablocks_edit_custom_css' );
 
 export const canCopyPasteStyle = () => can( 'ablocks_copy_paste_style' );
 
+/**
+ * The site's responsive breakpoints. They apply to every page, so the server
+ * only accepts changes from someone who can change the plugin's settings.
+ */
+export const canManageBreakpoints = () => can( 'ablocks_manage_settings' );
+
 export default can;

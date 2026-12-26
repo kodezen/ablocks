@@ -462,19 +462,61 @@ class Block extends BlockBaseAbstract {
 		return apply_filters( 'ablocks/get_endpoint_url', $url, $endpoint, $value, $permalink );
 	}
 
-	public static function render_dashboard_page_by_slug( $slug ) {
-		global $wpdb;
-		// phpcs:ignore  WordPress.DB.DirectDatabaseQuery.DirectQuery,  WordPress.DB.DirectDatabaseQuery.NoCaching
-		$page = $wpdb->get_row( $wpdb->prepare(
-			"SELECT post_content FROM $wpdb->posts WHERE post_name = %s AND post_type = 'page'",
-			basename( $slug )
-		) );
+	/**
+	 * Slugs being rendered, so a dashboard page that contains the dashboard
+	 * block cannot render itself forever.
+	 *
+	 * @var array<string,bool>
+	 */
+	private static $rendering = [];
 
-		if ( $page ) {
-			// phpcs:ignore  WordPress.Security.EscapeOutput.OutputNotEscaped 
-			echo apply_filters( 'the_content', $page->post_content );
+	/**
+	 * Print a dashboard page's content.
+	 *
+	 * The slug comes from a public query var, so it can name any page on the
+	 * site: only one the visitor could open directly is rendered.
+	 *
+	 * @param string $slug Page slug.
+	 */
+	public static function render_dashboard_page_by_slug( $slug ) {
+		$slug = is_scalar( $slug ) ? basename( (string) $slug ) : '';
+		if ( '' === $slug || isset( self::$rendering[ $slug ] ) ) {
 			return;
 		}
+
+		global $wpdb;
+		// phpcs:ignore  WordPress.DB.DirectDatabaseQuery.DirectQuery,  WordPress.DB.DirectDatabaseQuery.NoCaching
+		$page_ids = $wpdb->get_col( $wpdb->prepare(
+			"SELECT ID FROM $wpdb->posts WHERE post_name = %s AND post_type = 'page' ORDER BY ID ASC",
+			$slug
+		) );
+
+		foreach ( $page_ids as $page_id ) {
+			$page = get_post( (int) $page_id );
+			if ( ! $page || ! self::can_view_page( $page ) ) {
+				continue;
+			}
+
+			self::$rendering[ $slug ] = true;
+			// phpcs:ignore  WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo apply_filters( 'the_content', $page->post_content );
+			unset( self::$rendering[ $slug ] );
+			return;
+		}
+	}
+
+	/**
+	 * Whether the current visitor may read a page.
+	 *
+	 * @param \WP_Post $page Page.
+	 * @return bool
+	 */
+	private static function can_view_page( $page ) : bool {
+		if ( post_password_required( $page ) ) {
+			return false;
+		}
+		return 'publish' === $page->post_status
+			|| ( 'trash' !== $page->post_status && current_user_can( 'read_post', $page->ID ) );
 	}
 
 	public static function get_frontend_dashboard_endpoint_url( $endpoint ) {

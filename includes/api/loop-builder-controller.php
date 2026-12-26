@@ -251,7 +251,14 @@ class LoopBuilderController {
 		if ( ! $post instanceof \WP_Post ) {
 			return false;
 		}
-		if ( 'publish' === $post->post_status && ! post_password_required( $post ) ) {
+		// A password-required post is never readable from the loop builder.
+		// Even a user who can `read_post` has not necessarily entered the
+		// password, so letting them render the loop would expose content
+		// that the author chose to keep behind the password prompt.
+		if ( post_password_required( $post ) ) {
+			return false;
+		}
+		if ( 'publish' === $post->post_status ) {
 			return true;
 		}
 		return current_user_can( 'read_post', $post->ID );

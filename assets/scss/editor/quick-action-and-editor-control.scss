@@ -1,0 +1,278 @@
+// The quick action control: the outline the block gets while it is hovered or
+// selected, plus the add / grab / delete bar in its corner. Classic blocks get
+// it from `quickEdit.js` as a child of their own wrapper; atomic blocks get the
+// same markup through an overlay popover (see the bottom of this file). One
+// mixin so both are the same control, not two that drift apart.
+@mixin ablocks-quick-action-control {
+.ablocks-editor-block-control-wrap {
+	&.ablocks-editor-block-control-wrap--hovered-buttons {
+		display: block;
+	}
+
+	&--container-block {
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+	}
+
+	// Exactly the block's box. The outline is drawn outside `::after`, so it
+	// still sits on the block's edge; an inset past the edge would add a pixel
+	// of scrollable overflow next to any block as wide as the canvas (a root
+	// container, a full-width mega menu panel). Showing the control on hover
+	// then toggles the canvas scrollbars, the layout shifts, the hover is lost
+	// and the editor flickers.
+	display: none;
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+
+	&::after {
+		content: "";
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		left: 0;
+		right: 0;
+		outline: 2px solid #13191b;
+		border-radius: 0;
+	}
+
+	&:hover {
+		box-sizing: border-box;
+	}
+
+	// A compact bar: 22px buttons with 12px icons, sized to its content.
+	&__buttons {
+		cursor: pointer;
+		position: absolute;
+		z-index: 9999;
+		display: flex;
+		width: max-content;
+		font-size: 12px;
+		line-height: 1;
+
+		button {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			box-sizing: border-box;
+			width: 22px;
+			height: 22px;
+			margin: 0;
+			padding: 0;
+			font-size: inherit;
+			line-height: 1;
+			background-color: #13191b;
+			color: #fff;
+			outline: none;
+			border: none;
+			cursor: pointer;
+			transition: background-color 0.15s ease;
+
+			&:hover {
+				background-color: #2c3639;
+			}
+
+			&:focus-visible {
+				box-shadow: inset 0 0 0 1px #fff;
+			}
+
+			&.ablocks-editor-block-control-button--edit-two {
+				border-bottom-left-radius: 4px;
+			}
+		}
+	}
+
+	&:not(.ablocks-editor-block-control-wrap--overflow-not-visible)
+		.ablocks-editor-block-control-wrap__buttons
+		button {
+		&.ablocks-editor-block-control-button--add {
+			border-top-left-radius: 4px;
+		}
+
+		&.ablocks-editor-block-control-button--delete {
+			border-top-right-radius: 4px;
+		}
+	}
+
+	&.ablocks-editor-block-control-wrap--overflow-not-visible
+		.ablocks-editor-block-control-wrap__buttons
+		button {
+		&.ablocks-editor-block-control-button--add {
+			border-bottom-left-radius: 4px;
+		}
+
+		&.ablocks-editor-block-control-button--delete {
+			border-bottom-right-radius: 4px;
+		}
+	}
+
+	&:not(.ablocks-editor-block-control-wrap--root-block) {
+		&:not(.ablocks-editor-block-control-wrap--container-block) {
+			.ablocks-editor-block-control-wrap__buttons {
+				right: 0;
+				top: 0;
+			}
+		}
+
+		&.ablocks-editor-block-control-wrap--container-block {
+			&::after {
+				outline-style: dashed;
+			}
+
+			.ablocks-editor-block-control-wrap__buttons {
+				top: 0;
+				left: 0;
+
+				button {
+					border-radius: 0 0 4px 0;
+				}
+			}
+		}
+
+		.ablocks-editor-block-control-wrap__buttons {
+			width: auto;
+
+			button:first-child,
+			button:last-child {
+				display: none;
+			}
+		}
+	}
+
+	&.ablocks-editor-block-control-wrap--root-block {
+		.ablocks-editor-block-control-wrap__buttons {
+			left: 0;
+			right: 0;
+			bottom: 100%;
+			margin: auto;
+			justify-content: center;
+			text-align: center;
+			height: 22px !important;
+		}
+
+		&.ablocks-editor-block-control-wrap--overflow-not-visible {
+			.ablocks-editor-block-control-wrap__buttons {
+				bottom: auto;
+				top: 100%;
+			}
+		}
+	}
+}
+}
+
+.block-editor-block-list__block.ablocks-block {
+	position: relative;
+	outline: none !important;
+
+	// Solve quick edit conflicts
+	& > .ablocks-block-container {
+		position: inherit;
+	}
+
+	&::after {
+		content: none !important;
+	}
+
+	&:hover,
+	&.is-selected {
+		& > .ablocks-editor-block-control-wrap {
+			display: block;
+
+			&::after {
+				outline-width: 1px;
+			}
+		}
+	}
+
+	@include ablocks-quick-action-control;
+}
+
+// --- Atomic blocks ----------------------------------------------------------
+// Atomic blocks are not `.ablocks-block` — they compose their own class list —
+// so they need the reset the rule above gives classic blocks. Without it the
+// editor paints its own selection ring on top of the quick action's outline and
+// the block wears two borders at once.
+.block-editor-block-list__block {
+	&.ablocks-atomic-div,
+	&.ablocks-atomic-flex,
+	&.ablocks-atomic-grid,
+	&.ablocks-atomic-image,
+	&.ablocks-atomic-svg,
+	&.ablocks-atomic-text {
+		outline: none !important;
+
+		&::after {
+			content: none !important;
+		}
+	}
+}
+
+// Atomic blocks (div/flex/grid/image/svg/text) render exactly ONE element: a
+// leaf IS the `<img>` / `<svg>` / RichText, and a container's only children are
+// the user's own inner blocks. There is nowhere to put the overlay `<div>` that
+// `quickEdit.js` hands classic blocks, so `quick-actions.js` renders the same
+// markup inside an `overlay`-placed Popover anchored to the block: floating-ui
+// sizes the popover content to the block, the host below stands in for the
+// block element, and the control on top of it is the classic one, unchanged.
+.components-popover.ablocks-atomic-qa {
+	pointer-events: none;
+
+	> .components-popover__content {
+		padding: 0;
+		margin: 0;
+		min-width: 0;
+		max-width: none;
+		background: transparent;
+		border: none;
+		border-radius: 0;
+		box-shadow: none;
+		overflow: visible;
+	}
+
+	// Stands in for the block wrapper that a classic block's control is a child
+	// of: same box, and positioned so the control's `inset: -1px` lands on the
+	// block's own edges.
+	.ablocks-atomic-qa__host {
+		position: relative;
+		width: 100%;
+		height: 100%;
+	}
+
+	@include ablocks-quick-action-control;
+
+	// The popover is mounted only while the block is hovered or selected, which
+	// is exactly when a classic block shows its control — so the shown state is
+	// the only state here.
+	.ablocks-editor-block-control-wrap {
+		display: block;
+
+		&::after {
+			outline-width: 1px;
+		}
+	}
+
+	.ablocks-editor-block-control-wrap__buttons {
+		pointer-events: auto;
+	}
+}
+
+// The drag preview that follows the cursor while an atomic block is being
+// dragged by its quick-action handle. Deliberately NOT nested inside
+// `.ablocks-atomic-qa`: Draggable copies this markup into a clone wrapper it
+// appends to the document body, outside the popover entirely.
+.ablocks-atomic-qa__drag-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 10px;
+	border-radius: 4px;
+	background-color: #13191b;
+	color: #fff;
+	font-size: 12px;
+	line-height: 1;
+	white-space: nowrap;
+}

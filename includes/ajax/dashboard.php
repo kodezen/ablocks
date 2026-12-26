@@ -665,6 +665,11 @@ class Dashboard extends AbstractAjaxHandler {
 		$do = ! empty( $payload['do'] ) ? sanitize_key( $payload['do'] ) : 'list';
 
 		if ( 'restore' === $do ) {
+			$taken = \ABlocks\Classes\Images\Quarantine::conflicts( (int) $payload['id'] );
+			if ( $taken ) {
+				/* translators: %s: comma-separated file names. */
+				wp_send_json_error( sprintf( __( 'Not restored: a newer file now uses the same name (%s).', 'ablocks' ), implode( ', ', $taken ) ) );
+			}
 			$ok = \ABlocks\Classes\Images\Quarantine::restore( (int) $payload['id'] );
 			wp_send_json_success(
 				array(
@@ -713,15 +718,18 @@ class Dashboard extends AbstractAjaxHandler {
 		wp_send_json_success();
 	}
 	public function install_academy_lms() {
-		// Check user permissions
-		if ( ! current_user_can( 'install_plugins' ) ) {
-			wp_send_json_error( __( 'You do not have sufficient permissions to install plugins.', 'ablocks' ) );
+		// Installing and activating are separate permissions, and this does both.
+		if ( ! current_user_can( 'install_plugins' ) || ! current_user_can( 'activate_plugins' ) ) {
+			wp_send_json_error( __( 'You do not have sufficient permissions to install and activate plugins.', 'ablocks' ) );
 		}
 
 		// Check if the plugin is already installed
 		if ( ! Helper::is_plugin_installed( 'academy/academy.php' ) ) {
 
 			$plugin_status = $this->install_plugin( 'academy', true );
+			if ( is_wp_error( $plugin_status ) ) {
+				wp_send_json_error( $plugin_status->get_error_message() );
+			}
 			if ( $plugin_status ) {
 				wp_send_json_success( __( 'Plugin installed and activated successfully!', 'ablocks' ) );
 			}
@@ -729,6 +737,9 @@ class Dashboard extends AbstractAjaxHandler {
 		}
 
 		// Activate the plugin
+		if ( ! current_user_can( 'activate_plugin', 'academy/academy.php' ) ) {
+			wp_send_json_error( __( 'You do not have sufficient permissions to activate this plugin.', 'ablocks' ) );
+		}
 		$activate_status = activate_plugin( 'academy/academy.php' );
 		if ( is_wp_error( $activate_status ) ) {
 			wp_send_json_error( 'Plugin activation failed: ' . $activate_status->get_error_message() );
@@ -736,15 +747,18 @@ class Dashboard extends AbstractAjaxHandler {
 		wp_send_json_success( __( 'Plugin installed and activated successfully!', 'ablocks' ) );
 	}
 	public function install_storeengine() {
-		// Check user permissions
-		if ( ! current_user_can( 'install_plugins' ) ) {
-			wp_send_json_error( __( 'You do not have sufficient permissions to install plugins.', 'ablocks' ) );
+		// Installing and activating are separate permissions, and this does both.
+		if ( ! current_user_can( 'install_plugins' ) || ! current_user_can( 'activate_plugins' ) ) {
+			wp_send_json_error( __( 'You do not have sufficient permissions to install and activate plugins.', 'ablocks' ) );
 		}
 
 		// Check if the plugin is already installed
 		if ( ! Helper::is_plugin_installed( 'storeengine/storeengine.php' ) ) {
 
 			$plugin_status = $this->install_plugin( 'storeengine', true );
+			if ( is_wp_error( $plugin_status ) ) {
+				wp_send_json_error( $plugin_status->get_error_message() );
+			}
 			if ( $plugin_status ) {
 				wp_send_json_success( __( 'Plugin installed and activated successfully!', 'ablocks' ) );
 			}
@@ -752,6 +766,9 @@ class Dashboard extends AbstractAjaxHandler {
 		}
 
 		// Activate the plugin
+		if ( ! current_user_can( 'activate_plugin', 'storeengine/storeengine.php' ) ) {
+			wp_send_json_error( __( 'You do not have sufficient permissions to activate this plugin.', 'ablocks' ) );
+		}
 		$activate_status = activate_plugin( 'storeengine/storeengine.php' );
 		if ( is_wp_error( $activate_status ) ) {
 			wp_send_json_error( 'Plugin activation failed: ' . $activate_status->get_error_message() );
@@ -759,15 +776,18 @@ class Dashboard extends AbstractAjaxHandler {
 		wp_send_json_success( __( 'Plugin installed and activated successfully!', 'ablocks' ) );
 	}
 	public function install_ecm() {
-		// Check user permissions
-		if ( ! current_user_can( 'install_plugins' ) ) {
-			wp_send_json_error( __( 'You do not have sufficient permissions to install plugins.', 'ablocks' ) );
+		// Installing and activating are separate permissions, and this does both.
+		if ( ! current_user_can( 'install_plugins' ) || ! current_user_can( 'activate_plugins' ) ) {
+			wp_send_json_error( __( 'You do not have sufficient permissions to install and activate plugins.', 'ablocks' ) );
 		}
 
 		// Check if the plugin is already installed
 		if ( ! Helper::is_plugin_installed( 'easy-content-manager/easy-content-manager.php' ) ) {
 
 			$plugin_status = $this->install_plugin( 'easy-content-manager', true );
+			if ( is_wp_error( $plugin_status ) ) {
+				wp_send_json_error( $plugin_status->get_error_message() );
+			}
 			if ( $plugin_status ) {
 				wp_send_json_success( __( 'Plugin installed and activated successfully!', 'ablocks' ) );
 			}
@@ -775,6 +795,9 @@ class Dashboard extends AbstractAjaxHandler {
 		}
 
 		// Activate the plugin
+		if ( ! current_user_can( 'activate_plugin', 'easy-content-manager/easy-content-manager.php' ) ) {
+			wp_send_json_error( __( 'You do not have sufficient permissions to activate this plugin.', 'ablocks' ) );
+		}
 		$activate_status = activate_plugin( 'easy-content-manager/easy-content-manager.php' );
 		if ( is_wp_error( $activate_status ) ) {
 			wp_send_json_error( 'Plugin activation failed: ' . $activate_status->get_error_message() );
@@ -796,10 +819,22 @@ class Dashboard extends AbstractAjaxHandler {
 			return $plugin_data;
 		}
 
+		// The metadata request must come back with a download link that
+		// points at the WordPress.org CDN, over HTTPS. Anything else is a
+		// tampered response (e.g. a man-in-the-middle swapping a package
+		// URL) and must not be installed.
+		if ( ! is_object( $plugin_data ) || empty( $plugin_data->download_link ) ) {
+			return new \WP_Error( 'no_download', __( 'No download link returned for the plugin.', 'ablocks' ) );
+		}
+		$download_url = (string) $plugin_data->download_link;
+		if ( ! self::is_trusted_wporg_download( $download_url ) ) {
+			return new \WP_Error( 'untrusted_download', __( 'Refusing to install from an untrusted source.', 'ablocks' ) );
+		}
+
 		$upgrader = new \Plugin_Upgrader( new \Automatic_Upgrader_Skin() );
 
 		// install plugin
-		$install = $upgrader->install( $plugin_data->download_link );
+		$install = $upgrader->install( $download_url );
 
 		if ( is_wp_error( $install ) ) {
 			return $install;
@@ -807,6 +842,9 @@ class Dashboard extends AbstractAjaxHandler {
 
 		// activate plugin
 		if ( $install === true && $active ) {
+			if ( ! current_user_can( 'activate_plugin', $upgrader->plugin_info() ) ) {
+				return new \WP_Error( 'cap_activate', __( 'You are not allowed to activate plugins.', 'ablocks' ) );
+			}
 			$active = activate_plugin( $upgrader->plugin_info(), '', false, true );
 
 			if ( is_wp_error( $active ) ) {
@@ -824,26 +862,54 @@ class Dashboard extends AbstractAjaxHandler {
 			return new \WP_Error( 'empty_arg', __( 'Argument should not be empty.', 'ablocks' ) );
 		}
 
-		$response = wp_remote_post(
-			'http://api.wordpress.org/plugins/info/1.0/',
+		// Use core's plugins_api(): it talks to WordPress.org over HTTPS, is
+		// filterable, and avoids `maybe_unserialize()` on an arbitrary HTTP
+		// response. The `wp_remote_post()` approach that lived here before
+		// contacted `http://api.wordpress.org` in the clear, so a network
+		// attacker could swap the returned download URL for their own
+		// payload.
+		if ( ! function_exists( 'plugins_api' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
+		}
+
+		$api = plugins_api(
+			'plugin_information',
 			array(
-				'body' => array(
-					'action' => 'plugin_information',
-					'request' => maybe_serialize( (object) array(
-						'slug' => $slug,
-						'fields' => array(
-							'version' => false,
-						),
-					)),
+				'slug'   => $slug,
+				'fields' => array(
+					'version' => false,
 				),
 			)
 		);
 
-		if ( is_wp_error( $response ) ) {
-			return $response;
-		}
+		return $api;
+	}
 
-		return maybe_unserialize( wp_remote_retrieve_body( $response ) );
+	/**
+	 * Allow installs only from the WordPress.org plugin CDN over HTTPS.
+	 *
+	 * @param string $url Download URL from `plugins_api()`.
+	 * @return bool
+	 */
+	public static function is_trusted_wporg_download( $url ) {
+		if ( ! is_string( $url ) || '' === $url ) {
+			return false;
+		}
+		$parts = wp_parse_url( $url );
+		if ( empty( $parts['scheme'] ) || empty( $parts['host'] ) ) {
+			return false;
+		}
+		if ( 'https' !== strtolower( $parts['scheme'] ) ) {
+			return false;
+		}
+		// Credentials and backslashes are where URL parsers disagree about which
+		// part is the host, and a real download link has neither.
+		if ( isset( $parts['user'] ) || isset( $parts['pass'] ) || false !== strpos( $url, '\\' ) ) {
+			return false;
+		}
+		$host    = strtolower( $parts['host'] );
+		$allowed = array( 'downloads.wordpress.org', 'wordpress.org' );
+		return in_array( $host, $allowed, true );
 	}
 
 	public function download_google_fonts() {

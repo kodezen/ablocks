@@ -1,2 +1,205 @@
-(()=>{"use strict";document.addEventListener("DOMContentLoaded",()=>{!function(e,c,t="ablocksInitialized"){e&&("function"==typeof e.forEach?e:[e]).forEach(e=>{e&&e.dataset&&!e.dataset[t]&&(e.dataset[t]="1",c(e))})}(document.querySelectorAll(".ablocks-form-builder__radio-field"),e=>{!function(e){const c=e?.querySelectorAll(".ablocks-form-builder__radio-all-options .ablocks-form-builder__radio-option");if(c){const e=Array.from(c);e.forEach(c=>{c.addEventListener("click",t=>{const d=c.querySelector("input");"checkbox"===d.type?t.target===d?(e.forEach(e=>{!0!==e.querySelector("input").checked&&e.classList.remove("checked")}),!0===d.checked?c.classList.add("checked"):c.classList.remove("checked")):(e.forEach(e=>{!0!==e.querySelector("input").checked&&e.classList.remove("checked")}),d.checked=!d.checked,!0===d.checked?c.classList.add("checked"):c.classList.remove("checked")):"radio"===d.type&&(t.target===d?(e.forEach(e=>{e.classList.remove("checked")}),
-!0===d.checked&&c.classList.add("checked")):(e.forEach(e=>{e.classList.remove("checked")}),d.checked=!d.checked,!0===d.checked&&c.classList.add("checked")))})})}}(e)},"ablocksRadioFieldInit")})})();
+/******/ (() => { // webpackBootstrap
+/******/ 	"use strict";
+/******/ 	var __webpack_modules__ = ({
+
+/***/ "./src/blocks/form-radio/input.js"
+/*!****************************************!*\
+  !*** ./src/blocks/form-radio/input.js ***!
+  \****************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+function ablocksInput(element) {
+  const inputAllOptions = element?.querySelectorAll('.ablocks-form-builder__radio-all-options .ablocks-form-builder__radio-option');
+  if (inputAllOptions) {
+    const inputArray = Array.from(inputAllOptions);
+    inputArray.forEach(input => {
+      input.addEventListener('click', event => {
+        const clickInput = input.querySelector('input');
+        if (clickInput.type === 'checkbox') {
+          // Uncheck all other inputs and remove the checked class
+          if (event.target === clickInput) {
+            inputArray.forEach(inputItem => {
+              if (inputItem.querySelector('input').checked !== true) {
+                inputItem.classList.remove('checked');
+              }
+            });
+            if (clickInput.checked === true) {
+              input.classList.add('checked');
+            } else {
+              input.classList.remove('checked');
+            }
+          } else {
+            inputArray.forEach(inputItem => {
+              if (inputItem.querySelector('input').checked !== true) {
+                inputItem.classList.remove('checked');
+              }
+            });
+            // Check the clicked input and add the checked class
+            clickInput.checked = !clickInput.checked;
+            if (clickInput.checked === true) {
+              input.classList.add('checked');
+            } else {
+              input.classList.remove('checked');
+            }
+          }
+        } else if (clickInput.type === 'radio') {
+          if (event.target === clickInput) {
+            inputArray.forEach(inputItem => {
+              inputItem.classList.remove('checked');
+            });
+            if (clickInput.checked === true) {
+              input.classList.add('checked');
+            }
+          } else {
+            inputArray.forEach(inputItem => {
+              inputItem.classList.remove('checked');
+            });
+            clickInput.checked = !clickInput.checked;
+            if (clickInput.checked === true) {
+              input.classList.add('checked');
+            }
+          }
+        }
+      });
+    });
+  }
+}
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (ablocksInput);
+
+/***/ },
+
+/***/ "./src/utils/init-once.js"
+/*!********************************!*\
+  !*** ./src/utils/init-once.js ***!
+  \********************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ initOnce)
+/* harmony export */ });
+/**
+ * Run an initializer exactly once per element, guarding against double
+ * initialization. Frontend `view.js` scripts init blocks on DOMContentLoaded by
+ * scanning the DOM and instantiating a handler per element; if that init ever
+ * runs twice (duplicate script include, element matched twice, template rendered
+ * more than once) the handler binds its event listeners twice — e.g. a form
+ * submitting twice and sending two emails.
+ *
+ * Marking each element with a data flag makes the init idempotent regardless of
+ * why it re-runs.
+ *
+ * @param {NodeList|Array|Element} elements One element or a NodeList/array.
+ * @param {Function}               fn       Called once per not-yet-initialized element.
+ * @param {string}                 key      Dataset flag name (camelCase, block-specific).
+ */
+function initOnce(elements, fn, key = 'ablocksInitialized') {
+  if (!elements) {
+    return;
+  }
+  const list = typeof elements.forEach === 'function' ? elements : [elements];
+  list.forEach(el => {
+    if (!el || !el.dataset || el.dataset[key]) {
+      return;
+    }
+    el.dataset[key] = '1';
+    fn(el);
+  });
+}
+
+/***/ }
+
+/******/ 	});
+/************************************************************************/
+/******/ 	// The module cache
+/******/ 	var __webpack_module_cache__ = {};
+/******/ 	
+/******/ 	// The require function
+/******/ 	function __webpack_require__(moduleId) {
+/******/ 		// Check if module is in cache
+/******/ 		var cachedModule = __webpack_module_cache__[moduleId];
+/******/ 		if (cachedModule !== undefined) {
+/******/ 			return cachedModule.exports;
+/******/ 		}
+/******/ 		// Create a new module (and put it into the cache)
+/******/ 		var module = __webpack_module_cache__[moduleId] = {
+/******/ 			// no module.id needed
+/******/ 			// no module.loaded needed
+/******/ 			exports: {}
+/******/ 		};
+/******/ 	
+/******/ 		// Execute the module function
+/******/ 		if (!(moduleId in __webpack_modules__)) {
+/******/ 			delete __webpack_module_cache__[moduleId];
+/******/ 			var e = new Error("Cannot find module '" + moduleId + "'");
+/******/ 			e.code = 'MODULE_NOT_FOUND';
+/******/ 			throw e;
+/******/ 		}
+/******/ 		__webpack_modules__[moduleId](module, module.exports, __webpack_require__);
+/******/ 	
+/******/ 		// Return the exports of the module
+/******/ 		return module.exports;
+/******/ 	}
+/******/ 	
+/************************************************************************/
+/******/ 	/* webpack/runtime/define property getters */
+/******/ 	(() => {
+/******/ 		// define getter functions for harmony exports
+/******/ 		__webpack_require__.d = (exports, definition) => {
+/******/ 			for(var key in definition) {
+/******/ 				if(__webpack_require__.o(definition, key) && !__webpack_require__.o(exports, key)) {
+/******/ 					Object.defineProperty(exports, key, { enumerable: true, get: definition[key] });
+/******/ 				}
+/******/ 			}
+/******/ 		};
+/******/ 	})();
+/******/ 	
+/******/ 	/* webpack/runtime/hasOwnProperty shorthand */
+/******/ 	(() => {
+/******/ 		__webpack_require__.o = (obj, prop) => (Object.prototype.hasOwnProperty.call(obj, prop))
+/******/ 	})();
+/******/ 	
+/******/ 	/* webpack/runtime/make namespace object */
+/******/ 	(() => {
+/******/ 		// define __esModule on exports
+/******/ 		__webpack_require__.r = (exports) => {
+/******/ 			if(typeof Symbol !== 'undefined' && Symbol.toStringTag) {
+/******/ 				Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
+/******/ 			}
+/******/ 			Object.defineProperty(exports, '__esModule', { value: true });
+/******/ 		};
+/******/ 	})();
+/******/ 	
+/************************************************************************/
+var __webpack_exports__ = {};
+// This entry needs to be wrapped in an IIFE because it needs to be isolated against other modules in the chunk.
+(() => {
+/*!***************************************!*\
+  !*** ./src/blocks/form-radio/view.js ***!
+  \***************************************/
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _input__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./input */ "./src/blocks/form-radio/input.js");
+/* harmony import */ var _Utils_init_once__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @Utils/init-once */ "./src/utils/init-once.js");
+
+
+
+// Initialize ablocksInput for each radio field, once per element.
+function initializeInput() {
+  (0,_Utils_init_once__WEBPACK_IMPORTED_MODULE_1__["default"])(document.querySelectorAll('.ablocks-form-builder__radio-field'), element => {
+    (0,_input__WEBPACK_IMPORTED_MODULE_0__["default"])(element);
+  }, 'ablocksRadioFieldInit');
+}
+
+// Initialize Input when the DOM is fully loaded
+document.addEventListener('DOMContentLoaded', () => {
+  initializeInput();
+});
+})();
+
+/******/ })()
+;
+//# sourceMappingURL=view.js.map

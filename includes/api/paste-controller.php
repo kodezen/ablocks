@@ -178,9 +178,6 @@ class PasteController {
 		if ( ! function_exists( 'wp_generate_attachment_metadata' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/image.php';
 		}
-		if ( ! function_exists( 'media_handle_sideload' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/media.php';
-		}
 	}
 
 	/**
@@ -273,6 +270,7 @@ class PasteController {
 
 		$allowed = apply_filters(
 			'ablocks/paste/allowed_image_hosts',
+			// phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- Hosts pasted images are copied from into the media library; nothing is loaded from them.
 			array( 'googleusercontent.com', 'google.com', 'gstatic.com' )
 		);
 
@@ -315,8 +313,8 @@ class PasteController {
 			return $url;
 		}
 
-		$is_googleusercontent = $host === 'googleusercontent.com'
-			|| substr( $host, -22 ) === '.googleusercontent.com';
+		$is_googleusercontent = $host === 'googleusercontent.com' // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent
+			|| substr( $host, -22 ) === '.googleusercontent.com'; // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent
 
 		if ( ! $is_googleusercontent ) {
 			return apply_filters( 'ablocks/paste/image_source_url', $url );

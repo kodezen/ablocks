@@ -57,6 +57,12 @@ class FileUpload {
 		return $results;
 	}
 
+	/**
+	 * Write a generated stylesheet into the plugin's uploads folder.
+	 *
+	 * The content is compiled from block settings and the plugin's own CSS.
+	 * CSS a user typed is not part of it; see CustomCss::start_collecting().
+	 */
 	public function create_file( $file_name, $content = '' ) {
 		do_action( 'ablocks/before_create_file', $file_name );
 		$this->create_folder();
@@ -151,6 +157,7 @@ class FileUpload {
 				}
 			}
 		}
+		CustomCss::delete_for_all_pages();
 		return true;
 	}
 }

@@ -1,0 +1,460 @@
+:root {
+	--ablocks-primary-font: "Roboto", sans-serif;
+	--ablocks-primary-color: #13191b;
+	--ablocks-primary-border-color: #dddddf;
+	--ablocks-primary-hover-color: #ededee;
+}
+
+html :where(.wp-block.ablocks-block) {
+	margin-top: unset;
+	margin-bottom: unset;
+}
+
+button[class*="editor-block-list-item-ablocks"] {
+	transition: all 0.1s ease;
+	color: #454d54;
+
+	.ablocks-icon {
+		font-size: 26px;
+
+		&::before {
+			color: #13191b;
+		}
+	}
+
+	&:before {
+		border-radius: 20px;
+		content: url(data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTciIHZpZXdCb3g9IjAgMCAxNiAxNyIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTExLjUwNDIgMTUuNjUyNEg0LjQ5NjE2QzIuNTEyMTYgMTUuNjUyNCAwLjkwNTc2MiAxNC4wNDYgMC45MDU3NjIgMTIuMDYyVjUuMDU3MkMwLjkwNTc2MiAzLjA3MzIgMi41MTIxNiAxLjQ2NjggNC40OTYxNiAxLjQ2NjhIMTEuNTAxQzEzLjQ4NSAxLjQ2NjggMTUuMDkxNCAzLjA3MzIgMTUuMDkxNCA1LjA1NzJWMTIuMDYyQzE1LjA5MTQgMTQuMDQ2IDEzLjQ4NSAxNS42NTI0IDExLjUwNDIgMTUuNjUyNFoiIGZpbGw9IiMxRDFEMUYiLz4KPHBhdGggZD0iTTExLjU3MTMgOC41MTk5MkMxMS41NzEzIDkuMDYwNzIgMTEuMzUwNSA5LjU1MDMyIDEwLjk5ODUgOS45MDIzMkMxMC42NDMzIDEwLjI1NzUgMTAuMTUzNyAxMC40NzUxIDkuNjE2MSAxMC40NzUxSDkuMDYyNVY2LjU2MTUySDkuNjE2MUMxMC42OTQ1IDYuNTYxNTIgMTEuNTcxMyA3LjQzODMyIDExLjU3MTMgOC41MTk5MloiIGZpbGw9IiNFQUVBRUIiLz4KPHBhdGggZD0iTTExLjU3MTEgNC4wOTQyNFY4LjUxOTg0QzExLjU3MTEgNy40MzgyNCAxMC42OTQzIDYuNTYxNDQgOS42MTI3NCA2LjU2MTQ0SDguMTI0NzRDNy41ODM5NCA2LjU2MTQ0IDcuMDk0MzQgNi43ODIyNCA2Ljc0MjM0IDcuMTM0MjRDNi4zODcxNCA3LjQ4OTQ0IDYuMTY5NTQgNy45NzkwNCA2LjE2OTU0IDguNTE2NjRDNi4xNjk1NCA5LjU5ODI0IDcuMDQ2MzQgMTAuNDc1IDguMTI3OTQgMTAuNDc1SDkuMDY1NTRWMTMuMDI4Nkg4LjA4NjM0QzUuNjE5MTQgMTMuMDI4NiAzLjYxOTE0IDExLjAyODYgMy42MTkxNCA4LjU2MTQ0QzMuNjE5MTQgNy4zMjYyNCA0LjExODM0IDYuMjA5NDQgNC45Mjc5NCA1LjQwMzA0QzUuNzM3NTQgNC41OTY2NCA2Ljg1NDM0IDQuMDk0MjQgOC4wODYzNCA0LjA5NDI0SDEwLjcxOTlDMTEuMDExMSA0LjA5NDI0IDExLjI4OTUgNC4wOTQyNCAxMS41NzExIDQuMDk0MjRaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K);
+		font-size: 9px;
+		height: 15px;
+		margin: 10px;
+		opacity: 0.4;
+		padding: 2px;
+		position: absolute;
+		right: 0;
+		top: 0;
+		width: 15px;
+	}
+
+	&:hover {
+		background: #f4f4f5;
+		color: #454d54;
+
+		&::before {
+			opacity: 1;
+		}
+
+		span.block-editor-block-types-list__item-title {
+			color: #454d54 !important;
+		}
+	}
+}
+
+.ablocks-icon--none {
+	&::before {
+		color: #74777c;
+	}
+}
+
+	.ablocks-editor-list__inner-content{
+		.ablocks-normal-hover-tabs .components-tab-panel__tabs {
+			margin-left: -10px !important;
+			margin-right: -12px !important;	
+		}
+	}
+// The trigger sits in flow now — in the label row for stacked controls, next
+// to the field for inline ones. It used to be absolute, which is how it ended
+// up drawn on top of the input it belongs to.
+.ablocks-dynamic-content--delete {
+	position: absolute;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: white;
+	font-size: 16px;
+	border: 1px solid #dddddf;
+}
+
+.ablocks-dynamic-content-affordance {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	flex-shrink: 0;
+	margin-left: auto;
+
+	// An open Popover leaves an empty anchor <span> beside the trigger (it only
+	// reads its parentNode). As a flex item it took a 2px gap and nudged the
+	// icon left on every open.
+	> span:empty:not([role]) {
+		display: none;
+	}
+}
+
+.ablocks-dynamic-content-trigger {
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	width: 24px;
+	height: 24px;
+	border-radius: 4px;
+	background: transparent;
+	color: #7b7f82;
+	font-size: 16px;
+	border: 1px solid transparent;
+
+	&:hover,
+	&:focus-visible {
+		background: #f2f2f5;
+		border-color: #dddddf;
+		color: var(--ablocks-primary-color);
+	}
+
+	&.dashicons-database-add::before {
+		font-size: 16px;
+		width: 16px;
+		height: 16px;
+	}
+}
+
+.ablocks-dynamic-content--delete {
+	height: 35px;
+	top: 30px;
+	width: 35px;
+}
+
+p.ablocks-dynamic-content-enabled-field-wrapper {
+	// Was a fixed 106px with padding reserved for the icon that overlapped it.
+	// With the icon in flow there is nothing to reserve for, and a bound tag
+	// name like "post custom field" no longer ellipsises for no reason.
+	margin: 0;
+	padding: 6px 12px;
+	border: 1px solid #e3e3e3;
+	border-radius: 8px;
+	text-transform: capitalize;
+	font-size: 12px;
+	line-height: 1.3;
+	display: block;
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	height: 28px;
+
+	.ablocks-dynamic-enabled-icon {
+		margin-right: 20px;
+		cursor: pointer;
+	}
+}
+
+.components-popover {
+	.ablocks-react-select-control-wrapper {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+
+		.ablocks-react-select-control {
+			// `border: 1px` is a shorthand with only a width, so it resets
+			// border-style to `none` — the select inside the popover has been
+			// drawing with no border at all. At 130px that passed for a compact
+			// control; at full width it read as loose text.
+			border: 1px solid #dddddf;
+		}
+
+		.ablocks-dynamic-tags-react-select-wrapper {
+			display: flex;
+			justify-content: space-between;
+
+			.ablocks-react-select-menu {
+				width: 223px;
+				left: -99px
+			}
+
+		}
+
+		.dynamic-post-type-search {
+			.ablocks-react-select-single-value {
+				height: 100%;
+				padding: 5px 0;
+
+				.ablocks-react-select-input {
+					height: 100%;
+				}
+
+				.ablocks-react-select-input {
+					height: 28px;
+				}
+			}
+
+			.ablocks-react-select-value-container {
+				margin-top: -13px !important;
+			}
+
+			.ablocks-react-select-control {
+				.ablocks-react-select-value-container {
+					margin-top: 0 !important;
+				}
+			}
+		}
+
+	}
+
+	.ablocks-react-select-option.focused,
+	.ablocks-react-select-option.selected {
+		background-color: #13191B !important;
+		color: white
+	}
+
+	&.ablocks-dynamic-content-input-fields-popover {
+		// Opens over the canvas rather than down the sidebar, so it can be a
+		// usable width. The content keeps the popover's own `max-height` and
+		// `overflow: auto`: forcing `overflow: visible` here (from when the
+		// select menus rendered in flow — they are portalled now) let the panel
+		// spill past the bottom of the window and scroll the admin page.
+		z-index: 1000000;
+
+		.components-popover__content {
+			width: 300px;
+			padding: 0;
+			border: 1px solid #dddddf;
+			border-radius: 8px;
+			box-shadow: none;
+		}
+
+		.ablocks-react-select-input input {
+			box-shadow: none;
+			margin-top: -5px !important;
+		}
+	}
+}
+
+.ablocks-dc-panel {
+	// Takes the popover's computed max-height so a short window scrolls the
+	// body, not the whole panel with its header.
+	display: flex;
+	flex-direction: column;
+	max-height: inherit;
+
+	&__head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		padding: 10px 12px;
+		border-bottom: 1px solid #e5e4e6;
+	}
+
+	&__title {
+		font-size: 12px;
+		font-weight: 600;
+		color: var(--ablocks-primary-color);
+	}
+
+	&__close {
+		appearance: none;
+		border: 0;
+		background: none;
+		padding: 0 2px;
+		font-size: 18px;
+		line-height: 1;
+		color: #7b7f82;
+		cursor: pointer;
+
+		&:hover {
+			color: var(--ablocks-primary-color);
+		}
+	}
+
+	&__body {
+		padding: 12px;
+		// Bounded so the panel can never hang off the bottom of the window.
+		// Unbounded it ran 271px past the fold on a 720px-tall viewport, and
+		// reaching the last field meant scrolling the page underneath it.
+		//
+		// The two selects sit at the top of the panel, so they are reachable
+		// without scrolling and their menus open in visible space; react-select
+		// flips them upward against this container when it needs to.
+		max-height: min(60vh, 420px);
+		flex: 1 1 auto;
+		min-height: 0;
+		overflow-y: auto;
+	}
+}
+
+// Row layout shared by both pickers: the block-level panel above and the
+// rich-text format popover, which renders the same rows at 130px widths
+// otherwise — its tag select wrapped "Dynamic Tags" onto two lines.
+.ablocks-dc-panel,
+.ablocks-richtext-dynamic-content--settings-popover {
+	// Every row is a label and a value. Sized to their own text, the labels
+	// started each value at a different x ("Key" 19px, "Dynamic Tag" 69px), so
+	// no two controls lined up. A fixed label column fixes the value edge.
+	.ablocks-control:not(.ablocks-control--textarea),
+	.ablocks-dynamic-tags-react-select-wrapper,
+	.dynamic-post-type-search {
+		gap: 10px;
+
+		> .ablocks-component-control-label {
+			flex: 0 0 90px;
+			width: 90px;
+			margin: 0;
+		}
+	}
+
+	// The rows' wrapper spaces them with a 16px gap. Text rows also kept the
+	// sidebar's 16px bottom margin, so a gap after one was double the rest.
+	.ablocks-react-select-control-wrapper > .ablocks-control {
+		margin-bottom: 0;
+	}
+
+	.ablocks-control--text .ablocks-control__text-field {
+		flex: 1 1 auto;
+		width: auto;
+		min-width: 0;
+	}
+
+	// Text inputs were 40px against 32px selects in the same column.
+	.ablocks-control--text .components-text-control__input {
+		min-height: 32px;
+		height: 32px;
+	}
+
+	// The sidebar's controls are sized for a 245px column and keep those widths
+	// wherever they are used. In here there is 330px, so let the value side of
+	// each row take what is going spare rather than leaving 100px of dead space
+	// beside a select that wraps its own label onto two lines.
+	// Two different select components sit next to each other here, and they
+	// size their value column differently — one pins 130px and right-aligns,
+	// the other fills. Left alone the two rows do not line up. Both fill.
+	.ablocks-custom-select,
+	.ablocks-dynamic-tags-react-select-wrapper {
+		gap: 10px;
+	}
+
+	.ablocks-react-select-wrapper,
+	.ablocks-custom-select--container {
+		flex: 1 1 auto;
+		width: auto;
+		min-width: 0;
+	}
+
+	// The select wrapper carries `margin: 10px 0`, which made its row 58px
+	// against 32-40px for every other row and left a 44px gap after it. That
+	// uneven rhythm is what read as the panel being scaled wrong.
+	.ablocks-react-select-wrapper {
+		margin: 0;
+	}
+
+	// The 130px lives on react-select's own container, not on the control
+	// inside it, so widening the wrapper alone left the select stuck at its
+	// sidebar size with the placeholder wrapping onto two lines. `flex` rather
+	// than `width: 100%`: the label is a sibling inside the same flex row, so a
+	// percentage width overflows and gets shrunk back down again.
+	// The tag select is drawn by react-select with no box of its own: the
+	// plugin's control styling reaches selects through an `.ablocks-react-select`
+	// ancestor, and this one carries `ablocks-dynamic-tags-react-select`
+	// instead. At 130px that read as a compact control; at full width it read
+	// as loose text next to a bordered one. Both get the same box.
+	// The Dynamic Link select sits in the same row but carries its own class,
+	// so without it here it shrank to its value and wrapped every option.
+	.ablocks-dynamic-tags-react-select,
+	.link-source-options-select,
+	.image-source-options-select,
+	.ablocks-react-select-control {
+		flex: 1 1 auto;
+		width: auto;
+		min-width: 0;
+	}
+
+	// Search Posts is a third sibling of the two rows above and takes the same
+	// treatment: label on the left, the select filling the rest. Its row
+	// layout and its 130px used to arrive from the rich-text popover's
+	// stylesheet, which matched here only because both surfaces share the
+	// `.ablocks-react-select-control-wrapper` class. That left the select
+	// pinned at 130px with its placeholder wrapping onto two lines.
+	.dynamic-post-type-search {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+
+		.dynamic-post-type-select {
+			flex: 1 1 auto;
+			width: auto;
+			min-width: 0;
+		}
+	}
+
+	// 6px to match the Data Source select above it.
+	.ablocks-react-select-control {
+		min-height: 32px !important;
+		border-radius: 6px;
+		background: #fff;
+		box-shadow: none;
+	}
+
+	// react-select pads its indicators 8px all round, a 36px box that held the
+	// control at 38px whatever its min-height said.
+	.ablocks-react-select-dropdown-indicator,
+	.ablocks-react-select-control [class*="indicatorContainer"] {
+		padding: 0 6px;
+	}
+
+	// react-select's hidden input picks up wp-admin's `input` sizing — a 30px
+	// min-height plus padding — which inflated the control to 49px against the
+	// 32px select beside it. The sidebar's answer was a `margin-top: -5px` hack
+	// to drag it back into view; collapsing the input is the actual fix.
+	.ablocks-react-select-value-container {
+		margin-top: 0 !important;
+		padding: 0 8px;
+	}
+
+	.ablocks-react-select-input {
+		margin: 0 !important;
+		padding: 0 !important;
+	}
+
+	.ablocks-react-select-input input {
+		min-height: 0 !important;
+		height: auto !important;
+		margin: 0 !important;
+		padding: 0 !important;
+		line-height: 1.4;
+	}
+
+	// The tag select is clamped to exactly 130px in dynamic-tags.scss, with its
+	// menu widened to 223px and pulled `left: -91px` to escape the column. All
+	// of that existed to survive a 245px sidebar. In here there is room, so the
+	// clamp comes off and the menu sits under its own control.
+	//
+	// Matching react-select's generated `css-b62m3t-container` is not something
+	// to copy — the hash moves when react-select is upgraded — but the rule
+	// being overridden is written that way, and an override has to match it.
+	// Four classes deep so this wins regardless of import order.
+	.ablocks-react-select-control-wrapper
+		.ablocks-dynamic-tags-react-select-wrapper
+		.css-b62m3t-container {
+		min-width: 0;
+		max-width: none;
+
+		.ablocks-react-select-menu {
+			width: 100%;
+			left: 0;
+		}
+	}
+
+	.ablocks-control--text .components-base-control__field,
+	.ablocks-control--number .components-input-control__container {
+		width: 100%;
+	}
+
+	.ablocks-control--textarea textarea {
+		height: 70px;
+	}
+}
+.ablocks-block > .ablocks-block-container > .components-disabled > div > .ablocks-block:not(.ablocks-block--storeengine-products, .ablocks-block--storeengine-product-filter, .ablocks-block--storeengine-login-form, .ablocks-block--storeengine-coupon-form, .ablocks-block--storeengine-cart-list, .ablocks-block--storeengine-checkout-form, .ablocks-block--academy-course-media, .ablocks-block--frontend-dashboard) {
+	all: unset !important;
+}

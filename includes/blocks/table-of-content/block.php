@@ -413,8 +413,9 @@ class Block extends BlockBaseAbstract {
 			$anchor = sanitize_title( $heading );  // Generate a sanitized ID
 			// Check if the id attribute is already present
 			if ( strpos( $attributes, 'id=' ) === false ) {
-				// Insert the id attribute after the opening <h> tag, preserving existing attributes
-				return '<h' . $level . $attributes . ' id="' . $anchor . '">' . $heading . '</h' . $level . '>';
+				// Insert the id attribute after the opening <h> tag, preserving existing attributes.
+				// esc_attr() is the right context: `$anchor` is going into an attribute value.
+				return '<h' . $level . $attributes . ' id="' . esc_attr( $anchor ) . '">' . $heading . '</h' . $level . '>';
 			}
 			return $matches[0];  // If id is already present, return the original match
 		}, $content);

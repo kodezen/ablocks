@@ -143,29 +143,30 @@ abstract class BlockBaseAbstract {
 			array_push( $block_class_args, 'ablocks-has-block-container' );
 		}
 
-		ob_start();
-		?>
-		<div <?php echo $this->get_block_class( $block_class_args ) . $this->get_block_data_settings_attributes( $animation ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
-			<?php
-			if ( $has_transform ) :
-				?>
-			<div class="ablocks-block-container">
-				<?php
-				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-				echo $this->render_block_content( $attributes, $content, $block_instance );
-				?>
-			</div> 
-				<?php
-				else :
-					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-					echo $this->render_block_content( $attributes, $content, $block_instance );
-				endif;
-				?>
-		</div>
-		<?php
-		return ob_get_clean();
+		$inner = $this->capture_block_content( $attributes, $content, $block_instance );
+		if ( $has_transform ) {
+			$inner = '<div class="ablocks-block-container">' . $inner . '</div>';
+		}
+
+		// Both helpers return attributes that are already escaped.
+		return '<div ' . $this->get_block_class( $block_class_args ) . ' ' . $this->get_block_data_settings_attributes( $animation ) . '>' . $inner . '</div>';
 	}
 
+	/**
+	 * A block's inner markup, whether the block returns it or prints it.
+	 *
+	 * @param array     $attributes     Block attributes.
+	 * @param string    $content        Saved content.
+	 * @param \WP_Block $block_instance Block instance.
+	 * @return string
+	 */
+	private function capture_block_content( $attributes, $content, $block_instance ) {
+		ob_start();
+		$returned = (string) $this->render_block_content( $attributes, $content, $block_instance );
+		$printed  = (string) ob_get_clean();
+
+		return $printed . $returned;
+	}
 
 	public function render_block_content( $attributes, $content, $block_instance ) {
 		return $content;
@@ -190,9 +191,7 @@ abstract class BlockBaseAbstract {
 			// loop filter re-render blocks into the page, where the wrapper and its scoped styles are needed.
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			if ( defined( 'REST_REQUEST' ) && REST_REQUEST && 'edit' === ( $_REQUEST['context'] ?? '' ) ) {
-				ob_start();
-				echo $this->render_block_content( $attributes, $content, $block_instance );
-				$content = ob_get_clean();
+				$content = $this->capture_block_content( $attributes, $content, $block_instance );
 			} else {
 				$content = $this->get_dynamic_block_wrap( $attributes, $content, $block_instance );
 			}
@@ -210,9 +209,8 @@ abstract class BlockBaseAbstract {
 			// Defence in depth: any block attribute that reaches the compiled
 			// CSS is already validated at the point of construction, but a
 			// future declaration-level mistake is kept from breaking out of the
-			// <style> element here. A literal `</style>` or NULL in CSS is
-			// never meaningful, so stripping them changes nothing legitimate.
-			$css       = str_replace( [ '</style', '<\/style', "\0" ], '', (string) $this->build_css( $attributes ) );
+			// <style> element here.
+			$css       = CustomCss::escape_end_tags( $this->build_css( $attributes ) );
 			$build_css = '<style>' . $css . '</style>';
 
 			return $build_css . $content;
@@ -250,6 +248,11 @@ abstract class BlockBaseAbstract {
 	}
 
 	private function enqueue_static_assets( $block_name ) {
+		$this->enqueue_static_styles( $block_name );
+		$this->enqueue_static_scripts( $block_name );
+	}
+
+	private function enqueue_static_styles( $block_name ) {
 		// Library
 		if ( count( $this->get_style_depends() ) ) {
 			foreach ( $this->get_style_depends() as $style_handler ) {
@@ -257,17 +260,20 @@ abstract class BlockBaseAbstract {
 			}
 		}
 
+		// block static css
+		$style_version = $this->cached_asset_version( $this->assets_path . 'build/blocks/' . $block_name . '/style.css' );
+		if ( false !== $style_version ) {
+			wp_enqueue_style( 'ablocks-' . $block_name . '-block-static-style', $this->assets_url . 'build/blocks/' . $block_name . '/style.css', array(), $style_version, 'all' );
+		}
+
+	}
+
+	private function enqueue_static_scripts( $block_name ) {
 		// Library
 		if ( count( $this->get_script_depends() ) ) {
 			foreach ( $this->get_script_depends() as $script_handler ) {
 				wp_enqueue_script( $script_handler );
 			}
-		}
-
-		// block static css
-		$style_version = $this->cached_asset_version( $this->assets_path . 'build/blocks/' . $block_name . '/style.css' );
-		if ( false !== $style_version ) {
-			wp_enqueue_style( 'ablocks-' . $block_name . '-block-static-style', $this->assets_url . 'build/blocks/' . $block_name . '/style.css', array(), $style_version, 'all' );
 		}
 
 		$script_loading_strategy = \ABlocks\Helper::get_script_loading_strategy();
@@ -290,15 +296,25 @@ abstract class BlockBaseAbstract {
 
 	}
 
+	/**
+	 * Asset generation bakes a page's CSS into one file but never its
+	 * JavaScript, so scripts are enqueued per block in both modes.
+	 */
 	public function enqueue_block_static_assets() {
-		if ( ! is_admin() && ! Helper::is_enabled_assets_generation() ) {
-			$this->enqueue_static_assets( $this->block_name );
-		}//end if
+		$this->enqueue_block_assets_for( $this->block_name );
 	}
 	public function enqueue_block_specific_static_assets( $block_name ) {
-		if ( ! is_admin() && ! Helper::is_enabled_assets_generation() ) {
-			$this->enqueue_static_assets( explode( '/', $block_name )[1] );
-		}//end if
+		$this->enqueue_block_assets_for( explode( '/', $block_name )[1] );
+	}
+	private function enqueue_block_assets_for( $block_name ) {
+		if ( is_admin() ) {
+			return;
+		}
+		if ( Helper::is_enabled_assets_generation() ) {
+			$this->enqueue_static_scripts( $block_name );
+			return;
+		}
+		$this->enqueue_static_assets( $block_name );
 	}
 
 	public function get_static_css() {

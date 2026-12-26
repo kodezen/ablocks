@@ -286,6 +286,12 @@ class GlobalClasses {
 					$existing
 				);
 
+				// Who made the class, so they can go on editing it (can_modify()).
+				$author = null === $existing ? get_current_user_id() : (int) ( $existing['author'] ?? 0 );
+				if ( $author ) {
+					$record['author'] = $author;
+				}
+
 				if ( null === $index ) {
 					$classes[] = $record;
 				} else {
@@ -418,7 +424,8 @@ class GlobalClasses {
 			} elseif ( ! empty( $c['css'] ) ) {
 				$declarations = self::sanitize_declarations( $c['css'] );
 				if ( '' !== $declarations ) {
-					$css .= '.ablocks-gc-' . $id . '{' . $declarations . '}';
+					// Typed by hand, unlike the compiled styles above.
+					$css .= CustomCss::emit( '.ablocks-gc-' . $id . '{' . $declarations . '}' );
 				}
 			}
 		}
@@ -511,6 +518,48 @@ class GlobalClasses {
 		if ( ! current_user_can( 'edit_posts' ) || ( $write && ! current_user_can( 'ablocks_edit_style' ) ) ) {
 			wp_send_json_error( [ 'message' => 'forbidden' ], 403 );
 		}
+	}
+
+	/**
+	 * Whether the current user may change or delete a stored class.
+	 *
+	 * A class styles every page that uses it, so changing one is like editing
+	 * other people's posts. Anyone who can style blocks may still add classes,
+	 * and keep editing the ones they added.
+	 *
+	 * @param array $record Stored class.
+	 * @return bool
+	 */
+	private static function can_modify( array $record ) {
+		$author = (int) ( $record['author'] ?? 0 );
+		return ( $author && get_current_user_id() === $author )
+			|| current_user_can( 'edit_others_posts' )
+			|| current_user_can( 'ablocks_manage_global_styles' );
+	}
+
+	/**
+	 * What saving a class would amount to for the current user.
+	 *
+	 * Pasting a design re-sends every class it uses, including ones already
+	 * stored. Re-sending one unchanged is not an edit and must not be refused.
+	 *
+	 * @param string     $id     Class id.
+	 * @param string     $label  Label.
+	 * @param string     $css    Declarations (legacy form).
+	 * @param array|null $styles Structured styles.
+	 * @return string `save`, `unchanged` or `denied`.
+	 */
+	private function save_outcome( $id, $label, $css, $styles ) {
+		$classes = self::get_all();
+		$index   = $this->index_of( $classes, $this->sanitize_id( $id ) );
+		if ( null === $index || self::can_modify( $classes[ $index ] ) ) {
+			return 'save';
+		}
+		$stored = $classes[ $index ];
+		$record = $this->build_record( $stored['id'], $label, $css, $styles, $stored );
+		unset( $stored['author'] );
+		// Compared as stored: JSON is what both sides become.
+		return wp_json_encode( $record ) === wp_json_encode( $stored ) ? 'unchanged' : 'denied';
 	}
 
 	/** Upper bound on a submitted styles payload, in bytes. */
@@ -656,6 +705,10 @@ class GlobalClasses {
 			$styles = $this->sanitize_styles( $decoded );
 		}
 
+		if ( 'denied' === $this->save_outcome( $id, $label, $css, $styles ) ) {
+			wp_send_json_error( [ 'message' => 'forbidden' ], 403 );
+		}
+
 		$record = $this->upsert( $id, $label, $css, $styles );
 		if ( ! $record ) {
 			wp_send_json_error( [ 'message' => 'invalid id' ], 400 );
@@ -717,6 +770,14 @@ class GlobalClasses {
 				$css = self::sanitize_declarations( $entry['css'] );
 			}
 
+			$outcome = $this->save_outcome( $id, $label, $css, $styles );
+			if ( 'save' !== $outcome ) {
+				if ( 'denied' === $outcome ) {
+					$rejected[] = $id;
+				}
+				continue;
+			}
+
 			$items[] = [
 				'id'     => $id,
 				'label'  => $label,
@@ -736,6 +797,13 @@ class GlobalClasses {
 	public function ajax_delete() {
 		$this->verify( true );
 		$id = isset( $_POST['id'] ) ? sanitize_text_field( wp_unslash( $_POST['id'] ) ) : '';
+
+		$classes = self::get_all();
+		$index   = $this->index_of( $classes, $this->sanitize_id( $id ) );
+		if ( null !== $index && ! self::can_modify( $classes[ $index ] ) ) {
+			wp_send_json_error( [ 'message' => 'forbidden' ], 403 );
+		}
+
 		$this->remove( $id );
 		wp_send_json_success();
 	}

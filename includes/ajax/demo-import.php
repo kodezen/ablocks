@@ -7,6 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use ABlocks\Classes\AbstractAjaxHandler;
+use ABlocks\Classes\CustomCss;
 use ABlocks\Classes\Sanitizer;
 use ABlocks\Helper;
 use ABlocks\import\CustomizerImporter;
@@ -18,6 +19,7 @@ use ABlocksThemeBuilder\Database;
 class DemoImport extends AbstractAjaxHandler {
 
 	public function __construct() {
+		add_filter( 'http_request_args', array( $this, 'anonymize_library_request' ), 10, 2 );
 		$this->actions = array(
 			'get_demo_list'       => array(
 				'callback'   => array( $this, 'get_demo_list' ),
@@ -402,6 +404,25 @@ class DemoImport extends AbstractAjaxHandler {
 	}
 
 	/**
+	 * Keep the site's address out of requests to the template library.
+	 *
+	 * WordPress puts it in the default user agent. Set here rather than per
+	 * call so the files and images a demo pulls in are covered as well.
+	 *
+	 * @param array  $args Request arguments.
+	 * @param string $url  Request URL.
+	 * @return array
+	 */
+	public function anonymize_library_request( $args, $url ) {
+		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+		$base = strtolower( ABLOCKS_TEMPLATE_LIB_HOST );
+		if ( $host === $base || substr( $host, -strlen( '.' . $base ) ) === '.' . $base ) {
+			$args['user-agent'] = 'aBlocks';
+		}
+		return $args;
+	}
+
+	/**
 	 * Handle common list response.
 	 *
 	 * The request carries only a generic plugin name — no site URL, site name
@@ -492,7 +513,11 @@ class DemoImport extends AbstractAjaxHandler {
 				continue;
 			}
 			if ( is_array( $value ) ) {
-				$clean[ $key ] = Sanitizer::sanitize_array_field( $value );
+				$value = Sanitizer::sanitize_array_field( $value );
+				array_walk_recursive( $value, function ( &$leaf ) {
+					$leaf = is_string( $leaf ) ? self::drop_script_url( $leaf ) : $leaf;
+				} );
+				$clean[ $key ] = $value;
 				continue;
 			}
 			if ( is_numeric( $value ) ) {
@@ -503,15 +528,130 @@ class DemoImport extends AbstractAjaxHandler {
 				$clean[ $key ] = (bool) $value;
 				continue;
 			}
-			// The one field whose job is to hold saved markup: kept via
-			// wp_kses_post so scripts and other non-post HTML never land in a
-			// cached record.
+			// The one field whose job is to hold saved markup.
 			if ( 'content' === $key && is_string( $value ) ) {
-				$clean[ $key ] = wp_kses_post( $value );
+				$clean[ $key ] = self::sanitize_demo_content( $value );
 				continue;
 			}
-			$clean[ $key ] = is_string( $value ) ? sanitize_text_field( $value ) : '';
+			$clean[ $key ] = is_string( $value ) ? self::drop_script_url( sanitize_text_field( $value ) ) : '';
 		}
 		return $clean;
+	}
+
+	/**
+	 * Blank a value that a browser would run if it were used as a link.
+	 *
+	 * @param string $value Value.
+	 * @return string
+	 */
+	private static function drop_script_url( string $value ) : string {
+		return preg_match( '/^[\x00-\x20]*(?:javascript|vbscript|data)\s*:/i', $value ) ? '' : $value;
+	}
+
+	/**
+	 * Sanitize demo markup: what a post may contain, plus the inline SVG and
+	 * `<style>` elements demos are built with. Scripts and event handlers never
+	 * land in a cached record.
+	 *
+	 * @param string $content Block markup.
+	 * @return string
+	 */
+	private static function sanitize_demo_content( string $content ) : string {
+		// kses would drop the tag and leave the CSS behind as visible text, so
+		// style elements are set aside and put back with their CSS sanitized.
+		$styles  = [];
+		$prefix  = 'ablocks-style-' . wp_generate_password( 16, false ) . '-';
+		$content = (string) preg_replace_callback(
+			'#<style\b[^>]*>(.*?)</style\s*>#is',
+			static function ( $m ) use ( &$styles, $prefix ) {
+				$key            = $prefix . count( $styles ) . ';';
+				$styles[ $key ] = '<style>' . CustomCss::sanitize( $m[1] ) . '</style>';
+				return $key;
+			},
+			$content
+		);
+
+		// kses also encodes `>` and `&` inside block attributes, which breaks
+		// Custom CSS and URLs. A value with no `<` holds no markup to filter, so
+		// those two characters are set aside there. Unpredictable tokens: the
+		// content cannot contain them already.
+		$gt      = 'ablocks-gt-' . wp_generate_password( 16, false ) . ';';
+		$amp     = 'ablocks-amp-' . wp_generate_password( 16, false ) . ';';
+		$content = serialize_blocks(
+			self::hold_attribute_characters(
+				parse_blocks( $content ),
+				[
+					'>' => $gt,
+					'&' => $amp,
+				]
+			)
+		);
+
+		$content = wp_kses( $content, array_merge( wp_kses_allowed_html( 'post' ), self::allowed_svg() ) );
+
+		// The tokens sit in the JSON of a block comment: put back JSON escapes.
+		$styles[ $gt ]  = '\u003e';
+		$styles[ $amp ] = '\u0026';
+		return strtr( $content, $styles );
+	}
+
+	/**
+	 * Replace characters in every block attribute that contains no `<`.
+	 *
+	 * @param array $blocks Parsed blocks.
+	 * @param array $tokens Character => token.
+	 * @return array
+	 */
+	private static function hold_attribute_characters( array $blocks, array $tokens ) : array {
+		foreach ( $blocks as &$block ) {
+			if ( ! empty( $block['attrs'] ) ) {
+				array_walk_recursive(
+					$block['attrs'],
+					static function ( &$value ) use ( $tokens ) {
+						if ( is_string( $value ) && false === strpos( $value, '<' ) ) {
+							$value = strtr( $value, $tokens );
+						}
+					}
+				);
+			}
+			if ( ! empty( $block['innerBlocks'] ) ) {
+				$block['innerBlocks'] = self::hold_attribute_characters( $block['innerBlocks'], $tokens );
+			}
+		}
+		return $blocks;
+	}
+
+	/**
+	 * Static SVG drawing elements, for wp_kses(). Nothing here can run script,
+	 * animate an attribute or embed HTML.
+	 *
+	 * @return array
+	 */
+	private static function allowed_svg() : array {
+		$attributes = array_fill_keys(
+			explode(
+				' ',
+				'id class style role aria-hidden aria-label aria-labelledby focusable tabindex xmlns xmlns:xlink '
+				. 'xml:space version viewbox preserveaspectratio width height x y x1 y1 x2 y2 cx cy r rx ry fx fy d dx '
+				. 'dy points pathlength fill fill-opacity fill-rule clip-rule clip-path mask filter opacity color '
+				. 'stroke stroke-width stroke-linecap stroke-linejoin stroke-miterlimit stroke-opacity stroke-dasharray '
+				. 'stroke-dashoffset vector-effect transform transform-origin offset stop-color stop-opacity '
+				. 'gradientunits gradienttransform spreadmethod patternunits patterncontentunits patterntransform '
+				. 'maskunits maskcontentunits clippathunits mask-type filterunits primitiveunits in in2 result '
+				. 'stddeviation values type mode operator k1 k2 k3 k4 flood-color flood-opacity '
+				. 'color-interpolation-filters font-family font-size font-weight text-anchor dominant-baseline '
+				. 'letter-spacing href xlink:href'
+			),
+			true
+		);
+		return array_fill_keys(
+			explode(
+				' ',
+				'svg g path circle ellipse rect line polyline polygon text tspan title desc defs symbol use '
+				. 'lineargradient radialgradient stop pattern clippath mask filter fegaussianblur feoffset feblend '
+				. 'feflood fecolormatrix fecomposite femerge femergenode'
+			),
+			$attributes
+		);
 	}
 }

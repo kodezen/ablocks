@@ -1,7 +1,542 @@
-(()=>{"use strict";const t={baseURL:window.ABlocksGlobal?.rest_url,async request(t,{method:e="GET",params:s={},data:i=null,headers:o={}}={}){let a=`${this.baseURL}${t}`;Object.keys(s).length&&(a+=`?${new URLSearchParams(s).toString()}`);const r={method:e,headers:{"X-WP-Nonce":window.ABlocksGlobal?.nonce,...o},credentials:"same-origin"};"GET"!==e&&i&&(i instanceof FormData?r.body=i:(r.headers["Content-Type"]="application/json",r.body=JSON.stringify(i)));const n=await fetch(a,r);if(!n.ok)throw new Error(`HTTP error: ${n.status}`);return{data:await n.json()}},get(t,e={},s={}){return this.request(t,{method:"GET",params:e,...s})},post(t,e={},s={}){return this.request(t,{method:"POST",data:e,...s})},delete(t,e={},s={}){return this.request(t,{method:"DELETE",data:e,...s})},put(t,e={},s={}){return this.request(t,{method:"PUT",data:e,...s})},patch(t,e={},s={}){return this.request(t,{method:"PATCH",data:e,...s})}};const e=class{constructor(t){
-this.form=t?.querySelector("form.ablocks-form-builder"),this.formParent=this.form?.parentNode,this.submitButtonDiv=t?.querySelector(".ablocks-form-builder__submit-button"),this.submitButton=this.form.querySelector('button[type="submit"]'),this.submitButtonContent=this.submitButton?.innerHTML,this.isSubmitting=!1,this.init()}init(){this.feedbackContainer=this.formParent.querySelector(".ablocks-block--form-builder__feedback-message"),this.feedbackContainer.style.display="none",this.form.addEventListener("submit",this.handleSubmit.bind(this))}async handleSubmit(e){if(e.preventDefault(),this.submitButton=this.form.querySelector('button[type="submit"]'),this.submitButtonContent=this.submitButton?.innerHTML,this.submitButton&&!this.isSubmitting)if(this.isSubmitting=!0,this.submitButton.disabled=!0,this.validateFields())this.isSubmitting=!1,this.submitButton.disabled=!1;else try{this.setLoadingState(!0);const e=new FormData(this.form);this.collectCheckedOptionsText(e)
-;const s=e.get("action").replace("ablocks/form_builder_","").replace("_handler","");e.delete("security"),e.delete("action");const i=new FormData,o={};for(const[t,s]of e.entries())if(t.endsWith("[]")){const e=t.slice(0,-2),a=o[e]||0;i.append(`${e}[${a}]`,s),o[e]=a+1}else i.has(t)||i.append(t,s);const a=await t.post(window.ABlocksGlobal?.namespace+`form-builder/${s}`,i);this.handleResponse(a)}catch(t){t.response?this.handleResponse(t.response):this.showFeedbackMessage("An error occurred. Please try again.","error")}finally{this.setLoadingState(!1),this.isSubmitting=!1,this.submitButton.disabled=!1}}collectFieldLabels(t){this.form.querySelectorAll(".ablocks-form-builder__field").forEach(e=>{const s=e.querySelectorAll("input, textarea, select"),i=e.querySelector(".ablocks-form-builder__label");s.forEach(e=>{if(e&&e.name){let s="";const o=e.tagName.toLowerCase();s=i&&i.textContent.trim()?i.textContent.trim():e.placeholder?e.placeholder:e.name,t.append(`${e.name}_label`,s),
-t.append(`${e.name}_inputType`,o)}})})}validateFields(){return function(t,e){const s=[];return t.querySelectorAll(".ablocks-form-builder__field").forEach(t=>{const{valid:i,message:o}=function(t){const e="true"===t.getAttribute("data-required"),s=t.querySelector("input, textarea"),i=t.querySelector("select"),o=t.querySelector('input[type="checkbox"]'),a=t.querySelector('input[type="radio"]'),r=t.querySelectorAll(".ablocks-form-builder__radio-option"),n=t.querySelector('input[type="radio"]:checked');let l=!0,c="";if(r.length>=1){const s=parseInt(t.getAttribute("data-minimum-value")),i=parseInt(t.getAttribute("data-maximum-value")),o=Array.from(r).filter(t=>t.classList.contains("checked")).length;s>o&&e?(l=!1,c=`At Least Select ${s} Value`):i<o&&e?(l=!1,c=`Never Select More Than ${i} Value`):e&&o<1&&(l=!1,c="Checkbox Field Are Required")}return e&&(o&&0===r.length&&!o.checked||a&&!n||s&&""===s.value.trim()||i&&""===i.value)&&(l=!1),{valid:l,message:c}}(t);o&&e&&e(o),
-t.classList.toggle("error-msg",!i),i||s.push(t)}),s}(this.form,t=>this.showFeedbackMessage(t,"error")).length>0}collectCheckedOptionsText(t){this.form.querySelectorAll(".ablocks-form-builder__field").forEach(e=>{const s=e.querySelectorAll(".ablocks-form-builder__radio-option"),i=e.querySelectorAll('input[type="radio"]');if(s.length>0){const i=[];if(s.forEach(t=>{t.classList.contains("checked")&&i.push(t.innerText.trim())}),i.length>0){const s=e.querySelector('input[type="checkbox"]')?.name;s&&(t[s]=i.join(", "))}}if(i.length>0){const e=Array.from(i).find(t=>t.checked);if(e){const s=e.name,i=e.parentElement.innerText.trim();t[s]=i}}})}setLoadingState(t){this.submitButton&&(t?(this.submitButton.style.width=`${this.submitButton.offsetWidth}px`,this.submitButton.style.height=`${this.submitButton.offsetHeight}px`,this.submitButton.disabled=!0,this.submitButton.innerHTML="",this.submitButton.classList.add("loading"),
-this.submitButton.setAttribute("aria-busy","true")):(this.submitButton.disabled=!1,this.submitButton.style.width="",this.submitButton.style.height="",this.submitButton.innerHTML=this.submitButtonContent,this.submitButton.classList.remove("loading"),this.submitButton.removeAttribute("aria-busy")))}handleResponse(t){const e=t?.data?.success,s=e?t?.data?.data?.confirmationNotice:t?.data?.data?.message,i=t?.data?.data?.afterFormSubmission,o=t?.data?.data?.confirmationType,a=e?"success":"error",r=s,n=t?.data?.data?.redirect_url,l=t?.data?.data?.link_target,c=t?.data?.data?.formType;("success"===o||l)&&this.showFeedbackMessage(r,a),e&&n&&"redirect"===o?l?(this.form.reset(),window.open(n,"_blank"),"hide"===i&&(this.form.style.display="none"),"login"!==c&&"registration"!==c||setTimeout(()=>{window.location.reload()},2e3)):"login"===c||"registration"===c?(this.showFeedbackMessage(r,a),setTimeout(()=>{window.location.href=n},2e3)):window.location.href=n:!0===e&&"reset"===i?(this.form.reset(),
-"login"===c||"registration"===c?setTimeout(()=>{window.location.reload()},2e3):setTimeout(()=>{this.feedbackContainer.style.display="none"},2e4)):!0===e&&"hide"===i&&(this.form.reset(),this.form.style.display="none",setTimeout(()=>{this.form.style.display="flex",this.feedbackContainer.style.display="none"},2e4))}showFeedbackMessage(t,e){this.feedbackContainer.style.display="block",this.feedbackContainer.innerHTML=`<p class="${e}-msg">${t}</p>`,this.feedbackContainer.className="ablocks-block--form-builder__feedback-message",this.feedbackContainer.classList.add("ablocks-block--form-builder__"+e)}};document.addEventListener("DOMContentLoaded",function(){!function(t,e,s="ablocksInitialized"){t&&("function"==typeof t.forEach?t:[t]).forEach(t=>{t&&t.dataset&&!t.dataset[s]&&(t.dataset[s]="1",e(t))})}(document.querySelectorAll(".ablocks-block--form-builder"),t=>{new e(t)},"ablocksFormBuilderInit")})})();
+/******/ (() => { // webpackBootstrap
+/******/ 	"use strict";
+/******/ 	var __webpack_modules__ = ({
+
+/***/ "./src/blocks/form-builder/field-validation.js"
+/*!*****************************************************!*\
+  !*** ./src/blocks/form-builder/field-validation.js ***!
+  \*****************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   validateField: () => (/* binding */ validateField),
+/* harmony export */   validateFields: () => (/* binding */ validateFields)
+/* harmony export */ });
+/**
+ * Validation for a single `.ablocks-form-builder__field`, shared by the form
+ * submit handler (form-builder.js) and the multi-step navigation
+ * (form-multi-step/multiForm.js) so both apply exactly the same rules.
+ *
+ * @param {HTMLElement} field Field wrapper element.
+ * @return {{valid: boolean, message: string}} `message` is set only for
+ *                                              checkbox-group count errors.
+ */
+function validateField(field) {
+  const isRequired = field.getAttribute('data-required') === 'true';
+  const input = field.querySelector('input, textarea');
+  const select = field.querySelector('select');
+  const checkbox = field.querySelector('input[type="checkbox"]');
+  const radio = field.querySelector('input[type="radio"]');
+  const checkboxGroup = field.querySelectorAll('.ablocks-form-builder__radio-option');
+  const radioButtonChecked = field.querySelector('input[type="radio"]:checked');
+  let valid = true;
+  let message = '';
+  if (checkboxGroup.length >= 1) {
+    const minimumValue = parseInt(field.getAttribute('data-minimum-value'));
+    const maximumValue = parseInt(field.getAttribute('data-maximum-value'));
+    const checkedCount = Array.from(checkboxGroup).filter(option => option.classList.contains('checked')).length;
+    if (minimumValue > checkedCount && isRequired) {
+      valid = false;
+      message = `At Least Select ${minimumValue} Value`;
+    } else if (maximumValue < checkedCount && isRequired) {
+      valid = false;
+      message = `Never Select More Than ${maximumValue} Value`;
+    } else if (isRequired && checkedCount < 1) {
+      valid = false;
+      message = `Checkbox Field Are Required`;
+    }
+  }
+  if (isRequired) {
+    if (checkbox && checkboxGroup.length === 0 && !checkbox.checked) {
+      // Only a single checkbox; groups are counted above.
+      valid = false;
+    } else if (radio && !radioButtonChecked) {
+      valid = false;
+    } else if (input && input.value.trim() === '') {
+      valid = false;
+    } else if (select && select.value === '') {
+      valid = false;
+    }
+  }
+  return {
+    valid,
+    message
+  };
+}
+
+/**
+ * Validate every field inside `container`, flagging each invalid one with the
+ * `error-msg` class (and clearing it from valid ones).
+ *
+ * @param {HTMLElement} container Element holding the fields.
+ * @param {Function}    [onError] Called with each checkbox-group message.
+ * @return {HTMLElement[]} The invalid fields, in document order.
+ */
+function validateFields(container, onError) {
+  const invalid = [];
+  container.querySelectorAll('.ablocks-form-builder__field').forEach(field => {
+    const {
+      valid,
+      message
+    } = validateField(field);
+    if (message && onError) {
+      onError(message);
+    }
+    field.classList.toggle('error-msg', !valid);
+    if (!valid) {
+      invalid.push(field);
+    }
+  });
+  return invalid;
+}
+
+/***/ },
+
+/***/ "./src/blocks/form-builder/form-builder.js"
+/*!*************************************************!*\
+  !*** ./src/blocks/form-builder/form-builder.js ***!
+  \*************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _Utils_fetch_api__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @Utils/fetch-api */ "./src/utils/fetch-api.js");
+/* harmony import */ var _field_validation__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./field-validation */ "./src/blocks/form-builder/field-validation.js");
+
+
+class FormBuilder {
+  constructor(element) {
+    this.form = element?.querySelector('form.ablocks-form-builder');
+    this.formParent = this.form?.parentNode;
+    this.submitButtonDiv = element?.querySelector('.ablocks-form-builder__submit-button');
+    this.submitButton = this.form.querySelector('button[type="submit"]');
+    this.submitButtonContent = this.submitButton?.innerHTML;
+    this.isSubmitting = false;
+    this.init();
+  }
+  init() {
+    this.feedbackContainer = this.formParent.querySelector('.ablocks-block--form-builder__feedback-message');
+    this.feedbackContainer.style.display = 'none';
+    this.form.addEventListener('submit', this.handleSubmit.bind(this));
+  }
+  async handleSubmit(event) {
+    event.preventDefault();
+    this.submitButton = this.form.querySelector('button[type="submit"]');
+    this.submitButtonContent = this.submitButton?.innerHTML;
+    if (!this.submitButton) {
+      return;
+    }
+    // 🚫 Prevent multiple submissions
+    if (this.isSubmitting) {
+      return;
+    }
+    this.isSubmitting = true;
+    this.submitButton.disabled = true;
+    const hasError = this.validateFields();
+    if (!hasError) {
+      try {
+        this.setLoadingState(true);
+        const formData = new FormData(this.form);
+        this.collectCheckedOptionsText(formData);
+        const formType = formData.get('action').replace('ablocks/form_builder_', '').replace('_handler', '');
+        formData.delete('security');
+        formData.delete('action');
+        const cleanedFormData = new FormData();
+        const fieldCounts = {};
+        for (const [key, value] of formData.entries()) {
+          if (key.endsWith('[]')) {
+            const baseName = key.slice(0, -2);
+            const index = fieldCounts[baseName] || 0;
+            cleanedFormData.append(`${baseName}[${index}]`, value);
+            fieldCounts[baseName] = index + 1;
+          } else if (!cleanedFormData.has(key)) {
+            cleanedFormData.append(key, value);
+          }
+        }
+        const response = await _Utils_fetch_api__WEBPACK_IMPORTED_MODULE_0__["default"].post(window.ABlocksGlobal?.namespace + `form-builder/${formType}`, cleanedFormData);
+        this.handleResponse(response);
+      } catch (error) {
+        if (error.response) {
+          this.handleResponse(error.response);
+        } else {
+          this.showFeedbackMessage('An error occurred. Please try again.', 'error');
+        }
+      } finally {
+        this.setLoadingState(false);
+        this.isSubmitting = false;
+        this.submitButton.disabled = false;
+      }
+    } else {
+      // validation failed → unlock
+      this.isSubmitting = false;
+      this.submitButton.disabled = false;
+    }
+  }
+  collectFieldLabels(formData) {
+    const fields = this.form.querySelectorAll('.ablocks-form-builder__field');
+    fields.forEach(field => {
+      const inputs = field.querySelectorAll('input, textarea, select');
+      const label = field.querySelector('.ablocks-form-builder__label');
+      inputs.forEach(input => {
+        if (input && input.name) {
+          let labelText = '';
+          const inputType = input.tagName.toLowerCase();
+          if (label && label.textContent.trim()) {
+            labelText = label.textContent.trim();
+          } else if (input.placeholder) {
+            labelText = input.placeholder;
+          } else {
+            labelText = input.name;
+          }
+          formData.append(`${input.name}_label`, labelText);
+          formData.append(`${input.name}_inputType`, inputType);
+        }
+      });
+    });
+  }
+  validateFields() {
+    const invalidFields = (0,_field_validation__WEBPACK_IMPORTED_MODULE_1__.validateFields)(this.form, message => this.showFeedbackMessage(message, 'error'));
+    return invalidFields.length > 0;
+  }
+
+  // Collect text of checked options for checkboxes and radio buttons
+  collectCheckedOptionsText(data) {
+    const fields = this.form.querySelectorAll('.ablocks-form-builder__field');
+    fields.forEach(field => {
+      const checkboxGroup = field.querySelectorAll('.ablocks-form-builder__radio-option');
+      const radioGroup = field.querySelectorAll('input[type="radio"]');
+
+      // Collect text for checked checkbox options
+      if (checkboxGroup.length > 0) {
+        const checkedOptionsText = [];
+        checkboxGroup.forEach(option => {
+          if (option.classList.contains('checked')) {
+            checkedOptionsText.push(option.innerText.trim());
+          }
+        });
+        if (checkedOptionsText.length > 0) {
+          const checkboxName = field.querySelector('input[type="checkbox"]')?.name;
+          if (checkboxName) {
+            data[checkboxName] = checkedOptionsText.join(', ');
+          }
+        }
+      }
+
+      // Collect text for checked radio options
+      if (radioGroup.length > 0) {
+        const selectedRadio = Array.from(radioGroup).find(radio => radio.checked);
+        if (selectedRadio) {
+          const radioName = selectedRadio.name;
+          const radioText = selectedRadio.parentElement.innerText.trim(); // Assuming text is in the parent element
+          data[radioName] = radioText;
+        }
+      }
+    });
+  }
+  setLoadingState(isLoading) {
+    if (!this.submitButton) {
+      return;
+    }
+    if (isLoading) {
+      // Emptying the button would collapse it to its padding, so pin
+      // the size it has now. Measured on every submit (not cached once)
+      // so a resize or another breakpoint between submits is respected.
+      this.submitButton.style.width = `${this.submitButton.offsetWidth}px`;
+      this.submitButton.style.height = `${this.submitButton.offsetHeight}px`;
+      this.submitButton.disabled = true;
+      this.submitButton.innerHTML = ''; // Clear the text and icon
+      this.submitButton.classList.add('loading');
+      this.submitButton.setAttribute('aria-busy', 'true');
+    } else {
+      this.submitButton.disabled = false;
+      this.submitButton.style.width = '';
+      this.submitButton.style.height = '';
+      this.submitButton.innerHTML = this.submitButtonContent; // Restore the text and icon
+      this.submitButton.classList.remove('loading');
+      this.submitButton.removeAttribute('aria-busy');
+    }
+  }
+  handleResponse(response) {
+    const success = response?.data?.success;
+    const message = success ? response?.data?.data?.confirmationNotice : response?.data?.data?.message;
+    const afterFormSubmission = response?.data?.data?.afterFormSubmission;
+    const confirmationType = response?.data?.data?.confirmationType;
+    const feedbackType = success ? 'success' : 'error';
+    const feedbackMessage = message;
+    const redirect_url = response?.data?.data?.redirect_url;
+    const newTab = response?.data?.data?.link_target;
+    const formType = response?.data?.data?.formType;
+    if (confirmationType === 'success' || newTab) {
+      this.showFeedbackMessage(feedbackMessage, feedbackType);
+    }
+    if (success && redirect_url && confirmationType === 'redirect') {
+      if (newTab) {
+        // Open the URL in a new tab if newTab is true
+        this.form.reset();
+        window.open(redirect_url, '_blank');
+        if (afterFormSubmission === 'hide') {
+          this.form.style.display = 'none';
+        }
+        if (formType === 'login' || formType === 'registration') {
+          setTimeout(() => {
+            window.location.reload();
+          }, 2000);
+        }
+      } else if (formType === 'login' || formType === 'registration') {
+        this.showFeedbackMessage(feedbackMessage, feedbackType);
+        setTimeout(() => {
+          window.location.href = redirect_url;
+        }, 2000);
+      } else {
+        window.location.href = redirect_url;
+      }
+    } else if (success === true && afterFormSubmission === 'reset') {
+      this.form.reset();
+      // Reload page for login/registration forms
+      if (formType === 'login' || formType === 'registration') {
+        setTimeout(() => {
+          window.location.reload();
+        }, 2000);
+      } else {
+        setTimeout(() => {
+          this.feedbackContainer.style.display = 'none';
+        }, 20000);
+      }
+    } else if (success === true && afterFormSubmission === 'hide') {
+      this.form.reset();
+      this.form.style.display = 'none';
+      setTimeout(() => {
+        this.form.style.display = 'flex';
+        this.feedbackContainer.style.display = 'none';
+      }, 20000);
+    }
+  }
+  showFeedbackMessage(message, type) {
+    this.feedbackContainer.style.display = 'block';
+    this.feedbackContainer.innerHTML = `<p class="${type}-msg">${message}</p>`;
+    this.feedbackContainer.className = 'ablocks-block--form-builder__feedback-message'; // Reset classes
+    this.feedbackContainer.classList.add('ablocks-block--form-builder__' + type);
+  }
+}
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (FormBuilder);
+
+/***/ },
+
+/***/ "./src/utils/fetch-api.js"
+/*!********************************!*\
+  !*** ./src/utils/fetch-api.js ***!
+  \********************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+const FetchAPI = {
+  baseURL: window.ABlocksGlobal?.rest_url,
+  async request(url, {
+    method = 'GET',
+    params = {},
+    data = null,
+    headers = {}
+  } = {}) {
+    let fullUrl = `${this.baseURL}${url}`;
+    if (Object.keys(params).length) {
+      const query = new URLSearchParams(params).toString();
+      fullUrl += `?${query}`;
+    }
+    const options = {
+      method,
+      headers: {
+        'X-WP-Nonce': window.ABlocksGlobal?.nonce,
+        ...headers
+      },
+      credentials: 'same-origin'
+    };
+    if (method !== 'GET' && data) {
+      if (data instanceof FormData) {
+        options.body = data;
+      } else {
+        options.headers['Content-Type'] = 'application/json';
+        options.body = JSON.stringify(data);
+      }
+    }
+    const response = await fetch(fullUrl, options);
+    if (!response.ok) {
+      throw new Error(`HTTP error: ${response.status}`);
+    }
+    return {
+      data: await response.json()
+    };
+  },
+  get(url, params = {}, options = {}) {
+    return this.request(url, {
+      method: 'GET',
+      params,
+      ...options
+    });
+  },
+  post(url, data = {}, options = {}) {
+    return this.request(url, {
+      method: 'POST',
+      data,
+      ...options
+    });
+  },
+  delete(url, data = {}, options = {}) {
+    return this.request(url, {
+      method: 'DELETE',
+      data,
+      ...options
+    });
+  },
+  put(url, data = {}, options = {}) {
+    return this.request(url, {
+      method: 'PUT',
+      data,
+      ...options
+    });
+  },
+  patch(url, data = {}, options = {}) {
+    return this.request(url, {
+      method: 'PATCH',
+      data,
+      ...options
+    });
+  }
+};
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (FetchAPI);
+
+/***/ },
+
+/***/ "./src/utils/init-once.js"
+/*!********************************!*\
+  !*** ./src/utils/init-once.js ***!
+  \********************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ initOnce)
+/* harmony export */ });
+/**
+ * Run an initializer exactly once per element, guarding against double
+ * initialization. Frontend `view.js` scripts init blocks on DOMContentLoaded by
+ * scanning the DOM and instantiating a handler per element; if that init ever
+ * runs twice (duplicate script include, element matched twice, template rendered
+ * more than once) the handler binds its event listeners twice — e.g. a form
+ * submitting twice and sending two emails.
+ *
+ * Marking each element with a data flag makes the init idempotent regardless of
+ * why it re-runs.
+ *
+ * @param {NodeList|Array|Element} elements One element or a NodeList/array.
+ * @param {Function}               fn       Called once per not-yet-initialized element.
+ * @param {string}                 key      Dataset flag name (camelCase, block-specific).
+ */
+function initOnce(elements, fn, key = 'ablocksInitialized') {
+  if (!elements) {
+    return;
+  }
+  const list = typeof elements.forEach === 'function' ? elements : [elements];
+  list.forEach(el => {
+    if (!el || !el.dataset || el.dataset[key]) {
+      return;
+    }
+    el.dataset[key] = '1';
+    fn(el);
+  });
+}
+
+/***/ }
+
+/******/ 	});
+/************************************************************************/
+/******/ 	// The module cache
+/******/ 	var __webpack_module_cache__ = {};
+/******/ 	
+/******/ 	// The require function
+/******/ 	function __webpack_require__(moduleId) {
+/******/ 		// Check if module is in cache
+/******/ 		var cachedModule = __webpack_module_cache__[moduleId];
+/******/ 		if (cachedModule !== undefined) {
+/******/ 			return cachedModule.exports;
+/******/ 		}
+/******/ 		// Create a new module (and put it into the cache)
+/******/ 		var module = __webpack_module_cache__[moduleId] = {
+/******/ 			// no module.id needed
+/******/ 			// no module.loaded needed
+/******/ 			exports: {}
+/******/ 		};
+/******/ 	
+/******/ 		// Execute the module function
+/******/ 		if (!(moduleId in __webpack_modules__)) {
+/******/ 			delete __webpack_module_cache__[moduleId];
+/******/ 			var e = new Error("Cannot find module '" + moduleId + "'");
+/******/ 			e.code = 'MODULE_NOT_FOUND';
+/******/ 			throw e;
+/******/ 		}
+/******/ 		__webpack_modules__[moduleId](module, module.exports, __webpack_require__);
+/******/ 	
+/******/ 		// Return the exports of the module
+/******/ 		return module.exports;
+/******/ 	}
+/******/ 	
+/************************************************************************/
+/******/ 	/* webpack/runtime/define property getters */
+/******/ 	(() => {
+/******/ 		// define getter functions for harmony exports
+/******/ 		__webpack_require__.d = (exports, definition) => {
+/******/ 			for(var key in definition) {
+/******/ 				if(__webpack_require__.o(definition, key) && !__webpack_require__.o(exports, key)) {
+/******/ 					Object.defineProperty(exports, key, { enumerable: true, get: definition[key] });
+/******/ 				}
+/******/ 			}
+/******/ 		};
+/******/ 	})();
+/******/ 	
+/******/ 	/* webpack/runtime/hasOwnProperty shorthand */
+/******/ 	(() => {
+/******/ 		__webpack_require__.o = (obj, prop) => (Object.prototype.hasOwnProperty.call(obj, prop))
+/******/ 	})();
+/******/ 	
+/******/ 	/* webpack/runtime/make namespace object */
+/******/ 	(() => {
+/******/ 		// define __esModule on exports
+/******/ 		__webpack_require__.r = (exports) => {
+/******/ 			if(typeof Symbol !== 'undefined' && Symbol.toStringTag) {
+/******/ 				Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
+/******/ 			}
+/******/ 			Object.defineProperty(exports, '__esModule', { value: true });
+/******/ 		};
+/******/ 	})();
+/******/ 	
+/************************************************************************/
+var __webpack_exports__ = {};
+// This entry needs to be wrapped in an IIFE because it needs to be isolated against other modules in the chunk.
+(() => {
+/*!*****************************************!*\
+  !*** ./src/blocks/form-builder/view.js ***!
+  \*****************************************/
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _form_builder__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./form-builder */ "./src/blocks/form-builder/form-builder.js");
+/* harmony import */ var _Utils_init_once__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @Utils/init-once */ "./src/utils/init-once.js");
+
+
+function initializeForms() {
+  (0,_Utils_init_once__WEBPACK_IMPORTED_MODULE_1__["default"])(document.querySelectorAll('.ablocks-block--form-builder'), formBlock => {
+    new _form_builder__WEBPACK_IMPORTED_MODULE_0__["default"](formBlock);
+  }, 'ablocksFormBuilderInit');
+}
+
+// Initialize forms when the DOM is fully loaded (guarded against double init so
+// the submit handler is never bound twice — which would submit the form twice).
+document.addEventListener('DOMContentLoaded', initializeForms);
+})();
+
+/******/ })()
+;
+//# sourceMappingURL=view.js.map

@@ -359,17 +359,28 @@ class Scheduler {
 	 */
 	public static function sitemap_urls( $limit = 100 ) {
 		// Several candidates, because the address depends on what publishes the
-		// sitemap: core uses wp-sitemap.xml, Yoast and RankMath use
-		// sitemap_index.xml, others use sitemap.xml. Probing costs one request
-		// each and only until the first that answers, which beats making the
-		// user configure it. A site with none of them falls back to the query.
+		// sitemap: core resolves its own URL (`wp_sitemaps_get_server()`),
+		// Yoast and RankMath use sitemap_index.xml, others use sitemap.xml.
+		// The core URL is asked first so plain permalinks (which rewrite to
+		// `/?sitemap=…` under the hood) still work. A site with none of them
+		// falls back to the query.
+		$core_url = '';
+		if ( function_exists( 'wp_sitemaps_get_server' ) ) {
+			$server = wp_sitemaps_get_server();
+			if ( $server && isset( $server->index ) && method_exists( $server->index, 'get_index_url' ) ) {
+				$core_url = (string) $server->index->get_index_url();
+			}
+		}
+
 		$candidates = (array) apply_filters(
 			'ablocks/perf/page_cache/sitemap_urls',
-			[
-				home_url( '/wp-sitemap.xml' ),
-				home_url( '/sitemap_index.xml' ),
-				home_url( '/sitemap.xml' ),
-			]
+			array_filter(
+				[
+					$core_url,
+					home_url( '/sitemap_index.xml' ),
+					home_url( '/sitemap.xml' ),
+				]
+			)
 		);
 
 		$children = [];

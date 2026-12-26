@@ -135,8 +135,16 @@ class CoreFontRegistry {
 
 	/**
 	 * Enqueue a Google Fonts <link> for any page font not available locally.
+	 *
+	 * Gated on `\ABlocks\Assets::is_remote_google_fonts_enabled()` so sites that
+	 * have not opted in never contact Google. Fonts the site has mirrored
+	 * locally are still served regardless.
 	 */
 	public function enqueue_remote_fallback() {
+		if ( ! \ABlocks\Assets::is_remote_google_fonts_enabled() ) {
+			return;
+		}
+
 		$fonts = $this->page_fonts();
 		if ( empty( $fonts ) ) {
 			return;

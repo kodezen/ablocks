@@ -156,7 +156,6 @@ class Resolver {
 				'post_status'      => 'trash',
 				'fields'           => 'ids',
 				'posts_per_page'   => 1,
-				'suppress_filters' => true,
 				'no_found_rows'    => true,
 			]
 		);

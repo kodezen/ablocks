@@ -15,7 +15,7 @@ class CssGeneratorV2 {
 	private $custom_hide_css = '';
 
 	public function __construct( $attributes = [] ) {
-		$this->parent_class = '.ablocks-block-' . $attributes['block_id'];
+		$this->parent_class = '.ablocks-block-' . sanitize_html_class( (string) $attributes['block_id'] );
 		if ( isset( $attributes['_custom_css'] ) ) {
 			$this->custom_css = $attributes['_custom_css'];
 		}
@@ -232,7 +232,7 @@ class CssGeneratorV2 {
 	}
 
 	public function get_custom_css() {
-		return preg_replace( '/\bselector\b/', $this->parent_class, $this->custom_css );
+		return \ABlocks\Helper::scope_custom_css( $this->custom_css, $this->parent_class );
 	}
 	public function generate_css_for_media_query( $media_query, $styles ) {
 		if ( empty( $styles ) ) {

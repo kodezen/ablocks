@@ -32,15 +32,15 @@ abstract class AbstractCompatibilityBase {
 		// Footer
 		$this->enabled_footer = $this->enabled_footer();
 		$this->enabled_before_footer = $this->enabled_before_footer();
-		if ( $this->enabled_footer || $this->enabled_before_footer ) {
-			add_action( 'get_footer', [ $this, 'footer_template' ] );
-		}
-		// Before Footer
-		if ( $this->enabled_before_footer ) {
-			add_action( $this->before_footer_hook, [ $this, 'render_before_footer' ], 5 );
-		}
 		if ( $this->enabled_footer ) {
+			add_action( 'get_footer', [ $this, 'footer_template' ] );
 			add_action( $this->footer_hook, [ $this, 'render_footer' ] );
+		}
+		// Before Footer. On its own it is printed ahead of the theme's footer,
+		// which stays; only a footer template replaces that.
+		if ( $this->enabled_before_footer ) {
+			$hook = $this->enabled_footer ? $this->before_footer_hook : 'get_footer';
+			add_action( $hook, [ $this, 'render_before_footer' ], 5 );
 		}
 
 		do_action('ablocks_theme_builder_after_dispatch', [
@@ -68,23 +68,38 @@ abstract class AbstractCompatibilityBase {
 
 	public function header_template() {
 		require ABLOCKS_ROOT_DIR_PATH . $this->get_template_path( 'header.php' );
-		$templates   = [];
-		$templates[] = 'header.php';
-		// Avoid running wp_head hooks again.
-		remove_all_actions( 'wp_head' );
-		ob_start();
-		locate_template( $templates, true );
-		ob_get_clean();
+		$this->discard_theme_template( 'header.php', 'wp_head' );
 	}
 	public function footer_template() {
 		require ABLOCKS_ROOT_DIR_PATH . $this->get_template_path( 'footer.php' );
-		$templates   = [];
-		$templates[] = 'footer.php';
-		// Avoid running wp_footer hooks again.
-		remove_all_actions( 'wp_footer' );
+		$this->discard_theme_template( 'footer.php', 'wp_footer' );
+	}
+
+	/**
+	 * Load the theme's own header or footer without printing it.
+	 *
+	 * WordPress loads that file with require_once right after this action, so
+	 * loading it here first is what keeps it off the page. The template printed
+	 * in its place has already run $hook, so the hook is emptied while the file
+	 * loads to avoid running it twice, and put back afterwards.
+	 *
+	 * @param string $template Template file name.
+	 * @param string $hook     Action the template file fires.
+	 */
+	private function discard_theme_template( $template, $hook ) {
+		global $wp_filter;
+
+		$callbacks = isset( $wp_filter[ $hook ] ) ? $wp_filter[ $hook ] : null;
+		unset( $wp_filter[ $hook ] );
+
 		ob_start();
-		locate_template( $templates, true );
-		ob_get_clean();
+		locate_template( [ $template ], true );
+		ob_end_clean();
+
+		if ( null !== $callbacks ) {
+			// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restores the callbacks set aside above.
+			$wp_filter[ $hook ] = $callbacks;
+		}
 	}
 
 	public function get_template_path( $suffix ) {

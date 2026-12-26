@@ -11,6 +11,17 @@ use SplTempFileObject;
  * @class Query
  */
 class Query {
+	/**
+	 * Stop a spreadsheet from running visitor-supplied text as a formula.
+	 *
+	 * @param string $value Cell value.
+	 * @return string
+	 */
+	private static function csv_cell( $value ) {
+		$value = (string) $value;
+		return preg_match( '/^\s*[=+\-@\t\r]/', $value ) ? "'" . $value : $value;
+	}
+
 	public static function get_entries(
 		$is_in_trash = 'no', // yes | no
 		$search_by_email = null, // search entries by email
@@ -131,13 +142,13 @@ class Query {
 			// add row to csv
 			foreach ( $entries_to_export as $entry ) {
 				$save_entries_as_csv->fputcsv([
-					sanitize_text_field( $entry['user_email'] ),
-					sanitize_text_field( strtoupper( $entry['form_type'] ) ),
-					sanitize_text_field( '#' . $entry['post_id'] ),
-					sanitize_text_field( gmdate( 'd m, y h:i:s', strtotime( $entry['created_at'] ) ) ),
-					sanitize_text_field( $entry['ip'] ),
-					sanitize_text_field( $entry['user_agent'] ),
-				]);
+					self::csv_cell( sanitize_text_field( $entry['user_email'] ) ),
+					self::csv_cell( sanitize_text_field( strtoupper( $entry['form_type'] ) ) ),
+					self::csv_cell( sanitize_text_field( '#' . $entry['post_id'] ) ),
+					self::csv_cell( sanitize_text_field( gmdate( 'd m, y h:i:s', strtotime( $entry['created_at'] ) ) ) ),
+					self::csv_cell( sanitize_text_field( $entry['ip'] ) ),
+					self::csv_cell( sanitize_text_field( $entry['user_agent'] ) ),
+				], ',', '"', '');
 			}
 			// rewind pointer at top
 			$save_entries_as_csv->rewind();

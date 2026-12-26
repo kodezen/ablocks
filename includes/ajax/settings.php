@@ -720,15 +720,29 @@ class Settings extends AbstractAjaxHandler {
 			wp_send_json_error( 'Page ID is required for updating.' );
 		}
 
-		wp_update_post( [
-			'ID' => $payload['page_id'],
-			'post_title' => $payload['label'],
-			'post_slug' => $payload['slug'],
-			'priority' => $payload['priority'],
-			'post_parent'  => ! empty( $payload['parent_id'] ) ? (int) $payload['parent_id'] : 0,
-		], true );
-
 		$settings = json_decode( get_option( ABLOCKS_FRONTEND_DASHBOARD_SUB_PAGES_SETTINGS_NAME, '{}' ), true );
+		if ( ! is_array( $settings ) ) {
+			$settings = [];
+		}
+
+		// Same limits as deleting: only the dashboard's own sub-pages, and only
+		// for someone who may edit that page.
+		$page_id = (int) $payload['page_id'];
+		if ( ! in_array( $page_id, $this->get_dashboard_page_refs( $settings )['ids'], true ) ) {
+			wp_send_json_error( __( 'That page is not a frontend dashboard sub-page.', 'ablocks' ) );
+		}
+		if ( ! current_user_can( 'edit_post', $page_id ) ) {
+			wp_send_json_error( __( 'You are not allowed to edit that page.', 'ablocks' ) );
+		}
+
+		$page_data = [
+			'ID'          => $page_id,
+			'post_parent' => ! empty( $payload['parent_id'] ) ? (int) $payload['parent_id'] : 0,
+		];
+		if ( isset( $payload['label'] ) ) {
+			$page_data['post_title'] = $payload['label'];
+		}
+		wp_update_post( $page_data, true );
 
 		$update_settings_recursive = null; // initialize first
 		$update_settings_recursive = function ( &$settings ) use ( &$update_settings_recursive, $payload ) {
@@ -771,6 +785,37 @@ class Settings extends AbstractAjaxHandler {
 		wp_send_json_success( get_post( $payload['page_id'] ) );
 	}
 
+	/**
+	 * Ids and slugs of the pages that belong to the frontend dashboard.
+	 *
+	 * @param array $items Saved dashboard tree.
+	 * @return array{ids:int[],slugs:string[]}
+	 */
+	private function get_dashboard_page_refs( $items ) : array {
+		$refs = [
+			'ids'   => [],
+			'slugs' => [],
+		];
+		foreach ( (array) $items as $item ) {
+			if ( ! is_array( $item ) ) {
+				continue;
+			}
+			// Links are stored in the same tree as `link_…`; they are not pages.
+			if ( isset( $item['page_id'] ) && is_numeric( $item['page_id'] ) ) {
+				$refs['ids'][] = (int) $item['page_id'];
+			}
+			if ( isset( $item['slug'] ) ) {
+				$refs['slugs'][] = (string) $item['slug'];
+			}
+			if ( ! empty( $item['children'] ) ) {
+				$children      = $this->get_dashboard_page_refs( $item['children'] );
+				$refs['ids']   = array_merge( $refs['ids'], $children['ids'] );
+				$refs['slugs'] = array_merge( $refs['slugs'], $children['slugs'] );
+			}
+		}
+		return $refs;
+	}
+
 	public function delete_fronted_dashboard_page( $payload ) {
 		// Load existing frontend dashboard sub-pages settings
 		$settings = json_decode( get_option( ABLOCKS_FRONTEND_DASHBOARD_SUB_PAGES_SETTINGS_NAME, '{}' ), true );
@@ -778,26 +823,12 @@ class Settings extends AbstractAjaxHandler {
 			$settings = [];
 		}
 
-		// Only the handler's own stored sub-pages may be deleted from here.
-		// Walk the saved tree once to collect the (id, slug) pairs that
-		// belong to this dashboard, so a crafted id or slug targeting an
-		// unrelated post cannot route through this endpoint.
-		$allowed_ids   = [];
-		$allowed_slugs = [];
-		$collect       = function ( $items ) use ( &$collect, &$allowed_ids, &$allowed_slugs ) {
-			foreach ( (array) $items as $item ) {
-				if ( isset( $item['page_id'] ) ) {
-					$allowed_ids[] = (int) $item['page_id'];
-				}
-				if ( isset( $item['slug'] ) ) {
-					$allowed_slugs[] = (string) $item['slug'];
-				}
-				if ( ! empty( $item['children'] ) ) {
-					$collect( $item['children'] );
-				}
-			}
-		};
-		$collect( $settings );
+		// Only the handler's own stored sub-pages may be deleted from here, so
+		// a crafted id or slug targeting an unrelated post cannot route through
+		// this endpoint.
+		$refs          = $this->get_dashboard_page_refs( $settings );
+		$allowed_ids   = $refs['ids'];
+		$allowed_slugs = $refs['slugs'];
 
 		$remove_id   = $payload['page_id'] ?? null;
 		$remove_slug = $payload['slug'] ?? null;

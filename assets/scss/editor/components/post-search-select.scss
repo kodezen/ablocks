@@ -1,0 +1,110 @@
+// Search Posts dropdown (dynamic-content picker: block panel + rich-text popover).
+//
+// The menu is portalled to <body> by ABlocksReactSelect, so nothing here may
+// depend on an ancestor: every rule hangs off `.ablocks-post-search-menu`,
+// which ABlocksReactSelect puts on the menu itself.
+.ablocks-post-search-menu.ablocks-react-select-menu {
+	// The control is only ~130px wide. Give the menu room for a title plus a
+	// badge, and grow it leftwards from the control's right edge so it stays
+	// over the panel rather than running off toward the sidebar.
+	left: auto;
+	right: 0;
+	width: 260px;
+	max-width: calc(100vw - 32px);
+	margin: 4px 0;
+	padding: 4px;
+	border: 1px solid #dddddf;
+	border-radius: 8px;
+	background: #fff;
+	box-shadow: 0 8px 24px rgba(19, 25, 27, 0.16);
+	overflow: hidden;
+
+	.ablocks-react-select-option {
+		display: block;
+		padding: 0;
+		border-radius: 6px;
+		background: transparent;
+		color: #13191b;
+		cursor: pointer;
+
+		&.focused,
+		&:hover,
+		&:active {
+			background: #eeeef0;
+			color: #13191b;
+		}
+
+		&.selected,
+		&.selected:hover,
+		&.selected:active {
+			background: #13191b;
+			color: #fff;
+		}
+	}
+}
+
+// Text for the empty and loading rows (rendered by the component).
+.ablocks-post-search-message {
+	display: block;
+	padding: 10px 8px;
+	font-size: 12px;
+	line-height: 18px;
+	color: #7b7f82;
+	text-align: center;
+}
+
+.ablocks-post-option {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 6px 8px;
+	min-width: 0;
+
+	&__title {
+		flex: 1 1 auto;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-size: 12px;
+		font-weight: 400;
+		line-height: 18px;
+	}
+
+	&__badge {
+		flex: 0 0 auto;
+		padding: 2px 8px;
+		border-radius: 999px;
+		font-size: 10px;
+		font-weight: 500;
+		line-height: 14px;
+		text-transform: uppercase;
+		letter-spacing: 0.02em;
+		color: #5a5f63;
+		background: rgba(19, 25, 27, 0.08);
+
+		&--post {
+			color: #6f5fe0;
+			background: rgba(155, 138, 247, 0.14);
+		}
+
+		&--page {
+			color: #1b9954;
+			background: rgba(27, 153, 84, 0.12);
+		}
+	}
+}
+
+// On the selected (dark) row the tinted badges would lose contrast.
+.ablocks-post-search-menu .ablocks-react-select-option.selected {
+	.ablocks-post-option__badge {
+		color: #fff;
+		background: rgba(255, 255, 255, 0.2);
+	}
+}
+
+// The value inside the 130px control: title only, one line.
+.ablocks-post-option__title {
+	display: block;
+}

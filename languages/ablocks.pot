@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-3.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: aBlocks 2.21.1\n"
+"Project-Id-Version: aBlocks 2.22.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ablocks\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-18T06:52:46+00:00\n"
+"POT-Creation-Date: 2026-12-26T06:26:46+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: ablocks\n"
@@ -299,76 +299,76 @@ msgid "Cookie consent"
 msgstr ""
 
 #. translators: %s template
-#: addons/theme-builder/assets.php:29
+#: addons/theme-builder/assets.php:28
 #, php-format
 msgid "All %s"
 msgstr ""
 
 #. translators: %s template
-#: addons/theme-builder/assets.php:36
-#: addons/theme-builder/assets.php:47
+#: addons/theme-builder/assets.php:35
+#: addons/theme-builder/assets.php:46
 #, php-format
 msgid "All %s Archive"
 msgstr ""
 
-#: addons/theme-builder/assets.php:73
-#: addons/theme-builder/assets.php:185
+#: addons/theme-builder/assets.php:72
+#: addons/theme-builder/assets.php:184
 msgid "Basic"
 msgstr ""
 
-#: addons/theme-builder/assets.php:77
+#: addons/theme-builder/assets.php:76
 msgid "Entire Website"
 msgstr ""
 
-#: addons/theme-builder/assets.php:81
+#: addons/theme-builder/assets.php:80
 msgid "All Singulars"
 msgstr ""
 
-#: addons/theme-builder/assets.php:85
+#: addons/theme-builder/assets.php:84
 msgid "All Archives"
 msgstr ""
 
-#: addons/theme-builder/assets.php:94
+#: addons/theme-builder/assets.php:93
 msgid "404 Page"
 msgstr ""
 
-#: addons/theme-builder/assets.php:98
+#: addons/theme-builder/assets.php:97
 msgid "Search Page"
 msgstr ""
 
-#: addons/theme-builder/assets.php:102
+#: addons/theme-builder/assets.php:101
 msgid "Blog / Posts Page"
 msgstr ""
 
-#: addons/theme-builder/assets.php:106
+#: addons/theme-builder/assets.php:105
 msgid "Front Page"
 msgstr ""
 
-#: addons/theme-builder/assets.php:110
+#: addons/theme-builder/assets.php:109
 msgid "Date Archive"
 msgstr ""
 
-#: addons/theme-builder/assets.php:114
+#: addons/theme-builder/assets.php:113
 msgid "Author Archive"
 msgstr ""
 
-#: addons/theme-builder/assets.php:121
+#: addons/theme-builder/assets.php:120
 msgid "WooCommerce Shop Page"
 msgstr ""
 
-#: addons/theme-builder/assets.php:126
+#: addons/theme-builder/assets.php:125
 msgid "Special Pages"
 msgstr ""
 
-#: addons/theme-builder/assets.php:168
+#: addons/theme-builder/assets.php:167
 msgid "Specific Target"
 msgstr ""
 
-#: addons/theme-builder/assets.php:172
+#: addons/theme-builder/assets.php:171
 msgid "Specific Pages / Posts / Taxonomies, etc."
 msgstr ""
 
-#: addons/theme-builder/assets.php:189
+#: addons/theme-builder/assets.php:188
 #: assets/build/blocks.js:3273
 #: assets/build/blocks.js:5251
 #: assets/build/blocks.js:5561
@@ -383,15 +383,15 @@ msgstr ""
 msgid "All"
 msgstr ""
 
-#: addons/theme-builder/assets.php:193
+#: addons/theme-builder/assets.php:192
 msgid "Logged In"
 msgstr ""
 
-#: addons/theme-builder/assets.php:197
+#: addons/theme-builder/assets.php:196
 msgid "Logged Out"
 msgstr ""
 
-#: addons/theme-builder/assets.php:214
+#: addons/theme-builder/assets.php:213
 #: assets/build/blocks.js:204
 #: assets/build/blocks.js:356
 #: assets/build/blocks.js:2467
@@ -401,7 +401,7 @@ msgstr ""
 
 #: addons/theme-builder/database.php:21
 #: addons/theme-builder/database.php:22
-#: includes/helper.php:584
+#: includes/helper.php:662
 #: includes/permissions.php:136
 #: assets/build/dashboard.js:925
 #: assets/build/dashboard.js:949
@@ -466,7 +466,7 @@ msgid "Rate the plugin."
 msgstr ""
 
 #: includes/admin.php:126
-#: includes/helper.php:600
+#: includes/helper.php:678
 #: includes/permissions.php:153
 #: assets/build/blocks.js:332
 #: assets/build/blocks.js:333
@@ -492,7 +492,7 @@ msgstr ""
 msgid "Patterns"
 msgstr ""
 
-#: includes/admin/notice.php:41
+#: includes/admin/notice.php:44
 msgid "Dismiss"
 msgstr ""
 
@@ -508,42 +508,70 @@ msgstr ""
 msgid "That setting is not one the scanner offers to change."
 msgstr ""
 
-#: includes/ajax/dashboard.php:718
-#: includes/ajax/dashboard.php:741
-#: includes/ajax/dashboard.php:764
-msgid "You do not have sufficient permissions to install plugins."
+#. translators: %s: comma-separated file names.
+#: includes/ajax/dashboard.php:671
+#, php-format
+msgid "Not restored: a newer file now uses the same name (%s)."
 msgstr ""
 
-#: includes/ajax/dashboard.php:726
-#: includes/ajax/dashboard.php:736
-#: includes/ajax/dashboard.php:749
-#: includes/ajax/dashboard.php:759
-#: includes/ajax/dashboard.php:772
-#: includes/ajax/dashboard.php:782
+#: includes/ajax/dashboard.php:723
+#: includes/ajax/dashboard.php:752
+#: includes/ajax/dashboard.php:781
+msgid "You do not have sufficient permissions to install and activate plugins."
+msgstr ""
+
+#: includes/ajax/dashboard.php:734
+#: includes/ajax/dashboard.php:747
+#: includes/ajax/dashboard.php:763
+#: includes/ajax/dashboard.php:776
+#: includes/ajax/dashboard.php:792
+#: includes/ajax/dashboard.php:805
 msgid "Plugin installed and activated successfully!"
 msgstr ""
 
-#: includes/ajax/dashboard.php:728
-#: includes/ajax/dashboard.php:751
-#: includes/ajax/dashboard.php:774
+#: includes/ajax/dashboard.php:736
+#: includes/ajax/dashboard.php:765
+#: includes/ajax/dashboard.php:794
 msgid "Sorry, failed to download."
 msgstr ""
 
-#: includes/ajax/dashboard.php:786
-#: includes/ajax/dashboard.php:824
+#: includes/ajax/dashboard.php:741
+#: includes/ajax/dashboard.php:770
+#: includes/ajax/dashboard.php:799
+msgid "You do not have sufficient permissions to activate this plugin."
+msgstr ""
+
+#: includes/ajax/dashboard.php:809
+#: includes/ajax/dashboard.php:862
 msgid "Argument should not be empty."
 msgstr ""
 
-#: includes/ajax/demo-import.php:137
+#: includes/ajax/dashboard.php:827
+#: includes/traits/importer.php:163
+msgid "No download link returned for the plugin."
+msgstr ""
+
+#: includes/ajax/dashboard.php:831
+#: includes/traits/importer.php:167
+#: includes/traits/importer.php:238
+msgid "Refusing to install from an untrusted source."
+msgstr ""
+
+#: includes/ajax/dashboard.php:846
+#: includes/traits/importer.php:130
+msgid "You are not allowed to activate plugins."
+msgstr ""
+
+#: includes/ajax/demo-import.php:139
 msgid "id is required."
 msgstr ""
 
-#: includes/ajax/demo-import.php:353
+#: includes/ajax/demo-import.php:355
 msgid "Invalid content path."
 msgstr ""
 
 #: includes/ajax/dynamic-content.php:129
-#: includes/ajax/dynamic-content.php:166
+#: includes/ajax/dynamic-content.php:169
 msgid "Sorry, Post type is required!"
 msgstr ""
 
@@ -551,7 +579,7 @@ msgstr ""
 msgid "Sorry, Taxonomy is required"
 msgstr ""
 
-#: includes/ajax/dynamic-content.php:196
+#: includes/ajax/dynamic-content.php:199
 msgid "Sorry, Post ID and Meta Key is required!"
 msgstr ""
 
@@ -576,7 +604,7 @@ msgid "Entry not found"
 msgstr ""
 
 #: includes/ajax/entry.php:186
-#: includes/ajax/settings.php:875
+#: includes/ajax/settings.php:906
 #: includes/ajax/stripe-payment-ajax.php:163
 #: includes/blocks/form-builder/actions/save-form-data.php:90
 #: includes/blocks/form-builder/actions/send-email.php:266
@@ -706,17 +734,22 @@ msgstr ""
 msgid "ID is required."
 msgstr ""
 
-#: includes/ajax/settings.php:813
-#: includes/ajax/settings.php:822
+#: includes/ajax/settings.php:732
+#: includes/ajax/settings.php:844
+#: includes/ajax/settings.php:853
 msgid "That page is not a frontend dashboard sub-page."
 msgstr ""
 
-#: includes/ajax/settings.php:816
-#: includes/ajax/settings.php:827
+#: includes/ajax/settings.php:735
+msgid "You are not allowed to edit that page."
+msgstr ""
+
+#: includes/ajax/settings.php:847
+#: includes/ajax/settings.php:858
 msgid "You are not allowed to delete that page."
 msgstr ""
 
-#: includes/ajax/settings.php:877
+#: includes/ajax/settings.php:908
 msgid "Invalid data"
 msgstr ""
 
@@ -790,35 +823,35 @@ msgstr ""
 msgid "Action is not defined."
 msgstr ""
 
-#: includes/api/paste-controller.php:196
+#: includes/api/paste-controller.php:193
 msgid "The pasted image could not be read."
 msgstr ""
 
-#: includes/api/paste-controller.php:201
+#: includes/api/paste-controller.php:198
 msgid "The pasted image is too large to import."
 msgstr ""
 
-#: includes/api/paste-controller.php:214
+#: includes/api/paste-controller.php:211
 msgid "The pasted image could not be staged for import."
 msgstr ""
 
-#: includes/api/paste-controller.php:232
+#: includes/api/paste-controller.php:229
 msgid "No importable image was supplied."
 msgstr ""
 
-#: includes/api/paste-controller.php:236
+#: includes/api/paste-controller.php:233
 msgid "That image host is not allowed for pasted content."
 msgstr ""
 
-#: includes/api/paste-controller.php:368
+#: includes/api/paste-controller.php:366
 msgid "The pasted file is not an image."
 msgstr ""
 
-#: includes/api/paste-controller.php:372
+#: includes/api/paste-controller.php:370
 msgid "That image type is not allowed on this site."
 msgstr ""
 
-#: includes/assets.php:439
+#: includes/assets.php:456
 msgctxt "Google font: on or off"
 msgid "on"
 msgstr ""
@@ -902,35 +935,37 @@ msgstr ""
 msgid "Blog"
 msgstr ""
 
-#: includes/blocks/breadcrumb/block.php:356
+#. translators: %s: author name.
+#: includes/blocks/breadcrumb/block.php:357
 #, php-format
 msgid "Author: %s"
 msgstr ""
 
-#: includes/blocks/breadcrumb/block.php:369
+#. translators: %s: search query.
+#: includes/blocks/breadcrumb/block.php:371
 #, php-format
 msgid "Search: %s"
 msgstr ""
 
-#: includes/blocks/breadcrumb/block.php:375
+#: includes/blocks/breadcrumb/block.php:377
 msgid "404 Not Found"
 msgstr ""
 
-#: includes/blocks/breadcrumb/block.php:412
+#: includes/blocks/breadcrumb/block.php:414
 #: assets/build/blocks.js:5586
 msgid "Template"
 msgstr ""
 
-#: includes/blocks/breadcrumb/block.php:414
+#: includes/blocks/breadcrumb/block.php:416
 msgid "Currents Page"
 msgstr ""
 
-#: includes/blocks/breadcrumb/block.php:429
-#: includes/blocks/breadcrumb/block.php:435
+#: includes/blocks/breadcrumb/block.php:431
+#: includes/blocks/breadcrumb/block.php:437
 msgid "(no title)"
 msgstr ""
 
-#: includes/blocks/breadcrumb/block.php:656
+#: includes/blocks/breadcrumb/block.php:658
 msgid "breadcrumb"
 msgstr ""
 
@@ -978,21 +1013,21 @@ msgstr ""
 msgid "Failed to send email"
 msgstr ""
 
-#: includes/blocks/form-builder/query.php:230
+#: includes/blocks/form-builder/query.php:241
 msgid "Contact Form"
 msgstr ""
 
-#: includes/blocks/form-builder/query.php:231
+#: includes/blocks/form-builder/query.php:242
 #: assets/build/blocks.js:4660
 msgid "Subscription Form"
 msgstr ""
 
-#: includes/blocks/form-builder/query.php:232
+#: includes/blocks/form-builder/query.php:243
 #: assets/build/blocks.js:4658
 msgid "Registration Form"
 msgstr ""
 
-#: includes/blocks/form-builder/query.php:233
+#: includes/blocks/form-builder/query.php:244
 #: assets/build/blocks.js:4659
 #: assets/build/blocks.js:5103
 #: assets/build/blocks.js:5656
@@ -1001,21 +1036,21 @@ msgstr ""
 msgid "Login Form"
 msgstr ""
 
-#: includes/blocks/form-builder/query.php:234
+#: includes/blocks/form-builder/query.php:245
 msgid "Forgot Password Form"
 msgstr ""
 
-#: includes/blocks/form-builder/query.php:235
-#: includes/blocks/form-builder/query.php:236
+#: includes/blocks/form-builder/query.php:246
+#: includes/blocks/form-builder/query.php:247
 msgid "Multi-step Form"
 msgstr ""
 
-#: includes/blocks/form-builder/query.php:237
-#: includes/blocks/form-builder/query.php:238
+#: includes/blocks/form-builder/query.php:248
+#: includes/blocks/form-builder/query.php:249
 msgid "Custom Form"
 msgstr ""
 
-#: includes/blocks/form-builder/query.php:272
+#: includes/blocks/form-builder/query.php:283
 #: assets/build/dashboard.js:889
 #: assets/build/dashboard.js:904
 #: assets/build/dashboard.js:911
@@ -1023,7 +1058,7 @@ msgid "Unknown Form"
 msgstr ""
 
 #. translators: %d: post ID
-#: includes/blocks/form-builder/query.php:302
+#: includes/blocks/form-builder/query.php:313
 #, php-format
 msgid "(no title) #%d"
 msgstr ""
@@ -1034,7 +1069,7 @@ msgstr ""
 
 #: includes/blocks/frontend-dashboard/block.php:290
 #: includes/blocks/frontend-dashboard/block.php:350
-#: includes/helper.php:571
+#: includes/helper.php:649
 msgid "Dashboard"
 msgstr ""
 
@@ -1071,13 +1106,13 @@ msgstr ""
 msgid "Shipping Charge: "
 msgstr ""
 
-#: includes/blocks/table-of-content/block.php:512
+#: includes/blocks/table-of-content/block.php:513
 #: assets/build/blocks.js:4060
 #: assets/build/blocks.js:4093
 msgid "See More"
 msgstr ""
 
-#: includes/blocks/table-of-content/block.php:513
+#: includes/blocks/table-of-content/block.php:514
 #: assets/build/blocks.js:4093
 msgid "See Less"
 msgstr ""
@@ -1167,15 +1202,15 @@ msgstr ""
 msgid "Invalid file extension"
 msgstr ""
 
-#: includes/classes/images/compressor.php:102
+#: includes/classes/images/compressor.php:105
 msgid "Originals were deleted, so this image cannot be re-compressed."
 msgstr ""
 
-#: includes/classes/images/compressor.php:108
+#: includes/classes/images/compressor.php:111
 msgid "File missing."
 msgstr ""
 
-#: includes/classes/images/compressor.php:114
+#: includes/classes/images/compressor.php:117
 msgid "Unsupported file type."
 msgstr ""
 
@@ -1197,7 +1232,7 @@ msgstr ""
 msgid "Could not create the quarantine folder."
 msgstr ""
 
-#: includes/classes/images/quarantine.php:95
+#: includes/classes/images/quarantine.php:106
 msgid "Nothing could be moved."
 msgstr ""
 
@@ -1883,39 +1918,39 @@ msgstr ""
 msgid "Verification successful."
 msgstr ""
 
-#: includes/helper.php:577
+#: includes/helper.php:655
 #: assets/build/dashboard.js:900
 msgid "Submissions"
 msgstr ""
 
-#: includes/helper.php:590
+#: includes/helper.php:668
 #: includes/permissions.php:173
 msgid "Add-ons"
 msgstr ""
 
-#: includes/helper.php:595
+#: includes/helper.php:673
 #: includes/permissions.php:169
 #: assets/build/dashboard.js:1071
 msgid "Site Scanner"
 msgstr ""
 
-#: includes/helper.php:606
+#: includes/helper.php:684
 #: assets/build/dashboard.js:445
 #: assets/build/dashboard.js:986
 msgid "Get Pro"
 msgstr ""
 
-#: includes/helper.php:616
+#: includes/helper.php:694
 msgid "Loading..."
 msgstr ""
 
 #. translators: %s template
-#: includes/helper.php:1150
+#: includes/helper.php:1238
 #, php-format
 msgid "%s does not exist."
 msgstr ""
 
-#: includes/helper.php:1168
+#: includes/helper.php:1256
 msgid "action_args should not be overwritten when calling ablocks/get_template."
 msgstr ""
 
@@ -1927,23 +1962,27 @@ msgstr ""
 msgid "Customizer settings import finished!"
 msgstr ""
 
+#: includes/import/customizer-importer.php:76
+msgid "You are not allowed to change theme options."
+msgstr ""
+
 #. translators: %s - file path
-#: includes/import/customizer-importer.php:79
+#: includes/import/customizer-importer.php:88
 #, php-format
 msgid "Error: The customizer import file is missing! File path: %s"
 msgstr ""
 
 #. translators: %s is file path.
-#: includes/import/customizer-importer.php:94
+#: includes/import/customizer-importer.php:103
 #, php-format
 msgid "Can't read raw file '%s'!"
 msgstr ""
 
-#: includes/import/customizer-importer.php:107
+#: includes/import/customizer-importer.php:116
 msgid "Error: The customizer import file is not in a correct format. Please make sure to use the correct customizer import file."
 msgstr ""
 
-#: includes/import/customizer-importer.php:113
+#: includes/import/customizer-importer.php:122
 msgid "Error: The customizer import file is not suitable for current theme. You can only import customizer settings for the same theme or a child theme."
 msgstr ""
 
@@ -2256,8 +2295,26 @@ msgstr ""
 msgid "Invalid content file location provided!"
 msgstr ""
 
-#: includes/traits/importer.php:253
-#: includes/traits/importer.php:254
+#: includes/traits/importer.php:127
+msgid "You are not allowed to install plugins."
+msgstr ""
+
+#: includes/traits/importer.php:204
+msgid "You are not allowed to install themes."
+msgstr ""
+
+#: includes/traits/importer.php:234
+msgid "No download link returned for the theme."
+msgstr ""
+
+#. translators: %s: theme name.
+#: includes/traits/importer.php:271
+#, php-format
+msgid "The %s theme is installed. Activate it from Appearance > Themes, then run the import again."
+msgstr ""
+
+#: includes/traits/importer.php:301
+#: includes/traits/importer.php:302
 msgid "aBlocks Templates"
 msgstr ""
 
@@ -16547,7 +16604,7 @@ msgstr ""
 msgid "Manage breakpoints"
 msgstr ""
 
-#: assets/build/blocks.js:5552
+#: assets/build/blocks.js:5553
 #: assets/build/dashboard.js:676
 msgid "Responsive Breakpoints"
 msgstr ""

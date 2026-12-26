@@ -123,6 +123,13 @@ trait Importer {
 	 * @return true|WP_Error
 	 */
 	public static function install_and_active_plugin( string $plugin_slug ) {
+		if ( ! current_user_can( 'install_plugins' ) ) {
+			return new WP_Error( 'cap_install', __( 'You are not allowed to install plugins.', 'ablocks' ) );
+		}
+		if ( ! current_user_can( 'activate_plugins' ) ) {
+			return new WP_Error( 'cap_activate', __( 'You are not allowed to activate plugins.', 'ablocks' ) );
+		}
+
 		// Include required WordPress files for plugin management.
 		self::require_dependencies();
 		require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
@@ -152,9 +159,17 @@ trait Importer {
 			return $plugin_info;
 		}
 
+		if ( empty( $plugin_info->download_link ) ) {
+			return new WP_Error( 'no_download', __( 'No download link returned for the plugin.', 'ablocks' ) );
+		}
+		$download_url = (string) $plugin_info->download_link;
+		if ( ! \ABlocks\Ajax\Dashboard::is_trusted_wporg_download( $download_url ) ) {
+			return new WP_Error( 'untrusted_download', __( 'Refusing to install from an untrusted source.', 'ablocks' ) );
+		}
+
 		// Set up the installer
 		$upgrader = new Plugin_Upgrader( new WP_Ajax_Upgrader_Skin() );
-		$result = $upgrader->install( $plugin_info->download_link );
+		$result = $upgrader->install( $download_url );
 
 		if ( is_wp_error( $result ) ) {
 			return $result;
@@ -178,13 +193,17 @@ trait Importer {
 	}
 
 	/**
-	 * Install/Activate Free Themes.
+	 * Install a free theme. Activating it is left to the user.
 	 *
 	 * @param string $theme_slug Slug that match on wp.org repo.
 	 *
-	 * @return true|WP_Error
+	 * @return true|WP_Error True when the theme is already the active one.
 	 */
 	public static function install_and_active_theme( string $theme_slug ) {
+		if ( ! current_user_can( 'install_themes' ) ) {
+			return new WP_Error( 'cap_install', __( 'You are not allowed to install themes.', 'ablocks' ) );
+		}
+
 		// Include required WordPress files for theme management.
 		require_once ABSPATH . 'wp-admin/includes/theme.php';
 		self::require_dependencies();
@@ -192,8 +211,7 @@ trait Importer {
 		// Check if the theme is already installed.
 		$installed_themes = wp_get_themes();
 		if ( isset( $installed_themes[ $theme_slug ] ) ) {
-			switch_theme( $theme_slug );
-			return true;
+			return self::theme_activation_status( $theme_slug );
 		}
 
 		// Fetch theme information from wp.org repo.
@@ -209,21 +227,51 @@ trait Importer {
 			return $theme_info;
 		}
 
+		// Only honor downloads that come back from the wp.org theme API
+		// over HTTPS on the wp.org CDN. A tampered response could otherwise
+		// swap in a third-party package.
+		if ( empty( $theme_info->download_link ) ) {
+			return new WP_Error( 'no_download', __( 'No download link returned for the theme.', 'ablocks' ) );
+		}
+		$download_url = (string) $theme_info->download_link;
+		if ( ! \ABlocks\Ajax\Dashboard::is_trusted_wporg_download( $download_url ) ) {
+			return new WP_Error( 'untrusted_download', __( 'Refusing to install from an untrusted source.', 'ablocks' ) );
+		}
+
 		// Set up the installer.
 		$upgrader = new Theme_Upgrader( new WP_Ajax_Upgrader_Skin() );
-		$result = $upgrader->install( $theme_info->download_link );
+		$result = $upgrader->install( $download_url );
 
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
 
-		// Activate the theme
-		if ( wp_get_theme( $theme_slug )->exists() ) {
-			switch_theme( $theme_slug );
+		return self::theme_activation_status( $theme_slug );
+	}
+
+	/**
+	 * Whether an installed theme is in use, or what the user has to do about it.
+	 *
+	 * Changing the active theme is the site owner's decision, so the import
+	 * stops and points at the Themes screen instead of switching.
+	 *
+	 * @param string $theme_slug Theme slug.
+	 *
+	 * @return true|WP_Error
+	 */
+	private static function theme_activation_status( string $theme_slug ) {
+		if ( in_array( $theme_slug, [ get_template(), get_stylesheet() ], true ) ) {
 			return true;
 		}
 
-		return new WP_Error( 400, 'Theme installed but could not be activated' );
+		return new WP_Error(
+			'theme_not_active',
+			sprintf(
+				/* translators: %s: theme name. */
+				__( 'The %s theme is installed. Activate it from Appearance > Themes, then run the import again.', 'ablocks' ),
+				wp_get_theme( $theme_slug )->get( 'Name' )
+			)
+		);
 	}
 
 	/**

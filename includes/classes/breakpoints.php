@@ -6,6 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use ABlocks\Helper;
+use ABlocks\Permissions\SettingsGuard;
 
 /**
  * Read/write the custom responsive breakpoints (the `breakpoint_custom` key of
@@ -44,7 +45,9 @@ class Breakpoints {
 
 	public function ajax_save() {
 		check_ajax_referer( 'ablocks_nonce', 'security' );
-		if ( ! current_user_can( 'edit_posts' ) ) {
+		// Breakpoints apply to every page, so this needs what the settings screen
+		// needs to change the same key.
+		if ( ! current_user_can( SettingsGuard::capability_for_key( 'breakpoint_custom' ) ) ) {
 			wp_send_json_error( [ 'message' => 'forbidden' ], 403 );
 		}
 
